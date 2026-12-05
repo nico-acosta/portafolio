@@ -23,3 +23,15 @@ if ('IntersectionObserver' in window) {
 } else {
   proyectos.forEach((p) => p.classList.add('visible'));
 }
+
+// Nube de habilidades: las palabras aparecen escalonadas una sola vez
+const nube = document.querySelector('.nube');
+if (nube) {
+  nube.querySelectorAll('li').forEach((el, i) => el.style.setProperty('--i', i));
+  if ('IntersectionObserver' in window) {
+    const ion = new IntersectionObserver((e, o) => {
+      if (e[0].isIntersecting) { nube.classList.add('visible'); o.disconnect(); }
+    }, { threshold: 0.25 });
+    ion.observe(nube);
+  } else { nube.classList.add('visible'); }
+}

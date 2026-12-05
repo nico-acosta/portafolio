@@ -6,6 +6,7 @@
   --linea: #c5cdd3;
   --acero: #2f5d7c;
   --senal: #d9560b;
+  --senal-texto: #b84508;
   --fuente-titulo: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --fuente-texto: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
@@ -19,6 +20,7 @@
     --linea: #2c3a46;
     --acero: #7fb2d4;
     --senal: #ff8a47;
+    --senal-texto: #ff8a47;
     color-scheme: dark;
   }
 }
@@ -118,3 +120,42 @@ footer p { margin: 0; max-width: 76rem; margin-inline: auto; }
   #pid .curva { stroke-dashoffset: 0; animation: none !important; }
   .js .proyecto { opacity: 1; transform: none; transition: none; }
 }
+
+/* Habilidades: nube y listado completo */
+.nube { list-style: none; margin: 2rem 0 1.5rem; padding: 0; max-width: 62rem; line-height: 1.6; }
+.nube li { position: relative; padding: .15rem .4rem; line-height: 1.1; font-family: var(--fuente-titulo); font-weight: 700; cursor: default; }
+.nube .n-g { font-size: clamp(1.9rem, 4.4vw, 2.8rem); }
+.nube .n-m { font-size: clamp(1.1rem, 2.2vw, 1.45rem); }
+
+.nivel { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -2px); padding: .15rem .5rem; border-radius: 3px; background: var(--tinta); color: var(--fondo); font: 400 .75rem var(--fuente-texto); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.nube li:hover .nivel, .nube li:focus .nivel { opacity: 1; }
+.nube li:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; border-radius: 3px; }
+.todas { max-width: 76rem; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.6rem 2.5rem; margin-top: 1rem; }
+.cat-grid h3 { font-size: 1.05rem; margin-bottom: .5rem; }
+.cat-grid ul { list-style: none; margin: 0; padding: 0; }
+.cat-grid li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .3rem 0; border-top: 1px solid var(--linea); font-size: .95rem; }
+.cat-grid li:first-child { border-top: 0; }
+.lvl { flex: none; display: inline-flex; align-items: center; gap: .5rem; color: var(--suave); font-size: .85rem; white-space: nowrap; }
+.lvl::before { content: ""; flex: none; width: 2rem; height: .3rem; border-radius: 2px; background: linear-gradient(to right, var(--acero) var(--p), var(--linea) var(--p)); }
+.lvl.a { --p: 100%; } .lvl.i { --p: 66%; } .lvl.b { --p: 33%; }
+.js .nube li { opacity: 0; transform: translateY(8px) scale(.96); transition: opacity .5s ease, transform .5s ease; transition-delay: calc(var(--i, 0) * 55ms); }
+.js .nube.visible li { opacity: 1; transform: none; }
+.js .nube.visible li:hover { transform: translateY(-2px); transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .js .nube li { opacity: 1; transform: none; transition: none; } }
+
+
+/* Nube tipográfica: texto corrido, gris según nivel */
+.nube li { display: inline-block; position: relative; white-space: nowrap; padding: 0; margin: 0 1.9rem .2rem 0; }
+.nube .n-g { font-size: clamp(1.8rem, 4.6vw, 2.9rem); font-weight: 700; color: var(--tinta); }
+.nube .n-m { font-size: clamp(1.2rem, 2.6vw, 1.65rem); font-weight: 500; color: var(--suave); }
+.nube .pal { transition: opacity .2s ease; }
+.nube:hover .pal { opacity: .35; }
+.nube li:hover .pal, .nube li:focus .pal { opacity: 1; }
+.nivel { bottom: 100%; margin-bottom: -.2rem; z-index: 2; }
+.js .nube li { transform: none; }
+.js .nube.visible li:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) { .nube .pal { transition: none; } }
+
+/* Títulos de sección con subrayado del largo de la palabra */
+main > section > h2 { display: inline-block; padding-bottom: .4rem; border-bottom: 3px solid var(--tinta); margin-bottom: 2.2rem; }
