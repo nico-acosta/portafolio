@@ -42,7 +42,7 @@
         <text x="460" y="272" class="rotulo" text-anchor="end">tiempo</text>
         <text x="30" y="24" class="rotulo" text-anchor="end">nivel</text>
       </svg>
-      <figcaption>Respuesta de un lazo PID a un escalón, como el que regulaba el nivel de agua en mi proyecto de Inacap.
+      <figcaption>Respuesta de un lazo PID a un escalón, un tipo de control que apliqué en mi proyecto final de Inacap.
         <button type="button" id="repetir" class="enlace">Repetir</button></figcaption>
     </figure>
   </section>
@@ -67,12 +67,16 @@
     <article class="proyecto">
       <img src="img/plc.jpg" alt="PLC Siemens S7-1200 conectado en un tablero" width="366" height="340" loading="lazy">
       <div>
-        <h3>Control de nivel de agua con PLC y PID</h3>
-        <p>Sistema de regulación de nivel en una columna, con una bomba controlada por variador de frecuencia. Dos PLC Siemens S7-1200 en red ejecutan un controlador PID programado en TIA Portal, con dos pantallas HMI que operan en simultáneo y un tablero con pulsadores y luces piloto.</p>
-        <p class="tecnologias">Siemens S7-1200, TIA Portal, PID, HMI, variador de frecuencia</p>
+        <h3>Red industrial de 4 PLC Siemens con comunicación redundante</h3>
+        <p>Proyecto final de la carrera en Inacap. Diseñé y programé en TIA Portal una red de 4 PLC, con un maestro y tres esclavos, bajo una arquitectura de control distribuido. Si falla la comunicación Profinet, el sistema pasa solo a Profibus y vuelve a Profinet cuando se restablece.</p>
+        <p class="tecnologias">Siemens S7-1200 (CPU 1214), TIA Portal, Ladder, Profinet, Profibus, PID, HMI</p>
         <details class="detalle">
           <summary>Ver detalle</summary>
-          <p>Cada PLC se encargó de aspectos distintos del proceso, lo que mejoró la respuesta y la coordinación del control. Las dos pantallas HMI permiten monitorear en tiempo real y modificar los parámetros del sistema. El tablero con pulsadores y luces piloto da control manual e indica el estado de forma visual.</p><p>El proyecto integra controladores, interfaces gráficas y comunicación en redes industriales.</p>
+          <p><strong>Arquitectura:</strong> red de 4 PLC, principalmente S7-1200 CPU 1214, con un maestro y tres esclavos. Cada esclavo controla su área y el maestro centraliza la supervisión, como en un sistema de control distribuido (DCS), con operación y monitoreo desde un HMI.</p>
+          <p><strong>Comunicación redundante:</strong> Profinet entre los controladores como canal principal y Profibus, mediante módulos de comunicación, como respaldo. Ante una caída de Profinet, el sistema conmuta automáticamente a Profibus. Además supervisa el enlace principal y regresa a Profinet apenas se restablece la conexión.</p>
+          <p><strong>HMI:</strong> programé la pantalla para visualizar las variables del proceso y modificar parámetros de los PLC directamente desde ella, sin reprogramar los controladores. Un tablero con pulsadores y luces piloto permite el control manual e indica el estado del sistema.</p>
+          <p><strong>Datos, señales y control:</strong> almacenamiento y envío de datos entre PLC por red, escalado de entradas y salidas analógicas y digitales, y uso de control PID.</p>
+          <p><strong>Aprendizajes:</strong> comunicación industrial, tolerancia a fallas, diseño de sistemas distribuidos e interfaces de operación.</p>
           <div class="galeria"><img src="img/plc-hmi.jpg" alt="Pantalla HMI con el estado del sistema" loading="lazy"><img src="img/plc-tablero.jpg" alt="Tablero con pulsadores y luces piloto" loading="lazy"></div>
         </details>
       </div>
@@ -172,7 +176,7 @@
     <h2 id="t-hab">Habilidades</h2>
     <dl class="habilidades">
       <div><dt>Programación</dt><dd>Python, C/C++, Java, Verilog, MATLAB/Simulink, RobotStudio</dd></div>
-      <div><dt>Control y automatización</dt><dd>PLC Siemens, TIA Portal, SCADA, HMI, Arduino, ESP32, Raspberry Pi</dd></div>
+      <div><dt>Control y automatización</dt><dd>PLC Siemens, TIA Portal, Profinet y Profibus, SCADA, HMI, Arduino, ESP32, Raspberry Pi</dd></div>
       <div><dt>Web y servidores</dt><dd>AWS, WordPress, dominios, DNS, certificados SSL</dd></div>
       <div><dt>Inteligencia artificial</dt><dd>TensorFlow, aprendizaje supervisado y no supervisado</dd></div>
       <div><dt>Diseño y fabricación</dt><dd>SolidWorks, AutoCAD, Fusion 360, impresión 3D</dd></div>
