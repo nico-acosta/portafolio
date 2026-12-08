@@ -1,0 +1,21 @@
+.torre-juego { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.5rem; align-items: start; }
+.torre-lienzo { position: relative; border: 1px solid #1d2a4a; border-radius: 6px; overflow: hidden; background: #05060f; box-shadow: 0 0 24px rgba(0, 240, 255, .12); }
+.torre-lienzo canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+.fin { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; text-align: center; background: rgba(5, 6, 15, .82); color: #e8f7ff; }
+.fin[hidden] { display: none; }
+.fin h3 { font-size: 2rem; color: #ff2e88; text-shadow: 0 0 14px #ff2e88; }
+.fin p { margin: 0; }
+.fin button { cursor: pointer; font: inherit; font-weight: 500; padding: .6rem 1.2rem; border-radius: 4px; background: transparent; color: #00f0ff; border: 2px solid #00f0ff; box-shadow: 0 0 12px rgba(0, 240, 255, .5); }
+.fin button:hover { background: #00f0ff; color: #05060f; }
+.torre-lado { display: grid; gap: .9rem; }
+.torre-lado h3 { font-size: 1.05rem; margin-top: .4rem; }
+.torre-lado h3 small { font: 400 .9rem var(--fuente-texto); color: var(--suave); }
+.torre-lado .botones button { cursor: pointer; font: inherit; font-weight: 500; padding: .45rem .8rem; border-radius: 4px; background: transparent; color: var(--tinta); border: 2px solid var(--tinta); }
+.torre-lado .botones button:hover { background: var(--tinta); color: var(--fondo); }
+.mejoras { display: grid; gap: .5rem; }
+.mejoras button { display: grid; grid-template-columns: 1fr auto; gap: .1rem .8rem; text-align: left; cursor: pointer; font: inherit; padding: .55rem .75rem; background: var(--panel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 5px; }
+.mejoras button span { color: var(--suave); font-size: .85rem; grid-column: 1; }
+.mejoras button b { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-variant-numeric: tabular-nums; }
+.mejoras button:hover:not(:disabled) { border-color: var(--tinta); }
+.mejoras button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 56rem) { .torre-juego { grid-template-columns: 1fr; } }

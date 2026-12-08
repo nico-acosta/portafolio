@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de PID · Lab · Nicolás Acosta</title>
+<meta name="description" content="Simulador interactivo de control PID: ajusta Kp, Ki y Kd y observa la respuesta del proceso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Simulador de PID</h2>
+    <p class="lab-intro">Un lazo de control cerrado en tiempo real. Cambia la consigna, mueve las ganancias y provoca una perturbación para ver cómo reacciona el controlador.</p>
+
+    <div class="sim">
+      <div class="sim-grafico">
+        <canvas id="cv" width="960" height="600" role="img" aria-label="Gráfico de la consigna, la variable del proceso y la salida del controlador en el tiempo"></canvas>
+        <div class="leyenda"><span><i></i>Variable del proceso</span><span><i class="sp"></i>Consigna</span><span><i class="ctl"></i>Salida del controlador</span></div>
+      </div>
+
+      <form class="panel-ctl" onsubmit="return false">
+        <label>Proceso
+          <select id="planta">
+            <option value="1">Primer orden</option>
+            <option value="2">Primer orden con retardo</option>
+            <option value="3">Segundo orden (oscilatorio)</option>
+            <option value="4">Integrador (como un estanque)</option>
+          </select>
+        </label>
+        <label><span>Kp <output id="o-kp"></output></span><input id="kp" type="range" min="0" max="10" step="0.05" value="2"></label>
+        <label><span>Ki <output id="o-ki"></output></span><input id="ki" type="range" min="0" max="5" step="0.05" value="0.5"></label>
+        <label><span>Kd <output id="o-kd"></output></span><input id="kd" type="range" min="0" max="5" step="0.05" value="0"></label>
+        <label><span>Consigna <output id="o-sp"></output></span><input id="sp" type="range" min="0" max="100" step="1" value="60"></label>
+        <div class="botones">
+          <button type="button" id="b-pert">Perturbación</button>
+          <button type="button" id="b-reset">Reiniciar</button>
+          <button type="button" id="b-pausa">Pausa</button>
+        </div>
+      </form>
+    </div>
+
+    <dl class="metricas">
+      <div><dt>Sobreimpulso</dt><dd id="m-os">—</dd></div>
+      <div><dt>Tiempo de asentamiento (2 %)</dt><dd id="m-ts">—</dd></div>
+      <div><dt>Error actual</dt><dd id="m-ess">—</dd></div>
+    </dl>
+    <p class="nota">Las métricas se miden desde el último cambio de consigna. La salida del controlador está limitada entre 0 y 100 con anti-windup, y la parte derivativa se aplica sobre la medición con un filtro. Prueba el proceso «con retardo» con Kp alto: verás cómo aparecen las oscilaciones.</p>
+  </section>
+</main>
+<script src="pid.js"></script>
+</body>
+</html>

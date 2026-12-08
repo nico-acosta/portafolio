@@ -1,0 +1,33 @@
+/* Estilos del Lab (se suman a ../style.css) */
+.lab-intro { max-width: 40rem; color: var(--suave); margin: 0 0 2.2rem; }
+.lab-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.lab-lista a { display: block; height: 100%; padding: 1.4rem; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; color: var(--tinta); text-decoration: none; transition: border-color .2s ease, transform .2s ease; }
+.lab-lista a:hover, .lab-lista a:focus-visible { border-color: var(--tinta); transform: translateY(-2px); }
+.lab-lista h3 { font-size: 1.3rem; margin-bottom: .5rem; }
+.lab-lista p { margin: 0; color: var(--suave); font-size: .98rem; }
+.lab-lista .estado { display: inline-block; margin-top: .9rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); border: 1px solid var(--linea); border-radius: 3px; padding: .1rem .5rem; }
+.lab-lista li.pronto a { opacity: .6; pointer-events: none; }
+
+/* Simulador PID */
+.sim { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; }
+.sim-grafico { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .8rem; }
+.sim-grafico canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .6rem .3rem 0; font-size: .85rem; color: var(--suave); }
+.leyenda i { display: inline-block; width: 1.4rem; height: 0; border-top: 3px solid var(--tinta); vertical-align: middle; margin-right: .4rem; }
+.leyenda i.sp { border-top: 2px dashed var(--suave); }
+.leyenda i.ctl { border-top: 2px solid var(--suave); opacity: .6; }
+.panel-ctl { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: 1.1rem; display: grid; gap: 1rem; }
+.panel-ctl label { display: grid; gap: .25rem; font-size: .92rem; color: var(--suave); }
+.panel-ctl label span { display: flex; justify-content: space-between; color: var(--tinta); font-weight: 500; }
+.panel-ctl output { font-variant-numeric: tabular-nums; }
+.panel-ctl input[type=range] { width: 100%; accent-color: var(--tinta); }
+.panel-ctl select { width: 100%; padding: .45rem; background: var(--fondo); color: var(--tinta); border: 1px solid var(--linea); border-radius: 4px; font: inherit; }
+.botones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.botones button { cursor: pointer; font: inherit; font-weight: 500; padding: .5rem .9rem; border-radius: 4px; background: transparent; color: var(--tinta); border: 2px solid var(--tinta); }
+.botones button:hover { background: var(--tinta); color: var(--fondo); }
+.metricas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: 1.5rem; }
+.metricas div { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .8rem 1rem; }
+.metricas dt { font-size: .8rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+.metricas dd { margin: .2rem 0 0; font: 700 1.5rem var(--fuente-titulo); font-variant-numeric: tabular-nums; }
+.nota { max-width: 44rem; color: var(--suave); font-size: .95rem; margin-top: 1.5rem; }
+@media (max-width: 52rem) { .sim { grid-template-columns: 1fr; } .metricas { grid-template-columns: 1fr; } }

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tower neón · Lab · Nicolás Acosta</title>
+<meta name="description" content="Juego incremental de defensa: una torre central, oleadas de enemigos y mejoras, con estética neón.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="torre.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Torre neón</h2>
+    <p class="lab-intro">La torre dispara sola. Gasta el oro que sueltan los enemigos en mejorarla y resiste cuantas oleadas puedas. Al caer ganas cristales para mejoras permanentes.</p>
+    <div class="torre-juego">
+      <div class="torre-lienzo">
+        <canvas id="juego" width="960" height="640" role="img" aria-label="Torre central defendiéndose de enemigos que se acercan desde los bordes"></canvas>
+        <div id="fin" class="fin" hidden>
+          <h3>Torre destruida</h3>
+          <p id="fin-txt"></p>
+          <button type="button" id="b-otra">Jugar otra vez</button>
+        </div>
+      </div>
+      <div class="torre-lado">
+        <div class="botones">
+          <button type="button" id="b-vel">Velocidad x1</button>
+          <button type="button" id="b-pausa">Pausa</button>
+        </div>
+        <h3>Mejoras de la partida</h3>
+        <div id="mejoras" class="mejoras"></div>
+        <h3>Permanentes <small>(cristales: <b id="cristales">0</b>)</small></h3>
+        <div id="perm" class="mejoras"></div>
+        <p class="nota">Mejor oleada: <b id="mejor">0</b>. El progreso permanente se guarda en este navegador.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="torre.js"></script>
+</body>
+</html>

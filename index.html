@@ -19,6 +19,7 @@
     <a href="#formacion">Formación</a>
     <a href="#habilidades">Habilidades</a>
     <a href="#contacto">Contacto</a>
+    <a href="lab/">Lab</a>
   </nav>
 </header>
 
@@ -42,13 +43,32 @@
         <text x="460" y="272" class="rotulo" text-anchor="end">tiempo</text>
         <text x="30" y="24" class="rotulo" text-anchor="end">nivel</text>
       </svg>
-      <figcaption>Respuesta de un lazo PID a un escalón, un tipo de control que apliqué en mi proyecto final de Inacap.
+      <figcaption>Respuesta de un lazo PID a un escalón, un tipo de control que apliqué en un proyecto de PLC en Inacap.
         <button type="button" id="repetir" class="enlace">Repetir</button></figcaption>
     </figure>
   </section>
 
   <section id="proyectos" aria-labelledby="t-proy">
     <h2 id="t-proy">Proyectos</h2>
+
+    <article class="proyecto">
+      <img src="img/titulo-sct013.png" alt="Esquema de conexión del ESP32-C6 con el sensor de corriente SCT-013 y el conversor ADS1115" width="964" height="668" loading="lazy">
+      <div>
+        <h3>Sistema IoT de monitoreo de consumo de electricidad, agua y gas</h3>
+        <p>Proyecto de título en Inacap, desarrollado en dupla con Nicolás Rey Contreras. Prototipo no invasivo con tres nodos ESP32-C6, uno por servicio, que miden el consumo y lo envían por WiFi a un servidor en la nube. Los datos se muestran en un dashboard web y en una app Android, con consumo en tiempo real, acumulados, costo estimado y alertas. Se validó en una maqueta experimental.</p>
+        <p class="tecnologias">ESP32-C6, SCT-013, ADS1115, YF-S201, YF-S401, C++ (Arduino), WebSockets, PHP, MariaDB, AWS Lightsail, WordPress, Android</p>
+        <details class="detalle">
+          <summary>Ver detalle</summary>
+          <p><strong>Problema:</strong> el usuario conoce su consumo solo por la boleta mensual, cuando ya no puede corregir hábitos ni detectar anomalías. El objetivo fue medir, transmitir y visualizar el consumo de electricidad, agua y gas en tiempo real, sin intervenir la instalación ni los medidores oficiales.</p>
+          <p><strong>Arquitectura:</strong> tres nodos independientes con ESP32-C6, cada uno dedicado a un servicio. Cada nodo adquiere y procesa los datos localmente, se conecta al WiFi de la casa y envía por WebSockets valores promediados o acumulados cada cierto tiempo. Un servidor en AWS Lightsail recibe los datos con PHP y los guarda en una base de datos MariaDB. Un sitio en WordPress consulta la base y grafica la información, y una app Android lee los mismos datos desde el servidor.</p>
+          <p><strong>Electricidad:</strong> pinza de corriente SCT-013 (1 V / 10 A) conectada a un conversor ADS1115, con circuito de offset y filtrado. El nodo toma muchas muestras por segundo, calcula el valor RMS y envía promedios. El sensor mostraba lectura de ruido incluso sin carga, que corregí restando el valor base medido en vacío. Con un termoventilador de 2000 W midió entre 8,5 y 9 A, cerca de los 9,09 A teóricos a 220 V. En cargas muy bajas, como una ampolleta de 7 W, tiene poca resolución, aunque distingue entre encendido y apagado.</p>
+          <p><strong>Agua:</strong> sensor de caudal YF-S201 con conteo de pulsos, contrastado con recipientes volumétricos. Fue la medición más precisa de las tres.</p>
+          <p><strong>Gas:</strong> sensor YF-S401, pensado para caudales menores. Por seguridad se validó el principio de medición con el flujo de aire de un compresor, no con gas real, simulando la salida de un cilindro doméstico.</p>
+          <p><strong>Visualización y operación:</strong> dashboard con consumo instantáneo, acumulados por día, semana y mes, costo estimado y alertas de uso. El proyecto incluyó un plan de mantenimiento, umbrales de falla y alarmas, y consideró la normativa chilena aplicable (NCh Elec. 4/2003, NCh 819 y Ley 21.305).</p>
+          <div class="galeria esquema"><img src="img/titulo-yf201.png" alt="Esquema de conexión del ESP32-C6 con el sensor de caudal YF-S201" loading="lazy"></div>
+        </details>
+      </div>
+    </article>
 
     <article class="proyecto">
       <img src="img/cuadrupedo.jpg" alt="Robot cuadrúpedo azul con cuerpo negro" width="800" height="599" loading="lazy">
@@ -68,7 +88,7 @@
       <img src="img/plc.jpg" alt="PLC Siemens S7-1200 conectado en un tablero" width="366" height="340" loading="lazy">
       <div>
         <h3>Red industrial de 4 PLC Siemens con comunicación redundante</h3>
-        <p>Proyecto final de la carrera en Inacap. Diseñé y programé en TIA Portal una red de 4 PLC, con un maestro y tres esclavos, bajo una arquitectura de control distribuido. Si falla la comunicación Profinet, el sistema pasa solo a Profibus y vuelve a Profinet cuando se restablece.</p>
+        <p>Diseñé y programé en TIA Portal una red de 4 PLC, con un maestro y tres esclavos, bajo una arquitectura de control distribuido. Si falla la comunicación Profinet, el sistema pasa solo a Profibus y vuelve a Profinet cuando se restablece.</p>
         <p class="tecnologias">Siemens S7-1200 (CPU 1214), TIA Portal, Ladder, Profinet, Profibus, PID, HMI</p>
         <details class="detalle">
           <summary>Ver detalle</summary>

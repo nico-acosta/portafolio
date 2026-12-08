@@ -159,3 +159,4 @@ footer p { margin: 0; max-width: 76rem; margin-inline: auto; }
 
 /* Títulos de sección con subrayado del largo de la palabra */
 main > section > h2 { display: inline-block; padding-bottom: .4rem; border-bottom: 3px solid var(--tinta); margin-bottom: 2.2rem; }
+.proyecto .galeria.esquema img { width: min(100%, 26rem); }
