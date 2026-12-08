@@ -1,0 +1,7 @@
+.sim-grafico canvas#fr { cursor: grab; touch-action: none; background: #05060f; border-radius: 4px; }
+.sim-grafico canvas#fr:active { cursor: grabbing; }
+.fr-info { margin: .6rem .3rem 0; font-size: .85rem; color: var(--suave); font-variant-numeric: tabular-nums; word-break: break-all; }
+.panel-ctl .fila { display: flex; align-items: center; gap: .5rem; }
+.panel-ctl .fila input { accent-color: var(--tinta); }
+.panel-ctl #jul { display: grid; gap: 1rem; }
+.panel-ctl #jul[hidden] { display: none; }

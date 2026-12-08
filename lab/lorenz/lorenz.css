@@ -1,0 +1,7 @@
+.sim-grafico canvas#lz { cursor: grab; touch-action: none; background: #05060f; border-radius: 4px; }
+.sim-grafico canvas#lz:active { cursor: grabbing; }
+.sim-grafico canvas#dv { display: block; width: 100%; height: auto; aspect-ratio: 8 / 1; background: #05060f; border-radius: 4px; }
+.lz-info { margin: .8rem .3rem .4rem; font-size: .85rem; color: var(--suave); }
+.lz-info b { color: var(--tinta); font-weight: 500; }
+.panel-ctl .fila { display: flex; align-items: center; gap: .5rem; }
+.panel-ctl .fila input { accent-color: var(--tinta); }

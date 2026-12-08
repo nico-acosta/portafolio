@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Ladder · Lab · Nicolás Acosta</title>
+<meta name="description" content="Simulador de PLC en lenguaje Ladder, al estilo de TIA Portal: contactos, bobinas, temporizadores, contadores y ciclo de scan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="ladder.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Simulador de Ladder</h2>
+    <p class="lab-intro">Programa un PLC en lenguaje Ladder, con símbolos y direcciones al estilo Siemens. Elige un elemento de la paleta, colócalo donde aparece el «+» y ponlo en RUN: la energía se ve fluir por cada peldaño y las salidas reaccionan a tus entradas.</p>
+
+    <div class="ld-bar">
+      <button type="button" id="b-run" class="ld-primario">Ejecutar (RUN)</button>
+      <button type="button" id="b-stop">Detener (STOP)</button>
+      <button type="button" id="b-pausa" title="Pausa o continúa la ejecución">Pausa</button>
+      <button type="button" id="b-paso" title="Ejecuta un solo ciclo de scan">Un ciclo</button>
+      <span id="estado" class="ld-estado">STOP</span>
+      <label class="ld-inline">Tiempo
+        <select id="vel"><option value="1">x1</option><option value="2">x2</option><option value="5">x5</option><option value="10">x10</option></select>
+      </label>
+      <label class="ld-inline">Ejemplos
+        <select id="ejemplo"></select>
+      </label>
+      <button type="button" id="b-nuevo">Nuevo</button>
+      <button type="button" id="b-exp">Exportar</button>
+      <button type="button" id="b-imp">Importar</button>
+      <input type="file" id="f-imp" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="ld-paleta" id="paleta" aria-label="Paleta de elementos">
+      <div><span class="ld-grupo">Contactos</span>
+        <button type="button" data-k="no" title="Contacto normalmente abierto">&#9500;&#9508; NA</button>
+        <button type="button" data-k="nc" title="Contacto normalmente cerrado">&#9500;/&#9508; NC</button>
+        <button type="button" data-k="pos" title="Flanco positivo">P</button>
+        <button type="button" data-k="neg" title="Flanco negativo">N</button>
+        <button type="button" data-k="cmp" title="Comparador">Comparar</button>
+      </div>
+      <div><span class="ld-grupo">Salidas</span>
+        <button type="button" data-k="coil">( ) Bobina</button>
+        <button type="button" data-k="set">(S) Set</button>
+        <button type="button" data-k="reset">(R) Reset</button>
+        <button type="button" data-k="ton">TON</button>
+        <button type="button" data-k="tof">TOF</button>
+        <button type="button" data-k="tp">TP</button>
+        <button type="button" data-k="ctu">CTU</button>
+        <button type="button" data-k="ctd">CTD</button>
+      </div>
+      <p class="ld-ayuda" id="ayuda">Elige un elemento y haz clic en un «+» del peldaño.</p>
+    </div>
+
+    <div class="ld-grid">
+      <div class="ld-main">
+        <div id="nets"></div>
+        <button type="button" id="b-addnet">+ Agregar segmento</button>
+      </div>
+      <aside class="ld-side">
+        <div class="ld-card" id="insp"></div>
+        <div class="ld-card">
+          <h3>Entradas y salidas</h3>
+          <div id="io"></div>
+        </div>
+        <div class="ld-card">
+          <h3>Monitor</h3>
+          <div id="mon"></div>
+        </div>
+      </aside>
+    </div>
+    <p id="msg" class="ld-msg" role="status" aria-live="polite"></p>
+    <p class="nota"><b>Cómo se ejecuta:</b> el simulador repite un ciclo de scan cada 10 ms. En cada ciclo copia las entradas, resuelve los segmentos de arriba abajo y de izquierda a derecha, y actualiza las salidas, como hace un PLC. Los temporizadores siguen la norma IEC 61131-3 (TON, TOF y TP) y los contadores cuentan flancos. Si dos bobinas escriben la misma dirección, gana la última. Es una herramienta didáctica inspirada en el estilo de Siemens, no un PLC real. Tu programa se guarda en este navegador, y puedes exportarlo como archivo.</p>
+  </section>
+</main>
+<datalist id="dl-addr"></datalist>
+<script src="ladder.js"></script>
+</body>
+</html>

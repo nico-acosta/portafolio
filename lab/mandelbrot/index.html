@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador de fractales · Lab · Nicolás Acosta</title>
+<meta name="description" content="Explorador interactivo de los conjuntos de Mandelbrot y de Julia, con zoom, paletas de color y lugares famosos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="mandelbrot.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Explorador de fractales</h2>
+    <p class="lab-intro">Navega por el conjunto de Mandelbrot: arrastra para moverte y usa la rueda del mouse o dos dedos para acercarte. Cada punto del plano es un número complejo, y su color indica qué tan rápido «escapa» al repetir z → z² + c.</p>
+
+    <div class="sim">
+      <div class="sim-grafico">
+        <canvas id="fr" width="960" height="600" role="img" aria-label="Fractal de Mandelbrot o de Julia, que se puede explorar con zoom"></canvas>
+        <p class="fr-info" id="info" aria-live="off"></p>
+      </div>
+
+      <form class="panel-ctl" onsubmit="return false">
+        <label>Conjunto
+          <select id="modo">
+            <option value="m">Mandelbrot</option>
+            <option value="j">Julia</option>
+          </select>
+        </label>
+        <label>Lugares
+          <select id="lugar">
+            <option value="">Vista completa</option>
+            <option value="caballito">Valle del caballito de mar</option>
+            <option value="espiral">Espiral</option>
+            <option value="antena">La antena</option>
+          </select>
+        </label>
+        <label>Paleta
+          <select id="paleta">
+            <option value="neon">Neón</option>
+            <option value="fuego">Fuego</option>
+            <option value="hielo">Hielo</option>
+            <option value="gris">Grises</option>
+          </select>
+        </label>
+        <label><span>Iteraciones <output id="o-it"></output></span><input id="it" type="range" min="50" max="3000" step="10" value="200"></label>
+        <label class="fila"><input id="auto" type="checkbox" checked> Ajustar iteraciones al acercarme</label>
+        <div id="jul" hidden>
+          <label><span>c real <output id="o-cr"></output></span><input id="cr" type="range" min="-2" max="2" step="0.001" value="-0.8"></label>
+          <label><span>c imaginario <output id="o-ci"></output></span><input id="ci" type="range" min="-2" max="2" step="0.001" value="0.156"></label>
+        </div>
+        <div class="botones">
+          <button type="button" id="b-mas">Acercar</button>
+          <button type="button" id="b-menos">Alejar</button>
+          <button type="button" id="b-julia">Julia aquí</button>
+          <button type="button" id="b-reset">Reiniciar</button>
+          <button type="button" id="b-png">Guardar PNG</button>
+        </div>
+      </form>
+    </div>
+    <p class="nota">«Julia aquí» usa como constante c el punto del Mandelbrot sobre el que tenías el cursor. Cada punto del Mandelbrot corresponde a un conjunto de Julia distinto. El zoom llega hasta cerca de 10<sup>13</sup>×, que es el límite de la precisión de los números en JavaScript: más allá se ve pixelado.</p>
+  </section>
+</main>
+<script src="mandelbrot.js"></script>
+</body>
+</html>

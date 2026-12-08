@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atractor de Lorenz · Lab · Nicolás Acosta</title>
+<meta name="description" content="Simulación 3D interactiva del atractor de Lorenz: caos, efecto mariposa y puntos de equilibrio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="lorenz.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Atractor de Lorenz</h2>
+    <p class="lab-intro">Tres ecuaciones diferenciales muy simples que producen un movimiento caótico. Arrastra para girar la vista y usa la rueda para acercarte. Las trayectorias empiezan casi en el mismo punto: mira cómo se separan.</p>
+
+    <div class="sim">
+      <div class="sim-grafico">
+        <canvas id="lz" width="960" height="600" role="img" aria-label="Atractor de Lorenz en 3D con varias trayectorias de colores"></canvas>
+        <p class="lz-info"><b>Separación entre las dos primeras trayectorias</b> (escala logarítmica): <span id="dist">—</span></p>
+        <canvas id="dv" width="960" height="120" role="img" aria-label="Gráfico de la separación entre dos trayectorias en el tiempo"></canvas>
+      </div>
+
+      <form class="panel-ctl" onsubmit="return false">
+        <label>Casos
+          <select id="preset">
+            <option value="clasico">Caótico clásico (ρ = 28)</option>
+            <option value="fijo">Converge a un punto (ρ = 14)</option>
+            <option value="periodico">Órbita periódica (ρ = 100)</option>
+          </select>
+        </label>
+        <label><span>σ (sigma) <output id="o-s"></output></span><input id="s" type="range" min="1" max="20" step="0.1" value="10"></label>
+        <label><span>ρ (rho) <output id="o-r"></output></span><input id="r" type="range" min="0.5" max="120" step="0.5" value="28"></label>
+        <label><span>β (beta) <output id="o-b"></output></span><input id="b" type="range" min="0.5" max="6" step="0.01" value="2.667"></label>
+        <label><span>Trayectorias <output id="o-n"></output></span><input id="n" type="range" min="1" max="12" step="1" value="4"></label>
+        <label><span>Separación inicial <output id="o-e"></output></span><input id="e" type="range" min="-6" max="-1" step="0.1" value="-3"></label>
+        <label><span>Largo de la estela <output id="o-l"></output></span><input id="l" type="range" min="200" max="4000" step="100" value="1500"></label>
+        <label><span>Velocidad <output id="o-v"></output></span><input id="v" type="range" min="0.25" max="4" step="0.25" value="1"></label>
+        <label class="fila"><input id="giro" type="checkbox" checked> Giro automático</label>
+        <label class="fila"><input id="eq" type="checkbox" checked> Mostrar puntos de equilibrio</label>
+        <div class="botones">
+          <button type="button" id="b-pausa">Pausa</button>
+          <button type="button" id="b-reset">Reiniciar</button>
+        </div>
+      </form>
+    </div>
+    <p class="nota">Las ecuaciones son dx/dt = σ(y − x), dy/dt = x(ρ − z) − y y dz/dt = xy − βz, con σ = 10, ρ = 28 y β = 8/3 en el caso clásico. Los círculos son los puntos de equilibrio: el origen y los dos centros de las «alas» de la mariposa. Con ρ = 14 las trayectorias terminan en uno de ellos, y con ρ = 100 el sistema se asienta en una órbita periódica. La curva inferior muestra el efecto mariposa: una diferencia diminuta crece de forma exponencial hasta alcanzar el tamaño del atractor, y por eso el clima, por ejemplo, no se puede predecir a largo plazo.</p>
+  </section>
+</main>
+<script src="lorenz.js"></script>
+</body>
+</html>
