@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mezclador de YouTube · Lab · Nicolás Acosta</title>
+<meta name="description" content="Mezclador de dos decks para videos de YouTube con crossfader, volumen por canal, mezcla automática, velocidad y BPM por golpe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="mezclador.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Mezclador de YouTube</h2>
+    <p class="lab-intro">Dos decks con reproductores de YouTube y un crossfader entre ambos. Pega el enlace de una canción en cada deck, dale play a una y, cuando quieras, a la otra: mueve el fader para bajar el volumen de una mientras subes el de la otra.</p>
+    <div id="mx-aviso" class="mx-aviso" role="status" hidden></div>
+    <div class="mx-panel">
+      <div class="mx-decks" id="decks"></div>
+      <div class="mx-mezcla">
+        <div class="mx-cross">
+          <div class="mx-cross-et"><b class="a">A <output id="g-a">100 %</output></b><span>Crossfader</span><b class="b"><output id="g-b">0 %</output> B</b></div>
+          <input type="range" id="cross" min="0" max="1000" value="0" aria-label="Crossfader entre el deck A y el deck B">
+        </div>
+        <div class="mx-opc">
+          <label>Curva
+            <select id="curva"><option value="igual">Potencia constante</option><option value="lineal">Lineal</option></select>
+          </label>
+          <label>Volumen general
+            <input type="range" id="master" min="0" max="100" value="100" aria-label="Volumen general">
+          </label>
+        </div>
+        <div class="mx-auto">
+          <label>Mezcla automática de
+            <select id="fade-dur"><option value="3">3 s</option><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
+          </label>
+          <label class="mx-chk"><input type="checkbox" id="fade-pausa" checked> Pausar la que sale al terminar</label>
+          <button type="button" id="b-auto">Mezclar hacia B</button>
+        </div>
+      </div>
+    </div>
+    <p class="nota"><b>Cómo funciona:</b> usa el reproductor oficial de YouTube incrustado, así que los videos tienen que permitir su reproducción fuera de YouTube y a veces aparecen anuncios. El programa solo puede controlar el volumen, la velocidad y la posición de cada video; no tiene acceso al audio, por eso no hay ecualizador, efectos ni sincronización automática de ritmo. Los BPM se calculan con los golpes que das en «Tap» siguiendo el ritmo de la canción. Abre esta página desde el sitio publicado: YouTube puede rechazar los videos si la abres como archivo local.</p>
+  </section>
+</main>
+<script src="mezclador.js"></script>
+</body>
+</html>
