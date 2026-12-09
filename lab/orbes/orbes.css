@@ -1,0 +1,22 @@
+.or-panel { background: #070914; border: 1px solid #1d2a4a; border-radius: 8px; padding: 1rem; color: #e8f1ff; box-shadow: inset 0 0 60px rgba(255, 77, 240, .06); }
+.or-marco { position: relative; width: min(100%, 440px, calc((100vh - 11rem) * .5625)); width: min(100%, 440px, calc((100svh - 11rem) * .5625)); min-width: 15rem; margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: #05060f; }
+.or-marco canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
+.or-ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 1.5rem; text-align: center; background: rgba(5, 6, 15, .78); backdrop-filter: blur(3px); }
+.or-ov[hidden] { display: none; }
+.or-ov h3 { margin: 0; font: 700 2rem var(--fuente-titulo); color: #ff4df0; text-shadow: 0 0 14px rgba(255, 77, 240, .8), 0 0 32px rgba(0, 229, 255, .5); }
+.or-ov p { margin: 0; max-width: 18rem; color: #b6c6e8; font-size: .98rem; }
+.or-ov .pt { font: 700 2.4rem var(--fuente-titulo); color: #e8f1ff; text-shadow: 0 0 14px rgba(0, 229, 255, .8); }
+.or-ov button { cursor: pointer; font: inherit; font-weight: 700; font-size: 1.1rem; padding: .7rem 2rem; border-radius: 999px; background: transparent; color: #e8f1ff; border: 2px solid #00e5ff; box-shadow: 0 0 16px rgba(0, 229, 255, .5), inset 0 0 12px rgba(0, 229, 255, .2); touch-action: manipulation; }
+.or-ov button:hover, .or-ov button:focus-visible { background: #00e5ff; color: #05060f; }
+.or-toast { position: absolute; left: 50%; top: 36%; width: 86%; transform: translate(-50%, 0); text-align: center; font: 700 1.25rem/1.3 var(--fuente-titulo); color: #fff; text-shadow: 0 0 10px #ff4df0, 0 0 24px #ff4df0, 0 0 40px #00e5ff; pointer-events: none; opacity: 0; }
+.or-toast.show { animation: or-toast 3.6s ease both; }
+@keyframes or-toast { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.9); } 10% { opacity: 1; transform: translate(-50%, 0) scale(1.04); } 16% { transform: translate(-50%, 0) scale(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -16px); } }
+.or-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .9rem; }
+.or-botones button { cursor: pointer; font: inherit; font-weight: 500; padding: .5rem .9rem; border-radius: 4px; background: transparent; color: #e8f1ff; border: 2px solid #3a4b82; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.or-botones button:hover { border-color: #00e5ff; }
+@media (hover: none) { .or-botones button:hover { border-color: #3a4b82; } }
+@media (max-width: 40rem) {
+  main > section > h2, .lab-intro, .nota { display: none; }
+  .or-marco { width: min(100%, 440px, calc((100vh - 11.5rem) * .5625)); width: min(100%, 440px, calc((100svh - 11.5rem) * .5625)); }
+  .or-panel { padding: .6rem .4rem; } .or-botones { margin-top: .6rem; gap: .4rem; } .or-botones button { min-height: 2.6rem; flex: 1 1 28%; white-space: nowrap; font-size: .88rem; padding: .4rem .5rem; } }
+@media (prefers-reduced-motion: reduce) { .or-toast.show { animation-duration: 3.6s; } }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbes · Lab · Nicolás Acosta</title>
+<meta name="description" content="Juego de fusionar orbes de neón: suelta, junta dos iguales y mira cómo se transforman.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="orbes.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2 id="or-titulo">Orbes</h2>
+    <p class="lab-intro">Apunta con el dedo, suelta y junta dos orbes iguales para fusionarlos en uno más grande. Si la pila llega a la línea de arriba, se acaba.</p>
+    <div class="or-panel">
+      <div class="or-marco" id="marco">
+        <canvas id="lienzo" width="360" height="640" aria-label="Tablero del juego de orbes. Mueve el puntero para apuntar y suelta para dejar caer."></canvas>
+        <div class="or-toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="or-ov" id="ov">
+          <h3 id="ov-t">Orbes</h3>
+          <p id="ov-p">Mueve el dedo para apuntar y suéltalo para dejar caer. Junta dos orbes iguales y se funden en uno mayor.</p>
+          <button type="button" id="ov-b">Jugar</button>
+        </div>
+      </div>
+      <div class="or-botones">
+        <button type="button" id="b-nuevo">Reiniciar</button>
+        <button type="button" id="b-sonido" aria-pressed="true">Sonido: sí</button>
+        <button type="button" id="b-musica" aria-pressed="true">Música: sí</button>
+      </div>
+    </div>
+    <p class="nota">Con teclado: flechas para apuntar y espacio para soltar. Los sonidos y la música se generan en el navegador, sin archivos de audio. Tu mejor puntaje queda guardado en este dispositivo.</p>
+  </section>
+</main>
+<script src="orbes.js"></script>
+</body>
+</html>
