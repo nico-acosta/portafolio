@@ -23,7 +23,7 @@
 <main>
   <section>
     <h2>Mezclador de YouTube</h2>
-    <p class="lab-intro">Dos decks con reproductores de YouTube y un crossfader entre ambos. Pega el enlace de una canción en cada deck, dale play a una y, cuando quieras, a la otra: mueve el fader para bajar el volumen de una mientras subes el de la otra.</p>
+    <p class="lab-intro">Dos decks con reproductores de YouTube y un crossfader entre ambos. Arma una cola con canciones o playlists, dale play a la primera y el mezclador pasa solo a la siguiente cuando se acerca el final. También puedes cargar un enlace directo en cada deck y mover el fader a mano.</p>
     <div id="mx-aviso" class="mx-aviso" role="status" hidden></div>
     <div class="mx-panel">
       <div class="mx-decks" id="decks"></div>
@@ -45,11 +45,27 @@
             <select id="fade-dur"><option value="3">3 s</option><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option></select>
           </label>
           <label class="mx-chk"><input type="checkbox" id="fade-pausa" checked> Pausar la que sale al terminar</label>
+          <label class="mx-chk"><input type="checkbox" id="fade-cola" checked> Mezclar sola al final de cada canción</label>
           <button type="button" id="b-auto">Mezclar hacia B</button>
         </div>
       </div>
     </div>
-    <p class="nota"><b>Cómo funciona:</b> usa el reproductor oficial de YouTube incrustado, así que los videos tienen que permitir su reproducción fuera de YouTube y a veces aparecen anuncios. El programa solo puede controlar el volumen, la velocidad y la posición de cada video; no tiene acceso al audio, por eso no hay ecualizador, efectos ni sincronización automática de ritmo. Los BPM se calculan con los golpes que das en «Tap» siguiendo el ritmo de la canción. Abre esta página desde el sitio publicado: YouTube puede rechazar los videos si la abres como archivo local.</p>
+    <h2 class="mx-h2">Cola de canciones</h2>
+    <div class="mx-panel mx-cola-panel">
+      <form id="cola-form" class="mx-carga">
+        <input type="text" id="cola-url" placeholder="Pega enlaces de canciones o de una playlist" aria-label="Enlaces de canciones o de una playlist" autocomplete="off" spellcheck="false">
+        <button type="submit" id="cola-add">Agregar</button>
+      </form>
+      <p id="cola-msg" class="mx-cola-msg" role="status"></p>
+      <div class="mx-cola-cab">
+        <span><b id="cola-n">0</b> en la cola</span>
+        <span class="mx-cola-acc"><button type="button" id="cola-baraja">Barajar</button><button type="button" id="cola-vacia-b">Vaciar</button></span>
+      </div>
+      <ol id="cola" class="mx-lista" aria-label="Cola de canciones"></ol>
+      <p id="cola-vacia" class="mx-vacia">La cola está vacía. Agrega canciones y se irán cargando solas en los decks libres.</p>
+    </div>
+    <div id="mx-aux" class="mx-aux" aria-hidden="true"></div>
+    <p class="nota"><b>Cómo funciona:</b> la cola es una lista que puedes reordenar arrastrando el ⠿ (o con ▲ ▼), quitar con ✕ o mandar a un deck con A y B. Cuando un deck queda libre, carga la siguiente canción. Para agregar una playlist pega su enlace (youtube.com/playlist?list=…); un enlace de video suelto agrega solo ese video. El mezclador usa el reproductor oficial de YouTube incrustado, así que los videos tienen que permitir su reproducción fuera de YouTube y a veces aparecen anuncios. El programa solo puede controlar el volumen, la velocidad y la posición de cada video; no tiene acceso al audio, por eso no hay ecualizador, efectos ni sincronización automática de ritmo. Los BPM se calculan con los golpes que das en «Tap» siguiendo el ritmo de la canción. Abre esta página desde el sitio publicado: YouTube puede rechazar los videos si la abres como archivo local.</p>
   </section>
 </main>
 <script src="mezclador.js"></script>
