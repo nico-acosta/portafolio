@@ -1,0 +1,50 @@
+.bt-ctl { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; margin-bottom: 1.2rem; }
+.bt-ctl label { display: grid; gap: .25rem; font-size: .9rem; color: var(--suave); }
+.bt-ctl select { font: inherit; font-size: 1rem; padding: .45rem .6rem; background: var(--fondo); color: var(--tinta); border: 1px solid var(--linea); border-radius: 4px; }
+.bt-ctl button { cursor: pointer; font: inherit; font-weight: 500; padding: .5rem .9rem; border-radius: 4px; background: var(--tinta); color: var(--fondo); border: 2px solid var(--tinta); }
+
+.bt-panel { background: #060812; border: 1px solid #1d2a4a; border-radius: 8px; padding: 1.2rem 1rem 1rem; color: #e8f7ff; box-shadow: inset 0 0 60px rgba(0, 120, 255, .06); }
+.bt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; max-width: 26rem; margin: 0 auto 1rem; text-align: center; }
+.bt-stats span { display: block; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: #7d8fb8; }
+.bt-stats b { font: 700 1.4rem var(--fuente-titulo); font-variant-numeric: tabular-nums; color: #00e5ff; text-shadow: 0 0 10px rgba(0, 229, 255, .6); }
+
+.bt-tablero { --seg: 2.6rem; position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 2.4rem 1.1rem; padding: 2.4rem .5rem 1.4rem; min-height: 14rem; }
+.bt { position: relative; width: calc(var(--seg) * 1.25); height: calc(var(--seg) * 4 + .7rem); padding: .3rem; display: flex; flex-direction: column-reverse; gap: 2px; box-sizing: border-box; cursor: pointer; background: rgba(120, 160, 255, .05); border: 2px solid #3a4b82; border-top-color: #3a4b82; border-radius: .35rem .35rem calc(var(--seg) * .7) calc(var(--seg) * .7); transition: transform .28s ease, border-color .2s ease, box-shadow .2s ease; font: inherit; color: inherit; }
+.bt::before { content: ""; position: absolute; left: -5px; right: -5px; top: -2px; height: 5px; border-radius: 3px; background: #3a4b82; transition: background .2s ease; }
+.bt:hover { border-color: #5b73c0; }
+.bt.sel { transform: translateY(-1.1rem); border-color: #00e5ff; box-shadow: 0 0 14px rgba(0, 229, 255, .55), inset 0 0 12px rgba(0, 229, 255, .15); }
+.bt.sel::before { background: #00e5ff; }
+.bt.volando { z-index: 5; pointer-events: none; }
+.bt.lleno { border-color: #6a82d4; box-shadow: 0 0 10px rgba(120, 160, 255, .25); }
+.bt.pista { border-color: #fff04d; box-shadow: 0 0 16px rgba(255, 240, 77, .6); animation: bt-p .5s ease-in-out infinite alternate; }
+.bt.pista.dest { border-color: #00ff9c; box-shadow: 0 0 16px rgba(0, 255, 156, .6); }
+@keyframes bt-p { to { transform: translateY(-.4rem); } }
+.bt .cap { flex: none; height: var(--seg); border-radius: .25rem; background: var(--c); box-shadow: 0 0 12px var(--c), inset 0 0 10px rgba(255, 255, 255, .35); animation: bt-in .2s ease; }
+.bt .cap:first-child { border-bottom-left-radius: calc(var(--seg) * .5); border-bottom-right-radius: calc(var(--seg) * .5); }
+@keyframes bt-in { from { transform: scaleY(.3); opacity: .4; } }
+.bt-chorro { position: absolute; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--c); box-shadow: 0 0 12px var(--c); z-index: 4; pointer-events: none; }
+.bt-msg { min-height: 1.5em; margin: .4rem 0 .8rem; text-align: center; font-size: .95rem; color: #9db0d6; }
+.bt-msg.gana { color: #00ff9c; font-weight: 500; text-shadow: 0 0 12px rgba(0, 255, 156, .6); }
+.bt-botones { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.bt-botones button { cursor: pointer; font: inherit; font-weight: 500; padding: .45rem .9rem; border-radius: 4px; background: transparent; color: #e8f7ff; border: 2px solid #3a4b82; }
+.bt-botones button:hover:not(:disabled) { border-color: #00e5ff; box-shadow: 0 0 10px rgba(0, 229, 255, .35); }
+.bt-botones button:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 40rem) { .bt-tablero { --seg: 2rem; gap: 2rem .6rem; } }
+@media (prefers-reduced-motion: reduce) { .bt, .bt .cap { transition: none; animation: none; } }
+
+/* Móvil y pantallas táctiles */
+.bt, .bt-botones button, .bt-ctl button, .bt-ctl select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.bt-tablero { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (hover: none) { .bt:hover { border-color: #3a4b82; } .bt.sel:hover { border-color: #00e5ff; } .bt-botones button:hover:not(:disabled) { border-color: #3a4b82; box-shadow: none; } }
+@media (max-width: 40rem) {
+  .bt-panel { padding: .8rem .4rem .8rem; margin-left: -.3rem; margin-right: -.3rem; }
+  .bt-tablero { padding: 1.9rem .3rem 1rem; gap: 1.8rem .6rem; min-height: 11rem; }
+  .bt-stats b { font-size: 1.2rem; }
+  .bt-botones { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 0 .3rem; }
+  .bt-botones button { min-height: 2.8rem; font-size: 1rem; }
+  .bt-ctl { align-items: stretch; }
+  .bt-ctl label { flex: 1 1 100%; }
+  .bt-ctl select { width: 100%; min-height: 2.6rem; }
+  .bt-ctl button { flex: 1 1 100%; min-height: 2.8rem; }
+  .bt-msg { font-size: .9rem; }
+}

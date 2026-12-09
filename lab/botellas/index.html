@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botellas de colores · Lab · Nicolás Acosta</title>
+<meta name="description" content="Rompecabezas de ordenar colores en botellas, con estética neón. Cada partida se genera al azar y siempre tiene solución.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="botellas.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Botellas de colores</h2>
+    <p class="lab-intro">Ordena los colores hasta que cada botella tenga uno solo. Toca una botella y luego otra para verter: solo puedes verter sobre una botella vacía o sobre el mismo color, y mientras haya espacio (caben 4 capas). Cada partida se genera al azar y siempre tiene solución.</p>
+    <div class="bt-ctl">
+      <label>Dificultad
+        <select id="dif">
+          <option value="0">Fácil (5 colores)</option>
+          <option value="1" selected>Media (8 colores)</option>
+          <option value="2">Difícil (10 colores)</option>
+          <option value="3">Extrema (12 colores)</option>
+        </select>
+      </label>
+      <button type="button" id="b-nuevo" class="bt-primario">Nueva partida</button>
+    </div>
+    <div class="bt-panel">
+      <div class="bt-stats"><div><span>Movimientos</span><b id="movs">0</b></div><div><span>Referencia</span><b id="ref">—</b></div><div><span>Mejor</span><b id="mejor">—</b></div></div>
+      <div class="bt-tablero" id="tablero" aria-label="Botellas"></div>
+      <p id="msg" class="bt-msg" role="status" aria-live="polite"></p>
+      <div class="bt-botones">
+        <button type="button" id="b-undo">Deshacer</button>
+        <button type="button" id="b-reset">Reiniciar</button>
+        <button type="button" id="b-pista">Pista</button>
+        <button type="button" id="b-extra">+ Botella vacía</button>
+        <button type="button" id="b-miau">Miau</button>
+        <button type="button" id="b-sonido" aria-pressed="true">Sonido: sí</button>
+      </div>
+    </div>
+    <p class="nota"><b>Referencia:</b> es la cantidad de movimientos de una solución que encontró el programa al generar la partida. No siempre es la mínima posible, así que superarla es muy buena señal. La pista calcula una solución desde la posición actual. Los maullidos se sintetizan en el navegador con Web Audio, sin archivos de sonido, y cada uno sale un poco distinto; el botón «Miau» te deja oírlos sin jugar. Agregar una botella vacía te ayuda en los niveles difíciles, pero solo puedes hacerlo una vez por partida y no cuenta como mejor marca.</p>
+  </section>
+</main>
+<script src="botellas.js"></script>
+</body>
+</html>
