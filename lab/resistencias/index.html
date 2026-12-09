@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traductor de resistencias · Lab · Nicolás Acosta</title>
+<meta name="description" content="Traductor de resistencias: del código de colores (4, 5 y 6 bandas) al valor y al revés, y lectura de códigos SMD, incluido EIA-96.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="resistencias.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Traductor de resistencias</h2>
+    <p class="lab-intro">Convierte el código de colores en un valor y el valor en colores, con resistencias de 4, 5 o 6 bandas. También lee los códigos impresos en las resistencias SMD, incluido el EIA-96.</p>
+
+    <div class="rs-tabs" role="tablist" aria-label="Tipo de resistencia">
+      <button type="button" role="tab" id="tab-col" data-tab="col" aria-selected="true" aria-controls="p-col">Código de colores</button>
+      <button type="button" role="tab" id="tab-smd" data-tab="smd" aria-selected="false" aria-controls="p-smd">Código SMD</button>
+    </div>
+
+    <div id="p-col" role="tabpanel" aria-labelledby="tab-col">
+      <div class="rs-ctl">
+        <label>Bandas
+          <select id="n-bandas"><option value="4">4 bandas</option><option value="5">5 bandas</option><option value="6">6 bandas</option></select>
+        </label>
+        <label>Serie
+          <select id="serie"><option value="libre">Cualquier valor</option><option value="E12">E12 (±10 %)</option><option value="E24">E24 (±5 %)</option><option value="E96">E96 (±1 %)</option></select>
+        </label>
+        <label class="rs-valor">Valor
+          <input type="text" id="v-in" inputmode="text" autocomplete="off" spellcheck="false" placeholder="4k7, 4700, 2.2M, 0R47…" aria-describedby="v-ayuda">
+        </label>
+      </div>
+      <p class="rs-peq" id="v-ayuda">Escribe el valor y se dibujan las bandas, o haz clic en una banda y elige su color.</p>
+
+      <div class="rs-grid">
+        <div>
+          <div class="rs-dibujo" id="rs-svg"></div>
+          <div class="rs-chips" id="rs-chips" role="group" aria-label="Bandas"></div>
+          <div class="rs-pal" id="rs-pal" role="group" aria-label="Colores disponibles"></div>
+        </div>
+        <aside class="rs-res">
+          <h3>Resultado</h3>
+          <dl id="rs-res"></dl>
+          <p class="rs-aviso" id="rs-nota" role="status" aria-live="polite"></p>
+        </aside>
+      </div>
+      <p class="nota"><b>Cómo leerla:</b> parte por el lado donde las bandas están más juntas al borde. La banda de tolerancia (dorada o plateada en las más comunes) queda al final y suele estar un poco separada. Las primeras bandas son cifras, la siguiente es el multiplicador y la última, la tolerancia. En las de 6 bandas, la sexta es el coeficiente de temperatura.</p>
+      <details class="rs-ref"><summary>Tabla de colores</summary><div id="tabla-col"></div></details>
+    </div>
+
+    <div id="p-smd" role="tabpanel" aria-labelledby="tab-smd" hidden>
+      <div class="rs-ctl">
+        <label>Código impreso
+          <input type="text" id="s-code" autocomplete="off" spellcheck="false" maxlength="6" placeholder="472, 4R7, 1002, 01C…">
+        </label>
+        <label class="rs-valor">Valor
+          <input type="text" id="s-val" autocomplete="off" spellcheck="false" placeholder="4k7, 4700, 0R47…">
+        </label>
+      </div>
+      <p class="rs-peq">Escribe el código para ver el valor, o el valor para ver los códigos equivalentes.</p>
+      <div class="rs-grid">
+        <div class="rs-dibujo" id="smd-svg"></div>
+        <aside class="rs-res">
+          <h3>Resultado</h3>
+          <dl id="smd-res"></dl>
+          <p class="rs-aviso" id="smd-nota" role="status" aria-live="polite"></p>
+        </aside>
+      </div>
+      <p class="nota"><b>Cómo se lee:</b> con 3 cifras, las dos primeras son el valor y la tercera es la potencia de diez («472» es 47 × 10², o sea 4,7 kΩ). Con 4 cifras, las tres primeras son el valor («1002» es 100 × 10², o sea 10 kΩ). Una «R» marca la coma decimal («4R7» es 4,7 Ω). Los códigos EIA-96, de resistencias del 1 %, son dos cifras que indican el valor dentro de la serie E96 y una letra que indica el multiplicador («01C» es 100 × 100, o sea 10 kΩ). Un «0» o «000» es un puente de 0 Ω.</p>
+      <details class="rs-ref"><summary>Letras del código EIA-96</summary><div id="tabla-eia"></div></details>
+    </div>
+  </section>
+</main>
+<script src="resistencias.js"></script>
+</body>
+</html>

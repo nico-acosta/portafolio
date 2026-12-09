@@ -37,6 +37,8 @@
       <label class="ld-inline">Ejemplos
         <select id="ejemplo"></select>
       </label>
+      <button type="button" id="b-undo" title="Deshacer (Ctrl+Z)" disabled>Deshacer</button>
+      <button type="button" id="b-redo" title="Rehacer (Ctrl+Y)" disabled>Rehacer</button>
       <button type="button" id="b-nuevo">Nuevo</button>
       <button type="button" id="b-exp">Exportar</button>
       <button type="button" id="b-imp">Importar</button>
@@ -61,6 +63,9 @@
         <button type="button" data-k="ctu">CTU</button>
         <button type="button" data-k="ctd">CTD</button>
       </div>
+      <div><span class="ld-grupo">Edición</span>
+        <button type="button" data-k="paste" title="Pega el elemento copiado (Ctrl+V)" disabled>Pegar</button>
+      </div>
       <p class="ld-ayuda" id="ayuda">Elige un elemento y haz clic en un «+» del peldaño.</p>
     </div>
 
@@ -68,9 +73,11 @@
       <div class="ld-main">
         <div id="nets"></div>
         <button type="button" id="b-addnet">+ Agregar segmento</button>
+        <button type="button" id="b-pastenet" title="Pega el segmento copiado" disabled>Pegar segmento</button>
       </div>
       <aside class="ld-side">
         <div class="ld-card" id="insp"></div>
+        <div class="ld-card" id="rev"></div>
         <div class="ld-card">
           <h3>Entradas y salidas</h3>
           <div id="io"></div>
@@ -82,7 +89,7 @@
       </aside>
     </div>
     <p id="msg" class="ld-msg" role="status" aria-live="polite"></p>
-    <p class="nota"><b>Cómo se ejecuta:</b> el simulador repite un ciclo de scan cada 10 ms. En cada ciclo copia las entradas, resuelve los segmentos de arriba abajo y de izquierda a derecha, y actualiza las salidas, como hace un PLC. Los temporizadores siguen la norma IEC 61131-3 (TON, TOF y TP) y los contadores cuentan flancos. Si dos bobinas escriben la misma dirección, gana la última. Es una herramienta didáctica inspirada en el estilo de Siemens, no un PLC real. Tu programa se guarda en este navegador, y puedes exportarlo como archivo.</p>
+    <p class="nota"><b>Cómo se ejecuta:</b> el simulador repite un ciclo de scan cada 10 ms. En cada ciclo copia las entradas, resuelve los segmentos de arriba abajo y de izquierda a derecha, y actualiza las salidas, como hace un PLC. Los temporizadores siguen la norma IEC 61131-3 (TON, TOF y TP) y los contadores cuentan flancos. Si dos bobinas escriben la misma dirección, gana la última. Es una herramienta didáctica inspirada en el estilo de Siemens, no un PLC real. Atajos: Ctrl+Z deshace, Ctrl+Y rehace, Ctrl+C / Ctrl+V / Ctrl+D copian, pegan y duplican el elemento seleccionado. La tarjeta «Revisión» avisa de errores y descuidos mientras editas. Tu programa se guarda en este navegador, y puedes exportarlo como archivo.</p>
   </section>
 </main>
 <datalist id="dl-addr"></datalist>

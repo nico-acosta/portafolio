@@ -78,3 +78,13 @@
 .ld-io { grid-template-columns: 1.25fr 1fr; }
 .ld-main, .ld-side, .ld-card { min-width: 0; }
 @media (max-width: 40rem) { .ld-io { grid-template-columns: 1fr; } }
+
+#b-pastenet { cursor: pointer; font: inherit; font-size: .92rem; font-weight: 500; padding: .4rem .8rem; border-radius: 4px; background: transparent; color: var(--tinta); border: 2px solid var(--tinta); margin-left: .4rem; }
+#b-pastenet:hover:not(:disabled) { background: var(--tinta); color: var(--fondo); }
+#b-pastenet:disabled, .ld-paleta button:disabled { opacity: .45; cursor: not-allowed; }
+.ld-rev { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; max-height: 16rem; overflow: auto; }
+.ld-rev button { display: block; width: 100%; text-align: left; font-size: .85rem; font-weight: 400; padding: .35rem .5rem; border-width: 1px; border-left-width: 4px; }
+.ld-rev .error button { border-left-color: #d33; }
+.ld-rev .aviso button { border-left-color: #d9a400; }
+.ld-rev .info button { border-left-color: #8a8f99; }
+.ld-ok { color: var(--suave); }

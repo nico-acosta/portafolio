@@ -7,7 +7,7 @@
 
   // ======================= Modelo =======================
   var KIND_OUT = { coil: 1, set: 1, reset: 1, ton: 1, tof: 1, tp: 1, ctu: 1, ctd: 1 };
-  var NOMBRES = { no: "Contacto NA", nc: "Contacto NC", pos: "Flanco positivo", neg: "Flanco negativo", cmp: "Comparador", coil: "Bobina", set: "Set (S)", reset: "Reset (R)", ton: "Temporizador TON", tof: "Temporizador TOF", tp: "Temporizador TP", ctu: "Contador CTU", ctd: "Contador CTD" };
+  var NOMBRES = { no: "Contacto NA", nc: "Contacto NC", pos: "Flanco positivo", neg: "Flanco negativo", cmp: "Comparador", coil: "Bobina", set: "Set (S)", reset: "Reset (R)", ton: "Temporizador TON", tof: "Temporizador TOF", tp: "Temporizador TP", ctu: "Contador CTU", ctd: "Contador CTD", paste: "Elemento copiado" };
   function S(items) { return { t: "s", id: nid(), items: items || [] }; }
   function Pa(branches) { return { t: "p", id: nid(), br: branches }; }
   function E(k, props) { var e = { t: "e", id: nid(), k: k }; for (var p in props) e[p] = props[p]; return e; }
@@ -205,7 +205,9 @@
   function widS(s) { if (!s.items.length) return CW; var w = 0; s.items.forEach(function (i) { w += i.t === "p" ? widP(i) : CW; }); return w; }
   function widP(p) { var m = 0; p.br.forEach(function (b) { m = Math.max(m, widS(b)); }); return m + 2 * PADX; }
 
-  var armed = null, selId = null, ctx = null;   // ctx: {edit: bool}
+  var armed = null, selId = null, ctx = null;
+  var clip = null, netClip = null;   // portapapeles interno
+  function armedIsOut() { return armed === "paste" ? !!(clip && clip.out) : !!KIND_OUT[armed]; }   // ctx: {edit: bool}
   function slot(sid, idx, x, y) {
     if (!ctx.slots) return "";
     return '<g class="slot" data-sid="' + sid + '" data-idx="' + idx + '"><circle cx="' + x + '" cy="' + y + '" r="10"/><text x="' + x + '" y="' + (y + 5.5) + '">+</text></g>';
@@ -311,7 +313,7 @@
     return o;
   }
   function drawNet(n, edit) {
-    var armedIn = armed && !KIND_OUT[armed], armedOut = armed && KIND_OUT[armed];
+    var armedIn = armed && !armedIsOut(), armedOut = armed && armedIsOut();
     ctx = { edit: edit, slots: edit && armedIn };
     var rows = rowsS(n.logic), logicW = widS(n.logic), x0 = 24, y0 = HEAD + RH / 2, o = "";
     var xLogic = x0 + 8, xBus = xLogic + logicW + 22, xOut = xBus + 22;
@@ -352,29 +354,33 @@
   function toast(t) { $("msg").textContent = t; clearTimeout(toast.t); toast.t = setTimeout(function () { $("msg").textContent = ""; }, 3500); }
   function canEdit() { if (run) { toast("Detén el PLC (STOP) para editar el programa."); return false; } return true; }
   var saveT = 0;
-  function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(prog, function (k, v) { return (k === "pin" || k === "pout" || k === "prev" || k === "p") ? undefined : v; })); } catch (e) {} }, 300); }
+  function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, ser()); } catch (e) {} }, 300); }
 
   function buildNets() {
     elNets.innerHTML = ""; svgs = {};
     if (!prog.nets.length) { elNets.innerHTML = '<div class="ld-vacio">No hay segmentos. Agrega uno para comenzar, o carga un ejemplo.</div>'; return; }
     prog.nets.forEach(function (n, i) {
       var d = document.createElement("div"); d.className = "ld-net";
-      d.innerHTML = '<div class="ld-net-cab"><span class="num">N' + (i + 1) + '</span><input type="text" value="' + esc(n.title) + '" placeholder="Título del segmento" aria-label="Título del segmento ' + (i + 1) + '"><button type="button" data-a="up" title="Subir">&uarr;</button><button type="button" data-a="down" title="Bajar">&darr;</button><button type="button" data-a="del" title="Eliminar segmento">&times;</button></div><div class="ld-svgwrap"></div>';
+      d.innerHTML = '<div class="ld-net-cab"><span class="num">N' + (i + 1) + '</span><input type="text" value="' + esc(n.title) + '" placeholder="Título del segmento" aria-label="Título del segmento ' + (i + 1) + '"><button type="button" data-a="copy" title="Copiar segmento">Copiar</button><button type="button" data-a="dup" title="Duplicar segmento">Duplicar</button><button type="button" data-a="up" title="Subir">&uarr;</button><button type="button" data-a="down" title="Bajar">&darr;</button><button type="button" data-a="del" title="Eliminar segmento">&times;</button></div><div class="ld-svgwrap"></div>';
       var inp = d.querySelector("input");
+      inp.addEventListener("focus", function () { snap(); });
       inp.addEventListener("input", function () { n.title = inp.value; save(); });
       d.querySelector(".ld-net-cab").addEventListener("click", function (ev) {
-        var a = ev.target.getAttribute && ev.target.getAttribute("data-a"); if (!a || !canEdit()) return;
+        var a = ev.target.getAttribute && ev.target.getAttribute("data-a"); if (!a) return;
         var idx = prog.nets.indexOf(n);
-        if (a === "del") { if (n.outs.length || n.logic.items.length) { if (!confirm("¿Eliminar este segmento?")) return; } prog.nets.splice(idx, 1); }
-        else if (a === "up" && idx > 0) { prog.nets.splice(idx, 1); prog.nets.splice(idx - 1, 0, n); }
-        else if (a === "down" && idx < prog.nets.length - 1) { prog.nets.splice(idx, 1); prog.nets.splice(idx + 1, 0, n); }
+        if (a === "copy") { netClip = JSON.stringify(n, REP); toast("Segmento copiado. Usa «Pegar segmento» para insertarlo."); updPaste(); return; }
+        if (!canEdit()) return;
+        if (a === "dup") { snap(); prog.nets.splice(idx + 1, 0, cloneNet(n)); reindex(); selId = null; buildNets(); buildInsp(); buildIO(); buildRev(); save(); return; }
+        if (a === "del") { if (n.outs.length || n.logic.items.length) { if (!confirm("¿Eliminar este segmento?")) return; } snap(); prog.nets.splice(idx, 1); }
+        else if (a === "up" && idx > 0) { snap(); prog.nets.splice(idx, 1); prog.nets.splice(idx - 1, 0, n); }
+        else if (a === "down" && idx < prog.nets.length - 1) { snap(); prog.nets.splice(idx, 1); prog.nets.splice(idx + 1, 0, n); }
         else return;
-        selId = null; buildNets(); buildInsp(); buildIO(); save();
+        selId = null; buildNets(); buildInsp(); buildIO(); buildRev(); save();
       });
       d.querySelector(".ld-svgwrap").addEventListener("pointerdown", onSvg);
       elNets.appendChild(d); svgs[n.id] = d.querySelector(".ld-svgwrap");
     });
-    drawNets();
+    drawNets(); buildRev();
   }
   function drawNets() {
     var edit = !run;
@@ -397,6 +403,7 @@
   // ---------- Edición ----------
   function nextInst(letter) { var n = 1; while (true) { var nm = letter + n, used = false; eachEl(function (e) { if (e.inst === nm) used = true; }); if (!used) return nm; n++; } }
   function make(k) {
+    if (k === "paste") { var c = JSON.parse(JSON.stringify(clip.el, REP)); c.id = nid(); if (c.inst) c.inst = nextInst(c.k === "ctu" || c.k === "ctd" ? "C" : "T"); return c; }
     if (k === "no" || k === "nc" || k === "pos" || k === "neg") return E(k, { a: "%I0.0" });
     if (k === "cmp") return E("cmp", { a: "T1.ET", op: ">=", b: "1000" });
     if (k === "coil" || k === "set" || k === "reset") return E(k, { a: "%Q0.0" });
@@ -404,48 +411,178 @@
     if (k === "ctu") return E("ctu", { inst: nextInst("C"), pv: 5, r: "%I0.1" });
     return E("ctd", { inst: nextInst("C"), pv: 5, r: "%I0.1" });
   }
-  function afterEdit(newId) { if (newId) selId = newId; armed = null; syncPalette(); buildInsp(); drawNets(); buildIO(); save(); }
+  function afterEdit(newId) { if (newId) selId = newId; armed = null; syncPalette(); buildInsp(); drawNets(); buildIO(); buildRev(); save(); }
   function insertAt(sid, idx) {
-    var s = findSeries(sid); if (!s || !armed || KIND_OUT[armed]) return;
+    var s = findSeries(sid); if (!s || !armed || armedIsOut()) return;
+    snap();
     var e = make(armed); s.items.splice(idx, 0, e); afterEdit(e.id);
   }
   function insertOut(netId) {
-    var n = prog.nets.filter(function (x) { return x.id === netId; })[0]; if (!n || !armed || !KIND_OUT[armed]) return;
+    var n = prog.nets.filter(function (x) { return x.id === netId; })[0]; if (!n || !armed || !armedIsOut()) return;
+    snap();
     var e = make(armed); n.outs.push(e); afterEdit(e.id);
   }
   function removeBranch(parId, bi) {
     var r = findPar(parId); if (!r) return;
+    snap();
     r.par.br.splice(bi, 1);
     if (r.par.br.length === 1) { var rest = r.par.br[0].items; r.series.items.splice.apply(r.series.items, [r.index, 1].concat(rest)); }
     afterEdit(); 
   }
   function deleteSel() {
     if (!canEdit()) return; var r = findEl(selId); if (!r) return;
+    snap();
     if (r.out) r.net.outs.splice(r.index, 1); else r.series.items.splice(r.index, 1);
     selId = null; afterEdit();
   }
   function wrapSel() {
     if (!canEdit()) return; var r = findEl(selId); if (!r || r.out) return;
+    snap();
     r.series.items[r.index] = Pa([S([r.el]), S([])]); afterEdit();
   }
   function otherBranch() {
     if (!canEdit()) return; var r = findEl(selId); if (!r || r.out || !r.trail.length) { toast("Este elemento no está dentro de una rama paralela. Usa «Rama paralela»."); return; }
+    snap();
     r.trail[r.trail.length - 1].br.push(S([])); afterEdit();
   }
+
+  // ---------- Historial, copiar y pegar ----------
+  var undoS = [], redoS = [];
+  function REP(k, v) { return (k === "pin" || k === "pout" || k === "prev" || k === "p") ? undefined : v; }
+  function ser() { return JSON.stringify(prog, REP); }
+  function updHist() {
+    if ($("b-undo")) $("b-undo").disabled = !undoS.length;
+    if ($("b-redo")) $("b-redo").disabled = !redoS.length;
+    updPaste();
+  }
+  function updPaste() { var b = document.querySelector('#paleta [data-k="paste"]'); if (b) b.disabled = !clip; if ($("b-pastenet")) $("b-pastenet").disabled = !netClip; }
+  function snap() {
+    var s = ser(); if (undoS.length && undoS[undoS.length - 1] === s) return;
+    undoS.push(s); if (undoS.length > 100) undoS.shift(); redoS = []; updHist();
+  }
+  function restore(s) {
+    prog = JSON.parse(s); reindex(); selId = null; armed = null;
+    syncPalette(); buildNets(); buildInsp(); buildIO(); buildRev(); save(); updHist();
+  }
+  function undo() {
+    if (!canEdit()) return; var cur = ser();
+    while (undoS.length && undoS[undoS.length - 1] === cur) undoS.pop();
+    if (!undoS.length) { updHist(); toast("No hay nada que deshacer."); return; }
+    redoS.push(cur); restore(undoS.pop());
+  }
+  function redo() {
+    if (!canEdit()) return; var cur = ser();
+    while (redoS.length && redoS[redoS.length - 1] === cur) redoS.pop();
+    if (!redoS.length) { updHist(); toast("No hay nada que rehacer."); return; }
+    undoS.push(cur); restore(redoS.pop());
+  }
+  function copySel() {
+    var r = selId && findEl(selId); if (!r) { toast("Selecciona un elemento para copiarlo."); return; }
+    clip = { el: JSON.parse(JSON.stringify(r.el, REP)), out: !!r.out };
+    updHist(); toast("Copiado: " + NOMBRES[r.el.k] + ". Pégalo con «Pegar» de la paleta o Ctrl+V.");
+  }
+  function dupSel() {
+    if (!canEdit()) return; var r = selId && findEl(selId); if (!r) return;
+    snap();
+    var c = JSON.parse(JSON.stringify(r.el, REP)); c.id = nid(); if (c.inst) c.inst = nextInst(c.k === "ctu" || c.k === "ctd" ? "C" : "T");
+    if (r.out) r.net.outs.splice(r.index + 1, 0, c); else r.series.items.splice(r.index + 1, 0, c);
+    afterEdit(c.id);
+  }
+  function cloneNet(n) {
+    var c = JSON.parse(JSON.stringify(n, REP)), map = {}, taken = {};
+    eachEl(function (e) { if (e.inst) taken[e.inst] = 1; });
+    c.outs.forEach(function (o) {
+      if (o.inst && !map[o.inst]) {
+        var letter = o.k === "ctu" || o.k === "ctd" ? "C" : "T", i = 1; while (taken[letter + i]) i++;
+        taken[letter + i] = 1; map[o.inst] = letter + i;
+      }
+    });
+    function rn(e) { ["a", "b", "r"].forEach(function (key) { var m = typeof e[key] === "string" && /^([A-Z0-9_]+)\.(Q|ET|CV)$/i.exec(e[key]); if (m && map[m[1].toUpperCase()]) e[key] = map[m[1].toUpperCase()] + "." + m[2]; }); }
+    function walk(s) { s.items.forEach(function (i) { if (i.t === "e") rn(i); else i.br.forEach(walk); }); }
+    walk(c.logic); c.outs.forEach(function (o) { rn(o); if (o.inst && map[o.inst]) o.inst = map[o.inst]; });
+    return c;
+  }
+
+  // ---------- Revisión ----------
+  function revisar() {
+    var L = [], defs = {}, reads = {}, writes = {}, coils = {}, usedI = {};
+    prog.nets.forEach(function (n) { n.outs.forEach(function (o) {
+      if (o.inst) { if (defs[o.inst]) L.push({ s: "error", m: "La instancia " + o.inst + " está definida más de una vez.", id: o.id }); defs[o.inst] = 1;
+        if (!/^[TC]\d+$/.test(o.inst)) L.push({ s: "error", m: "El nombre «" + o.inst + "» no es válido; usa T1, T2… o C1, C2…", id: o.id }); }
+    }); });
+    function readBitChk(e, a, tag) {
+      if (!a) { L.push({ s: "error", m: tag + ": el elemento no tiene dirección.", id: e.id }); return; }
+      if (RE_TQ.test(a)) { var nm = a.split(".")[0]; usedI[nm] = 1; if (!defs[nm]) L.push({ s: "error", m: tag + ": lee " + a + " pero no existe el temporizador o contador " + nm + ".", id: e.id }); return; }
+      if (!bitOk(a)) { L.push({ s: "error", m: tag + ": la dirección «" + a + "» no es válida.", id: e.id }); return; }
+      reads[a] = reads[a] || e.id;
+    }
+    function opChk(e, v, tag) {
+      if (!opOk(String(v).trim())) { L.push({ s: "error", m: tag + ": el operando «" + v + "» no es válido.", id: e.id }); return; }
+      var m = /^([TC]\d+)\.(ET|CV)$/.exec(String(v).trim()); if (m) { usedI[m[1]] = 1; if (!defs[m[1]]) L.push({ s: "error", m: tag + ": usa " + v + " pero " + m[1] + " no existe.", id: e.id }); }
+    }
+    prog.nets.forEach(function (n, ni) {
+      var tag = "N" + (ni + 1), conds = 0;
+      (function walk(s) { s.items.forEach(function (i) {
+        if (i.t === "e") {
+          conds++;
+          if (i.k === "cmp") { opChk(i, i.a, tag); opChk(i, i.b, tag); } else readBitChk(i, i.a, tag);
+        } else i.br.forEach(function (b) { if (!b.items.length) L.push({ s: "aviso", m: tag + ": hay una rama paralela vacía; deja pasar la energía siempre (cortocircuito).", net: n.id }); walk(b); });
+      }); })(n.logic);
+      n.outs.forEach(function (o) {
+        if (o.k === "coil" || o.k === "set" || o.k === "reset") {
+          if (!writable(o.a)) L.push({ s: "error", m: tag + ": no se puede escribir en «" + (o.a || "") + "»; usa %Q o %M.", id: o.id });
+          else { writes[o.a] = 1; if (o.k === "coil") { if (coils[o.a]) L.push({ s: "aviso", m: tag + ": la bobina " + o.a + " ya se usa en otro segmento; gana la última.", id: o.id }); coils[o.a] = 1; } }
+        } else if (o.k === "ctu" || o.k === "ctd") { if (o.r) readBitChk(o, o.r, tag); }
+      });
+      if (!n.outs.length && conds) L.push({ s: "info", m: tag + ": tiene condiciones pero ninguna salida.", net: n.id });
+      if (n.outs.length && !conds) L.push({ s: "info", m: tag + ": no tiene condiciones; sus salidas siempre se ejecutan.", net: n.id });
+    });
+    Object.keys(reads).forEach(function (a) { if ((RE_Q.test(a) || RE_M.test(a)) && !writes[a]) L.push({ s: "aviso", m: "Se lee " + a + " pero ninguna bobina la escribe; siempre vale 0.", id: reads[a] }); });
+    Object.keys(defs).forEach(function (k) { if (!usedI[k]) L.push({ s: "info", m: "La instancia " + k + " nunca se usa en el programa.", id: null }); });
+    var ord = { error: 0, aviso: 1, info: 2 }; L.sort(function (a, b) { return ord[a.s] - ord[b.s]; });
+    return L;
+  }
+  var revL = [];
+  function buildRev() {
+    var box = $("rev"); if (!box) return;
+    revL = revisar();
+    var ne = revL.filter(function (x) { return x.s === "error"; }).length, nw = revL.filter(function (x) { return x.s === "aviso"; }).length;
+    var h = "<h3>Revisión</h3>";
+    if (!revL.length) h += "<p class='ld-ok'>Sin problemas detectados.</p>";
+    else {
+      h += "<p>" + ne + " error" + (ne === 1 ? "" : "es") + ", " + nw + " aviso" + (nw === 1 ? "" : "s") + ".</p><ul class='ld-rev'>";
+      revL.forEach(function (x, i) { h += '<li class="' + x.s + '"><button type="button" data-rv="' + i + '"><b>' + (x.s === "error" ? "Error" : x.s === "aviso" ? "Aviso" : "Nota") + "</b> " + esc(x.m) + "</button></li>"; });
+      h += "</ul>";
+    }
+    box.innerHTML = h;
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest("[data-rv]"); if (!b) return;
+    var x = revL[+b.getAttribute("data-rv")]; if (!x) return;
+    if (x.id) { selId = x.id; armed = null; syncPalette(); buildInsp(); drawNets(); var el = document.querySelector('[data-id="' + x.id + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    else if (x.net && svgs[x.net]) svgs[x.net].scrollIntoView({ block: "center", behavior: "smooth" });
+  });
 
   // ---------- Paleta ----------
   function syncPalette() {
     document.querySelectorAll("#paleta button").forEach(function (b) { b.classList.toggle("sel", b.getAttribute("data-k") === armed); });
-    $("ayuda").textContent = armed ? "Colocando: " + NOMBRES[armed] + ". Haz clic en un «+» " + (KIND_OUT[armed] ? "de la columna de salidas" : "del peldaño") + " (Esc para cancelar)." : "Elige un elemento y haz clic en un «+» del peldaño.";
+    $("ayuda").textContent = armed ? "Colocando: " + (armed === "paste" ? "copia de " + NOMBRES[clip.el.k] : NOMBRES[armed]) + ". Haz clic en un «+» " + (armedIsOut() ? "de la columna de salidas" : "del peldaño") + " (Esc para cancelar)." : "Elige un elemento y haz clic en un «+» del peldaño.";
   }
   $("paleta").addEventListener("click", function (ev) {
     var k = ev.target.getAttribute && ev.target.getAttribute("data-k"); if (!k) return;
     if (!canEdit()) return;
+    if (k === "paste") { if (!clip) { toast("Primero copia un elemento (botón «Copiar» del panel Elemento)."); return; } }
     armed = armed === k ? null : k; syncPalette(); drawNets();
   });
   document.addEventListener("keydown", function (ev) {
     var tag = ev.target.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    var ctl = ev.ctrlKey || ev.metaKey, kk = (ev.key || "").toLowerCase();
+    if (ctl && kk === "z" && !ev.shiftKey) { ev.preventDefault(); undo(); return; }
+    if (ctl && (kk === "y" || (kk === "z" && ev.shiftKey))) { ev.preventDefault(); redo(); return; }
+    if (ctl && kk === "c" && selId) { ev.preventDefault(); copySel(); return; }
+    if (ctl && kk === "v") { ev.preventDefault(); if (clip && canEdit()) { armed = "paste"; syncPalette(); drawNets(); } return; }
+    if (ctl && kk === "d" && selId) { ev.preventDefault(); dupSel(); return; }
     if (ev.key === "Escape") { armed = null; selId = null; syncPalette(); buildInsp(); drawNets(); }
     else if ((ev.key === "Delete" || ev.key === "Backspace") && selId) { ev.preventDefault(); deleteSel(); }
   });
@@ -477,7 +614,7 @@
       h += fld("Nombre de la instancia", "inst", e.inst, null, { list: "" }) + '<label>Valor preestablecido PV<input type="number" min="1" step="1" data-f="pv" value="' + e.pv + '"' + (run ? " disabled" : "") + "></label>" + fld(e.k === "ctu" ? "Bit de reinicio (R)" : "Bit de carga (LD)", "r", e.r);
       h += "<p>Lee el estado como <b>" + esc(e.inst) + ".Q</b> y la cuenta como <b>" + esc(e.inst) + ".CV</b>.</p>";
     } else h += fld("Dirección", "a", e.a) + "<p>" + (RE_Q.test(e.a) ? "Salida del PLC." : RE_I.test(e.a) ? "Entrada del PLC." : RE_M.test(e.a) ? "Marca de memoria." : /\.Q$/.test(e.a) ? "Bit de un temporizador o contador." : "Dirección no válida. Usa por ejemplo %I0.0, %Q0.1 o %M0.0.") + "</p>";
-    h += '<div class="ld-acciones"><button type="button" data-a="del"' + (run ? " disabled" : "") + ">Eliminar</button>";
+    h += '<div class="ld-acciones"><button type="button" data-a="del"' + (run ? " disabled" : "") + '>Eliminar</button><button type="button" data-a="copy">Copiar</button><button type="button" data-a="dup"' + (run ? " disabled" : "") + ">Duplicar</button>";
     if (!r.out) h += '<button type="button" data-a="wrap"' + (run ? " disabled" : "") + '>Rama paralela</button><button type="button" data-a="otra"' + (run ? " disabled" : "") + ">Otra rama aquí</button>";
     h += "</div>";
     box.innerHTML = h;
@@ -485,7 +622,7 @@
   $("insp").addEventListener("change", function (ev) {
     var f = ev.target.getAttribute && ev.target.getAttribute("data-f"); if (!f || !selId) return;
     if (run) return;
-    var r = findEl(selId); if (!r) return; var e = r.el, v = ev.target.value.trim();
+    var r = findEl(selId); if (!r) return; snap(); var e = r.el, v = ev.target.value.trim();
     if (f === "a" || f === "r" || f === "b") v = v.toUpperCase();
     if (f === "ptS") e.pt = Math.max(0, Math.round((+v || 0) * 1000));
     else if (f === "pv") e.pv = Math.max(1, Math.round(+v || 1));
@@ -494,11 +631,11 @@
       var old = e.inst; e.inst = v;
       eachEl(function (x) { ["a", "b", "r"].forEach(function (key) { if (typeof x[key] === "string") x[key] = x[key].replace(new RegExp("^" + old + "\\.", "i"), v + "."); }); });
     } else e[f] = v;
-    buildInsp(); drawNets(); buildIO(); save();
+    buildInsp(); drawNets(); buildIO(); buildRev(); save();
   });
   $("insp").addEventListener("click", function (ev) {
     var a = ev.target.getAttribute && ev.target.getAttribute("data-a");
-    if (a === "del") deleteSel(); else if (a === "wrap") wrapSel(); else if (a === "otra") otherBranch();
+    if (a === "del") deleteSel(); else if (a === "wrap") wrapSel(); else if (a === "otra") otherBranch(); else if (a === "copy") copySel(); else if (a === "dup") dupSel();
   });
 
   // ---------- Entradas, salidas y monitor ----------
@@ -531,13 +668,14 @@
   });
   function soltarIn(ev) { var a = ev.target.getAttribute && ev.target.getAttribute("data-in"); if (a && prog.modes[a] === "push") { inState[a] = false; refreshIO(); } }
   $("io").addEventListener("pointerup", soltarIn); $("io").addEventListener("pointercancel", soltarIn);
+  $("io").addEventListener("focusin", function (ev) { if (ev.target.getAttribute && ev.target.getAttribute("data-tag")) snap(); });
   $("io").addEventListener("input", function (ev) {
     var t = ev.target.getAttribute && ev.target.getAttribute("data-tag"); if (!t) return;
     var v = ev.target.value.trim(); if (v) prog.tags[t] = v; else delete prog.tags[t]; drawNets(); save();
   });
   $("io").addEventListener("change", function (ev) {
     var m = ev.target.getAttribute && ev.target.getAttribute("data-mode"); if (!m) return;
-    prog.modes[m] = ev.target.checked ? "push" : "latch"; inState[m] = false; refreshIO(); save();
+    snap(); prog.modes[m] = ev.target.checked ? "push" : "latch"; inState[m] = false; refreshIO(); save();
   });
   function refreshMon() {
     var h = "", names = Object.keys(inst);
@@ -557,19 +695,26 @@
     $("b-run").disabled = run && !paused; $("b-stop").disabled = !run;
     $("b-pausa").textContent = paused ? "Continuar" : "Pausa";
   }
-  function doRun() { if (!run) { buildRuntime(); run = true; armed = null; syncPalette(); buildInsp(); } paused = false; setEstado(); drawNets(); }
+  function doRun() { if (!run) { var er = revisar().filter(function (x) { return x.s === "error"; }).length; if (er) toast("Atención: la revisión encontró " + er + " error" + (er === 1 ? "" : "es") + "."); buildRuntime(); run = true; armed = null; syncPalette(); buildInsp(); } paused = false; setEstado(); drawNets(); }
   function doStop() { run = false; paused = false; mem = {}; resetFlow(); setEstado(); buildInsp(); drawNets(); refreshIO(); refreshMon(); }
+  $("b-undo").addEventListener("click", undo);
+  $("b-redo").addEventListener("click", redo);
   $("b-run").addEventListener("click", doRun);
   $("b-stop").addEventListener("click", doStop);
   $("b-pausa").addEventListener("click", function () { if (!run) { toast("Primero pon el PLC en RUN."); return; } paused = !paused; setEstado(); });
   $("b-paso").addEventListener("click", function () { if (!run) { buildRuntime(); run = true; armed = null; syncPalette(); buildInsp(); } paused = true; scan(); setEstado(); drawNets(); refreshIO(); refreshMon(); });
   $("vel").addEventListener("change", function () { speed = +this.value; });
-  $("b-addnet").addEventListener("click", function () { if (!canEdit()) return; prog.nets.push(NET("", [], [])); buildNets(); save(); });
+  $("b-addnet").addEventListener("click", function () { if (!canEdit()) return; snap(); prog.nets.push(NET("", [], [])); buildNets(); save(); });
+  $("b-pastenet").addEventListener("click", function () {
+    if (!netClip) { toast("Primero copia un segmento con su botón «Copiar»."); return; }
+    if (!canEdit()) return; snap();
+    prog.nets.push(cloneNet(JSON.parse(netClip))); reindex(); selId = null; buildNets(); buildInsp(); buildIO(); buildRev(); save();
+  });
 
   function load(obj) {
     prog = { nets: obj.nets || [], tags: obj.tags || {}, modes: obj.modes || {} };
     reindex(); inState = {}; selId = null; armed = null; run = false; paused = false; mem = {}; inst = {}; scans = 0;
-    resetFlow(); syncPalette(); setEstado(); buildNets(); buildInsp(); buildIO(); refreshMon();
+    resetFlow(); syncPalette(); setEstado(); buildNets(); buildInsp(); buildIO(); refreshMon(); buildRev(); updHist();
   }
   var sel = $("ejemplo");
   sel.innerHTML = '<option value="">Elegir ejemplo…</option>' + Object.keys(EJEMPLOS).map(function (k) { return '<option value="' + k + '">' + esc(EJEMPLOS[k].nombre) + "</option>"; }).join("");
@@ -577,21 +722,21 @@
     var k = this.value; this.value = ""; if (!k) return;
     if (run) doStop();
     if (prog.nets.length && !confirm("Se reemplazará el programa actual. ¿Continuar?")) return;
-    load(EJEMPLOS[k].build()); save();
+    snap(); load(EJEMPLOS[k].build()); save();
   });
   $("b-nuevo").addEventListener("click", function () {
     if (run) doStop();
     if (prog.nets.length && !confirm("¿Borrar el programa actual y empezar uno nuevo?")) return;
-    load({ nets: [NET("", [], [])], tags: {}, modes: {} }); save();
+    snap(); load({ nets: [NET("", [], [])], tags: {}, modes: {} }); save();
   });
   $("b-exp").addEventListener("click", function () {
-    var blob = new Blob([JSON.stringify(prog, function (k, v) { return (k === "pin" || k === "pout" || k === "prev" || k === "p") ? undefined : v; }, 2)], { type: "application/json" });
+    var blob = new Blob([JSON.stringify(prog, REP, 2)], { type: "application/json" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "programa-ladder.json"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
   $("b-imp").addEventListener("click", function () { $("f-imp").click(); });
   $("f-imp").addEventListener("change", function () {
     var f = this.files[0]; if (!f) return; var rd = new FileReader();
-    rd.onload = function () { try { var o = JSON.parse(rd.result); if (!o || !Array.isArray(o.nets)) throw 0; if (run) doStop(); load(o); save(); toast("Programa importado."); } catch (e) { toast("El archivo no es un programa válido."); } };
+    rd.onload = function () { try { var o = JSON.parse(rd.result); if (!o || !Array.isArray(o.nets)) throw 0; if (run) doStop(); snap(); load(o); save(); toast("Programa importado."); } catch (e) { toast("El archivo no es un programa válido."); } };
     rd.readAsText(f); this.value = "";
   });
 
@@ -615,6 +760,8 @@
     get prog() { return prog; }, load: load, EJ: EJEMPLOS, run: doRun, stop: doStop,
     set: function (a, v) { inState[a] = !!v; }, scan: function (n) { for (var i = 0; i < (n || 1); i++) scan(); },
     mem: function () { return mem; }, inst: function () { return inst; }, arm: function (k) { armed = k; }, draw: drawNets,
-    insertAt: insertAt, insertOut: insertOut, findEl: findEl
+    insertAt: insertAt, insertOut: insertOut, findEl: findEl,
+    undo: undo, redo: redo, snap: snap, copySel: copySel, dupSel: dupSel, cloneNet: cloneNet, revisar: revisar, sel: function (id) { selId = id; buildInsp(); },
+    get clip() { return clip; }, set clip(v) { clip = v; updHist(); }, stacks: function () { return [undoS.length, redoS.length]; }
   };
 })();
