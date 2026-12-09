@@ -23,7 +23,7 @@
 <main>
   <section>
     <h2 id="or-titulo">Orbes</h2>
-    <p class="lab-intro">Apunta con el dedo, suelta y junta dos orbes iguales para fusionarlos en uno más grande. En modo Caótico caen bombas (tócalas para desactivarlas), orbes de sorpresa y hay temblores. Si la pila llega a la línea de arriba, se acaba.</p>
+    <p class="lab-intro">Apunta con el dedo, suelta y junta dos orbes iguales para fusionarlos en uno más grande. En Caótico caen bombas (tócalas para desactivarlas), orbes de sorpresa, temblores y viento; en Extremo llegan racimos de bombas numeradas. A veces pasa un gatito a jugar con los orbes. En el celular puedes inclinar el teléfono para mover la gravedad (Ajustes). Si la pila llega a la línea de arriba, se acaba.</p>
     <div class="or-panel">
       <div class="or-marco" id="marco">
         <canvas id="lienzo" width="360" height="640" aria-label="Tablero del juego de orbes. Mueve el puntero para apuntar y suelta para dejar caer."></canvas>
@@ -33,10 +33,24 @@
           <p id="ov-p">Mueve el dedo para apuntar y suéltalo para dejar caer. Junta dos orbes iguales y se funden en uno mayor.</p>
           <div class="or-modos" role="group" aria-label="Modo de juego">
             <button type="button" id="m-t" aria-pressed="true">Tranquilo<small>Sin sorpresas</small></button>
-            <button type="button" id="m-c" aria-pressed="false">Caótico<small>Bombas, lluvia y temblores</small></button>
+            <button type="button" id="m-c" aria-pressed="false">Caótico<small>Bombas, lluvia, temblores</small></button>
+            <button type="button" id="m-e" aria-pressed="false">Extremo<small>Racimos de bombas</small></button>
           </div>
           <button type="button" id="ov-b" class="or-jugar">Jugar</button>
           <p id="ov-dia" class="or-dia"></p>
+        </div>
+        <div class="or-ov or-col" id="aj" hidden>
+          <h3>Ajustes</h3>
+          <div class="or-ajl">
+            <button type="button" id="a-musica" aria-pressed="true">Música: sí</button>
+            <button type="button" id="a-incl" aria-pressed="false">Inclinar el teléfono: no</button>
+            <button type="button" id="a-cal">Calibrar inclinación</button>
+            <button type="button" id="a-sac">Sacudir para mezclar</button>
+            <button type="button" id="a-fx">Efectos: automático</button>
+            <button type="button" id="a-tema">Orbes: neón</button>
+          </div>
+          <p id="aj-msg" class="or-colcuenta" role="status"></p>
+          <button type="button" id="aj-x">Cerrar</button>
         </div>
         <div class="or-ov or-col" id="col" hidden>
           <h3>Mensajes</h3>
@@ -48,11 +62,11 @@
       <div class="or-botones">
         <button type="button" id="b-nuevo">Reiniciar</button>
         <button type="button" id="b-sonido" aria-pressed="true">Sonido: sí</button>
-        <button type="button" id="b-musica" aria-pressed="true">Música: sí</button>
         <button type="button" id="b-msgs">Mensajes</button>
+        <button type="button" id="b-aj">Ajustes</button>
       </div>
     </div>
-    <p class="nota">Con teclado: flechas para apuntar y espacio para soltar. Los sonidos y la música se generan en el navegador, sin archivos de audio. Tu mejor puntaje y los mensajes que has descubierto quedan guardados en este dispositivo.</p>
+    <p class="nota">Con teclado: flechas para apuntar, espacio para soltar y B para desactivar una bomba. Los sonidos y la música se generan en el navegador, sin archivos de audio. Tu mejor puntaje y los mensajes que has descubierto quedan guardados en este dispositivo.</p>
   </section>
 </main>
 <script src="orbes.js"></script>
