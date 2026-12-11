@@ -279,7 +279,13 @@ async function iniciaEspacio() {
   } catch (e) {
     try { if (sesionXR) await sesionXR.end(); } catch (_) {}
     renderer.xr.enabled = false; sesionXR = null; modo = null; escena.hidden = true; escena.classList.remove("xr"); document.documentElement.style.overflow = "";
-    estado("No se pudo iniciar el modo espacio al " + paso + " (" + (e && e.name ? e.name : "error") + (e && e.message ? ": " + e.message : "") + "). Prueba el modo giro.");
+    let diag = "";
+    if (paso === "pedir la sesión" && e && e.name === "NotSupportedError") {
+      // Diagnóstico: ¿funciona una sesión AR básica, sin superposición de interfaz?
+      try { const t = await navigator.xr.requestSession("immersive-ar"); try { await t.end(); } catch (_) {} diag = " Una sesión AR básica sí funciona, así que el problema es la superposición de la interfaz."; }
+      catch (e2) { diag = e2 && e2.name === "NotAllowedError" ? " (No pude hacer la prueba básica: el navegador pidió un nuevo toque.)" : " Ni una sesión AR básica funciona (" + (e2 && e2.name ? e2.name : "error") + "): suele significar que falta “Servicios de Google Play para RA” (ARCore) o que el teléfono no es compatible."; }
+    }
+    estado("No se pudo iniciar el modo espacio al " + paso + " (" + (e && e.name ? e.name : "error") + (e && e.message ? ": " + e.message : "") + ")." + diag + " Prueba el modo giro.");
   }
 }
 function salir(fin) {
