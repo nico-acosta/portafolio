@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espectrograma · Lab · Nicolás Acosta</title>
+<meta name="description" content="Espectrograma en vivo de cualquier sonido: micrófono, audio de una pestaña o un archivo. Escalas, paletas, zoom, lectura con el cursor y exportación a imagen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="espectrograma.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Espectrograma</h2>
+    <p class="lab-intro">Mira cualquier sonido: el eje vertical es la frecuencia, el horizontal el tiempo y el color la intensidad. Sirve para voz, música, motores, aves, aplausos o el zumbido de un aparato. Usa el micrófono, el audio de otra pestaña o un archivo. El audio se procesa en tu dispositivo y no se envía a ningún lado.</p>
+    <div class="es-panel">
+      <div class="es-barra">
+        <button type="button" id="b-mic" class="es-prim">Micrófono</button>
+        <button type="button" id="b-tab" hidden>Audio de una pestaña</button>
+        <label class="es-arch">Archivo de audio<input type="file" id="b-file" accept="audio/*"></label>
+        <button type="button" id="b-play" hidden>Reproducir</button>
+        <button type="button" id="b-pausa" aria-pressed="false">Pausar vista</button>
+        <button type="button" id="b-png">Guardar imagen</button>
+        <select id="s-dev" hidden aria-label="Micrófono"></select>
+      </div>
+      <p id="estado" class="es-estado" role="status">Elige una fuente de audio para empezar.</p>
+      <div class="es-vista">
+        <canvas id="espec" width="1000" height="460" aria-label="Espectrograma: el tiempo avanza hacia la izquierda y la frecuencia sube hacia arriba. Pasa el puntero para leer la frecuencia y el nivel."></canvas>
+        <canvas id="lado" width="140" height="460" aria-hidden="true"></canvas>
+      </div>
+      <div class="es-lect" aria-live="off">
+        <span><b>Cursor</b> <output id="l-cur">—</output></span>
+        <span><b>Dominante</b> <output id="l-dom">—</output></span>
+        <span><b>Nivel</b> <output id="l-niv">—</output></span>
+        <span id="l-notaw" hidden><b>Nota</b> <output id="l-nota">—</output></span>
+      </div>
+      <div class="es-ctl">
+        <label>Escala de frecuencia<select id="c-esc"><option value="log">Logarítmica</option><option value="lin">Lineal</option><option value="mel">Mel</option></select></label>
+        <label>Frecuencia mínima<select id="c-min"><option value="0">0 Hz</option><option value="20" selected>20 Hz</option><option value="50">50 Hz</option><option value="100">100 Hz</option><option value="200">200 Hz</option></select></label>
+        <label>Frecuencia máxima<select id="c-max"><option value="1000">1 kHz</option><option value="2000">2 kHz</option><option value="5000">5 kHz</option><option value="10000" selected>10 kHz</option><option value="20000">20 kHz</option><option value="0">Todo lo posible</option></select></label>
+        <label>Ventana de tiempo<select id="c-t"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="120">2 min</option></select></label>
+        <label>Resolución<select id="c-fft"><option value="1024">Rápida (mejor en tiempo)</option><option value="2048">Media</option><option value="4096" selected>Equilibrada</option><option value="8192">Fina (mejor en frecuencia)</option><option value="16384">Muy fina</option></select></label>
+        <label>Paleta<select id="c-pal"><option value="neon">Neón</option><option value="fuego">Fuego</option><option value="hielo">Hielo</option><option value="arco">Arcoíris</option><option value="gris">Grises</option></select></label>
+        <label><span>Piso <output id="o-piso">−95 dB</output></span><input type="range" id="c-piso" min="-120" max="-40" step="1" value="-95"></label>
+        <label><span>Techo <output id="o-techo">−25 dB</output></span><input type="range" id="c-techo" min="-60" max="0" step="1" value="-25"></label>
+        <label class="es-chk"><input type="checkbox" id="c-nota"> Detectar la nota (una sola voz o instrumento)</label>
+      </div>
+    </div>
+    <p class="nota">Arrastra el espectrograma hacia los lados para revisar lo que pasó (la vista se pausa; “Pausar vista” la suelta). Pasa el cursor, o toca, para leer la frecuencia, el momento y el nivel de cada punto. La frecuencia más alta posible es la mitad de la frecuencia de muestreo del dispositivo, normalmente 22 o 24 kHz, y muchos teléfonos recortan los graves y agudos extremos. “Audio de una pestaña” funciona en Chrome o Edge de escritorio y hay que marcar “compartir audio” al elegir la pestaña.</p>
+  </section>
+</main>
+<script src="espectrograma.js"></script>
+</body>
+</html>

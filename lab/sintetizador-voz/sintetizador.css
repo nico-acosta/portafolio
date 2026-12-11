@@ -1,0 +1,45 @@
+.fo-panel { background: #070914; border: 1px solid #1d2a4a; border-radius: 8px; padding: 1rem; color: #e8f1ff; box-shadow: inset 0 0 60px rgba(0, 229, 255, .05); display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+.fo-panel canvas { display: block; width: 100%; background: #05060f; border-radius: 8px; border: 1px solid #1d2a4a; }
+.fo-aviso { margin: 0 0 1rem; padding: .7rem 1rem; border: 1px solid #b84508; border-radius: 6px; color: var(--senal-texto); }
+.fo-escena { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: .9rem; align-items: start; }
+.fo-boca { aspect-ratio: 420 / 340; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.fo-boca.agarra { cursor: grabbing; }
+.fo-lado { display: grid; gap: .6rem; }
+.fo-lado button, .fo-fila button, .fo-palfila button { cursor: pointer; font: inherit; font-weight: 700; padding: .55rem .8rem; border-radius: 8px; background: rgba(12, 16, 44, .9); color: #e8f1ff; border: 2px solid #3a4b82; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.fo-lado button:hover, .fo-fila button:hover, .fo-palfila button:hover { border-color: #00e5ff; }
+.fo-lado button[aria-pressed="true"] { border-color: #ff4df0; box-shadow: 0 0 12px rgba(255, 77, 240, .5); }
+.fo-lado button { font-weight: 500; font-size: .92rem; text-align: left; }
+.fo-lado .fo-aire { font-weight: 700; font-size: 1.15rem; text-align: center; display: grid; gap: .1rem; padding: 1rem .6rem; border-color: #00e5ff; box-shadow: 0 0 14px rgba(0, 229, 255, .35), inset 0 0 12px rgba(0, 229, 255, .12); touch-action: none; }
+.fo-lado .fo-aire small { font-weight: 400; font-size: .72rem; color: #8fa0c8; }
+.fo-lado .fo-aire.on { background: #00e5ff; color: #05060f; }
+.fo-lado .fo-aire.on small { color: #05363f; }
+.fo-lectura { margin: 0; font-size: .82rem; color: #8fa0c8; font-variant-numeric: tabular-nums; }
+.fo-espec { aspect-ratio: 600 / 150; }
+.fo-grupo h3 { margin: .2rem 0 .5rem; font: 700 .95rem var(--fuente-titulo); color: #ffd1fa; }
+.fo-sub { font: 400 .85rem var(--fuente-texto); color: #8fa0c8; margin-left: .5rem; }
+.fo-sub select { margin-left: .3rem; padding: .15rem .3rem; background: #0b1030; color: #e8f1ff; border: 2px solid #3a4b82; border-radius: 6px; font: inherit; }
+.fo-fila { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.fo-fila button { min-width: 2.7rem; padding: .5rem .55rem; }
+.fo-fila button.on { background: #ff4df0; color: #05060f; border-color: #ff4df0; }
+.fo-palabra label, .fo-ctl label { display: grid; gap: .3rem; font-size: .88rem; color: #8fa0c8; }
+.fo-palfila { display: flex; gap: .5rem; margin-top: .3rem; }
+.fo-palfila input { flex: 1 1 auto; min-width: 0; padding: .5rem .6rem; background: #0b1030; color: #e8f1ff; border: 2px solid #3a4b82; border-radius: 6px; font: inherit; }
+.fo-teclas { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px; }
+.fo-teclas button { cursor: pointer; font: inherit; font-size: .7rem; min-height: 2.6rem; border-radius: 0 0 6px 6px; background: #121838; color: #8fa0c8; border: 1px solid #2b3a6e; border-top: 0; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0; }
+.fo-teclas button.neg { background: #1b1040; }
+.fo-teclas button.on { background: #ff4df0; color: #05060f; box-shadow: 0 0 14px rgba(255, 77, 240, .7); }
+.fo-ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem 1.2rem; }
+.fo-ctl label span { display: flex; justify-content: space-between; color: #e8f1ff; }
+.fo-ctl output { font-variant-numeric: tabular-nums; }
+.fo-ctl input[type=range] { width: 100%; accent-color: #00e5ff; }
+.fo-ctl select { width: 100%; padding: .5rem; background: #0b1030; color: #e8f1ff; border: 2px solid #3a4b82; border-radius: 6px; font: inherit; }
+.fo-fino summary { cursor: pointer; color: #8fa0c8; font-size: .9rem; margin-bottom: .6rem; }
+@media (max-width: 40rem) {
+  .fo-escena { grid-template-columns: minmax(0, 1fr); }
+  .fo-lado { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fo-lado button { font-size: .85rem; padding: .5rem .6rem; }
+  .fo-lado .fo-aire { grid-column: 1 / -1; }
+  .fo-lectura { grid-column: 1 / -1; }
+  .fo-panel { padding: .6rem; }
+  .fo-teclas button { min-height: 2.4rem; font-size: .6rem; }
+}
