@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cráter · Lab · Nicolás Acosta</title>
+<meta name="description" content="Juego de artillería contra jefes gigantes: tanques, fortalezas y un gusano de arena. Terreno destructible, misiles, misiones y tienda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="artilleria.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Cráter</h2>
+    <p class="lab-intro">Artillería por turnos contra jefes gigantes. Apunta como con una honda, dispara misiles y abre cráteres en un terreno que se destruye de verdad. Hay diez misiones contra un tanque colosal, una fortaleza de pisos y un gusano que emerge del suelo, y una tienda para mejorar tu cañón entre combates.</p>
+    <div class="ar-panel">
+      <button type="button" id="b-jugar" class="ar-jugar">Jugar</button>
+      <p class="ar-sub">Se juega mejor con el teléfono en horizontal. El progreso se guarda en tu dispositivo.</p>
+    </div>
+    <h3 class="ar-h3">Cómo se juega</h3>
+    <ul class="ar-lista">
+      <li><strong>Apuntar:</strong> toca en cualquier parte de la pantalla, arrastra hacia atrás y suelta. La dirección y la distancia que arrastres definen el ángulo y la potencia; los puntos muestran la trayectoria.</li>
+      <li><strong>Moverte:</strong> con las flechas ◀ ▶ avanzas un poco por turno. Alejarte o acercarte cambia qué ataques te alcanzan.</li>
+      <li><strong>El viento</strong> desvía los proyectiles; la flecha de arriba indica hacia dónde y cuánto.</li>
+      <li><strong>Cada jefe tiene puntos débiles:</strong> rompe la torre del tanque para dañar su casco, derrumba los pisos de la fortaleza y golpea al gusano solo cuando asoma.</li>
+      <li><strong>Armas especiales</strong> (racimo, perforante, teledirigido, napalm y nuclear) usan munición que compras con las monedas que ganas.</li>
+    </ul>
+    <p class="nota">Teclado en computador: ← → mueven, 1 a 6 cambian de arma, Esc pausa. Todo corre en tu dispositivo, sin servidor.</p>
+  </section>
+</main>
+
+<div id="escena" class="ar-escena" hidden>
+  <canvas id="lienzo" aria-label="Campo de batalla del juego Cráter"></canvas>
+
+  <div id="hud" class="ar-hud" hidden>
+    <div class="ar-top">
+      <button type="button" id="h-pausa" class="ar-ic" aria-label="Pausa">❚❚</button>
+      <div class="ar-centro">
+        <div class="ar-bosses" id="h-bosses"></div>
+        <div class="ar-info"><span id="h-turno">Turno 1</span><span id="h-timer" class="ar-timer">25</span></div>
+      </div>
+      <div class="ar-viento" id="h-viento" aria-label="Viento"><span id="h-vtxt">0</span><svg viewBox="0 0 60 20" aria-hidden="true"><path id="h-vflecha" d="M5 10 H50 M42 3 L52 10 L42 17" fill="none" stroke="#7dffb4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="ar-vida"><div class="ar-vida-b"><i id="h-vida"></i></div><span id="h-vtxt2">100</span><span id="h-escudo" hidden>🛡</span></div>
+    <div class="ar-abajo">
+      <div class="ar-mov">
+        <button type="button" id="h-izq" class="ar-ic ar-flecha" aria-label="Mover a la izquierda">◀</button>
+        <button type="button" id="h-der" class="ar-ic ar-flecha" aria-label="Mover a la derecha">▶</button>
+        <div class="ar-comb"><i id="h-comb"></i></div>
+      </div>
+      <div class="ar-armas" id="h-armas" role="radiogroup" aria-label="Arma"></div>
+      <button type="button" id="h-salta" class="ar-ic">Saltar turno</button>
+    </div>
+    <div class="ar-aviso" id="h-aviso" hidden></div>
+  </div>
+
+  <div id="menu" class="ar-menu" hidden>
+    <div class="ar-menu-in">
+      <div class="ar-cab">
+        <h3>Cráter</h3>
+        <div class="ar-monedas"><span id="m-mon">0</span> monedas</div>
+        <div class="ar-tabs" role="tablist">
+          <button type="button" role="tab" id="t-mis" aria-selected="true">Misiones</button>
+          <button type="button" role="tab" id="t-tie" aria-selected="false">Tienda</button>
+          <button type="button" role="tab" id="t-aju" aria-selected="false">Ajustes</button>
+        </div>
+        <button type="button" id="m-salir" class="ar-ic">✕ Salir</button>
+      </div>
+      <div class="ar-cuerpo">
+        <section id="p-mis"></section>
+        <section id="p-tie" hidden></section>
+        <section id="p-aju" hidden></section>
+      </div>
+    </div>
+  </div>
+
+  <div id="fin" class="ar-fin" hidden><div class="ar-fin-in" id="fin-in"></div></div>
+  <div id="pausa" class="ar-fin" hidden><div class="ar-fin-in">
+    <h3>Pausa</h3>
+    <div class="ar-botones"><button type="button" id="p-seguir" class="ar-prim">Continuar</button><button type="button" id="p-aband">Abandonar misión</button></div>
+  </div></div>
+  <div id="girar" class="ar-girar"><div>Gira el teléfono a horizontal para combatir<br><button type="button" id="g-salir" class="ar-ic" style="margin-top:1rem">Abandonar misión</button></div></div>
+</div>
+<script src="motor.js"></script>
+<script src="artilleria.js"></script>
+</body>
+</html>
