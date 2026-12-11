@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analizador de voz · Lab · Nicolás Acosta</title>
+<meta name="description" content="Analizador de voz en vivo: detecta la nota que cantas, la afina y dibuja el espectrograma con tu melodía y tu rango vocal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="analizador.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Analizador de voz</h2>
+    <p class="lab-intro">Activa el micrófono y canta, silba o toca un instrumento: el analizador detecta la nota en tiempo real, te dice qué tan afinado vas y dibuja el espectrograma (qué frecuencias suenan y cuándo), con tu melodía encima. El audio se procesa en tu dispositivo y no se graba ni se envía a ningún lado.</p>
+    <div class="an-panel">
+      <div class="an-arriba">
+        <div class="an-nota" aria-live="off">
+          <div class="an-n" id="nota">—</div>
+          <div class="an-oct" id="oct">&nbsp;</div>
+          <div class="an-hz" id="hz">Sin señal</div>
+        </div>
+        <div class="an-afin">
+          <canvas id="aguja" aria-label="Afinador: muestra cuántos cents te desvías de la nota más cercana"></canvas>
+          <p id="cents" class="an-cents">&nbsp;</p>
+        </div>
+      </div>
+      <div class="an-esp">
+        <canvas id="espec" width="720" height="300" aria-label="Espectrograma en vivo: el tiempo avanza hacia la izquierda y la frecuencia sube hacia arriba"></canvas>
+        <div class="an-ejes" id="ejes" aria-hidden="true"></div>
+      </div>
+      <div class="an-botones">
+        <button type="button" id="b-mic" class="an-prim">Activar micrófono</button>
+        <label class="an-arch">Analizar un archivo<input type="file" id="b-file" accept="audio/*"></label>
+        <button type="button" id="b-pausa" aria-pressed="false">Pausar</button>
+      </div>
+      <p id="estado" class="an-estado" role="status">Toca “Activar micrófono” y acepta el permiso del navegador.</p>
+      <div class="an-ctl">
+        <label>La de referencia <span class="an-in"><input type="number" id="a4" min="400" max="480" step="1" value="440"> Hz</span></label>
+        <label>Notas <select id="nom"><option value="es">Do Re Mi</option><option value="en">C D E</option></select></label>
+        <div class="an-rango"><span>Tu rango</span><strong id="rango">—</strong><button type="button" id="b-rango">Reiniciar</button></div>
+      </div>
+    </div>
+    <p class="nota">Detecta el tono con el algoritmo YIN, que busca cada cuántas muestras se repite la onda. Funciona mejor con una sola voz o instrumento a la vez y poco ruido de fondo; con acordes o varias personas no sabe cuál elegir. Si tu navegador no pide permiso del micrófono, usa “Analizar un archivo” con cualquier audio.</p>
+  </section>
+</main>
+<script src="analizador.js"></script>
+</body>
+</html>

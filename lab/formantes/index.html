@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sintetizador de voz · Lab · Nicolás Acosta</title>
+<meta name="description" content="Sintetizador de voz por formantes: arrastra un punto por el mapa de vocales y escucha cómo cambia la boca virtual. También dice palabras en español.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="formantes.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Sintetizador de voz por formantes</h2>
+    <p class="lab-intro">Una voz hecha desde cero: una fuente parecida a las cuerdas vocales pasa por cuatro filtros que imitan las resonancias de la boca (los formantes). Mantén presionado sobre el mapa y arrastra: arriba a la izquierda suena una “i”, abajo al centro una “a” y a la derecha las “o” y “u”. Abajo puedes escribir una palabra para que la diga.</p>
+    <div class="fo-panel">
+      <div class="fo-fila">
+        <canvas id="mapa" class="fo-mapa" tabindex="0" aria-label="Mapa de vocales. Arrastra el punto o usa las flechas del teclado y la barra espaciadora para sonar."></canvas>
+        <div class="fo-lado">
+          <canvas id="boca" class="fo-boca" aria-hidden="true"></canvas>
+          <p id="lectura" class="fo-lectura">F1 — · F2 —</p>
+        </div>
+      </div>
+      <canvas id="espectro" class="fo-espectro" aria-label="Espectro del sonido en vivo con los formantes marcados"></canvas>
+      <div class="fo-vocales" role="group" aria-label="Vocales">
+        <button type="button" data-v="a">A</button><button type="button" data-v="e">E</button><button type="button" data-v="i">I</button><button type="button" data-v="o">O</button><button type="button" data-v="u">U</button>
+        <button type="button" id="mant" aria-pressed="false">Mantener sonido</button>
+      </div>
+      <div class="fo-teclas" id="teclas" role="group" aria-label="Teclado para cambiar el tono"></div>
+      <p class="fo-ayuda">Teclado del computador: A W S E D F T G Y H U J K tocan las notas.</p>
+      <div class="fo-ctl">
+        <label>Voz
+          <select id="preset">
+            <option value="neutra">Neutra</option>
+            <option value="grave">Grave</option>
+            <option value="mujer">Aguda</option>
+            <option value="nino">Niño</option>
+          </select>
+        </label>
+        <label><span>Tono base <output id="o-base">165 Hz</output></span><input id="s-base" type="range" min="70" max="400" step="1" value="165"></label>
+        <label><span>Tamaño de garganta <output id="o-tam">1,00</output></span><input id="s-tam" type="range" min="70" max="150" step="1" value="100"></label>
+        <label><span>Vibrato <output id="o-vib">35 %</output></span><input id="s-vib" type="range" min="0" max="100" step="1" value="35"></label>
+        <label><span>Soplido <output id="o-sop">15 %</output></span><input id="s-sop" type="range" min="0" max="100" step="1" value="15"></label>
+      </div>
+      <form class="fo-palabra" id="f-pal">
+        <label for="t-pal">Escribe algo para que lo diga</label>
+        <div class="fo-palfila"><input id="t-pal" type="text" value="mariposa" maxlength="60" autocomplete="off" spellcheck="false"><button type="submit">Decir</button><button type="button" id="b-para">Parar</button></div>
+      </form>
+    </div>
+    <p class="nota">Todo el sonido se genera en el navegador con Web Audio, sin grabaciones. Las consonantes son aproximaciones simples (ruido para la s y la f, un golpe corto para la p, t y k), así que la voz suena robótica a propósito. Con la garganta más chica y el tono más alto se acerca a una voz de niño.</p>
+  </section>
+</main>
+<script src="formantes.js"></script>
+</body>
+</html>
