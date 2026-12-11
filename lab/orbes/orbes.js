@@ -531,7 +531,7 @@
       var a = avisos[i]; a.t -= dt; if (a.t > 0) continue; avisos.splice(i, 1);
       if (a.k === "lluvia") { var o = nuevoOrbe(Math.floor(rnd(0, 4)), a.x, 112); o.vy = 260; orbs.push(o); chispas(a.x, 108, COLORS[o.l], 8, 180); }
       else if (a.k === "bomba") { var b = nuevoOrbe(0, a.x, 114, "b"); b.vy = 140; b.fuse0 = b.fuse = a.fuse; b.ord = a.ord; b.grupo = a.grupo; b.dura = a.dura; orbs.push(b); chispas(a.x, 108, "#ff3d5e", 22, 200); }
-      else if (a.k === "temblor") { sismo = 1.8 + (extremo() ? .8 : 0); sismoP = 0; }
+      else if (a.k === "temblor") { sismo = extremo() ? 1.5 : 1.8; sismoP = 0; }
     }
     if (sismo > 0) {
       sismo -= dt; temblor = Math.max(temblor, extremo() ? 10 : 8); sismoP -= dt;
