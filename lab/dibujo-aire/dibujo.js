@@ -265,15 +265,21 @@ async function iniciaGiro() {
 }
 async function iniciaEspacio() {
   creaEscena(); estado("Iniciando realidad aumentada…");
+  let paso = "preparar";
   try {
+    // El contenedor de la interfaz debe estar visible antes de pedir la sesión (superposición DOM).
+    muestra("espacio"); await new Promise((r) => requestAnimationFrame(r));
     renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType("local");
-    sesionXR = await navigator.xr.requestSession("immersive-ar", { requiredFeatures: ["local"], optionalFeatures: ["dom-overlay"], domOverlay: { root: escena } });
+    paso = "pedir la sesión";
+    sesionXR = await navigator.xr.requestSession("immersive-ar", { optionalFeatures: ["local", "dom-overlay"], domOverlay: { root: escena } });
     sesionXR.addEventListener("end", () => { sesionXR = null; if (modo === "espacio") salir(true); });
-    muestra("espacio"); await renderer.xr.setSession(sesionXR); renderer.setAnimationLoop(bucle);
+    paso = "conectar el render";
+    await renderer.xr.setSession(sesionXR); renderer.setAnimationLoop(bucle);
     aviso("Mueve el teléfono para que detecte el espacio y empieza a dibujar.", 4000); estado("");
   } catch (e) {
-    renderer.xr.enabled = false; sesionXR = null; modo = null; escena.hidden = true;
-    estado("No se pudo iniciar el modo espacio (" + (e && e.name ? e.name : "error") + "). Prueba el modo giro."); document.documentElement.style.overflow = "";
+    try { if (sesionXR) await sesionXR.end(); } catch (_) {}
+    renderer.xr.enabled = false; sesionXR = null; modo = null; escena.hidden = true; escena.classList.remove("xr"); document.documentElement.style.overflow = "";
+    estado("No se pudo iniciar el modo espacio al " + paso + " (" + (e && e.name ? e.name : "error") + (e && e.message ? ": " + e.message : "") + "). Prueba el modo giro.");
   }
 }
 function salir(fin) {
