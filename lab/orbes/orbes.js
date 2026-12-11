@@ -71,13 +71,13 @@
   var temblor = 0, pulso = 0, rojo = 0, limpiaT = 0, ultimoTok = 0, flash = 0, flashB = 0, anuncio = null;
   var fiebreB = 0, fiebreT = 0, lento = 0, zx = W / 2, zy = H / 2, sismo = 0, sismoP = 0, oleadaVista = 1, ultToast = -9, ultAccion = 0;
   var evt = {}, gato = null, gatoT = 20;
-  var cfg = { sonido: true, musica: true, modo: "t", incl: true, fx: "auto", tema: "n" };
+  var cfg = { sonido: true, musica: true, modo: "t", incl: false, fx: "auto", tema: "n" };
   var leidos = {};
   var tiltTarget = 0, tiltAng = 0, calib = 0, tiltRaw = 0, gotOri = false, ultSac = -99, gx = 0, gy = G, gA = 0;
   var Q = 2, lentos = 0, emaDt = 16;
 
   function guardado() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-  function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ best: best, sonido: cfg.sonido, musica: cfg.musica, modo: cfg.modo, fx: cfg.fx, tema: cfg.tema, incl: cfg.incl, leidos: leidos })); } catch (e) {} }
+  function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ best: best, sonido: cfg.sonido, musica: cfg.musica, modo: cfg.modo, fx: cfg.fx, tema: cfg.tema, inc: cfg.incl, leidos: leidos })); } catch (e) {} }
   function txt(s) { return String(s).replace(/\{nombre\}/g, CONFIG.nombre); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -341,6 +341,7 @@
 
   // ======================= Juego =======================
   function apagadoProb() { return extremo() ? Math.min(.3, .18 + .02 * (oleada() - 1)) : Math.min(.22, .1 + .02 * (oleada() - 1)); }
+  var DECO = ["cara", "corazon", "flor", "pata"];
   function decoAl() { var q = Math.random(); return q < .34 ? "cara" : q < .54 ? "corazon" : q < .74 ? "flor" : "pata"; }
   function sorteo() {
     var r = Math.random() * 100, l = r < 34 ? 0 : r < 64 ? 1 : r < 86 ? 2 : r < 96 ? 3 : 4, q = Math.random(), tipo = "n";
@@ -364,7 +365,7 @@
     actual = sorteo(); siguiente = sorteo(); aim = W / 2; $("toast").classList.remove("show");
   }
   function empieza() {
-    audio(); arrancaIncl(); reinicia(); estado = "play"; $("ov").hidden = true; $("col").hidden = true; $("aj").hidden = true; musicaOff(); musicaOn(); try { cv.focus({ preventScroll: true }); } catch (e) {}
+    audio(); arrancaIncl(); reinicia(); if (extremo()) llegaGato(); estado = "play"; $("ov").hidden = true; $("col").hidden = true; $("aj").hidden = true; musicaOff(); musicaOn(); try { cv.focus({ preventScroll: true }); } catch (e) {}
   }
   function soltar() {
     if (estado !== "play" || cooldown > 0 || pausa) return;
@@ -514,7 +515,7 @@
     var n = Math.min(5, 2 + Math.floor((w - 1) * .8) + (Math.random() < .35 ? 1 : 0)), xs = [], id = ++grupoId, base = Math.max(4.4, 6.2 - .35 * (w - 1)), sep = n >= 5 ? 56 : 66;
     var cand = []; for (var t = 0; cand.length < n && t < 60; t++) { var x = rnd(LEFT + 30, RIGHT - 30), ok = true; cand.forEach(function (q) { if (Math.abs(q - x) < sep) ok = false; }); if (ok) cand.push(x); }
     n = cand.length; grupos[id] = { n: n, vivos: n, ok: true };
-    cand.forEach(function (x, i) { aviso("bomba", x, 1.2 + i * .08, { ord: i + 1, grupo: id, fuse: base + i * .95, dura: (w >= 2 && Math.random() < .25) ? 2 : 1 }); });
+    cand.forEach(function (x, i) { aviso("bomba", x, 1.2 + i * .08, { ord: i + 1, grupo: id, fuse: base + i * .95, dura: 1 }); });
     sfxAviso();
   }
   function temblorEvt() { anuncia("¡TEMBLOR!", "#ffb300", 1.4); aviso("temblor", 0, 1.3); sfxTemblor(); vibra([80, 50, 80, 50, 120]); }
@@ -530,11 +531,11 @@
       var a = avisos[i]; a.t -= dt; if (a.t > 0) continue; avisos.splice(i, 1);
       if (a.k === "lluvia") { var o = nuevoOrbe(Math.floor(rnd(0, 4)), a.x, 112); o.vy = 260; orbs.push(o); chispas(a.x, 108, COLORS[o.l], 8, 180); }
       else if (a.k === "bomba") { var b = nuevoOrbe(0, a.x, 114, "b"); b.vy = 140; b.fuse0 = b.fuse = a.fuse; b.ord = a.ord; b.grupo = a.grupo; b.dura = a.dura; orbs.push(b); chispas(a.x, 108, "#ff3d5e", 22, 200); }
-      else if (a.k === "temblor") { sismo = 1.8 + (extremo() ? .6 : 0); sismoP = 0; }
+      else if (a.k === "temblor") { sismo = 1.3 + (extremo() ? .4 : 0); sismoP = 0; }
     }
     if (sismo > 0) {
-      sismo -= dt; temblor = Math.max(temblor, 8); sismoP -= dt;
-      if (sismoP <= 0) { sismoP = .22; orbs.forEach(function (o) { if (o.tipo === "g") return; o.vy -= rnd(180, 520); o.vx += rnd(-240, 240); }); }
+      sismo -= dt; temblor = Math.max(temblor, 3.5); sismoP -= dt;
+      if (sismoP <= 0) { sismoP = .3; orbs.forEach(function (o) { o.vy -= rnd(50, 190); o.vx += rnd(-90, 90); }); }
     }
   }
   function sacudir() {
@@ -552,7 +553,7 @@
   ];
   function llegaGato() {
     var q = Math.random() * 100, tipo = q < 70 ? 0 : q < 85 ? 1 : q < 95 ? 2 : 3;
-    gato = { x: W / 2, y: 372, r: 34, gs: "entra", t: 0, a: 0, ext: 0, obj: null, hechos: 0, vida: 0, cari: 0, feliz: 0, cat: GATOS[tipo], dir: 1, zt: 0, w: 1, golpeado: false };
+    gato = { x: W / 2, y: 372, r: 34, lim: 3 + Math.floor(Math.random() * 3), dur: 7, gs: "entra", t: 0, a: 0, ext: 0, obj: null, hechos: 0, vida: 0, cari: 0, feliz: 0, cat: GATOS[tipo], dir: 1, zt: 0, w: 1, golpeado: false };
     humo(gato.x, gato.y, "#ffffff", 8); chispas(gato.x, gato.y, "#ffffff", 20, 180); sfxMiau(1.1);
   }
   function eligeObjetivo(g) {
@@ -582,11 +583,11 @@
         break;
       case "retrae":
         g.ext = Math.max(0, 1 - g.t / .4);
-        if (g.t >= .4) { g.hechos++; g.obj = null; g.t = 0; if (g.hechos >= 5) { g.gs = "duerme"; g.zt = 0; } else { g.gs = "espera"; g.w = rnd(1.2, 2.2); } }
+        if (g.t >= .4) { g.hechos++; g.obj = null; g.t = 0; if (g.hechos >= g.lim) { g.gs = "duerme"; g.zt = 0; g.hechos = 0; g.lim = 3 + Math.floor(Math.random() * 3); g.dur = rnd(6, 10); } else { g.gs = "espera"; g.w = rnd(1.2, 2.2); } }
         break;
       case "duerme":
         g.zt -= dt; if (g.zt <= 0) { g.zt = .7; textos.push({ x: g.x + g.r * .7, y: g.y - g.r, t: "z", c: "#c9d2ff", s: 16, life: .9 }); }
-        if (g.t >= 4) { g.gs = "sale"; g.t = 0; sfxMiau(.9); }
+        if (g.t >= g.dur) { g.gs = "espera"; g.t = 0; g.w = 1; sfxMiau(.9); }
         break;
       case "sale": g.a = Math.max(0, 1 - g.t / 1); g.ext = 0; if (g.t >= 1) despideGato(g); break;
     }
@@ -600,7 +601,7 @@
   function acaricia(g) {
     ultAccion = T; g.cari++; g.feliz = 1.2; var pts = 100 * oleada(); score += pts; cora(g.x, g.y - 10, 14, 260, 1); chispas(g.x, g.y, "#ff4d9a", 16, 200); texto(g.x, g.y - g.r - 8, "+" + pts, "#ffd1fa", 18);
     sfxRonroneo(1.3); sfxMiau(1.3); vibra(20); dice("gato", undefined, true);
-    if (g.cari >= 3 && g.gs !== "sale") { g.gs = "sale"; g.t = 0; g.ext = 0; fiebreB = Math.min(.98, fiebreB + .15); }
+    if (g.gs === "duerme") { g.gs = "espera"; g.t = 0; g.w = 1.2; } if (g.cari % 3 === 0) fiebreB = Math.min(.98, fiebreB + .15);
   }
 
   function bestActual() { return best[cfg.modo]; }
@@ -628,7 +629,7 @@
     }
     boom.forEach(explota); orbs = orbs.filter(function (q) { return !q.muerto; });
     if (caos()) eventos(dt);
-    if (gato) iaGato(gato, dt); else if (extremo()) { gatoT -= dt; if (gatoT <= 0) llegaGato(); }
+    if (gato) iaGato(gato, dt);
     procesaAvisos(dt);
     if (fiebreT > 0) { fiebreT -= dt; fiebreB = Math.max(0, fiebreT / 10); if (fiebreT <= 0) { fiebreT = 0; fiebreB = 0; } }
     else if (T - ultimaFusion > 3) fiebreB = Math.max(0, fiebreB - .04 * dt);
@@ -834,7 +835,7 @@
     if (gatitos) orejas(x, y, r, o.tipo === "x" ? [135, 145, 181] : rgb(COLORS[o.l]), alfa);
     dibujaOrbe(o.l, x, y, esc, alfa, o.tipo === "x");
     if (alfa == null || alfa > .6) {
-      var d = o.tipo === "x" ? "cara" : o.deco;
+      var d = o.tipo === "x" ? "cara" : DECO[o.l % 4];
       if (d === "corazon" || d === "flor" || d === "pata") adorno(d, o, x, y, r);
       else { cara(o, x, y, r); if (gatitos) bigotes(x, y, r); }
     }
@@ -1040,7 +1041,7 @@
   if (typeof g0.musica === "boolean") cfg.musica = g0.musica;
   if (g0.modo === "t" || g0.modo === "c" || g0.modo === "e") cfg.modo = g0.modo;
   if (["auto", "0", "1", "2"].indexOf(g0.fx) >= 0) cfg.fx = g0.fx;
-  if (typeof g0.incl === "boolean") cfg.incl = g0.incl;
+  if (typeof g0.inc === "boolean") cfg.incl = g0.inc;
   if (g0.tema === "g" || g0.tema === "n") cfg.tema = g0.tema;
   if (g0.leidos && typeof g0.leidos === "object") leidos = g0.leidos;
   Q = cfg.fx === "auto" ? 2 : +cfg.fx;
