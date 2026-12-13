@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matatenas · Lab · Nicolás Acosta</title>
+<meta name="description" content="Matatenas: el juego de dados de tableros de 3×3 donde cada dado que pones rompe los iguales de tu rival. Juega contra el computador en tres niveles o de a dos en el mismo teléfono.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="matatenas.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Matatenas</h2>
+    <p class="lab-intro">Un juego de dados para dos. Cada uno tiene un tablero de 3×3: tiras un dado, lo pones en una de tus columnas y, si el rival tiene dados con el mismo número en la columna de enfrente, se rompen. Juega contra el computador en tres niveles o de a dos en el mismo teléfono.</p>
+    <div class="mt-panel">
+      <div class="mt-grupo" role="radiogroup" aria-label="Modo de juego">
+        <span class="mt-tit">Modo</span>
+        <label><input type="radio" name="modo" value="cpu" checked><span>Contra el computador</span></label>
+        <label><input type="radio" name="modo" value="2p"><span>Dos jugadores</span></label>
+      </div>
+      <div class="mt-grupo" id="g-nivel" role="radiogroup" aria-label="Nivel del computador">
+        <span class="mt-tit">Nivel</span>
+        <label><input type="radio" name="nivel" value="facil"><span>Fácil</span></label>
+        <label><input type="radio" name="nivel" value="normal" checked><span>Normal</span></label>
+        <label><input type="radio" name="nivel" value="dificil"><span>Difícil</span></label>
+      </div>
+      <div class="mt-grupo" role="radiogroup" aria-label="Quién empieza">
+        <span class="mt-tit">Empieza</span>
+        <label><input type="radio" name="empieza" value="yo"><span id="t-yo">Yo</span></label>
+        <label><input type="radio" name="empieza" value="rival"><span id="t-rival">El rival</span></label>
+        <label><input type="radio" name="empieza" value="azar" checked><span>Al azar</span></label>
+      </div>
+      <label class="mt-cara" id="f-cara" hidden><input type="checkbox" id="c-cara"> Cara a cara: el tablero de arriba se gira para el jugador de enfrente</label>
+      <button type="button" id="b-jugar" class="mt-jugar">Jugar</button>
+      <p id="mt-stats" class="mt-stats"></p>
+    </div>
+    <h3 class="mt-h3">Reglas</h3>
+    <ul class="mt-lista">
+      <li><strong>Turnos:</strong> en tu turno sale un dado y lo pones en una columna que tenga espacio. Una vez puesto no se mueve.</li>
+      <li><strong>Puntos:</strong> cada columna suma sus dados, pero los iguales se multiplican. Dos dados iguales valen el doble cada uno y tres iguales el triple cada uno: 4 + 4 suma 16, y 4 + 4 + 4 suma 36.</li>
+      <li><strong>Romper:</strong> al poner un dado se destruyen todos los dados con el mismo número en la columna de enfrente del rival. Mira el contorno rojo en los dados del rival: son los que se romperían.</li>
+      <li><strong>Final:</strong> la partida termina cuando alguien llena sus 9 casillas. Gana quien tenga más puntos.</li>
+    </ul>
+    <p class="nota">Teclado: 1, 2 y 3 eligen la columna. Los niveles Normal y Difícil calculan las jugadas futuras con probabilidades; el Fácil comete errores a propósito. Todo corre en tu dispositivo, sin servidor.</p>
+  </section>
+</main>
+
+<div id="escena" class="mt-escena" hidden role="dialog" aria-label="Partida de Matatenas">
+  <div class="mt-barra">
+    <button type="button" id="g-salir" class="mt-ic">Salir</button>
+    <span id="g-estado" class="mt-estado" role="status" aria-live="polite"></span>
+    <button type="button" id="g-son" class="mt-ic" aria-pressed="true" aria-label="Sonido">Sonido</button>
+  </div>
+  <div id="mesa" class="mt-mesa">
+    <div id="zona1" class="mt-zona"></div>
+    <div id="centro" class="mt-centro">
+      <div id="dado" class="dado grande" aria-hidden="true"></div>
+      <p id="g-msg" class="mt-msg"></p>
+    </div>
+    <div id="zona0" class="mt-zona"></div>
+  </div>
+  <div id="fin" class="mt-fin" hidden>
+    <div class="mt-fin-caja">
+      <h3 id="f-tit"></h3>
+      <p id="f-pts" class="mt-fin-pts"></p>
+      <div class="mt-fin-bt">
+        <button type="button" id="f-otra" class="mt-jugar">Revancha</button>
+        <button type="button" id="f-menu" class="mt-ic">Menú</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="motor.js"></script>
+<script src="matatenas.js"></script>
+</body>
+</html>
