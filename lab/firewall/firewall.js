@@ -51,8 +51,8 @@
   }
   function sDisp(id) {
     switch (id) {
-      case "pistola": if (!limita("pi", 40)) { tono(760, 300, 0.07, "square", 0.07); } break;
-      case "metra": if (!limita("me", 55)) { ruido(0.035, 0.1, 2500, 900); tono(520, 240, 0.04, "square", 0.04); } break;
+      case "pistola": if (!limita("pi", 70)) { ruido(0.04, 0.06, 1300, 450); tono(250, 120, 0.06, "triangle", 0.05); } break;
+      case "metra": if (!limita("me", 60)) { ruido(0.035, 0.07, 1800, 600); tono(300, 150, 0.04, "triangle", 0.035); } break;
       case "escopeta": ruido(0.14, 0.3, 1800, 250); tono(190, 60, 0.12, "sawtooth", 0.14); break;
       case "riel": tono(2000, 150, 0.2, "sine", 0.18); ruido(0.1, 0.2, 4000, 500); break;
       case "bazuca": tono(130, 55, 0.22, "sawtooth", 0.2); ruido(0.2, 0.3, 900, 200); break;
@@ -676,7 +676,8 @@
         });
       }
     } else {
-      var cr = Fw.costeReparar(G), cf = Fw.costeReforzar(G);
+      var cr = Fw.costeReparar(G), cf = Fw.costeReforzar(G), cj = Fw.costeRepararJug(G);
+      h += '<div class="fw-it"><div class="fw-it-t"><b>Reparar programa</b><small>' + Math.ceil(G.jug.hp) + " / " + Math.round(G.jug.max) + '</small></div><p>Cura a tu personaje (1,4 monedas por punto). También se cura solo si pasan unos segundos sin recibir daño.</p><div class="fw-it-b"><button type="button" data-a="repj"' + (G.jug.max - G.jug.hp < 1 || G.jug.muerto || m < 10 ? " disabled" : "") + ">Reparar · " + cj + "</button></div></div>";
       h += '<div class="fw-it"><div class="fw-it-t"><b>Reparar firewall</b><small>' + Math.ceil(G.base.hp) + " / " + Math.round(G.base.max) + '</small></div><p>Recupera la vida de la base (2,2 monedas por punto).</p><div class="fw-it-b"><button type="button" data-a="rep"' + (G.base.max - G.base.hp < 1 || m < 20 ? " disabled" : "") + ">Reparar · " + cr + "</button></div></div>";
       h += '<div class="fw-it"><div class="fw-it-t"><b>Reforzar el muro</b><small>Nivel ' + G.base.refuerzos + "</small></div><p>+25 de vida máxima y +25 de vida actual.</p><div class=\"fw-it-b\"><button type=\"button\" data-a=\"ref\"" + (m < cf ? " disabled" : "") + ">Reforzar · " + cf + "</button></div></div>";
       h += '<div class="fw-it"><div class="fw-it-t"><b>Pulso EMP</b><small>' + (G.pulso.cd > 0 ? Math.ceil(G.pulso.cd) + " s" : "Listo") + "</small></div><p>Aturde a todos los virus y borra los disparos enemigos. Enfriamiento " + Math.round(G.pulso.max) + " s. Se mejora en Mejoras permanentes.</p></div>";
@@ -697,6 +698,7 @@
     else if (a === "upt") ok = Fw.mejorarTorre(G, +id);
     else if (a === "sell") ok = Fw.venderTorre(G, +id);
     else if (a === "rep") ok = Fw.reparar(G);
+    else if (a === "repj") ok = Fw.repararJug(G);
     else if (a === "ref") ok = Fw.reforzar(G);
     if (!ok) sNo();
     procesaEv(G); hc.ak = null; renderTienda();
@@ -708,7 +710,9 @@
   $("h-pulso").addEventListener("click", function () { var G = ST.G; if (ST.modo === "juego" && G) { if (!Fw.pulso(G)) sNo(); procesaEv(G); } });
   $("h-armas").addEventListener("click", function (ev) {
     var b = ev.target.closest("button"); if (!b || ST.modo !== "juego") return;
-    if (Fw.equipar(ST.G, b.getAttribute("data-arma"))) { sClick(); hc.ak = null; }
+    var id = b.getAttribute("data-arma");
+    if (ST.G.eq === id) return;
+    if (Fw.equipar(ST.G, id)) { sClick(); hc.ak = null; }
   });
   $("p-seguir").addEventListener("click", reanudar);
   $("p-rendir").addEventListener("click", rendirse);

@@ -361,6 +361,7 @@
 
     /* jugador */
     if (j.inv > 0) j.inv -= dt;
+    if (!j.muerto && j.hp < j.max) { j.sinGolpe = (j.sinGolpe || 0) + dt; if (j.sinGolpe > 4) j.hp = Math.min(j.max, j.hp + j.max * 0.06 * dt); }
     if (j.muerto) {
       j.rev -= dt;
       if (j.rev <= 0) { j.muerto = false; j.hp = j.max * 0.7; j.x = W / 2; j.y = 520; j.tx = j.x; j.ty = j.y; j.inv = 2; ev(G, { k: "revive" }); }
@@ -476,7 +477,7 @@
           if (e.y < e.ey && e.fase === 0) e.y += sp * dt * 1.4;
           else {
             e.fase = 1; e.cd -= dt; e.x += Math.sin(e.age * 1.3 + e.ph) * 22 * dt;
-            if (e.cd <= 0) { e.cd = 2.4; dispEnemigo(G, e, e.x, e.y + 8, haciaObjetivo(G, e.x, e.y), 150, 10); ev(G, { k: "edisp", x: e.x, y: e.y }); }
+            if (e.cd <= 0) { e.cd = 4.2; dispEnemigo(G, e, e.x, e.y + 8, haciaObjetivo(G, e.x, e.y), 140, 7); ev(G, { k: "edisp", x: e.x, y: e.y }); }
             if (e.age > 12) e.y += sp * 0.8 * dt;
           }
           break;
@@ -506,9 +507,9 @@
     e.x = W / 2 + Math.sin(e.age * 0.55) * 110;
     e.cd -= dt;
     if (e.cd <= 0) {
-      e.cd = 2.6;
+      e.cd = 4;
       var a = haciaObjetivo(G, e.x, e.y), k;
-      for (k = -1; k <= 1; k++) dispEnemigo(G, e, e.x, e.y + 20, a + k * 0.28, 160, 9);
+      for (k = -1; k <= 1; k++) dispEnemigo(G, e, e.x, e.y + 20, a + k * 0.28, 150, 7);
       e.fase++;
       if (e.fase % 2 === 0) { for (k = 0; k < 3; k++) crear(G, "spam", e.x + (k - 1) * 22, e.y + 26, 1.2); }
       ev(G, { k: "edisp", x: e.x, y: e.y });
@@ -520,10 +521,10 @@
     e.x = W / 2 + Math.sin(e.age * 0.8) * 120;
     e.cd -= dt;
     if (e.cd <= 0) {
-      e.cd = 3.2;
+      e.cd = 5;
       var k, a = haciaObjetivo(G, e.x, e.y);
-      if (e.fase % 2 === 0) { for (k = 0; k < 12; k++) dispEnemigo(G, e, e.x, e.y, k / 12 * 6.283 + e.age, 120, 8); }
-      else { for (k = -1; k <= 1; k++) dispEnemigo(G, e, e.x, e.y + 14, a + k * 0.12, 210, 10); }
+      if (e.fase % 2 === 0) { for (k = 0; k < 8; k++) dispEnemigo(G, e, e.x, e.y, k / 8 * 6.283 + e.age, 100, 6); }
+      else { for (k = -1; k <= 1; k++) dispEnemigo(G, e, e.x, e.y + 14, a + k * 0.14, 180, 7); }
       e.fase++;
       ev(G, { k: "edisp", x: e.x, y: e.y });
     }
@@ -533,7 +534,7 @@
   function dañaJug(G, d) {
     var j = G.jug;
     if (j.muerto || j.inv > 0) return;
-    j.hp -= d; j.inv = 0.7;
+    j.hp -= d; j.inv = 0.7; j.sinGolpe = 0;
     ev(G, { k: "jughit", x: j.x, y: j.y });
     if (j.hp <= 0) { j.hp = 0; j.muerto = true; j.rev = 5; ev(G, { k: "jugmuere", x: j.x, y: j.y }); }
   }
@@ -548,7 +549,7 @@
         var dx = b.x - j.x, dy = b.y - j.y;
         if (dx * dx + dy * dy < 12 * 12) { dañaJug(G, b.dmg); continue; }
       }
-      if (b.y >= LINE) { G.base.hp -= b.dmg * 0.35; G.base.flash = 0.25; ev(G, { k: "basehit", x: b.x, y: LINE, d: b.dmg * 0.35, t: "bala" }); continue; }
+      if (b.y >= LINE) { G.base.hp -= b.dmg * 0.25; G.base.flash = 0.25; ev(G, { k: "basehit", x: b.x, y: LINE, d: b.dmg * 0.25, t: "bala" }); continue; }
       out.push(b);
     }
     G.ebalas = out;
@@ -596,7 +597,7 @@
     G.monedas -= d.pr; G.armas[id] = { lv: 1 }; G.eq = id; ev(G, { k: "compra" });
     return true;
   }
-  function equipar(G, id) { if (!G.armas[id]) return false; G.eq = id; G.jug.cd = 0.1; return true; }
+  function equipar(G, id) { if (!G.armas[id]) return false; G.eq = id; return true; }
   function mejorarArma(G, id) {
     var c = costeMejoraArma(G, id);
     if (!c || G.monedas < c) return false;
@@ -633,6 +634,17 @@
     ev(G, { k: "mejora" });
     return true;
   }
+  function costeRepararJug(G) { return Math.ceil((G.jug.max - G.jug.hp) * 1.4); }
+  function repararJug(G) {
+    var j = G.jug, falta = j.max - j.hp;
+    if (j.muerto || falta < 1) return false;
+    var c = costeRepararJug(G);
+    if (G.monedas >= c) { G.monedas -= c; j.hp = j.max; }
+    else if (G.monedas >= 10) { var hp = Math.floor(G.monedas / 1.4); G.monedas -= Math.ceil(hp * 1.4); j.hp += hp; }
+    else return false;
+    ev(G, { k: "mejora" });
+    return true;
+  }
   function costeReforzar(G) { return Math.round(140 * Math.pow(1.38, G.base.refuerzos)); }
   function reforzar(G) {
     var c = costeReforzar(G);
@@ -652,6 +664,6 @@
     nuevo: nuevo, paso: paso, pulso: pulso, statsArma: statsArma, statsTorre: statsTorre, dps: dps,
     costeMejoraArma: costeMejoraArma, costeMejoraTorre: costeMejoraTorre, comprarArma: comprarArma, equipar: equipar, mejorarArma: mejorarArma,
     construir: construir, mejorarTorre: mejorarTorre, venderTorre: venderTorre, valorVenta: valorVenta, costeReparar: costeReparar, reparar: reparar,
-    costeReforzar: costeReforzar, reforzar: reforzar, resumen: resumen, mulberry: mulberry, TUNE: TUNE
+    costeReforzar: costeReforzar, reforzar: reforzar, costeRepararJug: costeRepararJug, repararJug: repararJug, resumen: resumen, mulberry: mulberry, TUNE: TUNE
   };
 });
