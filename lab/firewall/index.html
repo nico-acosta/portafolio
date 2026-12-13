@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firewall · Lab · Nicolás Acosta</title>
+<meta name="description" content="Firewall: defiende tu red de virus y glitches en un juego de disparos con estética neón. Flujo continuo de enemigos, armas, torretas, jefes y mejoras permanentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="firewall.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Firewall</h2>
+    <p class="lab-intro">Eres un programa antivirus defendiendo el borde de una red. Los virus y glitches bajan sin parar desde arriba y tú tienes que mantenerlos lejos de la línea del firewall. Cada virus que destruyes suelta monedas para comprar armas, torretas y mejoras. Cuando caes, lo que conseguiste se convierte en datos para mejoras permanentes.</p>
+    <div class="fw-pagina">
+      <button type="button" id="b-jugar" class="fw-jugar">Jugar</button>
+      <p class="fw-sub" id="p-resumen">Se juega en vertical, con una mano. El progreso se guarda en tu dispositivo.</p>
+    </div>
+    <h3 class="fw-h3">Cómo se juega</h3>
+    <ul class="fw-lista">
+      <li><strong>Moverte:</strong> arrastra el dedo en cualquier parte de la pantalla. Tu programa se mueve igual que el dedo y dispara solo al virus más cercano.</li>
+      <li><strong>Defender:</strong> cada virus que cruza la línea del firewall le quita vida a la base. Si llega a cero, termina la partida. Los disparos enemigos que fallan también la dañan.</li>
+      <li><strong>Tienda:</strong> el botón Tienda pausa el juego. Compra armas (pistola, metralleta, escopeta, rifle de riel, bazuca, lanzallamas), construye torretas en las ranuras de abajo y mejóralas.</li>
+      <li><strong>Torretas:</strong> automática, metralleta, Hellfire (misiles guiados), Tesla (rayos en cadena) y emisor criogénico (ralentiza).</li>
+      <li><strong>Pulso EMP:</strong> aturde a todos los virus de la pantalla y borra los disparos enemigos. Tiene enfriamiento largo.</li>
+      <li><strong>Jefes:</strong> aparecen de vez en cuando y te obligan a subir para alcanzarlos.</li>
+      <li><strong>Mejoras permanentes:</strong> al terminar ganas datos que gastas en el menú: más vida, más daño, ranuras de torreta extra y armas nuevas.</li>
+    </ul>
+    <p class="nota">Teclado en computador: flechas o WASD para moverte, 1 a 6 cambian de arma, Espacio lanza el pulso, T abre la tienda, Esc pausa. Todo corre en tu dispositivo, sin servidor.</p>
+  </section>
+</main>
+
+<div id="escena" class="fw-escena" hidden role="dialog" aria-label="Partida de Firewall">
+  <div id="stage" class="fw-stage">
+    <canvas id="lienzo"></canvas>
+    <div id="hud" class="fw-hud" hidden>
+      <div class="fw-top">
+        <button type="button" id="h-pausa" class="fw-ic" aria-label="Pausa">II</button>
+        <div class="fw-cent">
+          <div class="fw-base" role="img" aria-label="Vida de la base"><i id="h-basebar"></i><span id="h-basetxt"></span></div>
+          <span id="h-tiempo" class="fw-tiempo">0:00</span>
+        </div>
+        <div class="fw-mon" aria-label="Monedas"><span class="fw-mon-i"></span><b id="h-mon">0</b></div>
+        <button type="button" id="h-tienda" class="fw-ic fw-tienda">Tienda</button>
+      </div>
+      <div id="h-jefe" class="fw-jefe" hidden><span id="h-jefen"></span><b><i id="h-jefebar"></i></b></div>
+      <div id="h-armas" class="fw-armas"></div>
+      <button type="button" id="h-pulso" class="fw-pulso" aria-label="Pulso EMP"><span>EMP</span></button>
+      <div id="h-aviso" class="fw-aviso" role="status" aria-live="polite"></div>
+    </div>
+
+    <div id="menu" class="fw-panel fw-menu">
+      <div class="fw-cab">
+        <h3>FIREWALL</h3>
+        <p id="m-datos" class="fw-datos"></p>
+      </div>
+      <div class="fw-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="jugar" aria-selected="true">Jugar</button>
+        <button type="button" role="tab" data-tab="mejoras" aria-selected="false">Mejoras</button>
+        <button type="button" role="tab" data-tab="desbloqueos" aria-selected="false">Arsenal</button>
+      </div>
+      <div id="m-cuerpo" class="fw-cuerpo"></div>
+      <div class="fw-pie">
+        <button type="button" id="m-son" class="fw-sec" aria-pressed="true">Sonido</button>
+        <button type="button" id="m-vib" class="fw-sec" aria-pressed="true">Vibración</button>
+        <button type="button" id="m-salir" class="fw-sec">Salir</button>
+      </div>
+    </div>
+
+    <div id="tienda" class="fw-panel fw-tienda-p" hidden>
+      <div class="fw-cab">
+        <h3>Tienda <small>juego en pausa</small></h3>
+        <p class="fw-datos"><span class="fw-mon-i"></span> <b id="t-mon">0</b></p>
+      </div>
+      <div class="fw-tabs" role="tablist">
+        <button type="button" role="tab" data-tt="armas" aria-selected="true">Armas</button>
+        <button type="button" role="tab" data-tt="torres" aria-selected="false">Torretas</button>
+        <button type="button" role="tab" data-tt="base" aria-selected="false">Base</button>
+      </div>
+      <div id="t-cuerpo" class="fw-cuerpo"></div>
+      <div class="fw-pie"><button type="button" id="t-cerrar" class="fw-prim">Volver al juego</button></div>
+    </div>
+
+    <div id="pausa" class="fw-panel fw-chico" hidden>
+      <h3>Pausa</h3>
+      <div class="fw-pie fw-col">
+        <button type="button" id="p-seguir" class="fw-prim">Continuar</button>
+        <button type="button" id="p-rendir" class="fw-sec">Abandonar partida</button>
+      </div>
+    </div>
+
+    <div id="fin" class="fw-panel fw-chico" hidden>
+      <h3>Sistema comprometido</h3>
+      <div id="f-datos" class="fw-fin-d"></div>
+      <div class="fw-pie fw-col">
+        <button type="button" id="f-otra" class="fw-prim">Reintentar</button>
+        <button type="button" id="f-menu" class="fw-sec">Mejoras y menú</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="motor.js"></script>
+<script src="firewall.js"></script>
+</body>
+</html>
