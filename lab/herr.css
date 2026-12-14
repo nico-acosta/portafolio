@@ -1,0 +1,28 @@
+/* Piezas comunes de las herramientas del Lab (formularios, resultados, avisos) */
+.hr-aviso { border: 1px solid var(--linea); border-left: 4px solid var(--senal); background: var(--panel); border-radius: 6px; padding: .8rem 1rem; margin: 0 0 1.4rem; font-size: .95rem; max-width: 46rem; }
+.hr-aviso strong { color: var(--tinta); }
+.hr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .9rem 1rem; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: 1.1rem; margin-bottom: 1.2rem; }
+.hr-form label { display: grid; gap: .3rem; font-size: .9rem; color: var(--suave); align-content: start; }
+.hr-form input, .hr-form select { font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 4px; padding: .5rem .55rem; width: 100%; box-sizing: border-box; min-height: 2.5rem; }
+.hr-form input:focus-visible, .hr-form select:focus-visible, .hr-btn:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.hr-form small { color: var(--suave); font-size: .8rem; }
+.hr-form .hr-ancho { grid-column: 1 / -1; }
+.hr-btn { cursor: pointer; font: inherit; font-weight: 500; padding: .55rem 1rem; border-radius: 4px; background: transparent; color: var(--tinta); border: 2px solid var(--tinta); min-height: 2.75rem; }
+.hr-btn:hover { background: var(--tinta); color: var(--fondo); }
+.hr-btn.hr-prim { background: var(--tinta); color: var(--fondo); }
+.hr-btn.hr-prim:hover { opacity: .88; }
+.hr-fila { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.hr-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin: 1.2rem 0; }
+.hr-res > div { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .8rem 1rem; }
+.hr-res dt { font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+.hr-res dd { margin: .2rem 0 0; font: 700 1.55rem var(--fuente-titulo); font-variant-numeric: tabular-nums; }
+.hr-res dd small { font: 400 .85rem var(--fuente-texto, inherit); color: var(--suave); }
+.hr-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.hr-tabs button { font: inherit; cursor: pointer; padding: .5rem .9rem; border-radius: 999px; background: var(--panel); color: var(--tinta); border: 1px solid var(--linea); min-height: 2.5rem; }
+.hr-tabs button[aria-selected="true"] { background: var(--tinta); color: var(--fondo); border-color: var(--tinta); }
+.hr-err { color: #b3261e; font-size: .9rem; min-height: 1.2em; }
+@media (prefers-color-scheme: dark) { .hr-err { color: #ff8a80; } }
+.hr-fuentes { max-width: 46rem; font-size: .88rem; color: var(--suave); margin-top: 1.6rem; }
+.hr-fuentes a { color: var(--acero); }
+.hr-notas { max-width: 46rem; color: var(--suave); font-size: .95rem; }
+.hr-notas li { margin: .3rem 0; }

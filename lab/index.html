@@ -34,7 +34,7 @@
         <label for="lab-q" class="vh">Buscar proyectos</label>
         <input id="lab-q" type="search" placeholder="Buscar: juego, PLC, fractal, música…" autocomplete="off" enterkeyhint="search">
       </div>
-      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>19</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>3</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>2</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>5</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
+      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>27</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>5</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>7</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>6</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
       <div class="lab-fila">
         <label class="lab-chk"><input type="checkbox" id="lab-cel"> Para celular</label>
         <label class="lab-ord">Orden
@@ -44,11 +44,99 @@
             <option value="tipo">Por tipo</option>
           </select>
         </label>
-        <span id="lab-n" class="lab-n" role="status" aria-live="polite">19 proyectos</span>
+        <span id="lab-n" class="lab-n" role="status" aria-live="polite">27 proyectos</span>
         <button type="button" id="lab-limpia" class="lab-limpia" hidden>Limpiar filtros</button>
       </div>
     </div>
     <ul class="lab-lista" id="lab-lista">
+      <li data-id="ordena" data-tipo="simulador" data-fecha="2026-12-14" data-n="27" data-tags="algoritmos programación ordenamiento informática carrera" data-disp="celular">
+        <a href="ordena/">
+          <img src="img/ordena-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-simulador">Simulador</span></div>
+            <h3>Algoritmos de ordenamiento</h3>
+            <p>Siete algoritmos animados que compiten con la misma lista: mira cuántas comparaciones y movimientos hace cada uno.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>algoritmos</li><li>programación</li><li>ordenamiento</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="cielo" data-tipo="curiosidad" data-fecha="2026-12-14" data-n="26" data-tags="astronomía constelaciones planetas luna chile" data-disp="celular">
+        <a href="cielo/">
+          <img src="img/cielo-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-curiosidad">Curiosidad</span></div>
+            <h3>Mapa del cielo desde Chile</h3>
+            <p>Qué constelaciones, planetas y Luna se ven según tu lugar, la fecha y la hora, con salidas y puestas y el cielo girando.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>astronomía</li><li>constelaciones</li><li>planetas</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="clave" data-tipo="herramienta" data-fecha="2026-12-14" data-n="25" data-tags="seguridad contraseñas entropía privacidad" data-disp="celular">
+        <a href="clave/">
+          <img src="img/clave-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Verificador de contraseñas</h3>
+            <p>Cuánto tardaría en romperse tu clave, cómo la vería quien ataca y un generador de frases y claves aleatorias. Todo en tu dispositivo.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>seguridad</li><li>contraseñas</li><li>entropía</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="pulso" data-tipo="herramienta" data-fecha="2026-12-14" data-n="24" data-tags="salud ejercicio karvonen pulso entrenamiento" data-disp="celular">
+        <a href="pulso/">
+          <img src="img/pulso-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Zonas de frecuencia cardíaca</h3>
+            <p>Mide tu pulso tocando la pantalla y calcula tus cinco zonas de entrenamiento según tu edad y tu pulso en reposo.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>salud</li><li>ejercicio</li><li>karvonen</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="siembra" data-tipo="herramienta" data-fecha="2026-12-14" data-n="23" data-tags="huerto chile siembra cultivos" data-disp="celular">
+        <a href="siembra/">
+          <img src="img/siembra-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Cuándo plantar qué en Chile</h3>
+            <p>Calendario de siembra, almácigo, trasplante y cosecha de 26 cultivos según tu zona y el mes.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>huerto</li><li>chile</li><li>siembra</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="epidemia" data-tipo="simulador" data-fecha="2026-12-14" data-n="22" data-tags="salud epidemias vacunación modelo_sir ciencia" data-disp="celular">
+        <a href="epidemia/">
+          <img src="img/epidemia-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-simulador">Simulador</span></div>
+            <h3>Simulador de epidemias</h3>
+            <p>Contagio, vacunación y distanciamiento en un modelo SIR: ve la inmunidad de rebaño y cómo se aplana la curva.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>salud</li><li>epidemias</li><li>vacunación</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="imc" data-tipo="herramienta" data-fecha="2026-12-14" data-n="21" data-tags="salud nutrición imc calorías proteína" data-disp="celular">
+        <a href="imc/">
+          <img src="img/imc-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>IMC, calorías y proteína</h3>
+            <p>Tu IMC con los rangos de la OMS y del MINSAL, tu gasto de calorías y tu proteína, y lo que el IMC no mide.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>salud</li><li>nutrición</li><li>imc</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="rcp" data-tipo="herramienta" data-fecha="2026-12-14" data-n="20" data-tags="salud primeros_auxilios rcp emergencia chile" data-disp="celular">
+        <a href="rcp/">
+          <img src="img/rcp-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Guía de RCP con metrónomo</h3>
+            <p>Ritmo de 100 a 120 compresiones por minuto con sonido y vibración, ciclos de 30:2, cambio de reanimador y el 131.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>salud</li><li>primeros auxilios</li><li>rcp</li></ul>
+          </div>
+        </a>
+      </li>
       <li data-id="sistema-solar" data-tipo="curiosidad" data-fecha="2026-12-14" data-n="19" data-tags="astronomía planetas órbitas ciencia zoom" data-disp="celular">
         <a href="sistema-solar/">
           <img src="img/sistema-solar-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">

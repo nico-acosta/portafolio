@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificador de contraseñas · Lab · Nicolás Acosta</title>
+<meta name="description" content="Cuánto tardaría en romperse tu contraseña, con entropía en bits y generador de frases y claves aleatorias. Todo ocurre en tu dispositivo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Verificador de contraseñas · Lab · Nicolás Acosta">
+<meta property="og:description" content="Cuánto tardaría en romperse tu contraseña, con entropía en bits y generador de frases y claves aleatorias. Todo ocurre en tu dispositivo.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/clave/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/clave.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="clave.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Verificador de contraseñas</h2>
+    <p class="lab-intro">Escribe una contraseña y mira cuánto tardaría en romperse, con la entropía en bits y cómo la descompondría quien ataca. Funciona en tu dispositivo: <strong>lo que escribes no se envía a ningún lado</strong> ni se guarda, y puedes probarlo con el internet apagado.</p>
+
+    <div class="cl-campo">
+      <input id="cl-in" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Contraseña a probar" placeholder="Escribe una contraseña">
+      <button type="button" class="hr-btn" id="cl-ver" aria-pressed="false">Mostrar</button>
+    </div>
+    <div class="cl-ejs"><span class="nota" style="margin:0">Ejemplos:</span>
+      <button type="button" data-ej="123456">123456</button>
+      <button type="button" data-ej="P@ssw0rd">P@ssw0rd</button>
+      <button type="button" data-ej="Santiago1990">Santiago1990</button>
+      <button type="button" data-ej="correcthorsebatterystaple">correcthorsebatterystaple</button>
+      <button type="button" data-ej="xK9#mQ2$vL7pTz4!">xK9#mQ2$vL7pTz4!</button>
+    </div>
+    <div id="cl-medidor" hidden></div>
+    <div id="cl-sal" aria-live="polite"></div>
+    <div id="cl-partes"></div>
+    <div id="cl-consejos"></div>
+
+    <div class="cl-gen">
+      <h3>Generar una contraseña segura</h3>
+      <div class="hr-tabs" role="tablist" aria-label="Tipo de contraseña">
+        <button type="button" role="tab" data-gen="frase" aria-selected="true">Frase de palabras</button>
+        <button type="button" role="tab" data-gen="azar" aria-selected="false">Aleatoria</button>
+      </div>
+      <div id="cl-g-frase" class="hr-form">
+        <label><span>Palabras <output id="cl-n-o">5</output></span><input id="cl-n" type="range" min="3" max="10" value="5"></label>
+        <label>Separador<select id="cl-sep"><option value="-">Guion (-)</option><option value="esp">Espacio</option><option value=".">Punto (.)</option><option value="_">Guion bajo (_)</option></select></label>
+        <label class="cl-chk"><input id="cl-may" type="checkbox" checked> Primera letra en mayúscula</label>
+        <label class="cl-chk"><input id="cl-num" type="checkbox" checked> Agregar un número al final</label>
+      </div>
+      <div id="cl-g-azar" class="hr-form" hidden>
+        <label><span>Largo <output id="cl-largo-o">16</output></span><input id="cl-largo" type="range" min="8" max="64" value="16"></label>
+        <label class="cl-chk"><input id="cl-min" type="checkbox" checked> Minúsculas</label>
+        <label class="cl-chk"><input id="cl-mayus" type="checkbox" checked> Mayúsculas</label>
+        <label class="cl-chk"><input id="cl-nums" type="checkbox" checked> Números</label>
+        <label class="cl-chk"><input id="cl-sim" type="checkbox" checked> Símbolos</label>
+      </div>
+      <div class="cl-out" id="cl-out" aria-live="polite"></div>
+      <p class="nota" id="cl-out-info" style="margin:.2rem 0 .8rem"></p>
+      <div class="hr-fila"><button type="button" class="hr-btn hr-prim" id="cl-otra">Otra</button><button type="button" class="hr-btn" id="cl-copia">Copiar</button><button type="button" class="hr-btn" id="cl-prueba">Probarla arriba</button></div>
+    </div>
+
+    <ul class="hr-notas" style="margin-top:2rem">
+      <li><strong>Entropía:</strong> es el logaritmo en base 2 del número de intentos que haría falta, en promedio, para dar con la contraseña. Cada bit duplica el trabajo. Una contraseña de 60 bits ya es muy difícil de romper con un hash lento, y 80 bits o más no se rompe por fuerza bruta.</li>
+      <li><strong>Largo gana a complejidad:</strong> 4 palabras al azar de una lista de 2.000 (unos 44 bits) son más seguras y fáciles de recordar que una clave corta con símbolos como P@ssw0rd.</li>
+      <li><strong>Lo que de verdad protege:</strong> una contraseña distinta para cada servicio (un gestor de contraseñas ayuda), y la verificación en dos pasos. Una clave fuerte repetida en dos sitios deja de serlo si uno de ellos se filtra.</li>
+      <li><strong>Límites de este verificador:</strong> es una estimación sencilla, parecida a la de la biblioteca zxcvbn pero con un diccionario más chico. Quien ataca tiene diccionarios mucho más grandes (y puede probar tu nombre, tu equipo o tu fecha de nacimiento), así que el valor real puede ser menor. Las velocidades de los ataques son órdenes de magnitud típicos.</li>
+      <li>El generador usa <code>crypto.getRandomValues</code> del navegador, que es aleatoriedad criptográfica, y evita el sesgo de módulo. Nada de lo que genera sale de tu dispositivo.</li>
+    </ul>
+    <p class="hr-fuentes"><strong>Referencias:</strong> Wheeler, "zxcvbn: Low-Budget Password Strength Estimation", USENIX Security (2016); NIST SP 800-63B (pautas de contraseñas); Munroe, xkcd 936.</p>
+  </section>
+</main>
+<script src="lista.js"></script>
+<script src="motor.js"></script>
+<script src="clave.js"></script>
+</body>
+</html>

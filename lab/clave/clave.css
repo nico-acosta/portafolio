@@ -1,0 +1,21 @@
+.cl-campo { display: flex; gap: .6rem; max-width: 40rem; }
+.cl-campo input { flex: 1; min-width: 0; font: 400 1.15rem/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color: var(--tinta); background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .8rem .9rem; }
+.cl-campo input:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.cl-barras { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; max-width: 40rem; margin-top: 1rem; }
+.cl-barras i { height: .55rem; border-radius: 3px; background: var(--linea); transition: background-color .2s; }
+.cl-nivel { margin: .5rem 0 0; }
+.cl-res dd { font-size: 1.3rem; }
+.cl-res dt small { text-transform: none; letter-spacing: 0; font-size: .78rem; }
+.cl-lista { list-style: none; margin: .6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.cl-lista li { display: grid; gap: .1rem; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .4rem .7rem; min-width: 5rem; }
+.cl-lista code { font: 500 1.05rem ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+.cl-lista span { font-size: .78rem; color: var(--suave); }
+.cl-lista b { font-size: .8rem; font-variant-numeric: tabular-nums; }
+.cl-lista li.cl-comun, .cl-lista li.cl-secuencia, .cl-lista li.cl-teclado, .cl-lista li.cl-repeticion { border-color: #d9453b; }
+.cl-lista li.cl-palabra, .cl-lista li.cl-palabra-leet, .cl-lista li.cl-año { border-color: #e6893c; }
+.cl-gen { margin-top: 2.2rem; }
+.cl-out { font: 500 1.3rem/1.35 ui-monospace, Menlo, Consolas, monospace; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .9rem 1rem; word-break: break-all; margin: 1rem 0 .5rem; max-width: 40rem; user-select: all; }
+.cl-ejs { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 0; align-items: center; }
+.cl-ejs button { font: inherit; font-size: .85rem; cursor: pointer; padding: .3rem .7rem; border-radius: 999px; background: var(--panel); color: var(--tinta); border: 1px solid var(--linea); min-height: 2.2rem; }
+.cl-ejs button:hover { border-color: var(--tinta); }
+.cl-chk { display: flex !important; align-items: center; gap: .5rem; }

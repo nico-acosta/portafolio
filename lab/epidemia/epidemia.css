@@ -1,0 +1,20 @@
+.ep { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1.5rem; align-items: start; }
+.ep-graf { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .8rem; }
+.ep-graf canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; touch-action: pan-y; cursor: crosshair; }
+.ep-dia { display: flex; align-items: center; gap: .7rem; margin: .7rem .2rem .2rem; }
+.ep-dia input { flex: 1; accent-color: var(--tinta); min-width: 0; }
+.ep-dia .hr-btn { min-height: 2.4rem; padding: .3rem .8rem; }
+.ep-dia output { min-width: 5.2rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--suave); }
+.ep-puntos { margin-top: .8rem; }
+.ep-puntos canvas { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; }
+.ep-leyenda { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; color: var(--suave); margin: .5rem .2rem 0; }
+.ep-leyenda i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .35rem; vertical-align: -.05rem; }
+.ep-leyenda i.l { height: 0; width: 1.3rem; border-radius: 0; border-top: 3px solid; vertical-align: .2rem; }
+.ep-leyenda i.d { border-top-style: dashed; }
+.ep-ctl h3 { font-size: .95rem; margin: .4rem 0 0; color: var(--suave); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+.ep-chk { display: flex !important; align-items: center; gap: .5rem; }
+.ep-pre { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ep-pre button { font: inherit; font-size: .85rem; cursor: pointer; padding: .35rem .65rem; border-radius: 999px; background: var(--fondo); color: var(--tinta); border: 1px solid var(--linea); min-height: 2.2rem; }
+.ep-pre button:hover { border-color: var(--tinta); }
+#ep-res { margin-top: 1.2rem; }
+@media (max-width: 52rem) { .ep { grid-template-columns: 1fr; } }

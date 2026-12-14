@@ -1,0 +1,9 @@
+.im-escala { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: .8rem 1rem .4rem; max-width: 42rem; }
+.im-escala svg { display: block; width: 100%; height: auto; }
+.im-tick { fill: var(--suave); font: 400 12px var(--fuente-texto); }
+.im-marca { fill: var(--tinta); }
+#im-sal h3 { margin: 1.6rem 0 .2rem; font-size: 1.2rem; }
+#im-sal { max-width: 46rem; }
+.im-que ul { max-width: 46rem; color: var(--suave); }
+.im-que li { margin: .4rem 0; }
+.im-que summary { cursor: pointer; font-weight: 500; padding: .4rem 0; }

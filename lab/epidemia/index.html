@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de epidemias · Lab · Nicolás Acosta</title>
+<meta name="description" content="Modelo SIR con sliders de contagiosidad, vacunación y distanciamiento: ve la inmunidad de rebaño y cómo se aplana la curva.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Simulador de epidemias · Lab · Nicolás Acosta">
+<meta property="og:description" content="Modelo SIR con sliders de contagiosidad, vacunación y distanciamiento: ve la inmunidad de rebaño y cómo se aplana la curva.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/epidemia/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/epidemia.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="epidemia.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Simulador de epidemias</h2>
+    <p class="lab-intro">Un modelo SIR: cada persona está <strong style="color:#3a7bd5">susceptible</strong>, <strong style="color:#d9453b">infectada</strong> o <strong style="color:#3a9d5d">recuperada</strong>. Mueve el contagio, la vacunación y el distanciamiento y mira cómo cambia la curva, y por qué se habló tanto de "aplanarla".</p>
+    <div class="ep">
+      <div>
+        <div class="ep-graf">
+          <canvas id="ep-cv" tabindex="0" role="img" aria-label="Gráfico de infectados en el tiempo"></canvas>
+          <div class="ep-leyenda">
+            <span><i class="l" style="border-color:#d9453b"></i>infectados</span>
+            <span><i class="l d" style="border-color:#8a8f98"></i>sin vacuna ni medidas</span>
+            <span><i class="l d" style="border-color:#d98e1f"></i>capacidad del sistema</span>
+            <span style="opacity:.8">franja gris: distanciamiento</span>
+          </div>
+          <div class="ep-dia"><button type="button" class="hr-btn" id="ep-play" aria-pressed="false">Reproducir</button><input type="range" id="ep-dia" min="0" max="100" step="1" value="0" aria-label="Día de la simulación"><output id="ep-dia-o">día 0</output></div>
+          <div class="ep-puntos"><canvas id="ep-pt" aria-hidden="true"></canvas>
+            <div class="ep-leyenda"><span><i style="background:#3a7bd5"></i>susceptibles</span><span><i style="background:#d9453b"></i>infectados</span><span><i style="background:#3a9d5d"></i>recuperados</span><span><i style="background:#8fd3a8"></i>inmunes por vacuna</span><span>1.000 personas representativas</span></div>
+          </div>
+        </div>
+        <div id="ep-res" aria-live="polite"></div>
+        <p class="vh" id="ep-vivo" role="status"></p>
+      </div>
+      <div class="panel-ctl ep-ctl">
+        <h3>Ejemplos</h3>
+        <div class="ep-pre">
+          <button type="button" data-pre="gripe">Gripe estacional</button>
+          <button type="button" data-pre="covid">COVID-19 original</button>
+          <button type="button" data-pre="sarampion">Sarampión sin vacuna</button>
+          <button type="button" data-pre="sarampion95">Sarampión con 95 %</button>
+          <button type="button" data-pre="medidas">Con distanciamiento</button>
+          <button type="button" data-pre="vac">Vacunar al 70 %</button>
+        </div>
+        <h3>Enfermedad</h3>
+        <label><span>Contagiosidad (R0) <output id="ep-R0-o">2.5</output></span><input type="range" id="ep-R0" min="0.5" max="18" step="0.1" value="2.5"></label>
+        <label><span>Días contagiando <output id="ep-dias-o">8</output></span><input type="range" id="ep-dias" min="2" max="21" step="1" value="8"></label>
+        <h3>Vacunación</h3>
+        <label><span>Población vacunada <output id="ep-cob-o">0</output> %</span><input type="range" id="ep-cob" min="0" max="99" step="1" value="0"></label>
+        <label><span>Eficacia de la vacuna <output id="ep-efi-o">90</output> %</span><input type="range" id="ep-efi" min="50" max="100" step="1" value="90"></label>
+        <h3>Distanciamiento</h3>
+        <label><span>Reducción de contactos <output id="ep-red-o">0</output> %</span><input type="range" id="ep-red" min="0" max="80" step="5" value="0"></label>
+        <label><span>Desde el día <output id="ep-desde-o">25</output></span><input type="range" id="ep-desde" min="0" max="120" step="1" value="25"></label>
+        <label><span>Durante (días) <output id="ep-dur-o">60</output></span><input type="range" id="ep-dur" min="7" max="200" step="1" value="60"></label>
+        <h3>Sistema de salud</h3>
+        <label><span>Capacidad (infectados a la vez) <output id="ep-cap-o">3</output> %</span><input type="range" id="ep-cap" min="0.5" max="15" step="0.5" value="3"></label>
+        <label>Población
+          <select id="ep-pob"><option value="10000">10.000 personas</option><option value="100000" selected>100.000 personas</option><option value="1000000">1.000.000 de personas</option><option value="20000000">20.000.000 (como Chile)</option></select></label>
+        <label class="ep-chk"><input type="checkbox" id="ep-todos"> Mostrar también susceptibles y recuperados</label>
+      </div>
+    </div>
+    <ul class="hr-notas">
+      <li><strong>R0</strong> es cuántas personas contagia, en promedio, una persona infectada cuando nadie está inmune. Si R0 es 3, el umbral de inmunidad de rebaño es 1 − 1/3, es decir, 67 %.</li>
+      <li><strong>Inmunes al inicio</strong> = población vacunada × eficacia. Si superan el umbral, el R efectivo baja de 1 y el brote no despega.</li>
+      <li>Un modelo SIR es una simplificación: población uniforme y sin cambios, inmunidad permanente, sin período de incubación ni muertes. Sirve para entender las ideas, no para predecir un brote real. Los R0 de los ejemplos son valores aproximados de la literatura (la gripe estacional ronda 1,3; el COVID-19 original entre 2 y 3; el sarampión entre 12 y 18).</li>
+      <li>La capacidad del sistema de salud es un valor ilustrativo que puedes mover.</li>
+    </ul>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="epidemia.js"></script>
+</body>
+</html>

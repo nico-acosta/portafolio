@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zonas de frecuencia cardíaca · Lab · Nicolás Acosta</title>
+<meta name="description" content="Mide tu pulso tocando la pantalla y calcula tus cinco zonas de entrenamiento con el método de Karvonen, según tu edad y tu pulso en reposo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zonas de frecuencia cardíaca · Lab · Nicolás Acosta">
+<meta property="og:description" content="Mide tu pulso tocando la pantalla y calcula tus cinco zonas de entrenamiento con el método de Karvonen, según tu edad y tu pulso en reposo.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/pulso/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/pulso.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="pulso.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Zonas de frecuencia cardíaca</h2>
+    <p class="lab-intro">Mide tu pulso en reposo tocando la pantalla al ritmo de tus latidos, o escríbelo, y calcula las cinco zonas de entrenamiento con el método de Karvonen. Todo se calcula en tu dispositivo.</p>
+    <div class="hr-aviso" role="note"><strong>Referencia general, no consejo médico.</strong> Si tienes una condición del corazón, tomas medicamentos que bajan el pulso (como los betabloqueadores) o sientes dolor de pecho, mareo o falta de aire al hacer ejercicio, consulta con tu médico antes de entrenar por zonas.</div>
+
+    <h3>1. Mide tu pulso en reposo</h3>
+    <div class="pu-med">
+      <button type="button" class="pu-tap" id="pu-tap" aria-label="Toca con cada latido que sientas"><span><span class="pu-corazon" id="pu-corazon" aria-hidden="true">♥</span>Toca con cada latido</span></button>
+      <div>
+        <div class="pu-lect" id="pu-lect" role="status" aria-live="polite">Toca el botón con cada latido</div>
+        <div class="hr-fila"><button type="button" class="hr-btn" id="pu-usar" disabled>Usar este valor</button><button type="button" class="hr-btn" id="pu-15">Contar 15 s</button><button type="button" class="hr-btn" id="pu-reset">Reiniciar</button></div>
+        <p class="nota" style="margin:.7rem 0 0">Busca el pulso en la muñeca (por el lado del pulgar) o en el cuello, al lado de la garganta. Lo mejor es medirlo al despertar, antes de levantarte. Con "Contar 15 s" tocas con cada latido durante 15 segundos y se multiplica por 4.</p>
+      </div>
+    </div>
+
+    <h3>2. Tus datos</h3>
+    <form class="hr-form" onsubmit="return false" autocomplete="off">
+      <label>Edad (años)<input id="pu-edad" type="text" inputmode="numeric" value="30"></label>
+      <label>Pulso en reposo (lpm)<input id="pu-rep" type="text" inputmode="numeric" value="65"></label>
+      <label>Cómo estimar la frecuencia máxima<select id="pu-formula"></select></label>
+      <label>Frecuencia máxima medida (opcional)<input id="pu-max" type="text" inputmode="numeric" placeholder="si la conoces por una prueba"></label>
+      <label class="hr-ancho">Método de cálculo
+        <select id="pu-metodo"><option value="karvonen">Karvonen: usa tu reserva (máxima menos reposo)</option><option value="max">Porcentaje de la frecuencia máxima</option></select></label>
+      <p class="hr-err hr-ancho" id="pu-err" role="alert"></p>
+    </form>
+
+    <h3>3. Tus zonas</h3>
+    <div id="pu-sal" aria-live="polite"></div>
+    <p class="hr-notas" id="pu-aviso-max"></p>
+
+    <ul class="hr-notas">
+      <li><strong>Karvonen</strong> ajusta las zonas a tu condición: pulso objetivo = reposo + porcentaje × (máxima − reposo). Quien tiene el pulso en reposo más bajo está más en forma, y sus zonas se mueven en consecuencia.</li>
+      <li>Las fórmulas por edad son promedios de poblaciones. <strong>Tanaka</strong> (2001) funciona mejor que la clásica 220 − edad, que suele subestimar la máxima en personas mayores. Una prueba de esfuerzo supervisada da el valor real.</li>
+      <li>Un pulso en reposo normal en adultos va entre 60 y 100 latidos por minuto, y en personas muy entrenadas puede bajar a 40 o 50. Si tu pulso en reposo es constantemente mayor a 100 o menor a 50 con síntomas, consulta.</li>
+      <li>El pulso también sube por calor, cafeína, estrés, falta de sueño y deshidratación. Úsalo como guía y complétalo con cómo te sientes: si puedes hablar con comodidad, estás en una zona baja.</li>
+    </ul>
+    <p class="hr-fuentes"><strong>Fuentes:</strong> Karvonen, Kentala y Mustala (1957); Tanaka, Monahan y Seals, "Age-predicted maximal heart rate revisited", J Am Coll Cardiol (2001); Gulati et al., Circulation (2010), para mujeres; rangos de reposo de la American Heart Association.</p>
+  </section>
+</main>
+<script src="pulso.js"></script>
+</body>
+</html>

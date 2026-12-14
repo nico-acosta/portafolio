@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visualizador de algoritmos de ordenamiento · Lab · Nicolás Acosta</title>
+<meta name="description" content="Siete algoritmos de ordenamiento animados: compáralos en carrera con la misma lista y mira cuántas comparaciones y movimientos hace cada uno.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Visualizador de algoritmos de ordenamiento · Lab · Nicolás Acosta">
+<meta property="og:description" content="Siete algoritmos de ordenamiento animados: compáralos en carrera con la misma lista y mira cuántas comparaciones y movimientos hace cada uno.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/ordena/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/ordena.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="ordena.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Visualizador de algoritmos de ordenamiento</h2>
+    <p class="lab-intro">Mira cómo se ordena una lista con siete algoritmos clásicos. Elige hasta cuatro y hazlos competir con la misma lista: cada paso es una comparación o un movimiento, así que el que termina primero es el que hace menos operaciones.</p>
+    <div class="or-chips" id="or-chips" role="group" aria-label="Algoritmos a comparar"></div>
+    <div class="or-ctl">
+      <label><span>Cantidad de barras <output id="or-n-o">40</output></span><input type="range" id="or-n" min="8" max="300" step="1" value="40"></label>
+      <label><span>Orden inicial</span><select id="or-orden"><option value="azar">Al azar</option><option value="casi">Casi ordenada</option><option value="inverso">Al revés</option><option value="pocos">Pocos valores distintos</option></select></label>
+      <label><span>Velocidad <output id="or-vel-o"></output></span><input type="range" id="or-vel" min="0" max="100" step="1" value="55"></label>
+      <label class="or-chk"><input type="checkbox" id="or-son"> Sonido (cada barra tiene un tono)</label>
+    </div>
+    <div class="or-botones">
+      <button type="button" class="hr-btn hr-prim" id="or-ini" aria-pressed="false">Iniciar</button>
+      <button type="button" class="hr-btn" id="or-paso">Un paso</button>
+      <button type="button" class="hr-btn" id="or-rei">Reiniciar</button>
+      <button type="button" class="hr-btn" id="or-mez">Nueva lista</button>
+    </div>
+    <p class="or-msg" id="or-msg" role="status"></p>
+    <div class="or-paneles" id="or-paneles"></div>
+    <p class="or-leyenda"><span><i style="background:#e6892c"></i>comparando</span><span><i style="background:#d9453b"></i>moviendo o escribiendo</span><span><i style="background:#8a5ad0"></i>pivote (rápido)</span><span><i style="background:#3a9d5d"></i>ordenado</span></p>
+    <div id="or-res" role="status" aria-live="polite"></div>
+
+    <h3>Comparación</h3>
+    <table class="or-tabla">
+      <thead><tr><th scope="col">Algoritmo</th><th scope="col">Mejor caso</th><th scope="col">Caso medio</th><th scope="col">Peor caso</th><th scope="col">Memoria extra</th><th scope="col">Estable</th></tr></thead>
+      <tbody><tr><th scope="row">Burbuja</th><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Sí</td></tr><tr><th scope="row">Selección</th><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>No</td></tr><tr><th scope="row">Inserción</th><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Sí</td></tr><tr><th scope="row">Shell</th><td>O(n log n)</td><td>depende de los saltos</td><td>O(n²)</td><td>O(1)</td><td>No</td></tr><tr><th scope="row">Mezcla (merge)</th><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Sí</td></tr><tr><th scope="row">Rápido (quicksort)</th><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n)</td><td>No</td></tr><tr><th scope="row">Montículo (heapsort)</th><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr></tbody>
+    </table>
+    <ul class="hr-notas">
+      <li><strong>O(n²)</strong> quiere decir que si la lista se duplica, el trabajo se multiplica por cuatro. <strong>O(n log n)</strong> crece mucho más lento: con 1.000 elementos son unas 10.000 operaciones contra 500.000. Prueba subir las barras a 300 y verás la diferencia.</li>
+      <li>Prueba con <strong>"Casi ordenada"</strong>: inserción y burbuja (que se detiene si no hubo cambios) se vuelven rapidísimas. Con <strong>"Al revés"</strong> sufren. Ningún algoritmo es el mejor en todo.</li>
+      <li><strong>Estable</strong> significa que dos elementos iguales mantienen su orden original; importa cuando ordenas por una columna y antes ya habías ordenado por otra.</li>
+      <li>El quicksort de aquí usa el elemento del medio como pivote. Con un pivote malo (por ejemplo, siempre el primero en una lista ya ordenada), su peor caso es O(n²).</li>
+      <li>En la práctica, los lenguajes usan variantes mixtas: Python y Java ordenan con Timsort (mezcla más inserción), y C++ con introsort (rápido más montículo).</li>
+    </ul>
+    <p class="hr-fuentes"><strong>Referencias:</strong> Knuth, <em>The Art of Computer Programming</em>, vol. 3; Cormen et al., <em>Introduction to Algorithms</em>. Los saltos de Shell son la secuencia de Ciura.</p>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="ordena.js"></script>
+</body>
+</html>

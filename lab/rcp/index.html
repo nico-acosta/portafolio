@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de RCP con metrónomo · Lab · Nicolás Acosta</title>
+<meta name="description" content="Metrónomo de 100 a 120 compresiones por minuto con sonido y vibración, ciclos de 30:2, aviso de cambio de reanimador y los pasos de la RCP. En Chile: 131.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Guía de RCP con metrónomo · Lab · Nicolás Acosta">
+<meta property="og:description" content="Metrónomo de 100 a 120 compresiones por minuto con sonido y vibración, ciclos de 30:2, aviso de cambio de reanimador y los pasos de la RCP. En Chile: 131.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/rcp/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/rcp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="rcp.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Guía de RCP con metrónomo</h2>
+    <p class="lab-intro">Marca el ritmo de las compresiones con sonido y vibración, cuenta los ciclos de 30 compresiones y 2 ventilaciones y avisa cada 2 minutos para cambiar de reanimador. Funciona sin internet una vez cargada.</p>
+
+    <div class="hr-aviso" role="note">
+      <div class="rcp-sos">
+        <div><strong>Si alguien no responde y no respira con normalidad, llama primero.</strong> En Chile: <strong>131</strong> (SAMU, ambulancia). Pide también un desfibrilador (DEA).</div>
+        <a class="hr-btn hr-prim" href="tel:131">Llamar al 131</a>
+      </div>
+    </div>
+
+    <div class="rcp">
+      <div class="rcp-mando">
+        <div class="rcp-aro" id="rcp-aro"><div class="rcp-num" id="rcp-num">0</div><div class="rcp-etq" id="rcp-etq">listo</div></div>
+        <button type="button" class="hr-btn hr-prim rcp-start" id="rcp-start" aria-pressed="false">Comenzar</button>
+        <dl class="rcp-datos">
+          <div><dt>Tiempo</dt><dd id="rcp-t">0:00</dd></div>
+          <div><dt>Compresiones</dt><dd id="rcp-total">0</dd></div>
+          <div><dt>Ciclo</dt><dd id="rcp-ciclo">1</dd></div>
+        </dl>
+        <p class="vh" id="rcp-voz" role="status" aria-live="polite"></p>
+      </div>
+      <div class="panel-ctl">
+        <label><span>Ritmo <output id="rcp-bpm-o">110</output> por minuto</span>
+          <input type="range" id="rcp-bpm" min="100" max="120" step="1" value="110"></label>
+        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="rcp-solo"> Solo compresiones, sin ventilar</label>
+        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="rcp-sonido" checked> Sonido</label>
+        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="rcp-vibra" checked> Vibración (si tu teléfono la tiene)</label>
+        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="rcp-pantalla" checked> Mantener la pantalla encendida</label>
+        <p class="nota" style="margin:0">Las guías piden entre 100 y 120 por minuto. Si no sabes cuál elegir, deja 110.</p>
+      </div>
+    </div>
+
+    <h3>Qué hacer, paso a paso (adulto)</h3>
+    <ol class="rcp-pasos">
+      <li><strong>Seguridad.</strong> Mira que no haya peligro para ti ni para la persona (tráfico, cables, fuego).</li>
+      <li><strong>Respuesta.</strong> Toca sus hombros y háblale fuerte. Si no responde, pide ayuda a gritos.</li>
+      <li><strong>Llama al 131</strong> con el altavoz puesto y pide un DEA. Si estás solo con un adulto, llama primero y luego empieza. El operador te guiará.</li>
+      <li><strong>Respiración.</strong> Mira el pecho entre 5 y 10 segundos. Si no respira o solo boquea, comienza.</li>
+      <li><strong>Compresiones.</strong> Pon el talón de una mano en el centro del pecho (mitad inferior del esternón), la otra encima con los dedos entrelazados. Brazos rectos y hombros sobre las manos. Baja entre 5 y 6 cm y deja que el pecho suba por completo cada vez.</li>
+      <li><strong>Ventilaciones.</strong> Si sabes y quieres darlas: cabeza atrás, levanta el mentón, tapa la nariz y sopla 1 segundo, lo justo para ver subir el pecho. Son 30 compresiones y 2 ventilaciones. Si no sabes o prefieres no hacerlo, sigue solo con compresiones sin parar.</li>
+      <li><strong>Desfibrilador (DEA).</strong> Cuando llegue, enciéndelo y sigue sus instrucciones de voz. Sigue con RCP hasta que lleguen los paramédicos o la persona reaccione.</li>
+    </ol>
+
+    <h3>Qué cambia según la edad</h3>
+    <table class="rcp-tabla">
+      <thead><tr><th>Persona</th><th>Profundidad</th><th>Cómo comprimir</th><th>Relación</th></tr></thead>
+      <tbody>
+        <tr><td>Adulto (desde la pubertad)</td><td>5 a 6 cm</td><td>2 manos</td><td>30:2</td></tr>
+        <tr><td>Niño (1 año hasta la pubertad)</td><td>Un tercio del tórax, unos 5 cm</td><td>2 manos, o 1 si es pequeño</td><td>30:2 (15:2 con 2 rescatadores entrenados)</td></tr>
+        <tr><td>Bebé (menor de 1 año)</td><td>Un tercio del tórax, unos 4 cm</td><td>2 dedos o los 2 pulgares rodeando el tórax</td><td>30:2 (15:2 con 2 rescatadores entrenados)</td></tr>
+      </tbody>
+    </table>
+    <p class="hr-notas">En niños y bebés el ritmo es el mismo (100 a 120 por minuto). Si te quedas solo y no viste el colapso, da 2 minutos de RCP antes de dejar a la persona para llamar. Esto no es entrenamiento: <strong>lo mejor es hacer un curso presencial de RCP</strong> (Cruz Roja, bomberos, mutuales). Lo importante es actuar, incluso sin ser perfecto.</p>
+
+    <p class="hr-fuentes"><strong>Fuentes:</strong>
+      <a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-basic-life-support">AHA 2025, Soporte vital básico del adulto</a> ·
+      <a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines">ERC 2025, Soporte vital básico del adulto</a>.
+      Esta página es una ayuda educativa y no reemplaza una capacitación ni las indicaciones del servicio de emergencia.</p>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="rcp.js"></script>
+</body>
+</html>

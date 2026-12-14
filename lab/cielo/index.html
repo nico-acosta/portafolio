@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del cielo desde Chile · Lab · Nicolás Acosta</title>
+<meta name="description" content="Qué constelaciones, planetas y Luna se ven desde Chile según la fecha y la hora, con salida y puesta de los astros y el cielo girando.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mapa del cielo desde Chile · Lab · Nicolás Acosta">
+<meta property="og:description" content="Qué constelaciones, planetas y Luna se ven desde Chile según la fecha y la hora, con salida y puesta de los astros y el cielo girando.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/cielo/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/cielo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="cielo.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Mapa del cielo</h2>
+    <p class="lab-intro">Qué constelaciones, planetas y Luna se ven desde Chile en la fecha y la hora que elijas. Toca un astro para ver su altura, su dirección y su distancia, y reproduce el tiempo para ver girar el cielo.</p>
+    <div class="ci">
+      <div>
+        <div class="ci-mapa">
+          <canvas id="ci-cv" role="img" aria-label="Mapa del cielo"></canvas>
+          <p class="ci-info" id="ci-info" hidden></p>
+          <div class="ci-tiempo">
+            <button type="button" class="hr-btn" data-dt="-60" aria-label="Retroceder una hora">−1 h</button>
+            <button type="button" class="hr-btn" data-dt="60" aria-label="Avanzar una hora">+1 h</button>
+            <button type="button" class="hr-btn" data-dt="-1440" aria-label="Retroceder un día">−1 día</button>
+            <button type="button" class="hr-btn" data-dt="1440" aria-label="Avanzar un día">+1 día</button>
+            <button type="button" class="hr-btn" id="ci-ahora">Ahora</button>
+            <button type="button" class="hr-btn" id="ci-noche">Esta noche, 22:00</button>
+            <button type="button" class="hr-btn hr-prim" id="ci-play" aria-pressed="false">Reproducir</button>
+            <select id="ci-vel" aria-label="Velocidad"><option value="6">10 min por segundo</option><option value="36" selected>1 hora por segundo</option><option value="144">4 horas por segundo</option></select>
+          </div>
+        </div>
+        <div id="ci-panel" aria-live="polite"></div>
+      </div>
+      <div class="panel-ctl ci-ctl">
+        <label>Lugar<select id="ci-lugar"></select></label>
+        <div class="ci-coords" id="ci-otro" hidden><label>Latitud<input id="ci-lat" type="text" inputmode="decimal" value="-33.45"></label><label>Longitud<input id="ci-lon" type="text" inputmode="decimal" value="-70.67"></label></div>
+        <p id="ci-msg" role="status"></p>
+        <label>Fecha y hora (de tu dispositivo)<input id="ci-fecha" type="datetime-local"></label>
+        <label>Mirando hacia
+          <select id="ci-frente"><option value="180" selected>el sur (norte arriba)</option><option value="0">el norte</option><option value="90">el este</option><option value="270">el oeste</option></select></label>
+        <label>Cielo
+          <select id="ci-mag"><option value="3.5">Ciudad con mucha luz</option><option value="4.5" selected>Pueblo o ciudad chica</option><option value="5.5">Cielo oscuro (campo o desierto)</option></select></label>
+        <label class="ci-chk"><input type="checkbox" id="ci-lineas"> Líneas de constelaciones</label>
+        <label class="ci-chk"><input type="checkbox" id="ci-cons"> Nombres de constelaciones</label>
+        <label class="ci-chk"><input type="checkbox" id="ci-nombres"> Nombres de estrellas</label>
+        <label class="ci-chk"><input type="checkbox" id="ci-eclip"> Eclíptica (por donde van el Sol y los planetas)</label>
+        <label class="ci-chk"><input type="checkbox" id="ci-anillos"> Círculos de altura</label>
+      </div>
+    </div>
+    <ul class="hr-notas">
+      <li><strong>Cómo leerlo:</strong> es como mirar hacia arriba. El centro es el punto sobre tu cabeza (cenit) y el borde es el horizonte. Si miras al sur, deja el mapa con el sur abajo; en el mapa el este queda a la izquierda, al revés que en un mapa de calles, porque estás mirando hacia arriba.</li>
+      <li><strong>Los planetas</strong> no tienen un lugar fijo: se mueven entre las estrellas siguiendo la eclíptica. Si quieres encontrarlos, activa esa línea. Brillan con luz firme, sin titilar como las estrellas.</li>
+      <li><strong>Precisión:</strong> las posiciones de los planetas se calculan con elementos orbitales medios de JPL (error de unos 0,1° a 0,3°) y la Luna con fórmulas de baja precisión (unos 0,3°). Sirve para ubicarlos a simple vista, no para fotografía ni para ocultaciones. No considera la refracción del aire: los astros cerca del horizonte se ven un poco más altos de lo que dice el mapa. Los horarios de salida y puesta tienen un margen de algunos minutos.</li>
+      <li>Si elegiste una ubicación fuera de la zona horaria de tu dispositivo (por ejemplo Isla de Pascua), las horas se muestran en la hora de tu dispositivo.</li>
+      <li>La ubicación del GPS se usa solo dentro de la página y no se envía a ningún servidor.</li>
+    </ul>
+    <p class="hr-fuentes"><strong>Datos:</strong> estrellas hasta magnitud 5,5 del catálogo Hipparcos (ESA, 1997) y líneas de constelaciones, a través del proyecto <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a> de Olaf Frohn (licencia BSD-3). Elementos orbitales: JPL, "Keplerian Elements for Approximate Positions of the Major Planets". Fórmulas lunares: Astronomical Almanac.</p>
+  </section>
+</main>
+<script src="datos.js"></script>
+<script src="efem.js"></script>
+<script src="cielo.js"></script>
+</body>
+</html>

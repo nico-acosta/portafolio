@@ -19,6 +19,14 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 
 | Proyecto | Tipo |
 | --- | --- |
+| [Algoritmos de ordenamiento](https://nicolasacosta.cl/lab/ordena/) | Simulador |
+| [Mapa del cielo desde Chile](https://nicolasacosta.cl/lab/cielo/) | Curiosidad |
+| [Verificador de contraseñas](https://nicolasacosta.cl/lab/clave/) | Herramienta |
+| [Zonas de frecuencia cardíaca](https://nicolasacosta.cl/lab/pulso/) | Herramienta |
+| [Cuándo plantar qué en Chile](https://nicolasacosta.cl/lab/siembra/) | Herramienta |
+| [Simulador de epidemias](https://nicolasacosta.cl/lab/epidemia/) | Simulador |
+| [IMC, calorías y proteína](https://nicolasacosta.cl/lab/imc/) | Herramienta |
+| [Guía de RCP con metrónomo](https://nicolasacosta.cl/lab/rcp/) | Herramienta |
 | [Sistema solar a escala](https://nicolasacosta.cl/lab/sistema-solar/) | Curiosidad |
 | [Bandadas (Boids)](https://nicolasacosta.cl/lab/boids/) | Curiosidad |
 | [Juego de la vida de Conway](https://nicolasacosta.cl/lab/vida/) | Curiosidad |

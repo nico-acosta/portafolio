@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMC, calorías y proteína · Lab · Nicolás Acosta</title>
+<meta name="description" content="Calcula tu IMC con los rangos de la OMS y del MINSAL, tu gasto de calorías y tu proteína diaria, y entiende qué no mide el IMC. Se calcula en tu dispositivo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IMC, calorías y proteína · Lab · Nicolás Acosta">
+<meta property="og:description" content="Calcula tu IMC con los rangos de la OMS y del MINSAL, tu gasto de calorías y tu proteína diaria, y entiende qué no mide el IMC. Se calcula en tu dispositivo.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/imc/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/imc.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="imc.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>IMC, calorías y proteína</h2>
+    <p class="lab-intro">Escribe tus datos y calcula tu índice de masa corporal, cuántas calorías gasta tu cuerpo al día y cuánta proteína necesitas, con los rangos de referencia. Todo se calcula en tu dispositivo y no se guarda nada.</p>
+    <div class="hr-aviso" role="note"><strong>Es una referencia, no un diagnóstico.</strong> El IMC es un número útil para ver tendencias en poblaciones, pero tiene límites importantes (abajo explico cuáles). Para decisiones sobre tu salud o tu alimentación, consulta con un profesional.</div>
+
+    <form class="hr-form" id="im-form" autocomplete="off" novalidate>
+      <label>Sexo (para el cálculo de energía)
+        <select id="im-sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></label>
+      <label>Edad (años)
+        <input id="im-edad" type="text" inputmode="numeric" value="30"></label>
+      <label>Peso (kg)
+        <input id="im-kg" type="text" inputmode="decimal" value="70"></label>
+      <label>Estatura (cm)
+        <input id="im-cm" type="text" inputmode="decimal" value="170"></label>
+      <label>Cintura (cm), opcional
+        <input id="im-cin" type="text" inputmode="decimal" placeholder="a la altura del ombligo"></label>
+      <label class="hr-ancho">Actividad física
+        <select id="im-act"></select></label>
+      <p class="hr-err hr-ancho" id="im-err" role="alert"></p>
+    </form>
+    <div id="im-sal" aria-live="polite"></div>
+
+    <details class="im-que">
+      <summary>Lo que el IMC no mide</summary>
+      <ul>
+        <li><strong>No distingue músculo de grasa.</strong> Una persona con mucho músculo puede salir con sobrepeso sin tener exceso de grasa.</li>
+        <li><strong>No dice dónde está la grasa.</strong> La grasa abdominal es la que más se asocia a riesgo cardiovascular y de diabetes; por eso se mira también la cintura.</li>
+        <li><strong>Los cortes no son iguales para todos.</strong> Cambian con la edad (por eso desde los 65 años uso los del MINSAL) y con el origen étnico: en población asiática el riesgo aparece con IMC más bajos.</li>
+        <li><strong>No mide tu salud.</strong> Hay personas con IMC normal y mala condición física, y personas con IMC alto y buenos exámenes y buena capacidad física. Importan el ejercicio, el sueño, la presión, la glicemia y el colesterol.</li>
+        <li><strong>Los resultados de calorías son un punto de partida.</strong> El gasto real varía entre personas; se ajusta mirando cómo responde tu peso en 2 a 3 semanas.</li>
+      </ul>
+    </details>
+    <p class="hr-notas">Si estas cifras te generan angustia, o sientes que controlas lo que comes de un modo que te preocupa, conversa con un profesional de salud o de salud mental. No necesitas llegar a un número para pedir ayuda.</p>
+    <p class="hr-fuentes"><strong>Fuentes:</strong> cortes del IMC de la OMS para adultos; clasificación del MINSAL de Chile para personas mayores (IMC bajo 23: bajo peso; 23,1 a 27,9: normal; 28 a 31,9: sobrepeso; 32 o más: obesidad); fórmula de Mifflin-St Jeor (1990) para el metabolismo basal; recomendaciones de proteína de la RDA (0,8 g/kg) y de la posición de la ISSN para quienes entrenan (1,4 a 2,0 g/kg).</p>
+  </section>
+</main>
+<script src="imc.js"></script>
+</body>
+</html>

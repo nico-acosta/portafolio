@@ -1,0 +1,22 @@
+.rcp { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1.5rem; align-items: start; margin-bottom: 2rem; }
+.rcp-mando { background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: 1.4rem 1rem 1.2rem; display: grid; justify-items: center; gap: 1rem; }
+.rcp-aro { --c: var(--tinta); width: min(17rem, 72vw); aspect-ratio: 1; border-radius: 50%; border: 10px solid var(--c); display: grid; place-content: center; text-align: center; transition: border-color .15s, background-color .08s; user-select: none; }
+.rcp-aro.pulso { background: color-mix(in srgb, var(--c) 28%, transparent); }
+.rcp-aro.vent { --c: #2f7de0; }
+.rcp-aro.cambio { --c: #d9822b; }
+.rcp-num { font: 700 clamp(4rem, 20vw, 6.5rem)/1 var(--fuente-titulo); font-variant-numeric: tabular-nums; }
+.rcp-etq { font-size: 1.05rem; color: var(--suave); margin-top: .25rem; min-height: 1.5em; }
+.rcp-aro.vent .rcp-etq, .rcp-aro.cambio .rcp-etq { color: var(--tinta); font-weight: 500; }
+.rcp-start { width: min(17rem, 100%); font-size: 1.25rem; min-height: 3.6rem; }
+.rcp-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; width: 100%; max-width: 26rem; text-align: center; }
+.rcp-datos dt { font-size: .72rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+.rcp-datos dd { margin: .1rem 0 0; font: 700 1.3rem var(--fuente-titulo); font-variant-numeric: tabular-nums; }
+.rcp-sos { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+.rcp-sos a.hr-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.rcp-pasos { max-width: 46rem; padding-left: 1.3rem; }
+.rcp-pasos li { margin: .5rem 0; }
+.rcp-tabla { border-collapse: collapse; width: 100%; max-width: 46rem; font-size: .95rem; margin: .6rem 0 1rem; }
+.rcp-tabla th, .rcp-tabla td { text-align: left; border-bottom: 1px solid var(--linea); padding: .45rem .5rem; vertical-align: top; }
+.rcp-tabla th { color: var(--suave); font-weight: 500; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 52rem) { .rcp { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .rcp-aro { transition: none; } }

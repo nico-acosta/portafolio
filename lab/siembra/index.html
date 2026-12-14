@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuándo plantar qué en Chile · Lab · Nicolás Acosta</title>
+<meta name="description" content="Calendario de siembra, almácigo, trasplante y cosecha de 26 cultivos para huertos chicos, según tu zona de Chile y el mes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cuándo plantar qué en Chile · Lab · Nicolás Acosta">
+<meta property="og:description" content="Calendario de siembra, almácigo, trasplante y cosecha de 26 cultivos para huertos chicos, según tu zona de Chile y el mes.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/siembra/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/siembra.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="siembra.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Cuándo plantar qué en Chile</h2>
+    <p class="lab-intro">Elige tu zona y el mes y mira qué sembrar, qué trasplantar y qué se cosecha, con el calendario del año completo. Pensado para huertos chicos de casa o de balcón.</p>
+    <div class="hr-form si-ctl">
+      <label>Zona <select id="si-zona"></select></label>
+      <label>Mes <select id="si-mes"></select></label>
+      <label>Tipo <select id="si-grupo"></select></label>
+      <label>Buscar <input id="si-q" type="search" placeholder="tomate, lechuga..." autocomplete="off"></label>
+    </div>
+    <p class="si-zdesc" id="si-zdesc"></p>
+    <div class="si-hoy" id="si-hoy" aria-live="polite"></div>
+
+    <h3>Calendario del año</h3>
+    <div class="si-tabla-w" id="si-cal" tabindex="0" role="region" aria-label="Calendario de siembra y cosecha"></div>
+    <p class="si-leyenda"><span><b style="background:#2f7de0">S</b>siembra directa</span><span><b style="background:#8a5ad0">A</b>almácigo</span><span><b style="background:#d9822b">T</b>trasplante</span><span><b style="background:#2f9a64">C</b>cosecha</span></p>
+
+    <ul class="hr-notas">
+      <li>Los meses son <strong>orientativos</strong>. Mandan las heladas de tu patio: no trasplantes tomate, pimentón, albahaca, poroto ni zapallo hasta que pase el riesgo de helada.</li>
+      <li>La tabla está hecha para la zona central y las demás zonas se obtienen moviendo los meses según el clima (más tarde en primavera, antes en otoño en el sur). La zona austral tiene ventanas propias. No considera microclimas de cerro, costa o precordillera.</li>
+      <li>"Invernadero" quiere decir que, en esa zona, el cultivo solo rinde bien con protección contra el frío.</li>
+      <li>Hacer almácigo es sembrar en una bandeja o cajón y pasar las plantitas al huerto cuando tienen 4 a 6 hojas. Ahorra espacio y protege los primeros días.</li>
+    </ul>
+    <p class="hr-fuentes"><strong>Fuentes de contraste:</strong> guías de huerta de INIA Chile, calendarios de siembra de Meteored Chile y de INTA, y manuales de huerta familiar. Los días a cosecha son rangos típicos que cambian con la variedad y el clima.</p>
+  </section>
+</main>
+<script src="datos.js"></script>
+<script src="siembra.js"></script>
+</body>
+</html>
