@@ -1,0 +1,52 @@
+# Portafolio de Nicolás Acosta
+
+Sitio personal de un ingeniero en automatización y robótica: proyectos, experiencia, formación y un laboratorio de experimentos web.
+
+**Sitio:** <https://nicolasacosta.cl>
+
+## Estructura
+
+| Ruta | Contenido |
+| --- | --- |
+| `index.html`, `style.css`, `script.js` | Portafolio principal |
+| `lab/` | Laboratorio: juegos, simuladores, herramientas y curiosidades |
+| `lab/img/` | Capturas de cada proyecto (tarjetas del índice y vista previa al compartir) |
+| `img/` | Imágenes del portafolio |
+
+## Lab
+
+Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso de compilación. Lo que usa el micrófono, la cámara o el audio se procesa en el dispositivo y no se envía a ningún servidor.
+
+| Proyecto | Tipo |
+| --- | --- |
+| [Firewall](https://nicolasacosta.cl/lab/firewall/) | Juego |
+| [Matatenas](https://nicolasacosta.cl/lab/matatenas/) | Juego |
+| [Cráter](https://nicolasacosta.cl/lab/artilleria/) | Juego |
+| [Espectrograma](https://nicolasacosta.cl/lab/espectrograma/) | Audio |
+| [Orbes](https://nicolasacosta.cl/lab/orbes/) | Juego |
+| [Mezclador de YouTube](https://nicolasacosta.cl/lab/mezclador/) | Audio |
+| [Botellas de colores](https://nicolasacosta.cl/lab/botellas/) | Juego |
+| [Sopa de letras](https://nicolasacosta.cl/lab/sopa/) | Juego |
+| [Traductor de resistencias](https://nicolasacosta.cl/lab/resistencias/) | Herramienta |
+| [Simulador de Ladder](https://nicolasacosta.cl/lab/ladder/) | Simulador |
+| [Atractor de Lorenz](https://nicolasacosta.cl/lab/lorenz/) | Curiosidad |
+| [Explorador de fractales](https://nicolasacosta.cl/lab/mandelbrot/) | Curiosidad |
+| [Torre neón](https://nicolasacosta.cl/lab/torre/) | Juego |
+| [Simulador de PID](https://nicolasacosta.cl/lab/pid/) | Simulador |
+
+## Ejecutar en local
+
+```sh
+python3 -m http.server 8000
+# abrir http://localhost:8000
+```
+
+## Agregar un proyecto al Lab
+
+1. Crear `lab/<nombre>/` con su `index.html`, `.js` y `.css`.
+2. Agregar su captura en `lab/img/<nombre>.jpg` (1200×630) y `lab/img/<nombre>-s.jpg` (480×252).
+3. Agregar una tarjeta en `lab/index.html` con sus atributos `data-tipo`, `data-fecha`, `data-n`, `data-tags` y `data-disp`. El buscador y los filtros la toman solos.
+
+## Publicación
+
+Cloudflare Pages despliega automáticamente cada push a `main`.
