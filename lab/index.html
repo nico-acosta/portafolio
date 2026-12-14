@@ -34,7 +34,7 @@
         <label for="lab-q" class="vh">Buscar proyectos</label>
         <input id="lab-q" type="search" placeholder="Buscar: juego, PLC, fractal, música…" autocomplete="off" enterkeyhint="search">
       </div>
-      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>14</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>2</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>1</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>2</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
+      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>19</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>3</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>2</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>5</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
       <div class="lab-fila">
         <label class="lab-chk"><input type="checkbox" id="lab-cel"> Para celular</label>
         <label class="lab-ord">Orden
@@ -44,11 +44,66 @@
             <option value="tipo">Por tipo</option>
           </select>
         </label>
-        <span id="lab-n" class="lab-n" role="status" aria-live="polite">14 proyectos</span>
+        <span id="lab-n" class="lab-n" role="status" aria-live="polite">19 proyectos</span>
         <button type="button" id="lab-limpia" class="lab-limpia" hidden>Limpiar filtros</button>
       </div>
     </div>
     <ul class="lab-lista" id="lab-lista">
+      <li data-id="sistema-solar" data-tipo="curiosidad" data-fecha="2026-12-14" data-n="19" data-tags="astronomía planetas órbitas ciencia zoom" data-disp="celular">
+        <a href="sistema-solar/">
+          <img src="img/sistema-solar-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-curiosidad">Curiosidad</span></div>
+            <h3>Sistema solar a escala</h3>
+            <p>Distancias, tamaños y velocidades reales, con zoom desde Plutón hasta la Luna y el tiempo acelerado hasta 100 años por segundo.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>astronomía</li><li>planetas</li><li>órbitas</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="boids" data-tipo="curiosidad" data-fecha="2026-12-14" data-n="18" data-tags="bandadas simulación vida_artificial ciencia" data-disp="celular">
+        <a href="boids/">
+          <img src="img/boids-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-curiosidad">Curiosidad</span></div>
+            <h3>Bandadas (Boids)</h3>
+            <p>Cohesión, separación y alineación: con tres reglas simples aparece una bandada. Espántala o atráela con el dedo.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>bandadas</li><li>simulación</li><li>vida artificial</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="vida" data-tipo="curiosidad" data-fecha="2026-12-14" data-n="17" data-tags="autómata_celular matemáticas patrones ciencia" data-disp="celular">
+        <a href="vida/">
+          <img src="img/vida-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-curiosidad">Curiosidad</span></div>
+            <h3>Juego de la vida de Conway</h3>
+            <p>Dibuja, pon patrones famosos como el cañón de Gosper y prueba otras reglas, con zoom y velocidad ajustable.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>autómata celular</li><li>matemáticas</li><li>patrones</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="ohm" data-tipo="simulador" data-fecha="2026-12-14" data-n="16" data-tags="electricidad circuitos ohm divisor_de_tensión ingeniería" data-disp="celular">
+        <a href="ohm/">
+          <img src="img/ohm-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-simulador">Simulador</span></div>
+            <h3>Ley de Ohm y divisor de tensión</h3>
+            <p>Circuitos con la corriente animada y valores en vivo: ley de Ohm con límite de potencia y divisor de tensión con carga.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>electricidad</li><li>circuitos</li><li>ohm</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="electrica" data-tipo="herramienta" data-fecha="2026-12-14" data-n="15" data-tags="electricidad trifásico ingeniería caída_de_tensión conductores factor_de_potencia" data-disp="celular">
+        <a href="electrica/">
+          <img src="img/electrica-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Calculadora eléctrica</h3>
+            <p>Potencia y factor de potencia, banco de condensadores, caída de tensión con sección de conductor y cálculos trifásicos.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>electricidad</li><li>trifásico</li><li>ingeniería</li></ul>
+          </div>
+        </a>
+      </li>
       <li data-id="firewall" data-tipo="juego" data-fecha="2026-12-13" data-n="14" data-tags="defensa arcade neón mejoras jefes" data-disp="celular">
         <a href="firewall/">
           <img src="img/firewall-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">

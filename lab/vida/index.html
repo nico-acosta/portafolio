@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego de la vida de Conway · Lab · Nicolás Acosta</title>
+<meta name="description" content="El Juego de la vida de Conway con editor, patrones famosos como el cañón de Gosper y el púlsar, otras reglas, zoom y velocidad ajustable. Dibuja con el dedo y mira cómo evoluciona.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Juego de la vida de Conway · Lab · Nicolás Acosta">
+<meta property="og:description" content="El Juego de la vida de Conway con editor, patrones famosos como el cañón de Gosper y el púlsar, otras reglas, zoom y velocidad ajustable. Dibuja con el dedo y mira cómo evoluciona.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/vida/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/vida.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="vida.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Juego de la vida de Conway</h2>
+    <p class="lab-intro">Un tablero de celdas que viven, mueren y nacen según una regla muy simple, y de ahí salen naves, relojes y fábricas de planeadores. Dibuja con el dedo o el mouse, elige un patrón famoso para ponerlo en el tablero y pulsa Reproducir.</p>
+
+    <div class="sim">
+      <div class="sim-grafico">
+        <canvas id="cv" tabindex="0" role="application" aria-label="Tablero del Juego de la vida" aria-describedby="vd-ayuda"></canvas>
+        <p class="vd-info" role="status"><span>Generación <b id="i-gen">0</b></span><span>Población <b id="i-pob">0</b></span><span>Celdas vivas en pantalla <b id="i-vis">0</b></span></p>
+        <p class="vd-ayuda" id="vd-ayuda">Un dedo o clic: dibujar o poner el patrón elegido. Dos dedos o rueda del mouse: mover y acercar. En el teclado: espacio reproduce o pausa, S da un paso, flechas mueven y + / − acercan.</p>
+      </div>
+
+      <form class="panel-ctl" onsubmit="return false">
+        <div class="botones">
+          <button type="button" id="b-play">Reproducir</button>
+          <button type="button" id="b-step">Un paso</button>
+          <button type="button" id="b-rand">Aleatorio</button>
+          <button type="button" id="b-clear">Limpiar</button>
+        </div>
+        <label><span>Velocidad <output id="o-vel"></output></span><input id="vel" type="range" min="1" max="60" step="1" value="12"></label>
+        <label>Pincel o patrón
+          <select id="pat"></select>
+        </label>
+        <p class="vd-nota" id="n-pat"></p>
+        <div class="botones">
+          <button type="button" id="b-rot">Girar patrón</button>
+          <button type="button" id="b-move" aria-pressed="false">Mover la vista</button>
+        </div>
+        <label><span>Zoom <output id="o-zoom"></output></span><input id="zoom" type="range" min="0" max="100" step="1" value="30"></label>
+        <label>Regla
+          <select id="regla"></select>
+        </label>
+        <p class="vd-nota" id="n-regla"></p>
+        <label class="fila"><input id="toro" type="checkbox" checked> Bordes conectados (el tablero da la vuelta)</label>
+      </form>
+    </div>
+    <p class="nota">Las celdas nuevas se ven blancas y se van volviendo azules y violetas mientras sobreviven. En la regla de Conway, una celda viva con 2 o 3 vecinas sigue viva, y una muerta con exactamente 3 vecinas nace. El tablero tiene 200 × 200 celdas.</p>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="vida.js"></script>
+</body>
+</html>

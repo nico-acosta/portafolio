@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora eléctrica · Lab · Nicolás Acosta</title>
+<meta name="description" content="Calculadora eléctrica: potencia y factor de potencia, corrección con condensadores, caída de tensión y sección de conductor, y cálculos trifásicos en estrella y triángulo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora eléctrica · Lab · Nicolás Acosta">
+<meta property="og:description" content="Calculadora eléctrica: potencia y factor de potencia, corrección con condensadores, caída de tensión y sección de conductor, y cálculos trifásicos en estrella y triángulo.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/electrica/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/electrica.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="electrica.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Calculadora eléctrica</h2>
+    <p class="lab-intro">Potencia y factor de potencia, banco de condensadores, caída de tensión con sección de conductor y cálculos trifásicos. Escribe los datos y el resultado se actualiza al instante. Acepta coma o punto decimal.</p>
+
+    <div class="el-tabs" role="tablist" aria-label="Cálculo">
+      <button type="button" role="tab" id="tab-pot" data-tab="pot" aria-selected="true" aria-controls="p-pot">Potencia</button>
+      <button type="button" role="tab" id="tab-fp" data-tab="fp" aria-selected="false" aria-controls="p-fp">Corregir cos φ</button>
+      <button type="button" role="tab" id="tab-caida" data-tab="caida" aria-selected="false" aria-controls="p-caida">Caída y sección</button>
+      <button type="button" role="tab" id="tab-tri" data-tab="tri" aria-selected="false" aria-controls="p-tri">Trifásico</button>
+    </div>
+
+    <!-- Potencia -->
+    <div id="p-pot" role="tabpanel" aria-labelledby="tab-pot" class="el-panel">
+      <form class="el-form" onsubmit="return false">
+        <label>Sistema
+          <select id="pot-sis"><option value="1">Monofásico</option><option value="3" selected>Trifásico</option></select>
+        </label>
+        <label>Tensión de línea (V)
+          <input id="pot-v" type="text" inputmode="decimal" autocomplete="off" value="380">
+        </label>
+        <label>Dato que conoces
+          <select id="pot-modo"><option value="I">Corriente (A)</option><option value="P">Potencia útil (kW)</option></select>
+        </label>
+        <label><span id="pot-val-t">Corriente (A)</span>
+          <input id="pot-val" type="text" inputmode="decimal" autocomplete="off" value="15">
+        </label>
+        <label>Factor de potencia (cos φ)
+          <input id="pot-fp" type="text" inputmode="decimal" autocomplete="off" value="0,85">
+        </label>
+        <label id="pot-eta-l" hidden>Rendimiento (%)
+          <input id="pot-eta" type="text" inputmode="decimal" autocomplete="off" value="90">
+        </label>
+      </form>
+      <div class="el-salida">
+        <p class="el-aviso" id="a-pot" role="status"></p>
+        <div class="el-tarjs" id="r-pot"></div>
+        <figure class="el-fig" id="f-pot"></figure>
+      </div>
+    </div>
+
+    <!-- Corregir cos φ -->
+    <div id="p-fp" role="tabpanel" aria-labelledby="tab-fp" class="el-panel" hidden>
+      <form class="el-form" onsubmit="return false">
+        <label>Sistema
+          <select id="fp-sis"><option value="1">Monofásico</option><option value="3" selected>Trifásico</option></select>
+        </label>
+        <label>Tensión de línea (V)
+          <input id="fp-v" type="text" inputmode="decimal" autocomplete="off" value="380">
+        </label>
+        <label>Potencia activa (kW)
+          <input id="fp-p" type="text" inputmode="decimal" autocomplete="off" value="50">
+        </label>
+        <label>cos φ actual
+          <input id="fp-1" type="text" inputmode="decimal" autocomplete="off" value="0,75">
+        </label>
+        <label>cos φ deseado
+          <input id="fp-2" type="text" inputmode="decimal" autocomplete="off" value="0,95">
+        </label>
+        <label>Frecuencia
+          <select id="fp-f"><option value="50" selected>50 Hz</option><option value="60">60 Hz</option></select>
+        </label>
+      </form>
+      <div class="el-salida">
+        <p class="el-aviso" id="a-fp" role="status"></p>
+        <div class="el-tarjs" id="r-fp"></div>
+        <p class="el-nota" id="n-fp"></p>
+      </div>
+    </div>
+
+    <!-- Caída y sección -->
+    <div id="p-caida" role="tabpanel" aria-labelledby="tab-caida" class="el-panel" hidden>
+      <form class="el-form" onsubmit="return false">
+        <label>Sistema
+          <select id="cd-sis"><option value="1">Monofásico</option><option value="3" selected>Trifásico</option></select>
+        </label>
+        <label>Tensión de línea (V)
+          <input id="cd-v" type="text" inputmode="decimal" autocomplete="off" value="380">
+        </label>
+        <label>Corriente (A)
+          <input id="cd-i" type="text" inputmode="decimal" autocomplete="off" value="50">
+        </label>
+        <label>cos φ
+          <input id="cd-fp" type="text" inputmode="decimal" autocomplete="off" value="0,9">
+        </label>
+        <label>Largo del tramo (m, solo ida)
+          <input id="cd-l" type="text" inputmode="decimal" autocomplete="off" value="100">
+        </label>
+        <label>Material
+          <select id="cd-mat"><option value="cu" selected>Cobre</option><option value="al">Aluminio</option></select>
+        </label>
+        <label>Temperatura del conductor
+          <select id="cd-t"><option value="20">20 °C (en frío)</option><option value="70" selected>70 °C (a plena carga)</option></select>
+        </label>
+        <label>Caída máxima (%)
+          <input id="cd-max" type="text" inputmode="decimal" autocomplete="off" value="3">
+        </label>
+        <label>Sección a evaluar (mm²)
+          <select id="cd-s"></select>
+        </label>
+      </form>
+      <div class="el-salida">
+        <p class="el-aviso" id="a-caida" role="status"></p>
+        <div class="el-tarjs" id="r-caida"></div>
+        <div class="el-tabla" id="t-caida"></div>
+      </div>
+    </div>
+
+    <!-- Trifásico -->
+    <div id="p-tri" role="tabpanel" aria-labelledby="tab-tri" class="el-panel" hidden>
+      <form class="el-form" onsubmit="return false">
+        <label>Conexión de la carga
+          <select id="tr-con"><option value="Y" selected>Estrella (Y)</option><option value="D">Triángulo (Δ)</option></select>
+        </label>
+        <label>Tensión de línea (V)
+          <input id="tr-v" type="text" inputmode="decimal" autocomplete="off" value="380">
+        </label>
+        <label>Corriente de línea (A)
+          <input id="tr-i" type="text" inputmode="decimal" autocomplete="off" value="20">
+        </label>
+        <label>cos φ (carga inductiva)
+          <input id="tr-fp" type="text" inputmode="decimal" autocomplete="off" value="0,8">
+        </label>
+      </form>
+      <div class="el-salida">
+        <p class="el-aviso" id="a-tri" role="status"></p>
+        <div class="el-tarjs" id="r-tri"></div>
+        <figure class="el-fig" id="f-tri"></figure>
+      </div>
+    </div>
+
+    <details class="el-ref">
+      <summary>Fórmulas y supuestos</summary>
+      <ul>
+        <li><b>Potencia:</b> monofásico S = V·I; trifásico S = √3·V·I (V entre fases). P = S·cos φ y Q = S·sen φ. Con un motor, la potencia útil se divide por el rendimiento para obtener la que toma de la red.</li>
+        <li><b>Corrección:</b> Qc = P·(tan φ₁ − tan φ₂). Capacidad por fase: monofásico C = Qc / (ω·V²); en triángulo C = Qc / (3·ω·V²); en estrella C = Qc / (ω·V²), con V entre fases.</li>
+        <li><b>Caída de tensión:</b> ΔV = k·I·L·(R·cos φ + X·sen φ), con k = 2 en monofásico (ida y vuelta) y k = √3 en trifásico. R = ρ(T) / S. La reactancia se toma fija en 0,08 Ω/km. La resistividad a 20 °C es 0,0175 Ω·mm²/m en cobre y 0,0282 en aluminio, corregida por temperatura.</li>
+        <li><b>Corriente admisible (solo cobre):</b> cable con aislación PVC a 70 °C, 30 °C ambiente, método de referencia B1 (conductores en tubo sobre pared) de la norma IEC 60364-5-52. No incluye factores por agrupamiento ni por temperatura ambiente.</li>
+        <li><b>Chile:</b> el pliego RIC N.º 03 de la SEC pide que la caída en un alimentador no pase de 3 % y que la total hasta el punto más desfavorable no pase de 5 %. Por eso el valor inicial es 3 %.</li>
+      </ul>
+    </details>
+    <p class="nota">Es una herramienta de apoyo y no reemplaza el cálculo de un proyecto: las normas aplicables, la forma de instalar y las protecciones pueden exigir una sección mayor. Todo se calcula en tu dispositivo.</p>
+  </section>
+</main>
+<script src="electrica.js"></script>
+</body>
+</html>

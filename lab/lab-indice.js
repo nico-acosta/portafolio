@@ -8,7 +8,6 @@
   var chips = [].slice.call(ctl.querySelectorAll(".lab-filtros button"));
   var items = [].slice.call(lista.children);
   var ORDEN_TIPOS = ["juego", "simulador", "herramienta", "curiosidad", "audio"];
-  var DIAS_NUEVO = 5;
 
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
   var datos = items.map(function (li) {
@@ -18,16 +17,6 @@
       titulo: li.querySelector("h3").textContent,
       texto: norm(li.querySelector("h3").textContent + " " + li.querySelector("p").textContent + " " + li.dataset.tags.replace(/_/g, " ") + " " + tipoTxt)
     };
-  });
-
-  /* Insignia "Nuevo" para lo publicado hace pocos días */
-  var hoy = Date.now();
-  datos.forEach(function (d) {
-    var dias = (hoy - new Date(d.fecha + "T12:00:00").getTime()) / 86400000;
-    if (dias >= -1 && dias <= DIAS_NUEVO) {
-      var s = document.createElement("span"); s.className = "nuevo"; s.textContent = "Nuevo";
-      d.li.querySelector(".lab-meta").appendChild(s);
-    }
   });
 
   var estado = { q: "", tipo: "", cel: false, orden: "recientes" };

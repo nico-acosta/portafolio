@@ -32,7 +32,6 @@
 .tipo-curiosidad { --c: #7448b8; }
 .tipo-audio { --c: #b8326f; }
 @media (prefers-color-scheme: dark) { .tipo-herramienta { --c: #5fd19a; } .tipo-curiosidad { --c: #b79bff; } .tipo-audio { --c: #ff7fb5; } }
-.nuevo { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--senal); color: #14202b; border-radius: 4px; padding: .1rem .45rem; }
 .solo-pc { font-size: .72rem; color: var(--suave); border: 1px dashed var(--linea); border-radius: 4px; padding: .08rem .45rem; }
 .etiquetas { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin: auto 0 0; padding: .3rem 0 0; font-size: .8rem; color: var(--suave); }
 .etiquetas li::before { content: "#"; opacity: .6; }

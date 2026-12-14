@@ -1,0 +1,8 @@
+.sim-grafico canvas#cv { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; background: #050710; border-radius: 4px; touch-action: none; cursor: crosshair; }
+.sim-grafico canvas#cv:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.bo-info { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: .7rem .3rem 0; font-size: .9rem; color: var(--suave); }
+.bo-info b { color: var(--tinta); font-weight: 500; font-variant-numeric: tabular-nums; }
+.bo-ayuda { margin: .5rem .3rem 0; font-size: .85rem; color: var(--suave); }
+.panel-ctl .fila { display: flex; align-items: center; gap: .5rem; }
+.panel-ctl .fila input { accent-color: var(--tinta); }
+@media (max-width: 52rem) { .sim-grafico canvas#cv { aspect-ratio: 1 / 1; } }

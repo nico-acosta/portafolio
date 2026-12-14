@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ley de Ohm y divisor de tensión · Lab · Nicolás Acosta</title>
+<meta name="description" content="Circuitos animados con valores en vivo: la ley de Ohm con límite de potencia de la resistencia y el divisor de tensión con carga, con corriente, tensiones y potencias al instante.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ley de Ohm y divisor de tensión · Lab · Nicolás Acosta">
+<meta property="og:description" content="Circuitos animados con valores en vivo: la ley de Ohm con límite de potencia de la resistencia y el divisor de tensión con carga, con corriente, tensiones y potencias al instante.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/ohm/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/ohm.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="ohm.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Ley de Ohm y divisor de tensión</h2>
+    <p class="lab-intro">Mueve la tensión y las resistencias y mira cómo cambian la corriente, las tensiones y la potencia. Los puntos naranjos son la corriente: van más rápido cuando circula más. Puedes escribir un valor en la caja, por ejemplo 4k7 o 2,2M.</p>
+
+    <div class="oh-tabs" role="tablist" aria-label="Circuito">
+      <button type="button" role="tab" id="tab-ohm" data-tab="ohm" aria-selected="true" aria-controls="p-ohm">Ley de Ohm</button>
+      <button type="button" role="tab" id="tab-div" data-tab="div" aria-selected="false" aria-controls="p-div">Divisor de tensión</button>
+    </div>
+
+    <!-- Ley de Ohm -->
+    <div id="p-ohm" role="tabpanel" aria-labelledby="tab-ohm" class="sim oh-panel">
+      <div class="oh-vista">
+        <div class="sim-grafico"><canvas id="c-ohm" role="img" aria-label="Circuito con una batería y una resistencia, con la corriente animada"></canvas></div>
+        <div class="sim-grafico"><canvas id="c-graf" role="img" aria-label="Gráfico logarítmico de corriente contra tensión, con el límite de potencia de la resistencia"></canvas>
+          <p class="oh-leyenda"><i class="lin"></i> Recta de la resistencia elegida <i class="lim"></i> Límite de potencia <i class="pto"></i> Punto de trabajo</p></div>
+      </div>
+      <form class="panel-ctl" onsubmit="return false">
+        <label><span>Tensión <output id="o-v"></output></span><input id="v" type="range" min="0.1" max="24" step="0.1" value="9"></label>
+        <label>Resistencia
+          <span class="oh-fila"><input id="rs" type="range" min="0" max="600" step="1" value="267" aria-label="Resistencia (deslizador logarítmico)"><input id="r" type="text" inputmode="decimal" autocomplete="off" value="470" aria-label="Resistencia en ohmios"></span>
+        </label>
+        <label>Potencia máxima de la resistencia
+          <select id="pmax"><option value="0.125">1/8 W</option><option value="0.25" selected>1/4 W</option><option value="0.5">1/2 W</option><option value="1">1 W</option><option value="5">5 W</option></select>
+        </label>
+        <div class="botones">
+          <button type="button" data-ej="led">5 V y 220 Ω</button>
+          <button type="button" data-ej="quema">24 V y 47 Ω: sobrecarga</button>
+        </div>
+        <p class="oh-aviso" id="a-ohm" role="status"></p>
+      </form>
+      <div class="oh-datos">
+        <div class="oh-cards" id="m-ohm"></div>
+        <p class="oh-formula" id="fo-ohm"></p>
+      </div>
+    </div>
+
+    <!-- Divisor de tensión -->
+    <div id="p-div" role="tabpanel" aria-labelledby="tab-div" class="sim oh-panel" hidden>
+      <div class="oh-vista">
+        <div class="sim-grafico"><canvas id="c-div" role="img" aria-label="Divisor de tensión con dos resistencias y una carga opcional, con la corriente animada y barras de tensión"></canvas></div>
+      </div>
+      <form class="panel-ctl" onsubmit="return false">
+        <label><span>Tensión de entrada <output id="o-vin"></output></span><input id="vin" type="range" min="0.1" max="24" step="0.1" value="12"></label>
+        <label>R1 (arriba)
+          <span class="oh-fila"><input id="r1s" type="range" min="0" max="600" step="1" value="300" aria-label="R1 (deslizador logarítmico)"><input id="r1" type="text" inputmode="decimal" autocomplete="off" value="1k" aria-label="R1 en ohmios"></span>
+        </label>
+        <label>R2 (abajo)
+          <span class="oh-fila"><input id="r2s" type="range" min="0" max="600" step="1" value="300" aria-label="R2 (deslizador logarítmico)"><input id="r2" type="text" inputmode="decimal" autocomplete="off" value="1k" aria-label="R2 en ohmios"></span>
+        </label>
+        <label class="oh-chk"><input id="cg" type="checkbox"> Conectar una carga RL a la salida</label>
+        <label id="l-rl" hidden>Carga RL
+          <span class="oh-fila"><input id="rls" type="range" min="0" max="600" step="1" value="300" aria-label="RL (deslizador logarítmico)"><input id="rl" type="text" inputmode="decimal" autocomplete="off" value="1k" aria-label="RL en ohmios"></span>
+        </label>
+        <div class="botones">
+          <button type="button" data-ej="mitad">Mitad de la tensión</button>
+          <button type="button" data-ej="carga">Carga que hunde la salida</button>
+        </div>
+        <p class="oh-aviso" id="a-div" role="status"></p>
+      </form>
+      <div class="oh-datos">
+        <div class="oh-cards" id="m-div"></div>
+        <p class="oh-formula" id="fo-div"></p>
+      </div>
+    </div>
+
+    <p class="nota">Corriente convencional: va del polo positivo al negativo. La velocidad de los puntos crece con el logaritmo de la corriente, para que se note la diferencia entre microamperios y amperios. En el divisor sin carga, Vout = Vin · R2 / (R1 + R2). Al conectar una carga, queda en paralelo con R2 y la salida baja: por eso un divisor solo sirve para cargas mucho mayores que R2.</p>
+  </section>
+</main>
+<script src="ohm.js"></script>
+</body>
+</html>

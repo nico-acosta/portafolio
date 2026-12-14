@@ -1,0 +1,11 @@
+.sim-grafico canvas#cv { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: #070b18; border-radius: 4px; cursor: crosshair; touch-action: none; }
+.sim-grafico canvas#cv:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.vd-info { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: .7rem .3rem 0; font-size: .9rem; color: var(--suave); }
+.vd-info b { color: var(--tinta); font-weight: 500; font-variant-numeric: tabular-nums; }
+.vd-ayuda { margin: .5rem .3rem 0; font-size: .85rem; color: var(--suave); }
+.vd-nota { margin: -.3rem 0 0; font-size: .86rem; color: var(--suave); line-height: 1.45; }
+.vd-nota:empty { display: none; }
+.botones button[aria-pressed="true"] { background: var(--tinta); color: var(--fondo); }
+.panel-ctl .fila { display: flex; align-items: center; gap: .5rem; }
+.panel-ctl .fila input { accent-color: var(--tinta); }
+@media (max-width: 52rem) { .sim-grafico canvas#cv { aspect-ratio: 1 / 1; } }

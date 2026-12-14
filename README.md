@@ -19,6 +19,11 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 
 | Proyecto | Tipo |
 | --- | --- |
+| [Sistema solar a escala](https://nicolasacosta.cl/lab/sistema-solar/) | Curiosidad |
+| [Bandadas (Boids)](https://nicolasacosta.cl/lab/boids/) | Curiosidad |
+| [Juego de la vida de Conway](https://nicolasacosta.cl/lab/vida/) | Curiosidad |
+| [Ley de Ohm y divisor de tensión](https://nicolasacosta.cl/lab/ohm/) | Simulador |
+| [Calculadora eléctrica](https://nicolasacosta.cl/lab/electrica/) | Herramienta |
 | [Firewall](https://nicolasacosta.cl/lab/firewall/) | Juego |
 | [Matatenas](https://nicolasacosta.cl/lab/matatenas/) | Juego |
 | [Cráter](https://nicolasacosta.cl/lab/artilleria/) | Juego |

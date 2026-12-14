@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandadas (Boids) · Lab · Nicolás Acosta</title>
+<meta name="description" content="Simulación de bandadas con tres reglas simples: cohesión, separación y alineación. Ajusta los deslizadores y asusta a la bandada con el dedo o el mouse.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bandadas (Boids) · Lab · Nicolás Acosta">
+<meta property="og:description" content="Simulación de bandadas con tres reglas simples: cohesión, separación y alineación. Ajusta los deslizadores y asusta a la bandada con el dedo o el mouse.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/boids/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/boids.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="boids.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Bandadas (Boids)</h2>
+    <p class="lab-intro">Cada punto sigue tres reglas: acercarse a sus vecinos, no chocar con ellos e ir en su misma dirección. Nadie lidera, pero aparece una bandada. Mueve los deslizadores y toca el tablero para espantar o atraer a la bandada.</p>
+
+    <div class="sim">
+      <div class="sim-grafico">
+        <canvas id="cv" tabindex="0" role="img" aria-label="Simulación de una bandada de triángulos de colores que se mueven juntos" aria-describedby="bo-ayuda"></canvas>
+        <p class="bo-info" role="status"><span>Boids <b id="i-n">0</b></span><span>Vecinos por boid <b id="i-vec">0</b></span><span>Orden <b id="i-ord">0</b></span><span><b id="i-fps">0</b> cuadros/s</span></p>
+        <p class="bo-ayuda" id="bo-ayuda">Mantén pulsado el tablero para actuar sobre la bandada. El orden va de 0 (cada uno por su lado) a 1 (todos en la misma dirección). Con el teclado, la barra espaciadora pausa.</p>
+      </div>
+
+      <form class="panel-ctl" onsubmit="return false">
+        <div class="botones">
+          <button type="button" id="b-play">Pausa</button>
+          <button type="button" id="b-reset">Reiniciar</button>
+        </div>
+        <div class="botones" role="group" aria-label="Ajustes preparados">
+          <button type="button" data-pre="bandada">Bandada</button>
+          <button type="button" data-pre="cardumen">Cardumen</button>
+          <button type="button" data-pre="moscas">Moscas</button>
+        </div>
+        <label><span>Cohesión <output id="o-coh"></output></span><input id="coh" type="range" min="0" max="3" step="0.05" value="1"></label>
+        <label><span>Separación <output id="o-sep"></output></span><input id="sep" type="range" min="0" max="3" step="0.05" value="1.4"></label>
+        <label><span>Alineación <output id="o-ali"></output></span><input id="ali" type="range" min="0" max="3" step="0.05" value="1"></label>
+        <label><span>Ruido <output id="o-rui"></output></span><input id="rui" type="range" min="0" max="1" step="0.05" value="0.4"></label>
+        <label><span>Radio de visión <output id="o-vis"></output></span><input id="vis" type="range" min="20" max="130" step="1" value="55"></label>
+        <label><span>Velocidad máxima <output id="o-vmax"></output></span><input id="vmax" type="range" min="60" max="360" step="5" value="180"></label>
+        <label><span>Cantidad <output id="o-n"></output></span><input id="n" type="range" min="10" max="1500" step="10" value="350"></label>
+        <label>Al tocar el tablero
+          <select id="modo"><option value="-1" selected>Los espanta (depredador)</option><option value="1">Los atrae (comida)</option></select>
+        </label>
+        <label>Bordes
+          <select id="borde"><option value="1" selected>Dan la vuelta</option><option value="0">Rebotan</option></select>
+        </label>
+        <label class="fila"><input id="estelas" type="checkbox" checked> Mostrar estelas</label>
+      </form>
+    </div>
+    <p class="nota">Es el modelo que Craig Reynolds propuso en 1986 para animar bandadas por computador. La cohesión mueve a cada boid hacia el centro de sus vecinos, la separación lo aleja de los que están demasiado cerca y la alineación lo hace copiar la dirección media del grupo. El color indica hacia dónde mira cada uno. Con la alineación en cero no se forma bandada; con mucho ruido, tampoco.</p>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="boids.js"></script>
+</body>
+</html>

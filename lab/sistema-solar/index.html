@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema solar a escala · Lab · Nicolás Acosta</title>
+<meta name="description" content="El Sistema Solar con distancias y tamaños reales, órbitas de Kepler y velocidades reales. Haz zoom desde Plutón hasta la Luna y acelera el tiempo desde un segundo hasta cien años por segundo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sistema solar a escala · Lab · Nicolás Acosta">
+<meta property="og:description" content="El Sistema Solar con distancias y tamaños reales, órbitas de Kepler y velocidades reales. Haz zoom desde Plutón hasta la Luna y acelera el tiempo desde un segundo hasta cien años por segundo.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/sistema-solar/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/sistema-solar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="sistema.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Sistema solar a escala</h2>
+    <p class="lab-intro">Distancias y tamaños reales, sin trampas: por eso los planetas son puntitos hasta que te acercas. Usa la rueda o pellizca para hacer zoom desde Plutón hasta la Luna, toca un planeta para ver sus datos y acelera el tiempo para ver las órbitas a su ritmo real.</p>
+
+    <div class="sim">
+      <div class="sim-grafico">
+        <canvas id="cv" tabindex="0" role="application" aria-label="Mapa del Sistema Solar" aria-describedby="ss-ayuda"></canvas>
+        <p class="ss-barra" role="status"><span id="i-fecha">—</span><span id="i-ancho">—</span></p>
+        <p class="ss-ayuda" id="ss-ayuda">Arrastra para mover, rueda o pellizco para el zoom y toca un cuerpo para seleccionarlo. En el teclado: espacio pausa, flechas mueven y + / − acercan.</p>
+        <div class="ss-card" id="ficha"></div>
+      </div>
+
+      <form class="panel-ctl" onsubmit="return false">
+        <div class="botones">
+          <button type="button" id="b-play">Pausa</button>
+          <button type="button" id="b-hoy">Ir a hoy</button>
+        </div>
+        <label>Velocidad del tiempo
+          <select id="vel">
+            <option value="0.0000115741">Tiempo real (1 s por segundo)</option>
+            <option value="0.000694444">1 minuto por segundo</option>
+            <option value="0.0416667">1 hora por segundo</option>
+            <option value="1">1 día por segundo</option>
+            <option value="7" selected>1 semana por segundo</option>
+            <option value="30.4375">1 mes por segundo</option>
+            <option value="365.25">1 año por segundo</option>
+            <option value="3652.5">10 años por segundo</option>
+            <option value="36525">100 años por segundo</option>
+          </select>
+        </label>
+        <label class="fila"><input id="atras" type="checkbox"> Tiempo hacia atrás</label>
+        <label><span>Zoom <output id="o-zoom"></output></span><input id="zoom" type="range" min="0" max="100" step="0.5" value="40"></label>
+        <div class="ss-grupo" role="group" aria-label="Vistas">
+          <span class="ss-t">Vistas</span>
+          <div class="botones">
+            <button type="button" data-vista="interior">Planetas interiores</button>
+            <button type="button" data-vista="neptuno">Hasta Neptuno</button>
+            <button type="button" data-vista="pluton">Hasta Plutón</button>
+          </div>
+        </div>
+        <div class="ss-grupo" role="group" aria-label="Ir a un cuerpo">
+          <span class="ss-t">Ir a un cuerpo</span>
+          <div class="ss-chips" id="chips"></div>
+        </div>
+        <label class="fila"><input id="grande" type="checkbox"> Agrandar los cuerpos pequeños para verlos</label>
+        <button type="button" id="b-libre" class="ss-link">Soltar la cámara</button>
+      </form>
+    </div>
+    <p class="nota">Los planetas siguen órbitas de Kepler con los elementos medios publicados por el JPL de la NASA para el año 2000, vistas desde el norte de la eclíptica. Se ignoran las inclinaciones y las perturbaciones entre planetas, así que las posiciones sirven para ver el panorama y no para apuntar un telescopio. La Luna usa una órbita elíptica simple y su fase es aproximada. Las velocidades salen de la ecuación vis-viva y el tamaño de los cuerpos es el real: el Sol mide solo 0,0093 UA de diámetro.</p>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="sistema.js"></script>
+</body>
+</html>
