@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar en casa · Lab · Nicolás Acosta</title>
+<meta name="description" content="Recetario de tragos con medidas escalables (ml, cl, onzas), graduación estimada y buscador de qué puedes preparar con lo que tienes en casa.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bar en casa · Lab · Nicolás Acosta">
+<meta property="og:description" content="Recetario de tragos con medidas escalables (ml, cl, onzas), graduación estimada y buscador de qué puedes preparar con lo que tienes en casa.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/bar/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/bar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="bar.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Bar en casa</h2>
+    <p class="lab-intro">Recetas de tragos con sus medidas, que se escalan para 1 vaso o para una fiesta. Cambia entre ml, cl, onzas o cucharadas, mira la graduación final y descubre qué puedes preparar con lo que tienes. Contenido para mayores de 18 años.</p>
+    <div id="b-vistas">
+      <div class="b-tabs" role="tablist" aria-label="Secciones">
+        <button type="button" class="b-tab" role="tab" data-t="tragos" aria-selected="true">Tragos</button>
+        <button type="button" class="b-tab" role="tab" data-t="preparar" aria-selected="false" tabindex="-1">¿Qué puedo preparar?</button>
+      </div>
+      <section id="b-lista-vista" aria-label="Recetario">
+        <label class="b-busca"><span>Buscar por nombre o ingrediente</span><input id="b-q" type="search" placeholder="Ej: pisco, menta, limón" autocomplete="off"></label>
+        <div class="b-filtros" id="b-filtros" role="group" aria-label="Filtros"></div>
+        <p class="b-cuenta" id="b-cuenta" aria-live="polite"></p>
+        <ul class="b-lista" id="b-lista"></ul>
+        <p class="nota" id="b-vacio" hidden>No encontré tragos con ese criterio.</p>
+      </section>
+      <section id="b-pr-vista" aria-label="Qué puedo preparar" hidden>
+        <p class="nota">Marca lo que tienes. Tu selección se guarda solo en este navegador.</p>
+        <div class="b-botones"><p class="b-pr-n" id="b-pr-n" aria-live="polite"></p><button type="button" class="hr-btn" id="b-basico">Cargar un bar básico</button><button type="button" class="hr-btn" id="b-limpia">Limpiar</button></div>
+        <div class="b-ing" id="b-ing"></div>
+        <div id="b-pr-res" aria-live="polite"></div>
+      </section>
+      <section id="b-detalle" hidden aria-label="Detalle del trago"></section>
+    </div>
+    <ul class="hr-notas" style="margin-top:1.6rem">
+      <li><strong>Medidas:</strong> las recetas están en ml por vaso. 1 oz = 29,6 ml y 1 cucharada sopera = 15 ml. Un medidor (jigger) típico es de 30 y 45 ml.</li>
+      <li><strong>Graduación:</strong> se estima con el alcohol de cada ingrediente y el agua que aporta el hielo al agitar o revolver. Es aproximada y varía según la marca y la técnica.</li>
+      <li><strong>Recetas:</strong> son versiones comunes de cada trago; cada bar tiene sus variantes. En una jarra, el agua fría reemplaza la dilución que el hielo aportaría en la coctelera.</li>
+      <li>Si bebes, hazlo con moderación y no manejes. Todo funciona en tu navegador y no se envía nada.</li>
+    </ul>
+  </section>
+</main>
+<script src="datos.js"></script>
+<script src="motor.js"></script>
+<script src="bar.js"></script>
+</body>
+</html>

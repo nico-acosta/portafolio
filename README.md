@@ -19,6 +19,7 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 
 | Proyecto | Tipo |
 | --- | --- |
+| [Bar en casa](https://nicolasacosta.cl/lab/bar/) | Herramienta |
 | [Brazo robótico](https://nicolasacosta.cl/lab/brazo/) | Simulador |
 | [Peticiones HTTP](https://nicolasacosta.cl/lab/http/) | Simulador |
 | [Subredes IP](https://nicolasacosta.cl/lab/subredes/) | Herramienta |
