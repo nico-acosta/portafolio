@@ -1,0 +1,15 @@
+.pp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .9rem 1.2rem; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: 1.1rem; margin-bottom: 1rem; }
+.pp-form label { display: grid; gap: .3rem; font-size: .9rem; color: var(--suave); }
+.pp-form label > span { color: var(--tinta); font-weight: 500; }
+.pp-form input, .pp-form select { font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 4px; padding: .5rem; min-height: 2.5rem; width: 100%; box-sizing: border-box; }
+.pp-bloque { display: contents; }
+.pp-bloque[hidden] { display: none; }
+.pp-tbl { border-collapse: collapse; width: 100%; max-width: 46rem; font-variant-numeric: tabular-nums; margin-bottom: 1rem; }
+.pp-tbl th, .pp-tbl td { padding: .5rem .6rem; border-bottom: 1px solid var(--linea); text-align: right; }
+.pp-tbl thead th, .pp-tbl tbody th { text-align: left; }
+.pp-tbl td:last-child { text-align: left; color: var(--suave); font-size: .9rem; }
+.pp-tbl .tot { font-weight: 600; background: var(--panel); }
+.pp-nota { max-width: 46rem; border-left: 4px solid var(--acero); background: var(--panel); padding: .6rem .9rem; border-radius: 4px; }
+.pp-tt { max-width: 22rem; }
+.pp-tt td:last-child { text-align: right; color: inherit; font-size: inherit; }
+@media (max-width: 560px) { .pp-tbl td:last-child { display: none; } .pp-tbl thead th:last-child { display: none; } .pp-tt td:last-child, .pp-tt thead th:last-child { display: table-cell; } }

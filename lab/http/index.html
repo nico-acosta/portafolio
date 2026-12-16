@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peticiones HTTP · Lab · Nicolás Acosta</title>
+<meta name="description" content="Simulador de peticiones HTTP: envía métodos, cabeceras y JSON a una API de práctica dentro de la página y aprende qué significa cada código de estado.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Peticiones HTTP · Lab · Nicolás Acosta">
+<meta property="og:description" content="Simulador de peticiones HTTP: envía métodos, cabeceras y JSON a una API de práctica dentro de la página y aprende qué significa cada código de estado.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/http/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/http.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="http.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Peticiones HTTP</h2>
+    <p class="lab-intro">Practica cómo conversan un cliente y una API: elige un método, una ruta, cabeceras y un cuerpo JSON, envía la petición y mira la respuesta con su código de estado explicado. El "servidor" vive dentro de esta página: no sale nada a internet, así que puedes equivocarte sin consecuencias.</p>
+    <div class="hp-grid">
+      <form class="hp-form" id="h-form">
+        <label><span>Ejemplos para probar</span><select id="h-ej"></select></label>
+        <div class="hp-lin"><label><span>Método</span><select id="h-m"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select></label>
+          <label><span>Ruta</span><input id="h-r" type="text" value="/usuarios" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+        <label><span>Cabeceras (una por línea)</span><textarea id="h-h" spellcheck="false" autocapitalize="off"></textarea></label>
+        <label><span>Cuerpo</span><textarea id="h-b" spellcheck="false" autocapitalize="off"></textarea></label>
+        <p class="hr-err" id="h-aviso" role="alert" hidden></p>
+        <div class="hp-boton"><button type="submit" class="hr-btn hr-prim">Enviar petición</button><button type="button" class="hr-btn" id="h-reset">Reiniciar servidor</button></div>
+        <details><summary>Datos del servidor ahora</summary><pre class="hp-pre" id="h-usuarios"></pre></details>
+      </form>
+      <div>
+        <h3 style="margin-top:0">Respuesta</h3>
+        <div id="h-resp" aria-live="polite"></div>
+        <details><summary>Petición enviada (texto crudo)</summary><pre class="hp-pre" id="h-req"></pre></details>
+        <h3>Últimas peticiones</h3>
+        <ul id="h-hist"></ul>
+      </div>
+    </div>
+    <h3>Códigos de estado que verás aquí</h3>
+    <ul class="hp-ref" id="h-ref"></ul>
+    <ul class="hr-notas" style="margin-top:1.4rem">
+      <li><strong>Familias:</strong> 2xx éxito, 3xx redirección, 4xx error de quien pide, 5xx error de quien responde.</li>
+      <li><strong>Rutas disponibles:</strong> /usuarios y /usuarios/:id (CRUD), /login (usuario "ada", clave "1234"), /perfil (necesita el token), /admin, /viejo, /cafe, /limite (3 peticiones), /error y /mantencion.</li>
+      <li><strong>Para recordar:</strong> GET lee, POST crea, PUT reemplaza completo, PATCH cambia una parte y DELETE borra. 401 es "no sé quién eres" y 403 es "sé quién eres, pero no puedes".</li>
+      <li>Es una simulación didáctica: no hay red ni base de datos real, y los datos se pierden al recargar la página.</li>
+    </ul>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="http.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.fr-escena { background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: .6rem; margin-bottom: 1rem; color: var(--tinta); }
+.fr-escena canvas { display: block; width: 100%; height: 15rem; }
+.fr-sal { border-left: 4px solid; padding: .6rem .9rem; background: var(--panel); border-radius: 4px; max-width: 46rem; margin: .2rem 0 1rem; }
+.fr-sal.ok { border-color: #3a9d5d; } .fr-sal.mal { border-color: #d9453b; }
+.fr-ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .9rem 1.2rem; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: 1.1rem; margin-bottom: 1rem; }
+.fr-ctl label { display: grid; gap: .3rem; font-size: .9rem; color: var(--suave); }
+.fr-ctl label > span { color: var(--tinta); font-weight: 500; }
+.fr-ctl input[type=range] { width: 100%; accent-color: var(--tinta); }
+.fr-ctl select { font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 4px; padding: .45rem; min-height: 2.5rem; }
+.fr-graf { background: var(--panel); border: 1px solid var(--linea); border-radius: 8px; padding: .6rem; max-width: 46rem; color: var(--tinta); }
+.fr-graf canvas { display: block; width: 100%; height: 16rem; }
+.fr-leyenda { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; color: var(--suave); margin: .5rem .3rem 0; }
+.fr-leyenda i { display: inline-block; width: 1.2rem; height: 3px; margin-right: .35rem; vertical-align: .25rem; }
+.fr-botones { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .4rem 0 1rem; }
+.fr-botones select { font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 4px; padding: .4rem; min-height: 2.5rem; }

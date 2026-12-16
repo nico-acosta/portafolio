@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distancia de frenado · Lab · Nicolás Acosta</title>
+<meta name="description" content="Cuánto se demora en detenerse un auto según velocidad, reacción, calzada y pendiente, con animación y gráfico por tipo de calzada.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Distancia de frenado · Lab · Nicolás Acosta">
+<meta property="og:description" content="Cuánto se demora en detenerse un auto según velocidad, reacción, calzada y pendiente, con animación y gráfico por tipo de calzada.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/frenado/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/frenado.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="frenado.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Distancia de frenado</h2>
+    <p class="lab-intro">Cuánto avanza un auto desde que ves el peligro hasta que se detiene, según la velocidad, tu atención, el tipo de calzada y la pendiente. Ajusta los datos, pon un obstáculo a cierta distancia y reproduce la frenada.</p>
+    <div class="fr-ctl">
+      <label><span>Velocidad <output id="fr-v-o">50</output> km/h</span><input type="range" id="fr-v" min="10" max="140" step="5" value="50"></label>
+      <label><span>Tu reacción</span><select id="fr-tr"></select></label>
+      <label><span>Calzada</span><select id="fr-sup"></select></label>
+      <label><span>Pendiente <output id="fr-pend-o">0</output> % (subida +, bajada −)</span><input type="range" id="fr-pend" min="-10" max="10" step="1" value="0"></label>
+      <label><span>Obstáculo a <output id="fr-d-o">30</output> m</span><input type="range" id="fr-d" min="5" max="150" step="1" value="30"></label>
+    </div>
+    <div class="fr-escena"><canvas id="fr-cv" role="img" aria-label="Escena de frenado"></canvas></div>
+    <div class="fr-botones"><button type="button" class="hr-btn hr-prim" id="fr-play" aria-pressed="false">Reproducir</button>
+      <label class="nota" style="margin:0">Velocidad de la animación <select id="fr-vel" aria-label="Velocidad de la animación"><option value="1" selected>Tiempo real</option><option value="0.5">Cámara lenta (0,5×)</option><option value="0.25">Muy lenta (0,25×)</option></select></label></div>
+    <p class="hr-notas" id="fr-msg" role="status"></p>
+    <div id="fr-res" aria-live="polite"></div>
+
+    <h3>Distancia total según velocidad y calzada</h3>
+    <div class="fr-graf"><canvas id="fr-grafico" role="img" aria-label="Distancia de detención en función de la velocidad para cada tipo de calzada"></canvas><div class="fr-leyenda" id="fr-leyenda"></div></div>
+
+    <ul class="hr-notas" style="margin-top:1.4rem">
+      <li><strong>Reacción:</strong> mientras tu cerebro decide y tu pie llega al freno, el auto sigue a toda velocidad. La distancia crece de forma lineal con la velocidad (d = v × t).</li>
+      <li><strong>Frenado:</strong> crece con el <em>cuadrado</em> de la velocidad: d = v² / (2 μ g). Al doblar la velocidad, el frenado requiere cuatro veces más distancia, y la energía del choque es cuatro veces mayor. Por eso 30 km/h más sí importa.</li>
+      <li><strong>μ</strong> es el coeficiente de roce entre neumático y calzada. Los valores usados (0,75 seco, 0,45 mojado, 0,35 ripio, 0,2 nieve, 0,1 hielo) son típicos y cambian con el estado de los neumáticos, la temperatura y el tipo de pavimento.</li>
+      <li><strong>Pendiente:</strong> bajar una cuesta reduce la desaceleración disponible y subirla la aumenta (a = g (μ cos θ ± sen θ)).</li>
+      <li><strong>Simplificaciones:</strong> considera desaceleración constante y un auto que frena al máximo sin perder el control; no incluye el tiempo que tarda el sistema de frenos en alcanzar su máximo, la carga del vehículo ni la resistencia del aire. En la práctica, las distancias reales suelen ser algo mayores. El largo del auto usado para comparar es 4,5 m.</li>
+      <li><strong>Para tu seguridad:</strong> la regla de los 3 segundos (dejar al menos 3 s de distancia con el auto de adelante) es una forma simple de dar margen a la reacción. En lluvia, duplícala.</li>
+    </ul>
+    <p class="hr-fuentes"><strong>Referencias:</strong> física de la dinámica del frenado (v² = 2 a d); valores de roce de manuales de ingeniería de tránsito (AASHTO, "Green Book"). Es una herramienta educativa, no una guía para conducir al límite.</p>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="frenado.js"></script>
+</body>
+</html>

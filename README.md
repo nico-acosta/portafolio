@@ -19,6 +19,12 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 
 | Proyecto | Tipo |
 | --- | --- |
+| [Brazo robótico](https://nicolasacosta.cl/lab/brazo/) | Simulador |
+| [Peticiones HTTP](https://nicolasacosta.cl/lab/http/) | Simulador |
+| [Subredes IP](https://nicolasacosta.cl/lab/subredes/) | Herramienta |
+| [Pan y masas](https://nicolasacosta.cl/lab/pan/) | Herramienta |
+| [Simulador hipotecario](https://nicolasacosta.cl/lab/hipoteca/) | Herramienta |
+| [Distancia de frenado](https://nicolasacosta.cl/lab/frenado/) | Herramienta |
 | [Algoritmos de ordenamiento](https://nicolasacosta.cl/lab/ordena/) | Simulador |
 | [Mapa del cielo desde Chile](https://nicolasacosta.cl/lab/cielo/) | Curiosidad |
 | [Verificador de contraseñas](https://nicolasacosta.cl/lab/clave/) | Herramienta |

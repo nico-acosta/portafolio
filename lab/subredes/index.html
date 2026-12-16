@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subredes IP · Lab · Nicolás Acosta</title>
+<meta name="description" content="Calculadora de subredes IPv4: red, máscara, broadcast, rango de hosts, vista binaria, división en subredes iguales y VLSM.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Subredes IP · Lab · Nicolás Acosta">
+<meta property="og:description" content="Calculadora de subredes IPv4: red, máscara, broadcast, rango de hosts, vista binaria, división en subredes iguales y VLSM.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/subredes/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/subredes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="subredes.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Subredes IP</h2>
+    <p class="lab-intro">Escribe una dirección con su prefijo (192.168.1.10/24) o con máscara (192.168.1.10 255.255.255.0) y obtén la red, el broadcast, el rango de hosts y la vista binaria. Luego divide la red en subredes iguales o reparte el espacio con VLSM según los hosts que necesita cada área.</p>
+    <label class="ss-entrada"><span>Dirección IPv4 con prefijo o máscara</span><input id="s-ip" type="text" value="192.168.1.10/24" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"></label>
+    <div class="ss-ej" aria-label="Ejemplos"><button type="button" class="hr-btn" data-ej="192.168.1.10/24">192.168.1.10/24</button><button type="button" class="hr-btn" data-ej="172.16.5.130/26">172.16.5.130/26</button><button type="button" class="hr-btn" data-ej="10.0.0.1 255.255.255.252">10.0.0.1 255.255.255.252</button><button type="button" class="hr-btn" data-ej="8.8.8.8/32">8.8.8.8/32</button></div>
+    <p class="hr-err" id="s-err" role="alert" hidden></p>
+    <div id="s-res" class="ss-wrap" aria-live="polite"></div>
+    <div id="s-split" hidden>
+      <div class="ss-bloque"><h3>Dividir en subredes iguales</h3>
+        <label>Nuevo prefijo <select id="s-nuevo"></select></label>
+        <div id="s-div" class="ss-wrap" style="margin-top:.8rem"></div></div>
+      <div class="ss-bloque"><h3>Repartir con VLSM</h3>
+        <p class="nota">Una línea por subred con el formato "Nombre, hosts". Se asignan de mayor a menor dentro de la red de arriba.</p>
+        <label class="vh" for="s-vlsm">Subredes y hosts requeridos</label>
+        <textarea id="s-vlsm" spellcheck="false">Ventas, 100
+Bodega, 50
+Oficina, 25
+Enlace router, 2</textarea>
+        <div id="s-vlsm-res" class="ss-wrap" style="margin-top:.8rem"></div></div>
+    </div>
+    <ul class="hr-notas" style="margin-top:1.4rem">
+      <li><strong>Cómo se calcula:</strong> la red es la dirección con los bits de host en 0 (IP AND máscara) y el broadcast es la red con los bits de host en 1. Los hosts útiles son 2<sup>(32 − prefijo)</sup> − 2.</li>
+      <li><strong>Casos especiales:</strong> /31 (enlaces punto a punto, 2 hosts) y /32 (un solo host).</li>
+      <li><strong>Rangos privados:</strong> 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16 (RFC 1918). 100.64.0.0/10 es el espacio CGNAT.</li>
+      <li><strong>VLSM:</strong> cada subred se redondea a la potencia de dos que cabe con los hosts pedidos más red y broadcast, y se alinea a su tamaño. Al ordenarlas de mayor a menor se desperdicia menos espacio.</li>
+      <li>Solo IPv4. Todo se calcula en tu navegador.</li>
+    </ul>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="subredes.js"></script>
+</body>
+</html>

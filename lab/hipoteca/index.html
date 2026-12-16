@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador hipotecario · Lab · Nicolás Acosta</title>
+<meta name="description" content="Dividendo, intereses, CAE aproximado y tabla de amortización de un crédito hipotecario en UF o pesos, comparando plazos y tasas.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Simulador hipotecario · Lab · Nicolás Acosta">
+<meta property="og:description" content="Dividendo, intereses, CAE aproximado y tabla de amortización de un crédito hipotecario en UF o pesos, comparando plazos y tasas.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/hipoteca/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/hipoteca.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="hipoteca.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Simulador hipotecario</h2>
+    <p class="lab-intro">Calcula el dividendo de un crédito hipotecario con el sistema francés (cuota fija), cuánto pagarás en intereses, el costo total y un CAE aproximado. Compara plazos y tasas, y mira qué pasa si abonas un poco más cada mes. Todo se calcula en tu navegador; nada se envía.</p>
+    <fieldset class="hh-mon"><legend>Montos en</legend><label><input type="radio" name="h-mon" value="uf" checked> UF</label><label><input type="radio" name="h-mon" value="clp"> Pesos</label></fieldset>
+    <div class="hh-form">
+      <label><span>Valor de la propiedad (<span class="h-un">UF</span>)</span><input id="h-valor" type="text" inputmode="decimal" value="3000" autocomplete="off"></label>
+      <label><span>Pie (%)</span><input id="h-pie" type="text" inputmode="decimal" value="20" autocomplete="off"></label>
+      <label><span>Tasa anual (%)</span><input id="h-tasa" type="text" inputmode="decimal" value="4,5" autocomplete="off"></label>
+      <label><span>Plazo (años)</span><input id="h-plazo" type="text" inputmode="numeric" value="25" autocomplete="off"></label>
+      <label><span>Seguro de desgravamen (‰ mensual del saldo)</span><input id="h-des" type="text" inputmode="decimal" value="0,3" autocomplete="off"></label>
+      <label><span>Seguro de incendio y sismo (% anual del valor)</span><input id="h-inc" type="text" inputmode="decimal" value="0,05" autocomplete="off"></label>
+      <label><span>Gastos operacionales iniciales (<span class="h-un">UF</span>)</span><input id="h-gas" type="text" inputmode="decimal" value="60" autocomplete="off"></label>
+      <label><span>Pago extra mensual a capital (<span class="h-un">UF</span>)</span><input id="h-extra" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+      <label><span>Valor de la UF ($)</span><input id="h-uf" type="text" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <p class="hr-err" id="h-err" role="alert" hidden></p>
+    <div id="h-res" aria-live="polite"></div>
+
+    <h3>Cómo se reparte cada dividendo</h3>
+    <div class="hh-graf"><canvas id="h-grafico" role="img" aria-label="Gráfico de interés y capital"></canvas><div class="hh-leyenda"><span><i style="background:#d9453b"></i>Interés</span><span><i style="background:#2f7de0"></i>Capital</span></div></div>
+    <p class="nota">Al inicio casi todo el dividendo son intereses; con los años el capital va ganando espacio. Por eso abonar al capital al principio ahorra tanto.</p>
+
+    <h3>Compara plazos y tasas</h3>
+    <div class="hh-dos"><div id="h-plazos" class="hh-scroll"></div><div id="h-tasas" class="hh-scroll"></div></div>
+
+    <h3>Tabla de amortización</h3>
+    <p><button type="button" class="hr-btn" id="h-tabla-btn">Mostrar todos los meses</button></p>
+    <div class="hh-scroll" id="h-tabla" tabindex="0" role="region" aria-label="Tabla de amortización"></div>
+
+    <ul class="hr-notas" style="margin-top:1.4rem">
+      <li><strong>Sistema francés:</strong> cuota = C · i / (1 − (1 + i)<sup>−n</sup>), con i = tasa anual / 12 y n = número de meses. El interés de cada mes es i × saldo y el resto de la cuota amortiza capital.</li>
+      <li><strong>CAE aproximado:</strong> es la tasa anual efectiva equivalente al flujo de pagos (cuotas, seguros y gastos iniciales) frente al monto que recibes. Es una aproximación: el CAE oficial lo calcula cada banco con sus propios cargos y condiciones.</li>
+      <li><strong>Valores por defecto:</strong> la tasa, los seguros y los gastos son ejemplos, no ofertas. Cotiza con al menos tres bancos y pide la simulación formal (Simulador de Créditos Hipotecarios de la CMF).</li>
+      <li><strong>UF:</strong> el valor precargado corresponde al 16 de diciembre de 2026 y puedes editarlo. La UF sube con la inflación, por lo que el dividendo en pesos cambia con los años aunque en UF sea constante.</li>
+      <li><strong>No incluye:</strong> impuesto de timbres, subsidios, contribuciones, ni la variación de la UF en el futuro. Es una herramienta educativa y no constituye asesoría financiera.</li>
+    </ul>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="hipoteca.js"></script>
+</body>
+</html>

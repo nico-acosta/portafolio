@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pan y masas · Lab · Nicolás Acosta</title>
+<meta name="description" content="Calculadora de porcentajes del panadero: gramos de harina, agua, sal y levadura o masa madre, e hidratación y tiempo de fermentación según temperatura.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pan y masas · Lab · Nicolás Acosta">
+<meta property="og:description" content="Calculadora de porcentajes del panadero: gramos de harina, agua, sal y levadura o masa madre, e hidratación y tiempo de fermentación según temperatura.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/pan/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/pan.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="pan.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Pan y masas</h2>
+    <p class="lab-intro">Una calculadora de porcentajes del panadero: dices cuántas piezas quieres, cuánto pesan y qué hidratación necesitas, y te da gramos de harina, agua, sal y levadura o masa madre. Incluye una estimación del tiempo de fermentación según la temperatura de tu cocina.</p>
+    <div class="pp-form">
+      <label><span>Tipo de masa</span><select id="p-prese"></select></label>
+      <label><span>Piezas</span><input id="p-piezas" type="number" inputmode="numeric" min="1" max="500" value="6"></label>
+      <label><span>Peso por pieza (g)</span><input id="p-peso" type="number" inputmode="numeric" min="10" max="5000" value="90"></label>
+      <label><span>Hidratación (% de agua sobre harina)</span><input id="p-hid" type="text" inputmode="decimal"></label>
+      <label><span>Sal (%)</span><input id="p-sal" type="text" inputmode="decimal"></label>
+      <label><span>Fermento</span><select id="p-modo"><option value="levadura">Levadura comercial</option><option value="madre">Masa madre</option></select></label>
+      <div class="pp-bloque" id="p-bloque-lev">
+        <label><span>Tipo de levadura</span><select id="p-tipo"><option value="fresca">Fresca (prensada)</option><option value="seca">Seca activa</option><option value="instantanea">Instantánea</option></select></label>
+        <label><span>Levadura (% sobre harina)</span><input id="p-lev" type="text" inputmode="decimal"></label>
+      </div>
+      <div class="pp-bloque" id="p-bloque-mm" hidden>
+        <label><span>Masa madre (% sobre harina total)</span><input id="p-mm" type="text" inputmode="decimal"></label>
+        <label><span>Hidratación de tu masa madre (%)</span><input id="p-hmm" type="text" inputmode="decimal"></label>
+      </div>
+      <label><span>Temperatura de la masa/cocina (°C)</span><input id="p-temp" type="text" inputmode="decimal"></label>
+    </div>
+    <p class="hr-err" id="p-err" role="alert" hidden></p>
+    <div id="p-res" aria-live="polite"></div>
+
+    <h3>Fermentación según temperatura</h3>
+    <div id="p-tabla-t" class="pp-tt"></div>
+
+    <ul class="hr-notas" style="margin-top:1.4rem">
+      <li><strong>Porcentajes del panadero:</strong> cada ingrediente se expresa como porcentaje del peso de la harina (que siempre es 100 %). Así puedes escalar una receta a cualquier tamaño y comparar masas.</li>
+      <li><strong>Con masa madre:</strong> la harina y el agua que ella contiene se descuentan de lo que debes agregar, para que la hidratación total sea la que elegiste.</li>
+      <li><strong>Equivalencias de levadura:</strong> 1 g de fresca ≈ 0,5 g de seca activa ≈ 0,33 g de instantánea. Los valores de cada tipo de masa son punto de partida habituales, no reglas.</li>
+      <li><strong>Tiempo de fermentación:</strong> es una aproximación (referencia de 4 h a 24 °C con 1 % de levadura fresca, o 6 h a 24 °C con 20 % de masa madre; el ritmo se multiplica por ~2,5 cada 10 °C). En la práctica manda la masa: mira que haya aumentado de volumen y se sienta aireada, no solo el reloj.</li>
+      <li>Se suma un 2 % de margen para la masa que queda pegada en el recipiente.</li>
+    </ul>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="pan.js"></script>
+</body>
+</html>

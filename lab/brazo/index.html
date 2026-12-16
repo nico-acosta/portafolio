@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brazo robótico · Lab · Nicolás Acosta</title>
+<meta name="description" content="Brazo plano de 2 o 3 eslabones con cinemática inversa que sigue el cursor o el dedo, con ángulos de cada articulación y zonas de alcance.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brazo robótico · Lab · Nicolás Acosta">
+<meta property="og:description" content="Brazo plano de 2 o 3 eslabones con cinemática inversa que sigue el cursor o el dedo, con ángulos de cada articulación y zonas de alcance.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/brazo/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/brazo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="brazo.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Brazo robótico</h2>
+    <p class="lab-intro">Un brazo plano de 2 o 3 eslabones que persigue tu dedo o el cursor. La página resuelve la cinemática inversa: dado el punto donde quieres la punta, calcula el ángulo de cada articulación. Toca o arrastra sobre el área para mover el objetivo.</p>
+    <div class="bz-caja"><canvas id="b-cv" tabindex="0" role="img" aria-label="Brazo robótico"></canvas></div>
+    <p class="bz-estado ok" id="b-estado" role="status"></p>
+    <p class="bz-lect" id="b-ang"></p>
+    <p class="bz-lect" id="b-pos"></p>
+    <div class="bz-ctl">
+      <label><span>Eslabones</span><select id="b-n"><option value="2">2 (solución analítica)</option><option value="3" selected>3 (con redundancia)</option></select></label>
+      <label><span>Eslabón 1: <output id="b-l1-o">10</output> cm</span><input type="range" id="b-l1" min="3" max="20" value="10"></label>
+      <label><span>Eslabón 2: <output id="b-l2-o">8</output> cm</span><input type="range" id="b-l2" min="3" max="20" value="8"></label>
+      <label id="b-bl3"><span>Eslabón 3: <output id="b-l3-o">5</output> cm</span><input type="range" id="b-l3" min="3" max="20" value="5"></label>
+      <label id="b-codo-bl" hidden><span>Postura del codo</span><select id="b-codo"><option value="1">Codo arriba</option><option value="-1">Codo abajo</option></select></label>
+      <label><span>Objetivo X: usa también el teclado en el área</span><input type="range" id="b-x" min="-30" max="30" value="14"></label>
+      <label><span>Objetivo Y</span><input type="range" id="b-y" min="-30" max="30" value="8"></label>
+      <label class="bz-chk"><input type="checkbox" id="b-suave" checked> Movimiento suave</label>
+      <label class="bz-chk"><input type="checkbox" id="b-rastro" checked> Dejar rastro de la punta</label>
+      <label class="bz-chk"><input type="checkbox" id="b-sigue"> Seguir el cursor sin hacer clic (mouse)</label>
+    </div>
+    <div class="bz-btns"><button type="button" class="hr-btn hr-prim" id="b-circulo">Dibujar un círculo</button><button type="button" class="hr-btn" id="b-borra">Borrar rastro</button></div>
+    <ul class="hr-notas" style="margin-top:1.4rem">
+      <li><strong>2 eslabones:</strong> hay una fórmula exacta (ley de los cosenos): cos θ₂ = (x² + y² − L₁² − L₂²) / (2 L₁ L₂). Siempre hay dos soluciones, "codo arriba" y "codo abajo".</li>
+      <li><strong>3 eslabones:</strong> hay infinitas soluciones (un grado de libertad de sobra). Aquí se prueba la orientación de la punta y se resuelven los dos primeros eslabones con la fórmula exacta; entre todas las soluciones se elige la más cercana a la postura actual, para que el movimiento sea suave.</li>
+      <li><strong>Zonas sin solución:</strong> más allá del alcance máximo (suma de eslabones) y, si los eslabones son muy distintos, dentro de un círculo central ("zona muerta"). Ambas se dibujan con línea discontinua.</li>
+      <li>Es un modelo plano ideal: no incluye límites de giro de cada articulación, colisiones ni masas, que en un robot real también restringen las posturas.</li>
+    </ul>
+  </section>
+</main>
+<script src="motor.js"></script>
+<script src="brazo.js"></script>
+</body>
+</html>

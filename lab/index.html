@@ -34,7 +34,7 @@
         <label for="lab-q" class="vh">Buscar proyectos</label>
         <input id="lab-q" type="search" placeholder="Buscar: juego, PLC, fractal, música…" autocomplete="off" enterkeyhint="search">
       </div>
-      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>27</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>5</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>7</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>6</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
+      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>33</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>7</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>11</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>6</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
       <div class="lab-fila">
         <label class="lab-chk"><input type="checkbox" id="lab-cel"> Para celular</label>
         <label class="lab-ord">Orden
@@ -44,11 +44,77 @@
             <option value="tipo">Por tipo</option>
           </select>
         </label>
-        <span id="lab-n" class="lab-n" role="status" aria-live="polite">27 proyectos</span>
+        <span id="lab-n" class="lab-n" role="status" aria-live="polite">33 proyectos</span>
         <button type="button" id="lab-limpia" class="lab-limpia" hidden>Limpiar filtros</button>
       </div>
     </div>
     <ul class="lab-lista" id="lab-lista">
+      <li data-id="brazo" data-tipo="simulador" data-fecha="2026-12-16" data-n="33" data-tags="robótica cinemática automatización ingeniería brazo" data-disp="celular">
+        <a href="brazo/">
+          <img src="img/brazo-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-simulador">Simulador</span></div>
+            <h3>Brazo robótico</h3>
+            <p>Un brazo de 2 o 3 eslabones que persigue tu dedo o el cursor, con la cinemática inversa y los ángulos de cada articulación.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>robótica</li><li>cinemática</li><li>automatización</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="http" data-tipo="simulador" data-fecha="2026-12-16" data-n="32" data-tags="programación web api backend informática" data-disp="celular">
+        <a href="http/">
+          <img src="img/http-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-simulador">Simulador</span></div>
+            <h3>Peticiones HTTP</h3>
+            <p>Envía peticiones a una API de práctica dentro de la página y aprende qué significa cada código de estado, sin salir a internet.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>programación</li><li>web</li><li>api</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="subredes" data-tipo="herramienta" data-fecha="2026-12-16" data-n="31" data-tags="redes ip informática telecomunicaciones" data-disp="celular">
+        <a href="subredes/">
+          <img src="img/subredes-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Subredes IP</h3>
+            <p>Red, máscara, broadcast y rango de hosts de una dirección IPv4, vista binaria, división en subredes y VLSM.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>redes</li><li>ip</li><li>informática</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="pan" data-tipo="herramienta" data-fecha="2026-12-16" data-n="30" data-tags="gastronomía cocina pan masa masa madre" data-disp="celular">
+        <a href="pan/">
+          <img src="img/pan-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Pan y masas</h3>
+            <p>Porcentajes del panadero: gramos de harina, agua, sal y levadura o masa madre, y tiempo de fermentación según la temperatura.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>gastronomía</li><li>cocina</li><li>pan</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="hipoteca" data-tipo="herramienta" data-fecha="2026-12-16" data-n="29" data-tags="finanzas vivienda crédito hipotecario uf" data-disp="celular">
+        <a href="hipoteca/">
+          <img src="img/hipoteca-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Simulador hipotecario</h3>
+            <p>Dividendo, intereses, costo total y CAE aproximado de un crédito en UF o pesos, comparando plazos y tasas.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>finanzas</li><li>vivienda</li><li>crédito</li></ul>
+          </div>
+        </a>
+      </li>
+      <li data-id="frenado" data-tipo="herramienta" data-fecha="2026-12-16" data-n="28" data-tags="física seguridad vial auto conducción" data-disp="celular">
+        <a href="frenado/">
+          <img src="img/frenado-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Distancia de frenado</h3>
+            <p>Cuánto tarda en detenerse un auto según la velocidad, tu reacción, la calzada y la pendiente, con animación y gráfico.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>física</li><li>seguridad</li><li>vial</li></ul>
+          </div>
+        </a>
+      </li>
       <li data-id="ordena" data-tipo="simulador" data-fecha="2026-12-14" data-n="27" data-tags="algoritmos programación ordenamiento informática carrera" data-disp="celular">
         <a href="ordena/">
           <img src="img/ordena-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">

@@ -1,0 +1,20 @@
+.ss-entrada { display: grid; gap: .4rem; max-width: 30rem; margin-bottom: .6rem; }
+.ss-entrada input { font: 600 1.2rem "IBM Plex Mono", ui-monospace, Menlo, monospace; color: var(--tinta); background: var(--fondo); border: 2px solid var(--linea); border-radius: 6px; padding: .6rem .8rem; min-height: 2.8rem; }
+.ss-entrada input:focus-visible { border-color: var(--acero); outline: 3px solid var(--acero); outline-offset: 1px; }
+.ss-ej { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.ss-tbl { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-bottom: .6rem; }
+.ss-tbl th, .ss-tbl td { padding: .45rem .6rem; border-bottom: 1px solid var(--linea); text-align: left; }
+.ss-ip, .ss-bin { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+.ss-bin { font-size: .9rem; letter-spacing: .02em; white-space: nowrap; }
+.ss-r { color: var(--tinta); font-weight: 600; } .ss-h { color: #d9453b; } .ss-p { color: var(--suave); }
+@media (prefers-color-scheme: dark) { .ss-h { color: #ff8a80; } }
+.ss-leyenda { color: var(--suave); font-size: .9rem; }
+.ss-nota { max-width: 46rem; border-left: 4px solid var(--acero); background: var(--panel); padding: .6rem .9rem; border-radius: 4px; }
+.ss-wrap { overflow-x: auto; }
+.ss-bloque { margin: 1.4rem 0; }
+.ss-bloque select, .ss-bloque textarea { font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 4px; padding: .5rem; max-width: 100%; box-sizing: border-box; }
+.ss-bloque textarea { width: 100%; max-width: 30rem; font-family: "IBM Plex Mono", ui-monospace, monospace; min-height: 7rem; }
+@media (max-width: 640px) { .ss-bin { font-size: .72rem; } .ss-tbl th, .ss-tbl td { padding: .35rem .3rem; } }
+#s-res .hr-res { grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); }
+#s-res .hr-res dd { font-size: 1.15rem; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .ss-bint td.ss-ip { display: none; } .ss-bint th { font-size: .85rem; } .ss-bint .ss-bin { font-size: .74rem; } }
