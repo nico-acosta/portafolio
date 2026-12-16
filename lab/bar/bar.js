@@ -21,17 +21,17 @@
     }
   }
   /* ---------- listado ---------- */
-  var FILTROS = [["todos", "Todos"], ["chile", "Chilenos"], ["sin", "Sin alcohol"], ["Pisco", "Pisco"], ["Ron", "Ron"], ["Gin", "Gin"], ["Whisky", "Whisky"], ["Vodka", "Vodka"], ["Tequila", "Tequila"], ["Vino", "Vino"]];
+  var FILTROS = [["todos", "Todos"], ["chile", "Chilenos"], ["Pisco", "Pisco"], ["Ron", "Ron"], ["Gin", "Gin"], ["Whisky", "Whisky"], ["Vodka", "Vodka"], ["Tequila", "Tequila"], ["Vino", "Vino"]];
   $("b-filtros").innerHTML = FILTROS.map(function (f) { return '<button type="button" class="b-chip" data-f="' + f[0] + '" aria-pressed="' + (f[0] === "todos") + '">' + f[1] + "</button>"; }).join("");
   function pasa(r) {
-    if (st.filtro === "chile" && !r.chile) return false; if (st.filtro === "sin" && !r.sin) return false;
+    if (st.filtro === "chile" && !r.chile) return false;
     if (["Pisco", "Ron", "Gin", "Whisky", "Vodka", "Tequila", "Vino"].indexOf(st.filtro) >= 0 && r.base !== st.filtro) return false;
     if (st.q) { var h = norm(r.n + " " + r.base + " " + r.ing.map(function (x) { return D.ING[x[0]][0]; }).join(" ")); if (h.indexOf(norm(st.q)) < 0) return false; }
     return true;
   }
   function tarjeta(r, extra) {
     var a = B.abv(r), f = B.fuerza(r);
-    return '<li><button type="button" class="b-card" data-id="' + r.id + '"><span class="b-nom">' + esc(r.n) + '</span><span class="b-meta">' + esc(r.base) + " · " + (a < 0.5 ? "sin alcohol" : n1(a, 0) + " % alc.") + '</span><span class="b-tag f-' + f.split(" ")[0].toLowerCase() + '">' + f + "</span>" + (extra ? '<span class="b-extra">' + extra + "</span>" : "") + "</button></li>";
+    return '<li><button type="button" class="b-card" data-id="' + r.id + '"><span class="b-nom">' + esc(r.n) + '</span><span class="b-meta">' + esc(r.base) + " · " + n1(a, 0) + " % alc." + '</span><span class="b-tag f-' + f.split(" ")[0].toLowerCase() + '">' + f + "</span>" + (extra ? '<span class="b-extra">' + extra + "</span>" : "") + "</button></li>";
   }
   function lista() {
     var rs = D.REC.filter(pasa).sort(function (a, b) { return a.n.localeCompare(b.n, "es"); });
@@ -42,7 +42,7 @@
   function detalle() {
     var r = rec(st.ver); if (!r) return;
     var L = B.escala(r, st.vasos), base = B.minLiquido(L), a = B.abv(r), f = B.fuerza(r), agua = B.aguaJarra(r, st.vasos), tot = B.volumenFinal(r) * st.vasos;
-    var h = '<button type="button" class="hr-btn b-volver" id="b-volver">← Volver</button><h3 class="b-titulo">' + esc(r.n) + '</h3><p class="b-sub">' + esc(r.base) + " · " + esc(r.tec.charAt(0).toUpperCase() + r.tec.slice(1)) + (r.chile ? " · Chileno" : "") + (r.sin ? " · Sin alcohol" : "") + "</p>";
+    var h = '<button type="button" class="hr-btn b-volver" id="b-volver">← Volver</button><h3 class="b-titulo">' + esc(r.n) + '</h3><p class="b-sub">' + esc(r.base) + " · " + esc(r.tec.charAt(0).toUpperCase() + r.tec.slice(1)) + (r.chile ? " · Chileno" : "") + "</p>";
     h += '<div class="b-ctl"><div class="b-vasos"><span id="b-vl">Vasos</span><div role="group" aria-labelledby="b-vl"><button type="button" class="hr-btn" id="b-menos" aria-label="Un vaso menos">−</button><input id="b-nv" type="number" inputmode="numeric" min="1" max="100" value="' + st.vasos + '" aria-label="Cantidad de vasos"><button type="button" class="hr-btn" id="b-mas" aria-label="Un vaso más">+</button></div></div>' +
       '<label class="b-un"><span>Unidad</span><select id="b-unidad"><option value="ml">Mililitros (ml)</option><option value="cl">Centilitros (cl)</option><option value="oz">Onzas (oz)</option><option value="cda">Cucharadas soperas</option><option value="partes">Partes</option></select></label>' +
       ((r.tec === "agitado" || r.tec === "mezclado") && st.vasos > 1 ? '<label class="b-chk"><input type="checkbox" id="b-jarra"' + (st.jarra ? " checked" : "") + '> Preparar en jarra (sin hielo)</label>' : "") + "</div>";
@@ -54,12 +54,12 @@
     if (st.jarra && agua > 0) h += '<tr class="b-ag"><th scope="row">Agua fría (reemplaza al hielo del agitado)</th><td>' + fmt(agua, base) + "</td></tr>";
     h += "</tbody></table>";
     if (st.unidad === "partes") h += '<p class="nota">"1 parte" equivale al ingrediente más pequeño de la receta; usa cualquier medida (un vasito, una taza) como parte.</p>';
-    h += '<dl class="hr-res b-datos"><div><dt>Volumen final por vaso</dt><dd>' + n1(Math.round(B.volumenFinal(r))) + ' <small>ml</small></dd></div><div><dt>Fuerza</dt><dd>' + f + "<br><small>" + (a < 0.5 ? "sin alcohol" : "≈ " + n1(a, 0) + " % alc. vol.") + "</small></dd></div>" +
-      (a >= 0.5 ? "<div><dt>Alcohol puro por vaso</dt><dd>" + n1(B.gramosAlcohol(r), 0) + " <small>g</small></dd></div>" : "") + (st.vasos > 1 ? "<div><dt>Total preparado</dt><dd>" + (tot >= 1000 ? n1(tot / 1000, 2) + " <small>L</small>" : n1(Math.round(tot)) + " <small>ml</small>") + "</dd></div>" : "") + "</dl>";
+    h += '<dl class="hr-res b-datos"><div><dt>Volumen final por vaso</dt><dd>' + n1(Math.round(B.volumenFinal(r))) + ' <small>ml</small></dd></div><div><dt>Fuerza</dt><dd>' + f + "<br><small>" + "≈ " + n1(a, 0) + " % alc. vol." + "</small></dd></div>" +
+      "<div><dt>Alcohol puro por vaso</dt><dd>" + n1(B.gramosAlcohol(r), 0) + " <small>g</small></dd></div>" + (st.vasos > 1 ? "<div><dt>Total preparado</dt><dd>" + (tot >= 1000 ? n1(tot / 1000, 2) + " <small>L</small>" : n1(Math.round(tot)) + " <small>ml</small>") + "</dd></div>" : "") + "</dl>";
     h += '<h4>Preparación</h4><ol class="b-pasos">' + r.pasos.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>";
     h += '<p class="b-ficha"><strong>Vaso:</strong> ' + esc(r.vaso) + "<br><strong>Hielo:</strong> " + esc(r.hielo) + (r.deco ? "<br><strong>Decoración:</strong> " + esc(r.deco) : "") + "</p>";
     if (r.nota) h += '<p class="b-notar">' + esc(r.nota) + "</p>";
-    if (a >= 0.5) h += '<p class="b-aviso">Solo para mayores de 18 años. Si bebes, hazlo con moderación y no manejes. La graduación es una estimación.</p>';
+    h += '<p class="b-aviso">Solo para mayores de 18 años. Si bebes, hazlo con moderación y no manejes. La graduación es una estimación.</p>';
     $("b-detalle").innerHTML = h; $("b-unidad").value = st.unidad;
     $("b-volver").addEventListener("click", volver);
     $("b-menos").addEventListener("click", function () { cambiaVasos(st.vasos - 1); }); $("b-mas").addEventListener("click", function () { cambiaVasos(st.vasos + 1); });
