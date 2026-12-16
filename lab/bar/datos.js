@@ -3,7 +3,7 @@
   "use strict";
   /* id: [nombre, %alcohol, grupo, contado? -> [singular, plural]] */
   var ING = {
-    brandy: ["Brandy o coñac", 40, "Destilados"], fernet: ["Fernet", 39, "Licores y vinos"], cerveza: ["Cerveza", 4.8, "Licores y vinos"], cassis: ["Licor de cassis", 20, "Licores y vinos"], crema_irl: ["Crema irlandesa (tipo Baileys)", 17, "Licores y vinos"],
+    drambuie: ["Licor de whisky y miel (tipo Drambuie)", 40, "Licores y vinos"], brandy: ["Brandy o coñac", 40, "Destilados"], fernet: ["Fernet", 39, "Licores y vinos"], cerveza: ["Cerveza", 4.8, "Licores y vinos"], cassis: ["Licor de cassis", 20, "Licores y vinos"], crema_irl: ["Crema irlandesa (tipo Baileys)", 17, "Licores y vinos"],
     maracuya: ["Pulpa o jugo de maracuyá", 0, "Jugos y frutas"], durazno: ["Jugo o puré de durazno", 0, "Jugos y frutas"], crema_leche: ["Crema de leche", 0, "Mezclas"],
     clara: ["Clara de huevo", 0, "Dulces y otros", ["clara de huevo", "claras de huevo"]], helado_limon: ["Helado de limón", 0, "Dulces y otros", ["bola de helado de limón", "bolas de helado de limón"]],
     pisco: ["Pisco", 40, "Destilados"], ron_b: ["Ron blanco", 40, "Destilados"], ron_o: ["Ron oscuro", 40, "Destilados"], gin: ["Gin", 40, "Destilados"],
@@ -104,6 +104,8 @@
       ing: [["gin", 45],["limon", 25],["almibar", 15],["clara", 1, 1],["soda", 40]], pasos: ["Agita gin, limón, almíbar y la clara con hielo (si usas clara, primero agita sin hielo unos segundos).", "Cuela en el vaso y completa con agua con gas."], deco: "Cáscara de limón", nota: "La clara da la espuma; si no la quieres, déjala fuera." },
     { id: "whisky_highball", n: "Whisky highball", base: "Whisky", tec: "directo", dil: 0.1, vaso: "Vaso largo", hielo: "Con mucho hielo", chile: 0,
       ing: [["whisky", 50],["soda", 150]], pasos: ["Llena el vaso con hielo.", "Agrega el whisky y completa con agua con gas, sin revolver mucho."], deco: "Cáscara de limón", nota: "" },
+    { id: "rusty_nail", n: "Clavo oxidado (Rusty nail)", base: "Whisky", tec: "directo", dil: 0.2, vaso: "Vaso corto", hielo: "Un hielo grande", chile: 0,
+      ing: [["whisky", 45], ["drambuie", 25]], pasos: ["Pon un hielo grande en el vaso.", "Agrega el whisky y el licor de whisky y miel.", "Revuelve suave 15 segundos."], deco: "Cáscara de limón", nota: "Se prepara tradicionalmente con whisky escocés. Con más licor queda más dulce; con menos, más seco." },
     { id: "godfather", n: "Godfather", base: "Whisky", tec: "mezclado", dil: 0.2, vaso: "Vaso corto", hielo: "Con hielo", chile: 0,
       ing: [["whisky", 45],["amaretto", 15]], pasos: ["Pon ambos en un vaso con hielo.", "Revuelve 20 segundos."], deco: "", nota: "" },
     { id: "black_russian", n: "Black Russian", base: "Vodka", tec: "directo", dil: 0.1, vaso: "Vaso corto", hielo: "Con hielo", chile: 0,
