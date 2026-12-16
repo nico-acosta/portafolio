@@ -34,7 +34,7 @@
         <label for="lab-q" class="vh">Buscar proyectos</label>
         <input id="lab-q" type="search" placeholder="Buscar: juego, PLC, fractal, música…" autocomplete="off" enterkeyhint="search">
       </div>
-      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>34</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>7</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>12</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>6</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
+      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>35</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>7</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>7</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>13</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>6</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>2</span></button></div>
       <div class="lab-fila">
         <label class="lab-chk"><input type="checkbox" id="lab-cel"> Para celular</label>
         <label class="lab-ord">Orden
@@ -44,11 +44,22 @@
             <option value="tipo">Por tipo</option>
           </select>
         </label>
-        <span id="lab-n" class="lab-n" role="status" aria-live="polite">34 proyectos</span>
+        <span id="lab-n" class="lab-n" role="status" aria-live="polite">35 proyectos</span>
         <button type="button" id="lab-limpia" class="lab-limpia" hidden>Limpiar filtros</button>
       </div>
     </div>
     <ul class="lab-lista" id="lab-lista">
+      <li data-id="pdf" data-tipo="herramienta" data-fecha="2026-12-16" data-n="35" data-tags="pdf ofimática oficina documentos juntar separar imágenes" data-disp="celular">
+        <a href="pdf/">
+          <img src="img/pdf-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-herramienta">Herramienta</span></div>
+            <h3>Herramientas PDF</h3>
+            <p>Junta PDFs, convierte imágenes en PDF y organiza páginas (quitar, extraer, reordenar, girar y dividir) sin subir tus archivos a ningún servidor.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>pdf</li><li>ofimática</li><li>oficina</li></ul>
+          </div>
+        </a>
+      </li>
       <li data-id="bar" data-tipo="herramienta" data-fecha="2026-12-16" data-n="34" data-tags="coctelería tragos gastronomía bebidas pisco" data-disp="celular">
         <a href="bar/">
           <img src="img/bar-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">

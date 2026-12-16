@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herramientas PDF · Lab · Nicolás Acosta</title>
+<meta name="description" content="Junta PDFs, convierte imágenes en PDF y organiza páginas (extraer, quitar, reordenar, girar y dividir) sin subir tus archivos a ningún servidor.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Herramientas PDF · Lab · Nicolás Acosta">
+<meta property="og:description" content="Junta PDFs, convierte imágenes en PDF y organiza páginas (extraer, quitar, reordenar, girar y dividir) sin subir tus archivos a ningún servidor.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/pdf/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/pdf.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="pdf.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Herramientas PDF</h2>
+    <p class="lab-intro">Junta PDFs, convierte imágenes en un PDF y organiza las páginas de un documento: quitar, extraer, reordenar, girar y dividir. Todo se hace en tu dispositivo.</p>
+    <p class="pdf-priv"><strong>Tus archivos no salen de tu equipo.</strong> No se suben a ningún servidor: el procesamiento ocurre dentro de esta página, en tu navegador.</p>
+    <div class="pdf-tabs" role="tablist" aria-label="Herramientas">
+      <button type="button" class="pdf-tab" role="tab" data-t="juntar" aria-selected="true">Juntar PDFs</button>
+      <button type="button" class="pdf-tab" role="tab" data-t="imagenes" aria-selected="false" tabindex="-1">Imágenes a PDF</button>
+      <button type="button" class="pdf-tab" role="tab" data-t="paginas" aria-selected="false" tabindex="-1">Organizar páginas</button>
+    </div>
+
+    <section id="v-juntar" aria-label="Juntar PDFs">
+      <div class="pdf-zona" id="j-zona"><p>Arrastra aquí tus PDF o elígelos. Se unirán en el orden de la lista.</p><label class="hr-btn hr-prim" style="cursor:pointer">Elegir archivos<input type="file" id="j-input" accept="application/pdf,.pdf" multiple></label></div>
+      <p class="pdf-resumen" id="j-resumen" aria-live="polite"></p>
+      <ul class="pdf-lista" id="j-lista"></ul>
+      <div class="pdf-form"><label><span>Nombre del archivo</span><input id="j-nombre" type="text" value="unido" autocomplete="off"></label></div>
+      <div class="pdf-barra"><button type="button" class="hr-btn hr-prim" id="j-go" disabled>Juntar y descargar</button><button type="button" class="hr-btn" id="j-limpia" hidden>Vaciar lista</button></div>
+    </section>
+
+    <section id="v-imagenes" aria-label="Imágenes a PDF" hidden>
+      <div class="pdf-zona" id="i-zona"><p>Arrastra aquí tus imágenes (JPG, PNG, WebP…) o elígelas. Cada una será una página.</p><label class="hr-btn hr-prim" style="cursor:pointer">Elegir archivos<input type="file" id="i-input" accept="image/*" multiple></label></div>
+      <p class="pdf-resumen" id="i-resumen" aria-live="polite"></p>
+      <ul class="pdf-lista" id="i-lista"></ul>
+      <div class="pdf-form">
+        <label><span>Tamaño de página</span><select id="i-tam"><option value="a4">A4</option><option value="carta">Carta</option><option value="oficio">Oficio</option><option value="imagen">Igual al de cada imagen</option></select></label>
+        <label><span>Orientación</span><select id="i-ori"><option value="auto">Automática</option><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></label>
+        <label><span>Margen</span><select id="i-mar"><option value="0">Sin margen</option><option value="5">5 mm</option><option value="10" selected>10 mm</option><option value="20">20 mm</option></select></label>
+        <label><span>Nombre del archivo</span><input id="i-nombre" type="text" value="imagenes" autocomplete="off"></label>
+      </div>
+      <div class="pdf-barra"><button type="button" class="hr-btn hr-prim" id="i-go" disabled>Crear PDF</button><button type="button" class="hr-btn" id="i-limpia" hidden>Vaciar lista</button></div>
+    </section>
+
+    <section id="v-paginas" aria-label="Organizar páginas" hidden>
+      <div class="pdf-zona" id="o-zona"><p>Arrastra aquí un PDF o elígelo para ver sus páginas.</p><label class="hr-btn hr-prim" style="cursor:pointer">Elegir un archivo<input type="file" id="o-input" accept="application/pdf,.pdf"></label></div>
+      <div id="o-panel" hidden>
+        <p class="pdf-resumen"><strong id="o-archivo"></strong><br><span id="o-resumen" aria-live="polite"></span></p>
+        <div class="pdf-barra" role="group" aria-label="Acciones sobre las páginas">
+          <button type="button" class="hr-btn" id="o-todas">Marcar o desmarcar todas</button><button type="button" class="hr-btn" id="o-impares">Impares</button><button type="button" class="hr-btn" id="o-pares">Pares</button>
+          <button type="button" class="hr-btn" id="o-rotar" disabled>Girar marcadas ↻</button><button type="button" class="hr-btn" id="o-borrar" disabled>Eliminar marcadas</button><button type="button" class="hr-btn" id="o-invertir">Invertir orden</button><button type="button" class="hr-btn" id="o-restaurar">Restaurar original</button>
+        </div>
+        <div class="pdf-caja"><h4>Elegir páginas por número</h4>
+          <div class="pdf-fila"><label><span>Páginas (posición actual), por ejemplo 1-3, 7, 9-</span><input id="o-rango" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+          <div class="pdf-barra"><button type="button" class="hr-btn" id="o-sel-r">Marcarlas</button><button type="button" class="hr-btn" id="o-quitar-r">Quitar estas páginas</button><button type="button" class="hr-btn" id="o-dejar-r">Dejar solo estas</button></div>
+          <p class="pdf-err" id="o-rango-err" role="alert"></p></div>
+        <ul class="pdf-grid" id="o-grid" aria-label="Páginas del documento"></ul>
+        <div class="pdf-form"><label><span>Nombre del archivo</span><input id="o-nombre" type="text" autocomplete="off"></label></div>
+        <div class="pdf-barra"><button type="button" class="hr-btn hr-prim" id="o-guardar">Descargar PDF con los cambios</button><button type="button" class="hr-btn" id="o-extraer" disabled>Descargar solo las marcadas</button></div>
+        <div class="pdf-caja"><h4>Dividir en varios archivos (se descargan en un ZIP)</h4>
+          <div class="pdf-fila"><label><span>Cómo dividir</span><select id="o-div-modo"><option value="n">Cada cierta cantidad de páginas</option><option value="r">Por grupos de páginas</option></select></label>
+            <label id="o-div-n"><span>Páginas por parte</span><input id="o-div-nv" type="number" min="1" value="1" inputmode="numeric"></label>
+            <label id="o-div-r" hidden><span>Grupos separados por ; (ej. 1-3; 4-6; 7-)</span><input id="o-div-rv" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+          <div class="pdf-barra"><button type="button" class="hr-btn" id="o-dividir">Dividir y descargar ZIP</button></div>
+          <p class="pdf-err" id="o-div-err" role="alert"></p></div>
+      </div>
+    </section>
+
+    <p class="pdf-estado" id="p-estado" role="status" aria-live="polite"></p>
+    <ul class="hr-notas" style="margin-top:1.4rem">
+      <li><strong>Privacidad:</strong> las librerías (pdf-lib, PDF.js y fflate) están incluidas en este mismo sitio; no se carga nada externo y los documentos nunca se envían.</li>
+      <li><strong>Límites:</strong> hasta 150 MB por archivo. En celulares con poca memoria, los PDF muy grandes pueden fallar.</li>
+      <li><strong>PDF con contraseña:</strong> no se pueden procesar aquí. Si conoces la clave, quítala primero con tu lector de PDF.</li>
+      <li><strong>Al reordenar o dividir</strong> se conserva el contenido de cada página. Algunas funciones muy específicas (formularios, marcadores o firmas digitales) pueden perderse en el nuevo archivo.</li>
+      <li><strong>Imágenes:</strong> las fotos de celular giradas por su metadato se corrigen al crear el PDF; los formatos distintos de JPG y PNG se convierten a JPG de alta calidad.</li>
+      <li>Herramientas libres usadas: <a href="vendor/LICENCIAS.txt">licencias</a>.</li>
+    </ul>
+  </section>
+</main>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="motor.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

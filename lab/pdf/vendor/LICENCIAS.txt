@@ -1,0 +1,5 @@
+Librerías de terceros incluidas en esta carpeta (se sirven desde este mismo sitio; no se carga nada de servidores externos):
+
+- pdf-lib 1.17.1, MIT, (c) 2019 Andrew Dillon. https://github.com/Hopding/pdf-lib
+- PDF.js (pdfjs-dist) 6.5.438, Apache License 2.0, Mozilla y colaboradores. https://github.com/mozilla/pdf.js
+- fflate 0.8.4, MIT, (c) 2026 Arjun Barrett. https://github.com/101arrowz/fflate
