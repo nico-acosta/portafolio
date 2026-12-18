@@ -28,7 +28,7 @@
   A.init = function () {
     if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
     var C = raiz.AudioContext || raiz.webkitAudioContext; if (!C) return;
-    try { A.ctx = new C(); master = A.ctx.createGain(); master.gain.value = A.activo ? 1 : 0; master.connect(A.ctx.destination); mus = A.ctx.createGain(); mus.gain.value = 0.13 * A.vm; mus.connect(master); sfxG = A.ctx.createGain(); sfxG.gain.value = 0.22 * A.vs; sfxG.connect(master); }
+    try { A.ctx = new C(); master = A.ctx.createGain(); master.gain.value = A.activo ? 1 : 0; master.connect(A.ctx.destination); mus = A.ctx.createGain(); mus.gain.value = 0.13 * A.vm; var cmp = A.ctx.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.ratio.value = 4; cmp.attack.value = 0.003; cmp.release.value = 0.15; mus.connect(cmp); cmp.connect(master); sfxG = A.ctx.createGain(); sfxG.gain.value = 0.22 * A.vs; sfxG.connect(master); }
     catch (e) { A.ctx = null; return; }
     if (A.pista) { var p = A.pista; A.pista = null; A.musica(p); }
   };
@@ -48,8 +48,18 @@
   A.musica = function (nombre) {
     if (A.pista === nombre && cur) return; A.pista = nombre; if (!A.ctx) return;
     if (timer) clearInterval(timer); timer = null;
-    var p = PISTAS[nombre]; if (!p) { cur = null; return; }
+    var TF = E.Temas && E.Funk && E.Temas[nombre], p = PISTAS[nombre];
+    if (!TF && !p) { cur = null; return; }
     if (cur && cur.g) { try { cur.g.gain.cancelScheduledValues(A.ctx.currentTime); cur.g.gain.setTargetAtTime(0, A.ctx.currentTime, 0.08); } catch (e) {} }
+    if (TF) {
+      var P = E.Funk.prepara(TF), gF = A.ctx.createGain(); gF.gain.value = E.Funk.NIVEL; gF.connect(mus);
+      var cf = { g: gF, F: 1 }, tb = A.ctx.currentTime + 0.12, bar = 0; cur = cf;
+      var pasarF = function () {
+        if (cur !== cf) return; var lim = A.ctx.currentTime + 0.5;
+        while (tb < lim) { try { E.Funk.barra(A.ctx, gF, P, bar, tb); } catch (e) {} bar++; tb += P.barDur; if (P.una && bar >= P.bars) { clearInterval(timer); timer = null; return; } }
+      };
+      pasarF(); timer = setInterval(pasarF, 60); return;
+    }
     var g = A.ctx.createGain(); g.gain.value = 1; g.connect(mus); var bs = 60 / p.bpm, t0 = A.ctx.currentTime + 0.12;
     cur = { p: p, g: g, bs: bs, t0: t0, ciclo: 0, im: 0, ib: 0, ia: 0, ip: 0 };
     var c = cur;
