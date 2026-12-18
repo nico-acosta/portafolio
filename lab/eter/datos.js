@@ -47,6 +47,10 @@
     e_drenar: { nombre: "Drenar Éter", tipo: "mag", p: .8, obj: "E", elem: "eter", anim: "explosion", cura: .5 },
     e_carga: { nombre: "Cargando núcleo...", tipo: "nada", obj: "y", msg: "¡El núcleo brilla con furia!", anim: "escudo" },
     e_descarga: { nombre: "Descarga del Núcleo", tipo: "mag", p: 1.6, obj: "E", elem: "eter", anim: "explosion" },
+    e_cura_eter: { nombre: "Sanar Éter", tipo: "cura", p: 1.3, base: 8, obj: "a", req: "aliadoHerido", max: 2, anim: "cura" },
+    e_llamar: { nombre: "Silbato de Auxilio", tipo: "invoca", invoca: "bandido", req: "pocos", max: 1, obj: "y", anim: "escudo" },
+    e_postura: { nombre: "Postura Pesada", tipo: "postura", obj: "y", anim: "escudo" },
+    e_pesado: { nombre: "Golpe Demoledor", tipo: "fis", p: 2.4, obj: "e", est: ["aturdido", .3], anim: "tajo" },
     e_pisotón: { nombre: "Pisotón", tipo: "fis", p: 1.3, obj: "e", est: ["aturdido", .25], anim: "tajo" }
   };
   D.ESTADOS = { aturdido: "Aturdido", veneno: "Veneno", quemadura: "Quemadura", defup: "Defensa+", atkup: "Ataque+", defiende: "Guardia" };
@@ -91,10 +95,10 @@
     lobo: { nombre: "Lobo Neón", sprite: "lobo", hp: 38, atk: 10, def: 2, mag: 4, spd: 10, lck: 3, xp: 9, oro: 5, deb: ["fuego"], acc: [[null, 3], ["e_mordisco", 2], ["e_aullido", 1]], drops: [["pocion", .12]] },
     murcielago: { nombre: "Murciélago de Éter", sprite: "murcielago", hp: 26, atk: 8, def: 1, mag: 8, spd: 14, lck: 4, xp: 8, oro: 4, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 2]], drops: [["tonico", .12]] },
     limo: { nombre: "Limo de Cristal", sprite: "limo", hp: 62, atk: 9, def: 5, mag: 4, spd: 5, lck: 2, xp: 11, oro: 6, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 2]], drops: [["antidoto", .2]] },
-    bandido: { nombre: "Bandido", sprite: "bandido", hp: 56, atk: 13, def: 3, mag: 2, spd: 8, lck: 5, xp: 13, oro: 14, acc: [["e_disparo", 3], [null, 2], ["e_golpe", 1]], drops: [["cartucho", .25], ["pocion", .1]] },
-    saqueador: { nombre: "Saqueador", sprite: "saqueador", hp: 82, atk: 16, def: 5, mag: 2, spd: 7, lck: 4, xp: 17, oro: 18, acc: [["e_sucia", 2], ["e_disparo", 2], [null, 1]], drops: [["cartucho", .3], ["antidoto", .15]] },
-    cosechador: { nombre: "Cosechador", sprite: "cosechador", hp: 101, atk: 16, def: 5, mag: 16, spd: 9, lck: 4, xp: 21, oro: 22, deb: ["rayo"], acc: [["e_magia", 3], [null, 1], ["e_chupa", 2]], drops: [["tonico", .25]] },
-    automata: { nombre: "Autómata Minero", sprite: "autómata", hp: 179, atk: 21, def: 9, mag: 5, spd: 6, lck: 1, xp: 30, oro: 30, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_pisotón", 2]], drops: [["pocion_g", .15], ["cartucho", .3]] },
+    bandido: { nombre: "Bandido", sprite: "bandido", foco: "herido", hp: 56, atk: 13, def: 3, mag: 2, spd: 8, lck: 5, xp: 13, oro: 14, acc: [["e_disparo", 3], [null, 2], ["e_golpe", 1]], drops: [["cartucho", .25], ["pocion", .1]] },
+    saqueador: { nombre: "Saqueador", sprite: "saqueador", hp: 82, atk: 16, def: 5, mag: 2, spd: 7, lck: 4, xp: 17, oro: 18, acc: [["e_sucia", 2], ["e_disparo", 2], [null, 1], ["e_llamar", 2]], drops: [["cartucho", .3], ["antidoto", .15]] },
+    cosechador: { nombre: "Cosechador", sprite: "cosechador", hp: 101, atk: 16, def: 5, mag: 16, spd: 9, lck: 4, xp: 21, oro: 22, deb: ["rayo"], acc: [["e_magia", 3], [null, 1], ["e_chupa", 2], ["e_cura_eter", 2]], drops: [["tonico", .25]] },
+    automata: { nombre: "Autómata Minero", sprite: "autómata", hp: 160, atk: 20, def: 9, mag: 5, spd: 6, lck: 1, xp: 30, oro: 30, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_pisotón", 2]], patron: ["e_brazo", "e_pisotón", "e_postura", "e_pesado"], drops: [["pocion_g", .15], ["cartucho", .3]] },
     murcielago_f: { nombre: "Murciélago Fulgurante", sprite: "murcielago", hp: 64, atk: 14, def: 3, mag: 14, spd: 15, lck: 5, xp: 16, oro: 12, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 2], ["e_magia", 1]], drops: [["tonico", .15]] },
     limo_c: { nombre: "Limo Corrupto", sprite: "limo", hp: 120, atk: 15, def: 7, mag: 5, spd: 6, lck: 2, xp: 20, oro: 14, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 3]], drops: [["antidoto", .25], ["pocion", .15]] },
     bandido_h: { nombre: "Bandido herido", sprite: "bandido", hp: 30, atk: 9, def: 3, mag: 2, spd: 8, lck: 5, xp: 14, oro: 10, acc: [["e_disparo", 3], [null, 2]], drops: [] },
@@ -107,7 +111,7 @@
     bosque: [[["lobo"], 3], [["lobo", "lobo"], 3], [["murcielago", "lobo"], 2], [["limo"], 2], [["bandido"], 1], [["bandido", "lobo"], 1]],
     bosque_hondo: [[["lobo", "lobo"], 2], [["bandido", "bandido"], 3], [["bandido", "saqueador"], 2], [["limo", "limo"], 2], [["murcielago", "murcielago", "lobo"], 2]],
     mina1: [[["murcielago_f", "murcielago_f"], 3], [["limo_c"], 3], [["limo_c", "murcielago_f"], 2], [["cosechador"], 2], [["murcielago_f", "cosechador"], 1]],
-    mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "cosechador", "murcielago_f"], 1]]
+    mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "limo_c", "murcielago_f"], 1]]
   };
   D.TIENDAS = {
     general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "cartucho", "granada", "sal_eter", "tomo_brasas", "tomo_cantos"] },

@@ -241,7 +241,7 @@
     if (bloqueado()) { if (P.mov) avanza(dt); return; }
     toks.forEach(function (k) { if (k === "ok") interactuar(); else if (k === "menu") abrirMenu(); });
     if (bloqueado()) return;
-    if (!P.mov) { var dir = dirHeld(); if (dir) { P.d = dir; var v = VD[dir], nx = P.x + v[0], ny = P.y + v[1]; var mo = monEn(nx, ny); if (mo) { contactoMon(mo); return; } if (pasable(nx, ny)) P.mov = { dx: v[0], dy: v[1], p: 0 }; } }
+    if (!P.mov) { var dir = dirHeld(); if (dir) { P.d = dir; var v = VD[dir], nx = P.x + v[0], ny = P.y + v[1]; var mo = monEn(nx, ny); if (mo) { contactoMon(mo, mo.est === "idle" ? "a" : null); return; } if (pasable(nx, ny)) P.mov = { dx: v[0], dy: v[1], p: 0 }; } }
     if (P.mov) avanza(dt);
   }
   function avanza(dt) {
@@ -284,7 +284,7 @@
       if (mapa.mons.some(function (m) { return Math.abs(m.x - x) + Math.abs(m.y - y) < 4; })) continue;
       var grupo = Mo.elegirEncuentro(z.enc), v = 9, r = 0;
       grupo.forEach(function (k) { var q = MON[k] || [3, 4]; v = Math.min(v, q[0]); r = Math.max(r, q[1]); });
-      mapa.mons.push({ x: x, y: y, ox: x, oy: y, zi: zi, grupo: grupo, v: v, r: r, est: "idle", t: 1 + rnd() * 2, cool: 0, perdido: 0, mov: null, fase: rnd() * 6 });
+      mapa.mons.push({ x: x, y: y, ox: x, oy: y, zi: zi, grupo: grupo, v: v, r: r, est: "idle", t: 1 + rnd() * 2, cool: 0, perdido: 0, mov: null, fase: rnd() * 6, fx: rnd() < .5 ? 1 : -1, fy: 0 });
       return true;
     }
     return false;
@@ -305,7 +305,7 @@
     var dx = tx - m.x, dy = ty - m.y, opc = [], i;
     var h = dx ? [dx > 0 ? 1 : -1, 0] : null, v = dy ? [0, dy > 0 ? 1 : -1] : null;
     if (Math.abs(dx) >= Math.abs(dy)) { if (h) opc.push(h); if (v) opc.push(v); } else { if (v) opc.push(v); if (h) opc.push(h); }
-    for (i = 0; i < opc.length; i++) if (libreMon(m, m.x + opc[i][0], m.y + opc[i][1])) { m.mov = { dx: opc[i][0], dy: opc[i][1], p: 0 }; return true; }
+    for (i = 0; i < opc.length; i++) if (libreMon(m, m.x + opc[i][0], m.y + opc[i][1])) { m.mov = { dx: opc[i][0], dy: opc[i][1], p: 0 }; m.fx = opc[i][0]; m.fy = opc[i][1]; return true; }
     return false;
   }
   function actualizaMons(dt) {
@@ -314,23 +314,24 @@
       if (m.mov) { m.mov.p += m.v * TS * dt; if (m.mov.p >= TS) { m.x += m.mov.dx; m.y += m.mov.dy; m.mov = null; } else return; }
       if (m.cool > 0) m.cool -= dt;
       var pj = P.mov ? { x: P.x + P.mov.dx, y: P.y + P.mov.dy } : P, d = Math.sqrt((P.x - m.x) * (P.x - m.x) + (P.y - m.y) * (P.y - m.y));
-      var ve = m.cool <= 0 && d <= m.r && linea(m.x, m.y, P.x, P.y);
+      var dx0 = P.x - m.x, dy0 = P.y - m.y, dot = dx0 * m.fx + dy0 * m.fy, rv = m.est === "persigue" ? m.r : dot > 0 ? m.r : dot === 0 ? m.r * 0.5 : 0;
+      var ve = m.cool <= 0 && d <= rv && linea(m.x, m.y, P.x, P.y);
       if (m.est === "alerta") { m.t -= dt; if (m.t <= 0) { m.est = "persigue"; m.perdido = 0; } return; }
       if (m.est === "persigue") {
         if (ve) m.perdido = 0; else { m.perdido += dt; if (m.perdido > 3 || d > m.r + 5) { m.est = "vuelve"; return; } }
-        if (Math.abs(pj.x - m.x) + Math.abs(pj.y - m.y) <= 1) { contactoMon(m); return; }
+        if (Math.abs(pj.x - m.x) + Math.abs(pj.y - m.y) <= 1) { var vd = VD[P.d]; contactoMon(m, (m.x - pj.x) * vd[0] + (m.y - pj.y) * vd[1] < 0 ? "e" : null); return; }
         pasoMon(m, pj.x, pj.y); return;
       }
-      if (ve) { m.est = "alerta"; m.t = 0.55; Au.sfx("alerta"); return; }
+      if (ve) { m.est = "alerta"; m.t = 0.55; m.fx = Math.abs(dx0) >= Math.abs(dy0) ? (dx0 > 0 ? 1 : -1) : 0; m.fy = m.fx ? 0 : (dy0 > 0 ? 1 : -1); Au.sfx("alerta"); return; }
       if (m.est === "vuelve") { if (m.x === m.ox && m.y === m.oy) { m.est = "idle"; m.t = 1; } else if (!pasoMon(m, m.ox, m.oy)) m.est = "idle"; return; }
       m.t -= dt;
-      if (m.t <= 0) { m.t = 1.5 + rnd() * 3; var ks = [[0, -1], [0, 1], [-1, 0], [1, 0]], k = ks[Math.floor(rnd() * 4)], nx = m.x + k[0], ny = m.y + k[1]; if (Math.abs(nx - m.ox) <= 2 && Math.abs(ny - m.oy) <= 2 && libreMon(m, nx, ny)) m.mov = { dx: k[0], dy: k[1], p: 0 }; }
+      if (m.t <= 0) { m.t = 1.5 + rnd() * 3; var ks = [[0, -1], [0, 1], [-1, 0], [1, 0]], k = ks[Math.floor(rnd() * 4)], nx = m.x + k[0], ny = m.y + k[1]; m.fx = k[0]; m.fy = k[1]; if (Math.abs(nx - m.ox) <= 2 && Math.abs(ny - m.oy) <= 2 && libreMon(m, nx, ny)) m.mov = { dx: k[0], dy: k[1], p: 0 }; }
     });
   }
-  function contactoMon(m) {
+  function contactoMon(m, sorpresa) {
     if (modoMapaBloqueo > 0 || !mapa.mons.some(function (q) { return q === m; })) return;
     modoMapaBloqueo++; Au.sfx("encuentro"); m.mov = null; P.mov = null;
-    combate(m.grupo.slice(), { fondo: fondoDe() }, function (r) {
+    combate(m.grupo.slice(), { fondo: fondoDe(), sorpresa: sorpresa || null }, function (r) {
       modoMapaBloqueo--;
       if (r === "derrota") { gameOver(); return; }
       mapa.mons = mapa.mons.filter(function (q) { return q !== m; });
@@ -388,7 +389,8 @@
         m.grupo.slice(0, 3).forEach(function (k, i) {
           var sp = D.ENEMIGOS[k].sprite, e = A.ENEMIGOS[sp], c = A.enemigo(sp), sc = Math.min(1, (n > 1 ? 20 : 24) / e.w), w = Math.round(e.w * sc), h = Math.round(e.h * sc);
           var off = n === 1 ? 0 : n === 2 ? (i ? 6 : -6) : [-8, 8, 0][i], yy = (n === 3 && i === 2) ? -3 : 0;
-          g.drawImage(c, Math.round(mx - camX + 8 - w / 2 + off), Math.round(my - camY + 16 - h - rebote + yy), w, h); topY = Math.min(topY, 16 - h + yy);
+          var dxp = Math.round(mx - camX + 8 - w / 2 + off), dyp = Math.round(my - camY + 16 - h - rebote + yy);
+          if (m.fx < 0) { g.save(); g.translate(dxp + w, 0); g.scale(-1, 1); g.drawImage(c, 0, dyp, w, h); g.restore(); } else g.drawImage(c, dxp, dyp, w, h); topY = Math.min(topY, 16 - h + yy);
         });
         if (m.est === "alerta" || m.est === "persigue") { var ey = Math.round(my - camY + topY - 17 - rebote); signo(Math.round(mx - camX + 6), ey); }
       } });
@@ -492,12 +494,13 @@
       S.party.forEach(function (p, i) { var s = Mo.stats(p), y = 26 + i * 24; g.drawImage(A.personaje(D.PERSONAJES[p.id].sprite, "down", 0), 106, y - 2); txt(p.nombre + "  Nv " + p.nivel, 126, y, "5"); txt("PV " + p.hp + "/" + s.hp + "  PE " + p.ep + "/" + s.ep, 126, y + 11, p.hp <= 0 ? "R" : "4"); });
       txt(mapa.def.nombre, 108, 28 + S.party.length * 24 + 4, "3");
     });
-    var items = [{ t: "Estado" }, { t: "Objetos" }, { t: "Equipo" }, { t: "Misión" }, { t: "Guardar" }, { t: "Sonido: " + (Au.activo ? "sí" : "no") }, { t: "Título" }];
+    var items = [{ t: "Estado" }, { t: "Objetos" }, { t: "Equipo" }, { t: "Misión" }, { t: "Guardar" }, { t: "Sonido: " + (Au.activo ? "sí" : "no") }, { t: "Combate: " + (velRapida ? "rápido" : "normal") }, { t: "Título" }];
     var w = Lista({ items: items, x: 6, y: 6, w: 90, h: items.length * 11 + 10, hl: 1, onCancel: function () { cerrar(); },
       onOk: function (i) {
         if (i === 0) selMiembro("Estado", function (pj) { estadoPJ(pj); }, null, 100);
         else if (i === 1) menuObjetos(); else if (i === 2) menuEquipo(); else if (i === 3) menuMision(); else if (i === 4) menuGuardar();
         else if (i === 5) { Au.mute(Au.activo); guardaSonido(Au.activo); items[5].t = "Sonido: " + (Au.activo ? "sí" : "no"); }
+        else if (i === 6) { velRapida = !velRapida; guardaVel(); items[6].t = "Combate: " + (velRapida ? "rápido" : "normal"); }
         else { var c = Lista({ items: [{ t: "Volver al título (sin guardar)" }, { t: "Cancelar" }], x: 100, y: 120, w: 214, h: 32, hl: 1, onOk: function (j) { if (j === 0) { ui.length = base; volverTitulo(); } else quita(c); }, onCancel: function () { quita(c); } }); }
       } });
     function cerrar() { ui.length = base; }
@@ -524,12 +527,14 @@
   }
 
   /* ---------- combate ---------- */
+  var velRapida = (function () { try { return localStorage.getItem("eter_vel") === "1"; } catch (e) { return false; } })();
+  function guardaVel() { try { localStorage.setItem("eter_vel", velRapida ? "1" : "0"); } catch (e) {} }
   var C = null, EST_LETRA = { aturdido: ["Z", "y"], veneno: ["V", "l"], quemadura: ["Q", "o"], defup: ["D", "c"], atkup: ["A", "R"] };
   function combate(lista, o, fin) {
-    var st = Mo.nuevoCombate(S.party, lista, S.inv, { jefe: o.jefe }); if (o.sinHuir || o.jefe) st.sinHuir = true;
+    var st = Mo.nuevoCombate(S.party, lista, S.inv, { jefe: o.jefe, sorpresa: o.sorpresa }); if (o.sinHuir || o.jefe) st.sinHuir = true;
     C = { st: st, fin: fin, o: o, fase: "intro", t: 0, msg: "", cola: [], vis: {}, fx: [], pop: [], planes: {}, qi: 0, shake: 0, fondo: o.fondo || "bosque", espera: 0, anim: null, cmd: null, cursor: null, cmdSel: {}, musicaPrev: mapa ? mapa.def.musica : "pueblo" };
     snapVis(true);
-    var n = st.e.length; C.msg = o.jefe ? st.e[0].nombre + " bloquea el camino!" : (n > 1 ? "Aparecen " + n + " enemigos!" : st.e[0].nombre + " aparece!");
+    var n = st.e.length; C.msg = o.sorpresa === "a" ? "¡Ataque sorpresa!" : o.sorpresa === "e" ? "¡Te emboscaron!" : o.jefe ? st.e[0].nombre + " bloquea el camino!" : (n > 1 ? "Aparecen " + n + " enemigos!" : st.e[0].nombre + " aparece!");
     transicion(function () { modo = "combate"; Au.musica(o.jefe ? "jefe" : "combate"); C.t = 0; }, null, "#ffffff", 0.22);
   }
   function snapVis(nuevo) {
@@ -618,6 +623,7 @@
       case "fallo": popup(e.id, "Falla", "4"); C.espera = 0.4; break;
       case "estado": if (v) { if (e.off) delete v.est[e.e]; else if (EST_LETRA[e.e]) v.est[e.e] = 1; } if (!e.off && D.ESTADOS[e.e]) { var q = C.st.a.concat(C.st.e).filter(function (c) { return c.id === e.id; })[0]; C.msg = (q ? q.nombre : "") + ": " + D.ESTADOS[e.e] + "!"; C.espera = 0.55; } else C.espera = 0.05; break;
       case "muere": if (v) { v.muerto = true; v.morir = 0.5; } Au.sfx("muerte"); C.espera = 0.6; break;
+      case "invoca": C.msg = e.s; C.vis[e.id] = { flash: 0, alpha: 0, entra: 0.5, muerto: false, est: {}, hp: C.st.e.filter(function (q) { return q.id === e.id; })[0].hp, ep: 0, balas: 0 }; Au.sfx("escudo"); C.espera = 0.9; break;
       case "fin": C.espera = 0.3; break;
       default: C.espera = 0.05;
     }
@@ -636,10 +642,14 @@
     var f = C.fin; transicion(function () { C = null; modo = "mapa"; Au.musica(mapa.def.musica); }, function () { f(r); }, "#000", 0.2);
   }
   function actualizaCombate(dt, toks) {
-    if (!C) return; C.t += dt; if (C.shake > 0) C.shake -= dt;
+    if (!C) return;
+    if (toks.indexOf("menu") >= 0 && C.fase !== "fin") { velRapida = !velRapida; guardaVel(); C.velAviso = 1.4; Au.sfx("ok"); }
+    if (C.velAviso > 0) C.velAviso -= dt;
+    if (velRapida) dt *= 2;
+    C.t += dt; if (C.shake > 0) C.shake -= dt;
     C.pop.forEach(function (p) { p.t += dt; p.y -= 14 * dt; }); C.pop = C.pop.filter(function (p) { return p.t < 0.9; });
     C.fx.forEach(function (f) { f.t += dt; }); C.fx = C.fx.filter(function (f) { return f.t < f.dur; });
-    Object.keys(C.vis).forEach(function (k) { var v = C.vis[k]; if (v.flash > 0) v.flash -= dt; if (v.muerto && v.morir > 0) { v.morir -= dt; v.alpha = Math.max(0, v.morir / 0.5); } });
+    Object.keys(C.vis).forEach(function (k) { var v = C.vis[k]; if (v.entra > 0) { v.entra -= dt; v.alpha = 1 - Math.max(0, v.entra) / 0.5; } if (v.flash > 0) v.flash -= dt; if (v.muerto && v.morir > 0) { v.morir -= dt; v.alpha = Math.max(0, v.morir / 0.5); } });
     if (C.fase === "intro") { if (C.t > 1.2) { nuevaRonda(); } return; }
     if (C.fase === "anim" && !ui.length) {
       var rapido = toks.indexOf("ok") >= 0 || held.ok; C.espera -= dt * (rapido ? 3 : 1); if (C.espera <= 0) sigEvento();
@@ -664,6 +674,15 @@
     else if (f.tipo === "escudo") { g.strokeStyle = "#00e5ff"; g.lineWidth = 2; g.globalAlpha = 1 - p; g.beginPath(); g.arc(x, y, 6 + p * 22, 0, 7); g.stroke(); g.globalAlpha = 1; }
     else { g.fillStyle = "#fff"; g.fillRect(x - 6, y - 1, 12, 2); g.fillRect(x - 1, y - 6, 2, 12); }
   }
+  function dibTurnos() {
+    var orden = Mo.ordenTurnos(C.st).slice(0, 7), x = W - 15, y0 = C.st.e.some(function (e) { return e.d.jefe; }) ? 48 : 31;
+    orden.forEach(function (c, i) {
+      var ally = c.bando === "a", y = y0 + i * 12, sel = C.cursor === c, ini = (c.pj ? c.nombre : c.nombre).charAt(0), suf = !ally && /\s[A-Z]$/.test(c.nombre) ? c.nombre.slice(-1) : "";
+      g.fillStyle = "rgba(5,6,15,.88)"; g.fillRect(x, y, 11, 11);
+      g.fillStyle = sel ? "#ffffff" : i === 0 ? "#ffe97a" : ally ? "#00e5ff" : "#ff2fd0"; g.fillRect(x, y, 11, 1); g.fillRect(x, y + 10, 11, 1); g.fillRect(x, y, 1, 11); g.fillRect(x + 10, y, 1, 11);
+      txt(ini + suf, x + (suf ? 1 : 3), y + 2, c.est.aturdido ? "3" : ally ? "c" : "5");
+    });
+  }
   function dibCombate() {
     var sx = C.shake > 0 ? Math.round((Math.random() - .5) * 5) : 0, sy = C.shake > 0 ? Math.round((Math.random() - .5) * 3) : 0;
     g.fillStyle = "#05060f"; g.fillRect(0, 0, W, H); g.save(); g.translate(sx, sy); g.drawImage(A.fondo(C.fondo), 0, 0);
@@ -674,6 +693,9 @@
     var jefe = C.st.e.filter(function (e) { return e.d.jefe && C.vis[e.id] && !C.vis[e.id].muerto; })[0];
     if (jefe) { var v = C.vis[jefe.id]; ventana(60, 22, 200, 14, 0); txt(jefe.nombre, 66, 24, "y"); barra(66 + A.ancho(jefe.nombre) + 6, 26, 188 - A.ancho(jefe.nombre) - 8, 4, v.hp, jefe.maxHp, "R"); }
     if (C.msg && !C.cursor) { ventana(4, 4, 312, 15, 0); txtC(C.msg.slice(0, 50), 6, "5"); }
+    if (C.fase === "menu") dibTurnos();
+    if (velRapida && C.fase !== "intro") { txt(">>", W - 17, jefe ? 40 : 22, "y"); }
+    if (C.velAviso > 0) { var vt = velRapida ? "Combate rapido" : "Combate normal", vw = A.ancho(vt) + 14; ventana(Math.round((W - vw) / 2), 24, vw, 15, 1); txt(vt, Math.round((W - vw) / 2) + 7, 27, "y"); }
     C.st.a.forEach(function (a, i) {
       var v = C.vis[a.id], x = i * 80, y = 114, s = a.st, act = C.fase === "menu" && C.vivosA && C.vivosA[C.qi] === a.id, pj = a.pj;
       ventana(x, y, 79, 36, act); txt(pj.nombre, x + 4, y + 3, v.hp <= 0 ? "3" : act ? "y" : "5");

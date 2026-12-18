@@ -62,7 +62,7 @@
     var es = lista.map(function (k, i) { return cEne(k, i); });
     var tot = {}; lista.forEach(function (k) { tot[k] = (tot[k] || 0) + 1; }); var vistos = {};
     es.forEach(function (e) { if (tot[e.clave] > 1) { vistos[e.clave] = (vistos[e.clave] || 0) + 1; e.nombre += " " + String.fromCharCode(64 + vistos[e.clave]); } });
-    return { lider: party[0].id, a: party.map(cPJ), e: es, inv: inv, ronda: 0, jefe: !!opts.jefe, sinHuir: !!opts.jefe, fin: null };
+    return { lider: party[0].id, sorpresa: opts.sorpresa || null, nextE: es.length, a: party.map(cPJ), e: es, inv: inv, ronda: 0, jefe: !!opts.jefe, sinHuir: !!opts.jefe, fin: null };
   };
   var vivos = function (l) { return l.filter(function (c) { return c.pj ? c.pj.hp > 0 : c.hp > 0; }); };
   var hpDe = function (c) { return c.pj ? c.pj.hp : c.hp; };
@@ -71,6 +71,9 @@
   var epDe = function (c) { return c.pj ? c.pj.ep : c.ep; };
   function setEp(c, v) { if (c.pj) c.pj.ep = clamp(v, 0, c.st.ep); }
   M.hp = hpDe; M.maxHp = maxHpDe; M.vivos = vivos;
+  M.ordenTurnos = function (st) {
+    return vivos(st.a).concat(vivos(st.e)).map(function (c, i) { return { c: c, i: i }; }).sort(function (p, q) { return q.c.st.spd - p.c.st.spd || p.i - q.i; }).map(function (x) { return x.c; });
+  };
   M.puedeUsar = function (st, c, hid) {
     var h = D.HAB[hid]; if (!h) return false;
     if ((h.ep || 0) > epDe(c)) return false;
@@ -110,9 +113,15 @@
     if (a.pj) { if ((h.ep || 0) > 0) { setEp(a, a.pj.ep - h.ep); } if (h.balas) a.pj.balas = Math.max(0, a.pj.balas - h.balas); }
     ev.push({ t: "acc", id: a.id, s: a.nombre + " usa " + h.nombre + "!", anim: h.anim, ep: a.pj ? a.pj.ep : null, balas: a.pj ? a.pj.balas : null });
     if (h.tipo === "nada") { ev.push({ t: "txt", s: h.msg || "..." }); return; }
+    if (h.tipo === "postura") { a.est.defiende = 1; ev.push({ t: "txt", s: a.nombre + " carga un golpe pesado!" }); return; }
+    if (h.tipo === "invoca") {
+      if (st.e.length >= 5) { ev.push({ t: "txt", s: "Nadie responde." }); return; }
+      var ne = cEne(h.invoca, st.nextE++); ne.d = Object.assign({}, ne.d, { xp: 0, oro: 0, drops: [] }); a.invocados = (a.invocados || 0) + 1; st.e.push(ne); renombra(st);
+      ev.push({ t: "invoca", id: ne.id, s: ne.nombre + " acude al llamado!" }); return;
+    }
     ts = objetivos(st, a, h, plan);
     ts.forEach(function (b) {
-      if (h.tipo === "cura") { var n = R(a.st.mag * h.p + (h.base || 0)); setHp(b, hpDe(b) + n); ev.push({ t: "cura", id: b.id, n: n, hp: hpDe(b) }); return; }
+      if (h.tipo === "cura") { if (!a.pj) a.curas = (a.curas || 0) + 1; var n = R(a.st.mag * h.p + (h.base || 0)); setHp(b, hpDe(b) + n); ev.push({ t: "cura", id: b.id, n: n, hp: hpDe(b) }); return; }
       if (h.tipo === "buff") { if (h.est) { b.est[h.est[0]] = h.dur || 3; ev.push({ t: "estado", id: b.id, e: h.est[0] }); } return; }
       if (hpDe(b) <= 0) return;
       var golpes = h.golpes || 1;
@@ -146,12 +155,28 @@
     if (o.ep) { setEp(t, t.pj.ep + o.ep); ev.push({ t: "ep", id: t.id, ep: t.pj.ep, n: o.ep }); }
     if (o.cura) o.cura.forEach(function (e) { if (t.est[e]) { delete t.est[e]; ev.push({ t: "estado", id: t.id, e: e, off: 1 }); } });
   }
+  var fracDe = function (c) { return hpDe(c) / maxHpDe(c); };
+  function renombra(st) {
+    var cuenta = {}; st.e.forEach(function (e) { cuenta[e.clave] = (cuenta[e.clave] || 0) + 1; });
+    var vistos = {}; st.e.forEach(function (e) { var base = e.d.nombre; if (cuenta[e.clave] > 1) { vistos[e.clave] = (vistos[e.clave] || 0) + 1; e.nombre = base + " " + String.fromCharCode(64 + vistos[e.clave]); } else e.nombre = base; });
+  }
+  /* IA de enemigos: patrones de jefe, roles (curandero, cazador de heridos, invocador) o acciones al azar */
   function iaEnemigo(st, e) {
-    var d = e.d, hid;
+    var d = e.d, hid, i, aliados = vivos(st.e), rivales = vivos(st.a);
     if (d.patron) { hid = d.patron[e.turno % d.patron.length]; e.turno++; return { hab: hid }; }
-    var tot = 0, i; d.acc.forEach(function (a) { tot += a[1]; }); var x = rnd() * tot;
-    for (i = 0; i < d.acc.length; i++) { x -= d.acc[i][1]; if (x <= 0) { hid = d.acc[i][0]; break; } }
-    e.turno++; return hid ? { hab: hid } : { t: "atacar" };
+    var cand = d.acc.filter(function (a) {
+      var h = a[0] && D.HAB[a[0]]; if (!h || !h.req) return true;
+      if (h.req === "aliadoHerido") return (e.curas || 0) < (h.max || 99) && aliados.some(function (x) { return fracDe(x) < 0.7; });
+      if (h.req === "pocos") return aliados.length < 4 && (e.invocados || 0) < (h.max || 1);
+      return true;
+    });
+    var tot = 0; cand.forEach(function (a) { tot += a[1]; }); var x = rnd() * tot;
+    for (i = 0; i < cand.length; i++) { x -= cand[i][1]; if (x <= 0) { hid = cand[i][0]; break; } }
+    e.turno++;
+    var plan = hid ? { hab: hid } : { t: "atacar" }, h = hid && D.HAB[hid];
+    if (h && h.tipo === "cura") plan.obj = aliados.slice().sort(function (p, q) { return fracDe(p) - fracDe(q); })[0].id;
+    else if ((!h || h.obj === "e") && d.foco === "herido" && rivales.length) plan.obj = rivales.slice().sort(function (p, q) { return fracDe(p) - fracDe(q); })[0].id;
+    return plan;
   }
   /* IA de los aliados: actúan solos; el jugador solo da órdenes al líder */
   M.iaAliado = function (st, c) {
@@ -216,10 +241,12 @@
   /* una ronda completa. planes: {id: plan} de los aliados vivos */
   M.resolverRonda = function (st, planes) {
     var ev = [], acts = [], i;
+    var sor = st.ronda === 0 ? st.sorpresa : null;
     st.ronda++; vivos(st.a).forEach(function (c) { delete c.est.defiende; });
+    if (sor) ev.push({ t: "txt", s: sor === "a" ? "¡Ataque sorpresa! Los enemigos no reaccionan." : "¡Los enemigos atacan primero!" });
     vivos(st.e).forEach(function (c) { delete c.est.defiende; });
     vivos(st.a).forEach(function (c) { var p = planes[c.id], auto = !p && c.id !== st.lider; acts.push({ c: c, plan: p || { t: "atacar" }, auto: auto, prio: p && p.t === "def" ? 1 : 0 }); });
-    vivos(st.e).forEach(function (c) { acts.push({ c: c, plan: iaEnemigo(st, c), prio: 0 }); });
+    vivos(st.e).forEach(function (c) { if (sor === "a") return; acts.push({ c: c, plan: iaEnemigo(st, c), prio: sor === "e" ? 5 : 0 }); });
     acts.forEach(function (x) { x.v = x.c.st.spd * (0.85 + rnd() * 0.3); });
     acts.sort(function (p, q) { return q.prio - p.prio || q.v - p.v; });
     for (i = 0; i < acts.length; i++) {
