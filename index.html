@@ -52,6 +52,23 @@
     <h2 id="t-proy">Proyectos</h2>
 
     <article class="proyecto">
+      <img src="img/tickets.jpg" alt="Pantalla de detalle de un ticket con su estado, historial e imagen adjunta" width="1147" height="719" loading="lazy">
+      <div>
+        <h3>Sistema de tickets de soporte para un hospital clínico</h3>
+        <p>Sistema multiusuario en Microsoft Access para que las áreas de un hospital informen problemas de infraestructura y los envíen automáticamente a Mantención, Eléctricos o Aire acondicionado. Permite seguir cada solicitud por estados, adjuntar fotos y medir los tiempos de respuesta. Desarrollé el programa y su manual de uso, con asistencia de IA (Claude).</p>
+        <p class="tecnologias">Microsoft Access, VBA, SQL, DAO, arquitectura cliente-servidor en red local, desarrollo asistido por IA</p>
+        <details class="detalle">
+          <summary>Ver detalle</summary>
+          <p><strong>Problema:</strong> las solicitudes de mantención se hacían de palabra o por teléfono, sin registro ni seguimiento.</p>
+          <p><strong>Arquitectura:</strong> base dividida en dos archivos: los datos en una carpeta compartida de la red y una copia del programa en cada computador, para que varias personas lo usen a la vez sin dañar la información.</p>
+          <p><strong>Funciones:</strong> derivación automática según el tipo de problema, estados (Creado, Visto, En resolución, Resuelto, Cerrado), marca automática de "Visto", historial de cada cambio, imágenes adjuntas, permisos según área, estadísticas de tiempos de resolución y usuarios reconocidos por su sesión de Windows.</p>
+          <p><strong>Documentación:</strong> además del programa, elaboré un manual de uso con capturas, que explica la instalación en red y el uso diario.</p>
+          <div class="galeria esquema"><img src="img/tickets-lista.jpg" alt="Lista de tickets con colores según estado y prioridad" loading="lazy"><img src="img/tickets-nuevo.jpg" alt="Formulario para crear un nuevo ticket" loading="lazy"><img src="img/tickets-estadisticas.jpg" alt="Pantalla de estadísticas de uso" loading="lazy"></div>
+        </details>
+      </div>
+    </article>
+
+    <article class="proyecto">
       <img src="img/titulo-sct013.png" alt="Esquema de conexión del ESP32-C6 con el sensor de corriente SCT-013 y el conversor ADS1115" width="964" height="668" loading="lazy">
       <div>
         <h3>Sistema IoT de monitoreo de consumo de electricidad, agua y gas</h3>
