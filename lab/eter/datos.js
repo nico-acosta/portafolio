@@ -17,7 +17,7 @@
   };
   /* habilidades: tipo fis|mag, p = multiplicador, obj: e (un enemigo) | E (todos) | a (un aliado) | A (todos aliados) | y (uno mismo) */
   D.HAB = {
-    disparo_certero: { nombre: "Disparo Certero", desc: "Tiro preciso. Nunca falla.", tipo: "fis", p: 1.9, balas: 1, ep: 0, obj: "e", sinFallo: 1, anim: "disparo" },
+    disparo_certero: { nombre: "Disparo Certero", desc: "Tiro preciso. Nunca falla. Cuesta 2 PE.", tipo: "fis", p: 1.9, balas: 1, ep: 2, obj: "e", sinFallo: 1, anim: "disparo" },
     trampa_chispa: { nombre: "Trampa de Chispa", desc: "Descarga eléctrica. Puede aturdir.", tipo: "mag", p: 1.5, ep: 5, obj: "e", elem: "rayo", est: ["aturdido", .45], anim: "rayo" },
     parche: { nombre: "Parche", desc: "Cura a un aliado.", tipo: "cura", p: 2.2, base: 14, ep: 6, obj: "a", anim: "cura" },
     sobrecarga: { nombre: "Sobrecarga Neón", desc: "Dispara todo el cargador de éter.", tipo: "fis", p: 3.2, balas: 2, ep: 8, obj: "e", elem: "eter", anim: "disparo" },
