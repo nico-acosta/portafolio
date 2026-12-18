@@ -494,6 +494,29 @@
     var ok = false; if (o.hp && pj.hp < s.hp) { pj.hp = Math.min(s.hp, pj.hp + o.hp); ok = true; } if (o.ep && pj.ep < s.ep) { pj.ep = Math.min(s.ep, pj.ep + o.ep); ok = true; }
     return ok;
   }
+  function menuHabFuera() {
+    var tiene = function (p) { return p.hp > 0 && Mo.habilidades(p).some(function (h) { return D.HAB[h].tipo === "cura"; }); };
+    if (!S.party.some(tiene)) { toastMsg("Nadie tiene habilidades de curación."); return; }
+    selMiembro("¿Quién usa?", function (pj) { habsDe(pj); }, tiene, 100);
+  }
+  function habsDe(pj) {
+    var hs = Mo.habilidades(pj), s = Mo.stats(pj);
+    var items = hs.map(function (h) { var hb = D.HAB[h], ok = hb.tipo === "cura" && pj.ep >= (hb.ep || 0); return { t: hb.nombre, der: (hb.ep ? hb.ep + " PE" : ""), id: h, desc: hb.tipo === "cura" ? hb.desc : "Solo en combate.", off: hb.tipo !== "cura" || pj.ep < (hb.ep || 0) }; });
+    var w = Lista({ items: items, x: 100, y: 6, w: 214, h: items.length * 11 + 20, hl: 1, titulo: pj.nombre + "  PE " + pj.ep + "/" + s.ep, desc: function (it) { descBar(it.desc); }, onCancel: function () { quita(w); },
+      onOk: function (i) {
+        var h = items[i].id, hb = D.HAB[h], cura = function (p) { var n = Math.round(Mo.stats(pj).mag * hb.p + (hb.base || 0)), mx = Mo.stats(p).hp, antes = p.hp; p.hp = Math.min(mx, p.hp + n); return p.hp - antes; };
+        var fin = function () { pj.ep -= hb.ep || 0; Au.sfx("cura"); quita(w); habsDe(pj); };
+        if (hb.obj === "A") { var hay = S.party.some(function (p) { return p.hp > 0 && p.hp < Mo.stats(p).hp; }); if (!hay) { Au.sfx("error"); toastMsg("Nadie necesita curación."); return; } S.party.forEach(function (p) { if (p.hp > 0) cura(p); }); fin(); }
+        else selMiembro("¿A quién?", function (p, wm) { if (p.hp <= 0 || p.hp >= Mo.stats(p).hp) { Au.sfx("error"); toastMsg("No tendría efecto."); return; } cura(p); quita(wm); fin(); }, function (p) { return p.hp > 0 && p.hp < Mo.stats(p).hp; }, 100);
+      } });
+  }
+  function menuRecargaFuera() {
+    var puede = function (p) { var c = Mo.stats(p).cap; return c > 0 && p.balas < c; };
+    if (!S.party.some(function (p) { return Mo.stats(p).cap > 0; })) { toastMsg("Nadie lleva arma de fuego."); return; }
+    if (!(S.inv.cartucho > 0)) { Au.sfx("error"); toastMsg("No tienes Cartuchos."); return; }
+    if (!S.party.some(puede)) { toastMsg("Las armas ya están cargadas."); return; }
+    selMiembro("¿Recargar a quién?  Cartuchos x" + S.inv.cartucho, function (pj, wm) { if (!puede(pj) || !(S.inv.cartucho > 0)) { Au.sfx("error"); return; } S.inv.cartucho--; pj.balas = Mo.stats(pj).cap; Au.sfx("recarga"); toastMsg(pj.nombre + " recarga el arma."); quita(wm); menuRecargaFuera(); }, puede, 100);
+  }
   function menuObjetos() {
     var ids = Object.keys(S.inv).filter(function (k) { return S.inv[k] > 0 && D.OBJ[k]; }).sort(function (a, b) { return (D.OBJ[a].clave ? 1 : 0) - (D.OBJ[b].clave ? 1 : 0); });
     if (!ids.length) { toastMsg("No llevas objetos."); return; }
@@ -621,12 +644,12 @@
       S.party.forEach(function (p, i) { var s = Mo.stats(p), y = 26 + i * 24; g.drawImage(A.personaje(D.PERSONAJES[p.id].sprite, "down", 0), 106, y - 2); txt(p.nombre + "  Nv " + p.nivel, 126, y, "5"); txt("PV " + p.hp + "/" + s.hp + "  PE " + p.ep + "/" + s.ep, 126, y + 11, p.hp <= 0 ? "R" : "4"); });
       txt(mapa.def.nombre, 108, 28 + S.party.length * 24 + 4, "3");
     });
-    var items = [{ t: "Estado", k: "estado" }, { t: "Objetos", k: "obj" }, { t: "Equipo", k: "eq" }, { t: "Mapa", k: "mapa" }, { t: "Misión", k: "mision" }, { t: "Guardar", k: "guardar" }, { t: "Cargar", k: "cargar" }, { t: "Ayuda", k: "ayuda" }, { t: "Opciones", k: "opc" }, { t: "Título", k: "titulo" }];
+    var items = [{ t: "Estado", k: "estado" }, { t: "Objetos", k: "obj" }, { t: "Habilidades", k: "hab" }, { t: "Recargar", k: "rec" }, { t: "Equipo", k: "eq" }, { t: "Mapa", k: "mapa" }, { t: "Misión", k: "mision" }, { t: "Guardar", k: "guardar" }, { t: "Cargar", k: "cargar" }, { t: "Ayuda", k: "ayuda" }, { t: "Opciones", k: "opc" }, { t: "Título", k: "titulo" }];
     var w = Lista({ items: items, x: 6, y: 6, w: 90, h: items.length * 11 + 10, hl: 1, onCancel: function () { cerrar(); },
       onOk: function (i) {
         var k = items[i].k;
         if (k === "estado") selMiembro("Estado", function (pj) { estadoPJ(pj); }, null, 100);
-        else if (k === "obj") menuObjetos(); else if (k === "eq") menuEquipo(); else if (k === "mapa") menuMapa(); else if (k === "mision") menuMision(); else if (k === "guardar") menuGuardar();
+        else if (k === "obj") menuObjetos(); else if (k === "hab") menuHabFuera(); else if (k === "rec") menuRecargaFuera(); else if (k === "eq") menuEquipo(); else if (k === "mapa") menuMapa(); else if (k === "mision") menuMision(); else if (k === "guardar") menuGuardar();
         else if (k === "cargar") menuCargar(6, 40); else if (k === "ayuda") menuAyuda(); else if (k === "opc") menuOpciones(100, 6);
         else { var c = Lista({ items: [{ t: "Volver al título (sin guardar)" }, { t: "Cancelar" }], x: 100, y: 120, w: 214, h: 32, hl: 1, onOk: function (j) { if (j === 0) { ui.length = base; volverTitulo(); } else quita(c); }, onCancel: function () { quita(c); } }); }
       } });
