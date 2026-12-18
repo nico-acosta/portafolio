@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku · Lab · Nicolás Acosta</title>
+<meta name="description" content="Sudoku con tableros al azar y solución única, cuatro dificultades, notas, pistas, deshacer, guardado automático y mejores tiempos.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sudoku · Lab · Nicolás Acosta">
+<meta property="og:description" content="Sudoku con tableros al azar y solución única, cuatro dificultades, notas, pistas, deshacer, guardado automático y mejores tiempos.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/sudoku/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/sudoku.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="sudoku.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Sudoku</h2>
+    <p class="lab-intro">Cada tablero se genera al azar en tu navegador y tiene una única solución, así que siempre se puede resolver sin adivinar. Elige una casilla y escribe un número, o usa el teclado numérico de abajo. Con las notas puedes anotar candidatos. La partida se guarda sola: si cierras la página, sigues donde la dejaste.</p>
+    <div class="su-ctl">
+      <label>Dificultad
+        <select id="nivel"><option value="facil">Fácil</option><option value="medio" selected>Medio</option><option value="dificil">Difícil</option><option value="experto">Experto</option></select>
+      </label>
+      <button type="button" id="b-nuevo" class="su-btn su-primario">Nueva partida</button>
+    </div>
+    <div class="su-juego">
+      <div class="su-col">
+        <div class="su-tablero-wrap"><div id="tablero" class="su-tablero" role="grid" aria-label="Tablero de sudoku"></div></div>
+        <div id="teclado" class="su-teclado" aria-label="Números"></div>
+      </div>
+      <aside class="su-lado">
+        <div class="su-stats"><div><span>Tiempo</span><b id="tiempo">0:00</b></div><div><span>Errores</span><b id="errores">0</b></div><div><span>Pistas</span><b id="pistas">0</b></div></div>
+        <div class="su-acciones">
+          <button type="button" id="b-notas" class="su-btn">Notas: no</button>
+          <button type="button" id="b-borrar" class="su-btn">Borrar</button>
+          <button type="button" id="b-undo" class="su-btn">Deshacer</button>
+          <button type="button" id="b-pista" class="su-btn">Pista</button>
+        </div>
+        <label class="su-opc"><input type="checkbox" id="marcar" checked> Marcar errores en rojo</label>
+        <p id="msg" class="su-msg" role="status" aria-live="polite"></p>
+        <div id="mejores" class="su-mejores" aria-label="Mejores tiempos"></div>
+        <p class="lab-nota" style="font-size:.82rem;color:var(--suave);margin:.9rem 0 0">Teclado: 1–9 escribe, Borrar/0 limpia, flechas mueven, N activa las notas, H da una pista, Ctrl+Z deshace. Los mejores tiempos solo cuentan sin pistas.</p>
+      </aside>
+    </div>
+  </section>
+</main>
+<script src="sudoku.js"></script>
+</body>
+</html>

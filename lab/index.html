@@ -34,7 +34,7 @@
         <label for="lab-q" class="vh">Buscar proyectos</label>
         <input id="lab-q" type="search" placeholder="Buscar: juego, PLC, fractal, música…" autocomplete="off" enterkeyhint="search">
       </div>
-      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>37</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>8</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>7</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>13</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>6</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>3</span></button></div>
+      <div class="lab-filtros" role="group" aria-label="Filtrar por tipo"><button type="button" data-tipo="" aria-pressed="true">Todos <span>38</span></button><button type="button" data-tipo="juego" aria-pressed="false">Juego <span>9</span></button><button type="button" data-tipo="simulador" aria-pressed="false">Simulador <span>7</span></button><button type="button" data-tipo="herramienta" aria-pressed="false">Herramienta <span>13</span></button><button type="button" data-tipo="curiosidad" aria-pressed="false">Curiosidad <span>6</span></button><button type="button" data-tipo="audio" aria-pressed="false">Audio <span>3</span></button></div>
       <div class="lab-fila">
         <label class="lab-chk"><input type="checkbox" id="lab-cel"> Para celular</label>
         <label class="lab-ord">Orden
@@ -44,11 +44,22 @@
             <option value="tipo">Por tipo</option>
           </select>
         </label>
-        <span id="lab-n" class="lab-n" role="status" aria-live="polite">37 proyectos</span>
+        <span id="lab-n" class="lab-n" role="status" aria-live="polite">38 proyectos</span>
         <button type="button" id="lab-limpia" class="lab-limpia" hidden>Limpiar filtros</button>
       </div>
     </div>
     <ul class="lab-lista" id="lab-lista">
+      <li data-id="sudoku" data-tipo="juego" data-fecha="2026-12-18" data-n="38" data-tags="sudoku lógica puzzle números notas pistas" data-disp="celular">
+        <a href="sudoku/">
+          <img src="img/sudoku-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
+          <div class="lab-cuerpo">
+            <div class="lab-meta"><span class="tipo tipo-juego">Juego</span></div>
+            <h3>Sudoku</h3>
+            <p>Sudoku con tableros al azar y solución única: cuatro dificultades, notas, pistas, deshacer, guardado automático y mejores tiempos.</p>
+            <ul class="etiquetas" aria-label="Etiquetas"><li>sudoku</li><li>lógica</li><li>puzzle</li></ul>
+          </div>
+        </a>
+      </li>
       <li data-id="eter-fm" data-tipo="audio" data-fecha="2026-12-18" data-n="37" data-tags="música funk reproductor sintetizador chiptune mezclador wav" data-disp="celular">
         <a href="eter-fm/">
           <img src="img/eter-fm-s.jpg" alt="" width="480" height="252" loading="lazy" decoding="async">
