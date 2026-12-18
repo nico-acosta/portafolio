@@ -41,22 +41,23 @@
     g.fillStyle = hl ? "#0097ad" : "#2e3560"; g.fillRect(x + 2, y + 1, w - 4, 1); g.fillRect(x + 2, y + h - 2, w - 4, 1); g.fillRect(x + 1, y + 2, 1, h - 4); g.fillRect(x + w - 2, y + 2, 1, h - 4);
   }
   function barra(x, y, w, h, v, mx, c, bg) { g.fillStyle = bg || "#1c2038"; g.fillRect(x, y, w, h); var a = Math.round(w * clamp(v / Math.max(1, mx), 0, 1)); g.fillStyle = A.col(c); g.fillRect(x, y, a, h); }
-  function nombreObj(id) { return (D.OBJ[id] || D.EQ[id] || { nombre: id }).nombre; }
+  function nombreObj(id) { var o = D.OBJ[id] || D.EQ[id] || { nombre: id }, lv = typeof S !== "undefined" && S && S.mej && S.mej[id]; return o.nombre + (lv ? " +" + lv : ""); }
   function toastMsg(s) { toast = { s: s, t: 2.4 }; }
   var toast = null;
 
   /* ---------- partida ---------- */
   function nuevaPartida() {
-    S = { v: 1, party: [Mo.nuevoPJ("maren", 1)], inv: { pocion: 3, cartucho: 4 }, oro: 30, f: {}, mapa: "brasa", x: 17, y: 15, d: "up", obj: "", cambios: [], pasos: 0, tiempo: 0, pe: 0 };
+    S = { v: 1, party: [Mo.nuevoPJ("maren", 1)], inv: { pocion: 3, cartucho: 4 }, oro: 30, f: {}, mapa: "brasa", x: 17, y: 15, d: "up", obj: "", cambios: [], pasos: 0, tiempo: 0, pe: 0, mej: {}, vistos: {} };
+    Mo.setMej(S.mej);
   }
   function resumenSlot(d) { if (!d) return "- vacío -"; var s = d.S, m = Mp[s.mapa]; return "Nv " + s.party[0].nivel + " · " + (m ? m.nombre : s.mapa) + " · " + fmtTiempo(s.tiempo); }
   function fmtTiempo(t) { t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return h + ":" + (m < 10 ? "0" : "") + m; }
   function guardar(slot) {
-    try { localStorage.setItem("eter_" + slot, JSON.stringify({ v: 1, t: Date.now(), S: { v: 1, party: S.party, reserva: S.reserva, inv: S.inv, oro: S.oro, f: S.f, mapa: S.mapa, x: P.x, y: P.y, d: P.d, obj: S.obj, cambios: S.cambios, pasos: S.pasos, tiempo: S.tiempo } })); return true; } catch (e) { return false; }
+    try { localStorage.setItem("eter_" + slot, JSON.stringify({ v: 1, t: Date.now(), S: { v: 1, party: S.party, reserva: S.reserva, mej: S.mej, vistos: S.vistos, inv: S.inv, oro: S.oro, f: S.f, mapa: S.mapa, x: P.x, y: P.y, d: P.d, obj: S.obj, cambios: S.cambios, pasos: S.pasos, tiempo: S.tiempo } })); return true; } catch (e) { return false; }
   }
   function leerSlot(slot) { try { var d = JSON.parse(localStorage.getItem("eter_" + slot)); return d && d.v === 1 && d.S && d.S.party ? d : null; } catch (e) { return null; } }
   function ultimoSlot() { var mejor = null; ["auto", "1", "2", "3"].forEach(function (k) { var d = leerSlot(k); if (d && (!mejor || d.t > mejor.t)) mejor = d; }); return mejor; }
-  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); S.party.forEach(function (p) { p.estados = {}; }); }
+  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
   function sonidoPref() { try { return localStorage.getItem("eter_sonido") !== "0"; } catch (e) { return true; } }
   function guardaSonido(b) { try { localStorage.setItem("eter_sonido", b ? "1" : "0"); } catch (e) {} }
 
@@ -138,7 +139,7 @@
     if (!c) return true;
     return c.split("&").every(function (t) {
       var neg = t[0] === "!"; if (neg) t = t.slice(1); var k = t.slice(0, 2), v = t.slice(2), r;
-      if (k === "f:") r = !!S.f[v]; else if (k === "i:") r = (S.inv[v] || 0) > 0; else if (k === "o:") r = S.oro >= +v; else if (k === "n:") r = S.party[0].nivel >= +v; else r = false;
+      if (k === "f:") r = !!S.f[v]; else if (k === "i:") { var vv = v.split(":"); r = (S.inv[vv[0]] || 0) >= (+vv[1] || 1); } else if (k === "o:") r = S.oro >= +v; else if (k === "n:") r = S.party[0].nivel >= +v; else r = false;
       return neg ? !r : r;
     });
   }
@@ -165,7 +166,8 @@
       case "op": opcion(c.ops, sig, cx); break;
       case "obj": S.obj = c.s; toastMsg("Misión actualizada"); sig(); break;
       case "dar": dar(c.i, c.n); Au.sfx("cofre"); dialogo("", "Obtienes: " + nombreObj(c.i) + (c.n > 1 ? " x" + c.n : "") + ".", sig); break;
-      case "quitar": S.inv[c.i] = Math.max(0, (S.inv[c.i] || 0) - 1); sig(); break;
+      case "quitar": S.inv[c.i] = Math.max(0, (S.inv[c.i] || 0) - (c.n || 1)); sig(); break;
+      case "mejorar": menuMejoras(sig); break;
       case "oro": S.oro = Math.max(0, S.oro + c.n); if (c.n > 0) { toastMsg("+" + c.n + " de oro"); Au.sfx("comprar"); } sig(); break;
       case "xp": toastMsg("+" + c.n + " XP"); darXp(c.n, sig); break;
       case "tp": transicion(function () { cargaMapa(c.m, c.x, c.y, c.d); }, sig); break;
@@ -211,7 +213,7 @@
     mapa = { id: id, def: def, g: def.t.map(function (r) { return r.slice(); }), npcs: def.npcs.map(function (n) { return { id: n.id, x: n.x, y: n.y, ox: n.x, oy: n.y, sp: n.sp, g: n.g, dir: n.dir, si: n.si, vaga: n.vaga, enemigo: n.enemigo, mov: null, t: 1 + rnd() * 2, paso: 0 }; }) };
     S.cambios.forEach(function (c) { if (c.m === id && mapa.g[c.y]) mapa.g[c.y][c.x] = c.tile; });
     def.cofres.forEach(function (c) { if (S.f["c_" + c.id]) mapa.g[c.y][c.x] = "cofre_abierto"; });
-    S.mapa = id; P.x = x; P.y = y; P.d = d || "down"; P.mov = null; iniciaTrail(); Au.musica(def.musica); toastMsg(def.nombre); S.pe = 0; aviso = null; generaMons(); centra(); modo = "mapa";
+    S.mapa = id; P.x = x; P.y = y; P.d = d || "down"; P.mov = null; iniciaTrail(); Au.musica(def.musica); toastMsg(def.nombre); S.pe = 0; aviso = null; generaMons(); marcaVisto(); centra(); modo = "mapa";
   }
   function iniciaTrail() {
     trail = []; var v = VD[P.d], bx = P.x, by = P.y;
@@ -246,7 +248,7 @@
   }
   function avanza(dt) {
     P.mov.p += 66 * dt; P.anim += dt;
-    if (P.mov.p >= TS) { trail.unshift({ x: P.x, y: P.y, d: P.d }); trail.length = 3; P.x += P.mov.dx; P.y += P.mov.dy; P.mov = null; P.paso ^= 1; S.pasos++; llegada(); }
+    if (P.mov.p >= TS) { trail.unshift({ x: P.x, y: P.y, d: P.d }); trail.length = 3; P.x += P.mov.dx; P.y += P.mov.dy; P.mov = null; P.paso ^= 1; S.pasos++; marcaVisto(); llegada(); }
   }
   function llegada() {
     var def = mapa.def, i;
@@ -259,6 +261,45 @@
     transicion(function () { cargaMapa(p.a, p.ax, p.ay, p.d); guardar("auto"); }, function () { modoMapaBloqueo--; });
   }
   function fondoDe() { var m = mapa.def.musica; return m === "mina" ? "mina" : m === "jefe" ? "jefe" : "bosque"; }
+  /* ---------- exploración y minimapa ---------- */
+  function marcaVisto() {
+    var def = mapa.def, w = def.w, a = S.vistos[mapa.id], i, x, y;
+    if (!a) { a = S.vistos[mapa.id] = []; for (i = 0; i < w * def.h; i++) a.push(0); }
+    if (def.interior) { for (i = 0; i < a.length; i++) a[i] = 1; return; }
+    var R = def.oscuro && def.oscuro < 100 ? 4 : 5;
+    for (y = Math.max(0, P.y - R); y <= Math.min(def.h - 1, P.y + R); y++) for (x = Math.max(0, P.x - R); x <= Math.min(def.w - 1, P.x + R); x++) {
+      if (a[y * w + x]) continue; var dx = x - P.x, dy = y - P.y; if (dx * dx + dy * dy > R * R + 1) continue;
+      if (linea(P.x, P.y, x, y)) a[y * w + x] = 1;
+    }
+  }
+  var colTile = {};
+  function colorTile(nm) {
+    if (colTile[nm]) return colTile[nm];
+    var c = A.tile(nm, 0), t = A.mk(16, 16), tg = t.getContext("2d"); tg.drawImage(c, 0, 0); var d = tg.getImageData(0, 0, 16, 16).data, r = 0, gg = 0, b = 0, n = 0;
+    for (var i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+    return (colTile[nm] = "rgb(" + Math.round(r / n) + "," + Math.round(gg / n) + "," + Math.round(b / n) + ")");
+  }
+  function menuMapa() {
+    var def = mapa.def, a = S.vistos[mapa.id] || [], w = { entrada: function (k) { if (k === "ok" || k === "cancel" || k === "menu") { Au.sfx("cancel"); quita(w); } } };
+    var esc = Math.max(1, Math.min(Math.floor((W - 24) / def.w), Math.floor((H - 52) / def.h))), vistas = 0, solidas = 0;
+    for (var i = 0; i < a.length; i++) if (a[i]) vistas++;
+    var pct = Math.round(100 * vistas / (def.w * def.h)), cof = def.cofres.filter(function (c) { return S.f["c_" + c.id]; }).length;
+    w.dib = function () {
+      g.fillStyle = "#0b0d1a"; g.fillRect(6, 6, W - 12, H - 12); ventana(6, 6, W - 12, H - 12, 1);
+      txt(def.nombre, 14, 11, "y"); var inf = "Explorado " + pct + "%  Cofres " + cof + "/" + def.cofres.length; txt(inf, W - 14 - A.ancho(inf), 11, "c");
+      var ox = Math.round((W - def.w * esc) / 2), oy = 25, x, y;
+      g.fillStyle = "#05060f"; g.fillRect(ox - 1, oy - 1, def.w * esc + 2, def.h * esc + 2);
+      for (y = 0; y < def.h; y++) for (x = 0; x < def.w; x++) if (a[y * def.w + x]) { g.fillStyle = colorTile(mapa.g[y][x]); g.fillRect(ox + x * esc, oy + y * esc, esc, esc); }
+      var mk = function (x, y, col) { g.fillStyle = col; g.fillRect(ox + x * esc - (esc < 3 ? 1 : 0), oy + y * esc - (esc < 3 ? 1 : 0), Math.max(esc, 3), Math.max(esc, 3)); };
+      def.portales.forEach(function (q) { if (a[q.y * def.w + q.x]) mk(q.x, q.y, "#00e5ff"); });
+      def.cofres.forEach(function (q) { if (a[q.y * def.w + q.x]) mk(q.x, q.y, S.f["c_" + q.id] ? "#6b6f86" : "#ff9d3a"); });
+      for (y = 0; y < def.h; y++) for (x = 0; x < def.w; x++) if (a[y * def.w + x] && mapa.g[y][x] === "cristal_guardar") mk(x, y, "#9dff3a");
+      if (Math.floor(tiempo * 3) % 2) mk(P.x, P.y, "#ffe97a");
+      var lg = [["#ffe97a", "Tú"], ["#00e5ff", "Salida"], ["#ff9d3a", "Cofre"], ["#6b6f86", "Abierto"], ["#9dff3a", "Cristal"]], lx = 14;
+      lg.forEach(function (q) { g.fillStyle = q[0]; g.fillRect(lx, H - 19, 5, 5); txt(q[1], lx + 8, H - 21, "4"); lx += 16 + A.ancho(q[1]); });
+    };
+    ui.push(w);
+  }
   /* ---------- monstruos visibles en el mapa ---------- */
   var vetados = [];
   function signo(x, y) { g.fillStyle = "#05060f"; g.fillRect(x - 1, y - 1, 6, 12); g.fillRect(x - 1, y + 11, 6, 5); g.fillStyle = "#ffd23f"; g.fillRect(x, y, 4, 8); g.fillRect(x, y + 11, 4, 4); }
@@ -430,6 +471,8 @@
       txt("Equipo", 170, 28, "c"); ["arma", "tomo", "armadura", "acc"].forEach(function (sl, i) { txt((pj.eq[sl] ? nombreObj(pj.eq[sl]) : "-"), 170, 40 + i * 11, "5"); });
       if (s.cap) txt("Balas " + pj.balas + "/" + s.cap, 170, 86, "y");
       txt("Habilidades", 14, 104, "c"); Mo.habilidades(pj).forEach(function (h, i) { var hb = D.HAB[h], cost = ((hb.ep ? hb.ep + "PE " : "") + (hb.balas ? hb.balas + "b" : "")).trim(), cx = 14 + (i % 2) * 156, cy = 115 + Math.floor(i / 2) * 11; txt(hb.nombre, cx, cy, "5"); txt(cost, cx + 146 - A.ancho(cost), cy, "4"); });
+      var ms = []; Object.keys(D.MAESTRIA).forEach(function (k) { var ar = pj.eq.arma && D.EQ[pj.eq.arma], pts = (pj.mae && pj.mae[k]) || 0, rg = Mo.rango(pj, k), tope = D.MAESTRIA[k].rangos; if ((ar && ar.clase === k) || (k === "magia" && pts > 0)) ms.push(D.MAESTRIA[k].nombre + " R" + rg + (rg < 3 ? " " + pts + "/" + tope[rg] : " MAX")); });
+      if (ms.length) txt(ms.join("  "), 92, 104, "4");
       var prox = Mo.proximaHab(pj); if (prox) txt("Próxima: " + D.HAB[prox[0]].nombre + " (Nv " + prox[1] + ")", 14, H - 10, "3");
     };
     ui.push(w);
@@ -461,7 +504,7 @@
   }
   function candidatos(pj, sl, wPadre) {
     var d = D.PERSONAJES[pj.id], ids = Object.keys(S.inv).filter(function (k) { var e = D.EQ[k]; return e && S.inv[k] > 0 && e.slot === sl; });
-    var items = [{ t: "(Quitar)", id: null, desc: 1 }].concat(ids.map(function (k) { return { t: D.EQ[k].nombre, id: k, der: "x" + S.inv[k], desc: 1 }; }));
+    var items = [{ t: "(Quitar)", id: null, desc: 1 }].concat(ids.map(function (k) { return { t: nombreObj(k), id: k, der: "x" + S.inv[k], desc: 1 }; }));
     if (pj.eq[sl] === undefined) pj.eq[sl] = null;
     var diff = function (id) {
       var antes = Mo.stats(pj), eq = pj.eq[sl]; pj.eq[sl] = id; var desp = Mo.stats(pj); pj.eq[sl] = eq; var r = [];
@@ -477,10 +520,35 @@
         Au.sfx("ok"); quita(w); quita(wPadre); slotsEquipo(pj);
       }, onCancel: function () { quita(w); } });
   }
+  function menuMejoras(cb) {
+    var base = ui.length, sel = 0;
+    function abre() {
+      var ids = {}, dueños = S.party.concat(Object.keys(S.reserva || {}).map(function (k) { return S.reserva[k]; }));
+      dueños.forEach(function (pj) { ["arma", "armadura", "tomo"].forEach(function (sl) { if (pj.eq[sl]) ids[pj.eq[sl]] = 1; }); });
+      Object.keys(S.inv).forEach(function (k) { var e = D.EQ[k]; if (e && S.inv[k] > 0 && (e.slot === "arma" || e.slot === "armadura" || e.slot === "tomo")) ids[k] = 1; });
+      var ks = Object.keys(ids).filter(function (k) { return D.EQ[k]; });
+      var bono = { arma: "+2 ATQ", armadura: "+2 DEF", tomo: "+2 MAG" };
+      var items = ks.map(function (k) {
+        var lv = S.mej[k] || 0, c = D.MEJORAS[lv], e = D.EQ[k];
+        return { t: nombreObj(k), der: c ? c.oro + "o " + c.es + "E" : "Máx", id: k, desc: c ? "Siguiente: " + bono[e.slot] + "  (" + c.oro + " oro, " + c.es + " esq.)" : "Ya está al máximo." };
+      });
+      if (!items.length) { ui.length = base; toastMsg("No tienes equipo que mejorar."); if (cb) cb(); return; }
+      var w = Lista({ items: items, sel: Math.min(sel, items.length - 1), x: 6, y: 22, w: 308, h: Math.min(items.length, 7) * 11 + 10, hl: 1, desc: function (it) { descBar(it.desc); },
+        onMove: function (i) { sel = i; },
+        onOk: function (i) {
+          var k = items[i].id, lv = S.mej[k] || 0, c = D.MEJORAS[lv]; sel = i;
+          if (!c) { Au.sfx("error"); return; }
+          if (S.oro < c.oro || (S.inv.esquirla || 0) < c.es) { Au.sfx("error"); var antes = items[i].desc; items[i].desc = "Faltan oro o esquirlas de éter."; setTimeout(function () { items[i].desc = antes; }, 1400); return; }
+          S.oro -= c.oro; S.inv.esquirla -= c.es; S.mej[k] = lv + 1; Au.sfx("guardar"); quita(w); abre();
+        }, onCancel: function () { ui.length = base; if (cb) cb(); } });
+    }
+    panelFondo(function () { ventana(6, 4, 308, 16, 0); txt("Esquirlas " + (S.inv.esquirla || 0) + "    Oro " + S.oro, 14, 8, "y"); });
+    abre();
+  }
   function menuMision() {
     var l = ["Objetivo:"].concat(A.envuelve(S.obj || "Explora Villa Brasa.", 44)); l.push("");
-    var q = [["El gato perdido", "gato_devuelto", "q_gato"], ["Mineral para Brann", "brann_hecho", "q_brann"]];
-    l.push("Misiones secundarias:"); q.forEach(function (x) { l.push((S.f[x[1]] ? "[x] " : S.f[x[2]] ? "[ ] " : "[?] ") + x[0]); });
+    var q = [["El gato perdido", "gato_devuelto", "q_gato"], ["Mineral para Brann", "brann_hecho", "q_brann"], ["Colmillos para la aldeana", "colmillos_hecho", "q_colmillos", function () { return " (" + (S.inv.colmillo || 0) + "/3)"; }], ["Flores para Tilo", "flores_hecho", "q_flores", function () { return " (" + (S.inv.flor_neon || 0) + "/3)"; }], ["El viajero enfermo", "viajero_curado", "q_viajero"]];
+    l.push("Misiones secundarias:"); q.forEach(function (x) { l.push((S.f[x[1]] ? "[x] " : S.f[x[2]] ? "[ ] " : "[?] ") + x[0] + (!S.f[x[1]] && S.f[x[2]] && x[3] ? x[3]() : "")); });
     pagina(l, null, "Misión");
   }
   function menuGuardar() {
@@ -494,13 +562,14 @@
       S.party.forEach(function (p, i) { var s = Mo.stats(p), y = 26 + i * 24; g.drawImage(A.personaje(D.PERSONAJES[p.id].sprite, "down", 0), 106, y - 2); txt(p.nombre + "  Nv " + p.nivel, 126, y, "5"); txt("PV " + p.hp + "/" + s.hp + "  PE " + p.ep + "/" + s.ep, 126, y + 11, p.hp <= 0 ? "R" : "4"); });
       txt(mapa.def.nombre, 108, 28 + S.party.length * 24 + 4, "3");
     });
-    var items = [{ t: "Estado" }, { t: "Objetos" }, { t: "Equipo" }, { t: "Misión" }, { t: "Guardar" }, { t: "Sonido: " + (Au.activo ? "sí" : "no") }, { t: "Combate: " + (velRapida ? "rápido" : "normal") }, { t: "Título" }];
+    var items = [{ t: "Estado", k: "estado" }, { t: "Objetos", k: "obj" }, { t: "Equipo", k: "eq" }, { t: "Mapa", k: "mapa" }, { t: "Misión", k: "mision" }, { t: "Guardar", k: "guardar" }, { t: "Sonido: " + (Au.activo ? "sí" : "no"), k: "son" }, { t: "Combate: " + (velRapida ? "rápido" : "normal"), k: "vel" }, { t: "Título", k: "titulo" }];
     var w = Lista({ items: items, x: 6, y: 6, w: 90, h: items.length * 11 + 10, hl: 1, onCancel: function () { cerrar(); },
       onOk: function (i) {
-        if (i === 0) selMiembro("Estado", function (pj) { estadoPJ(pj); }, null, 100);
-        else if (i === 1) menuObjetos(); else if (i === 2) menuEquipo(); else if (i === 3) menuMision(); else if (i === 4) menuGuardar();
-        else if (i === 5) { Au.mute(Au.activo); guardaSonido(Au.activo); items[5].t = "Sonido: " + (Au.activo ? "sí" : "no"); }
-        else if (i === 6) { velRapida = !velRapida; guardaVel(); items[6].t = "Combate: " + (velRapida ? "rápido" : "normal"); }
+        var k = items[i].k;
+        if (k === "estado") selMiembro("Estado", function (pj) { estadoPJ(pj); }, null, 100);
+        else if (k === "obj") menuObjetos(); else if (k === "eq") menuEquipo(); else if (k === "mapa") menuMapa(); else if (k === "mision") menuMision(); else if (k === "guardar") menuGuardar();
+        else if (k === "son") { Au.mute(Au.activo); guardaSonido(Au.activo); items[i].t = "Sonido: " + (Au.activo ? "sí" : "no"); }
+        else if (k === "vel") { velRapida = !velRapida; guardaVel(); items[i].t = "Combate: " + (velRapida ? "rápido" : "normal"); }
         else { var c = Lista({ items: [{ t: "Volver al título (sin guardar)" }, { t: "Cancelar" }], x: 100, y: 120, w: 214, h: 32, hl: 1, onOk: function (j) { if (j === 0) { ui.length = base; volverTitulo(); } else quita(c); }, onCancel: function () { quita(c); } }); }
       } });
     function cerrar() { ui.length = base; }
@@ -623,6 +692,7 @@
       case "fallo": popup(e.id, "Falla", "4"); C.espera = 0.4; break;
       case "estado": if (v) { if (e.off) delete v.est[e.e]; else if (EST_LETRA[e.e]) v.est[e.e] = 1; } if (!e.off && D.ESTADOS[e.e]) { var q = C.st.a.concat(C.st.e).filter(function (c) { return c.id === e.id; })[0]; C.msg = (q ? q.nombre : "") + ": " + D.ESTADOS[e.e] + "!"; C.espera = 0.55; } else C.espera = 0.05; break;
       case "muere": if (v) { v.muerto = true; v.morir = 0.5; } Au.sfx("muerte"); C.espera = 0.6; break;
+      case "maestria": C.msg = "¡Maestría de " + e.nom + ": rango " + e.r + "!"; if (e.nuevas.length) C.cola.unshift({ t: "txt", s: "Aprende: " + e.nuevas.join(", ") }); Au.sfx("nivel"); C.espera = 1.2; break;
       case "invoca": C.msg = e.s; C.vis[e.id] = { flash: 0, alpha: 0, entra: 0.5, muerto: false, est: {}, hp: C.st.e.filter(function (q) { return q.id === e.id; })[0].hp, ep: 0, balas: 0 }; Au.sfx("escudo"); C.espera = 0.9; break;
       case "fin": C.espera = 0.3; break;
       default: C.espera = 0.05;

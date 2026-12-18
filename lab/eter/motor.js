@@ -10,6 +10,11 @@
   var R = function (x) { return Math.round(x); };
 
   /* ---------- personajes ---------- */
+  M.mej = {};
+  M.setMej = function (m) { M.mej = m || {}; };
+  /* maestría: rango (0..3) de una clase para un personaje */
+  M.rango = function (pj, k) { var r = D.MAESTRIA[k].rangos, n = (pj.mae && pj.mae[k]) || 0, i = 0; while (i < r.length && n >= r[i]) i++; return i; };
+  function claveArma(pj) { var a = pj.eq && pj.eq.arma && D.EQ[pj.eq.arma]; return a && D.MAESTRIA[a.clase] ? a.clase : null; }
   M.stats = function (pj) {
     var d = D.PERSONAJES[pj.id], n = pj.nivel - 1, b = d.base, c = d.crece, s = {};
     ["hp", "ep", "atk", "def", "mag", "spd", "lck"].forEach(function (k) { s[k] = R(b[k] + c[k] * n); });
@@ -17,7 +22,11 @@
     ["arma", "armadura", "acc", "tomo"].forEach(function (sl) {
       var e = pj.eq[sl] && D.EQ[pj.eq[sl]]; if (!e) return;
       if (e.atk) s.atk += e.atk; if (e.def) s.def += e.def; if (e.hp) s.hp += e.hp; if (e.ep) s.ep += e.ep; if (e.spd) s.spd += e.spd; if (e.lck) s.lck += e.lck; if (e.mag) s.mag += e.mag; if (e.cap) s.cap = e.cap;
+      if (e.doble) s.doble = 1; if (e.guardian) s.guardian = 1; if (e.robo) s.robo = (s.robo || 0) + e.robo;
+      var lv = M.mej[pj.eq[sl]] || 0; if (lv) { if (sl === "arma") s.atk += lv * 2; else if (sl === "armadura") s.def += lv * 2; else if (sl === "tomo") s.mag += lv * 2; }
     });
+    var ka = claveArma(pj); if (ka) { var ra = M.rango(pj, ka) * 2; if (D.MAESTRIA[ka].bono === "mag") s.mag += ra; else s.atk += ra; }
+    if (pj.mae && pj.mae.magia) s.mag += M.rango(pj, "magia") * 2;
     return s;
   };
   M.nuevoPJ = function (id, nivel) {
@@ -27,6 +36,9 @@
   /* habilidades: las del equipo (arma, tomo...) y las propias del personaje */
   function entradasHab(pj) {
     var r = []; ["arma", "tomo", "armadura", "acc"].forEach(function (sl) { var e = pj.eq && pj.eq[sl] && D.EQ[pj.eq[sl]]; if (e && e.hab) e.hab.forEach(function (h) { r.push(h); }); });
+    var ka = claveArma(pj), tieneMag = (pj.eq && pj.eq.tomo) || ka === "baston";
+    if (ka) { var ra = M.rango(pj, ka); for (var i = 0; i < ra; i++) r.push([D.MAESTRIA[ka].hab[i], 1]); }
+    if (tieneMag && pj.mae && pj.mae.magia) { var rm = M.rango(pj, "magia"); for (var j = 0; j < rm; j++) r.push([D.MAESTRIA.magia.hab[j], 1]); }
     return r.concat(D.PERSONAJES[pj.id].hab);
   }
   M.habilidades = function (pj) { var v = {}; return entradasHab(pj).filter(function (h) { return h[1] <= pj.nivel && !v[h[0]] && (v[h[0]] = 1); }).map(function (h) { return h[0]; }); };
@@ -53,7 +65,7 @@
   M.descanso = function (pj) { var s = M.stats(pj); pj.hp = s.hp; pj.ep = s.ep; pj.balas = s.cap; pj.estados = {}; };
 
   /* ---------- combate ---------- */
-  function cPJ(pj) { return { id: pj.id, nombre: pj.nombre, bando: "a", pj: pj, st: M.stats(pj), est: {}, def: 0 }; }
+  function cPJ(pj) { var c = { id: pj.id, nombre: pj.nombre, bando: "a", pj: pj, st: M.stats(pj), est: {}, def: 0 }; if (c.st.guardian) c.est.defup = 3; return c; }
   function cEne(clave, idx) {
     var d = D.ENEMIGOS[clave]; return { id: "e" + idx, clave: clave, nombre: d.nombre, bando: "e", d: d, hp: d.hp, maxHp: d.hp, ep: 99, st: { atk: d.atk, def: d.def, mag: d.mag, spd: d.spd, lck: d.lck }, est: {}, turno: 0, sprite: d.sprite };
   }
@@ -85,7 +97,7 @@
   function defensa(c, mag) { var d = c.st.def * (c.est.defup ? 1.5 : 1); return mag ? d * 0.5 : d; }
   function ataqueV(c, tipo) { var a = (tipo === "mag" ? c.st.mag : c.st.atk) * (c.est.atkup ? 1.35 : 1); return a; }
   function daño(a, b, tipo, p, elem, o) {
-    o = o || {}; var base = ataqueV(a, tipo) * p * (0.9 + rnd() * 0.2) - defensa(b, tipo === "mag") * 0.6;
+    o = o || {}; var base = ataqueV(a, tipo) * p * (0.9 + rnd() * 0.2) - defensa(b, tipo === "mag") * (o.perfora ? 0.12 : 0.6);
     var crit = !o.sinCrit && rnd() < 0.05 + a.st.lck * 0.004; if (crit) base *= 1.5;
     var deb = false, res = false;
     if (elem && b.d) { if ((b.d.deb || []).indexOf(elem) >= 0) { base *= 1.5; deb = true; } if ((b.d.res || []).indexOf(elem) >= 0) { base *= 0.5; res = true; } }
@@ -108,6 +120,11 @@
     var lista = o === "a" ? amigos : rivales, t = plan && plan.obj ? lista.filter(function (c) { return c.id === plan.obj; })[0] : null;
     if (t && (hpDe(t) > 0 || h.revive)) return [t]; var v = vivos(lista); return v.length ? [v[Math.floor(rnd() * v.length)]] : [];
   }
+  function sumaMae(ev, a, k) {
+    if (!a.pj || !k || !D.MAESTRIA[k]) return;
+    var antes = M.rango(a.pj, k), antesH = M.habilidades(a.pj); a.pj.mae = a.pj.mae || {}; a.pj.mae[k] = (a.pj.mae[k] || 0) + 1;
+    var ahora = M.rango(a.pj, k); if (ahora > antes) { a.st = M.stats(a.pj); ev.push({ t: "maestria", id: a.id, k: k, r: ahora, nom: D.MAESTRIA[k].nombre, nuevas: M.habilidades(a.pj).filter(function (x) { return antesH.indexOf(x) < 0; }).map(function (x) { return D.HAB[x].nombre; }) }); }
+  }
   function usarHab(st, ev, a, hid, plan) {
     var h = D.HAB[hid], ts, i, k;
     if (a.pj) { if ((h.ep || 0) > 0) { setEp(a, a.pj.ep - h.ep); } if (h.balas) a.pj.balas = Math.max(0, a.pj.balas - h.balas); }
@@ -120,6 +137,7 @@
       ev.push({ t: "invoca", id: ne.id, s: ne.nombre + " acude al llamado!" }); return;
     }
     ts = objetivos(st, a, h, plan);
+    if (a.pj) { if (h.tipo === "fis") sumaMae(ev, a, claveArma(a.pj)); else if (h.tipo === "mag") sumaMae(ev, a, "magia"); }
     ts.forEach(function (b) {
       if (h.tipo === "cura") { if (!a.pj) a.curas = (a.curas || 0) + 1; var n = R(a.st.mag * h.p + (h.base || 0)); setHp(b, hpDe(b) + n); ev.push({ t: "cura", id: b.id, n: n, hp: hpDe(b) }); return; }
       if (h.tipo === "buff") { if (h.est) { b.est[h.est[0]] = h.dur || 3; ev.push({ t: "estado", id: b.id, e: h.est[0] }); } return; }
@@ -128,7 +146,7 @@
       for (k = 0; k < golpes; k++) {
         if (hpDe(b) <= 0) break;
         if (falla(a, b, h)) { ev.push({ t: "fallo", id: b.id }); continue; }
-        var r = daño(a, b, h.tipo === "drena" ? "mag" : h.tipo, h.p, h.elem); aplicarDaño(ev, b, r, h.elem);
+        var r = daño(a, b, h.tipo === "drena" ? "mag" : h.tipo, h.p, h.elem, { perfora: h.perfora }); aplicarDaño(ev, b, r, h.elem);
         if (h.tipo === "drena" && b.pj) { var q = Math.min(h.drenaEp || 5, b.pj.ep); if (q > 0) { setEp(b, b.pj.ep - q); ev.push({ t: "ep", id: b.id, ep: b.pj.ep, n: -q }); } if (a.hp != null) { setHp(a, hpDe(a) + r.n); ev.push({ t: "cura", id: a.id, n: r.n, hp: hpDe(a) }); } }
         if (h.cura && a.hp != null) { var c2 = R(r.n * h.cura); setHp(a, hpDe(a) + c2); ev.push({ t: "cura", id: a.id, n: c2, hp: hpDe(a) }); }
         if (h.est && hpDe(b) > 0) estado(ev, b, h.est[0], h.est[0] === "aturdido" ? 1 : 3, h.est[1]);
@@ -137,12 +155,18 @@
   }
   function ataqueBasico(st, ev, a, plan) {
     var ts = objetivos(st, a, { obj: "e" }, plan), b = ts[0]; if (!b) return;
-    var gun = a.pj && a.st.cap > 0, culata = false, p = 1;
+    var gun = a.pj && a.st.cap > 0, culata = false, p = 1, tiros = 1, total = 0;
     if (gun) { if (a.pj.balas > 0) a.pj.balas--; else { culata = true; p = 0.5; } }
-    var txt = gun ? (culata ? a.nombre + " golpea con la culata." : a.nombre + " dispara!") : a.nombre + " ataca!";
+    if (gun && !culata && a.st.doble && a.pj.balas > 0) { a.pj.balas--; tiros = 2; p = 0.75; }
+    var txt = gun ? (culata ? a.nombre + " golpea con la culata." : tiros === 2 ? a.nombre + " dispara dos veces!" : a.nombre + " dispara!") : a.nombre + " ataca!";
     ev.push({ t: "acc", id: a.id, s: txt, anim: gun && !culata ? "disparo" : "tajo", balas: a.pj ? a.pj.balas : null });
-    if (falla(a, b)) { ev.push({ t: "fallo", id: b.id }); return; }
-    var r = daño(a, b, "fis", p, null); aplicarDaño(ev, b, r, null);
+    if (a.pj) sumaMae(ev, a, claveArma(a.pj));
+    for (var i = 0; i < tiros; i++) {
+      if (hpDe(b) <= 0) break;
+      if (falla(a, b)) { ev.push({ t: "fallo", id: b.id }); continue; }
+      var r = daño(a, b, "fis", p, null); aplicarDaño(ev, b, r, null); total += r.n;
+    }
+    if (a.pj && a.st.robo && total > 0 && hpDe(a) > 0) { var cu = Math.max(1, R(total * a.st.robo)); setHp(a, hpDe(a) + cu); ev.push({ t: "cura", id: a.id, n: cu, hp: hpDe(a) }); }
   }
   function usarObjeto(st, ev, a, plan) {
     var o = D.OBJ[plan.item]; if (!o || !(st.inv[plan.item] > 0)) { ev.push({ t: "txt", s: "No queda de eso." }); return; }

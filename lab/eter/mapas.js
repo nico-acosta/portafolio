@@ -70,7 +70,8 @@
     b.portal(pAlc[0], pAlc[1], "alcalde", 5, 8, "up").portal(pForja[0], pForja[1], "forja", 6, 8, "up").portal(pPos[0], pPos[1], "posada", 7, 8, "up").portal(pCasa[0], pCasa[1], "casa1", 4, 6, "up").portal(pAlm[0], pAlm[1], "almacen", 5, 7, "up");
     b.portal(35, 13, "bosque", 1, 15, "right").portal(35, 14, "bosque", 1, 16, "right");
     b.npc("guardia1", 33, 13, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" }).npc("guardia2", 33, 14, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" });
-    b.npc("aldeano1", 15, 12, SP.aldeano, "aldeano_mina", "right").npc("aldeana1", 21, 16, SP.aldeana, "aldeana_plaza", "left").npc("nino", 11, 22, SP.nino, "nino_gato", "up").npc("anciano", 30, 15, SP.anciano, "anciano_eter", "left", { vaga: 1 });
+    b.npc("guardia_plaza", 23, 13, SP.guardia, "guardia_plaza", "left", { si: "f:garra_vencido" }).npc("minero_plaza", 14, 16, SP.aldeano, "minero_plaza", "up", { si: "f:recolector_vencido", vaga: 1 }).npc("nino2", 19, 18, SP.nino, "nino_juego", "left", { si: "f:gato_devuelto", vaga: 1 });
+    b.npc("aldeano1", 15, 12, SP.aldeano, "aldeano_mina", "right").npc("aldeana1", 21, 16, SP.aldeana, "aldeana_plaza", "left").npc("nino", 11, 22, SP.nino, "nino_gato", "up", { si: "!f:gato_devuelto" }).npc("anciano", 30, 15, SP.anciano, "anciano_eter", "left", { vaga: 1 });
     b.inter(20, 15, "cartel_plaza");
     M.brasa = b.fin("Villa Brasa", { musica: "pueblo", spawn: { x: 17, y: 15, d: "up" } });
   })();
@@ -128,6 +129,15 @@
     b.set(41, 2, "boca_mina").set(40, 2, "cueva_muro");
     b.cofre("bosque_c1", 9, 6, { pocion: 2, cartucho: 2, tomo_brasas: 1 }).cofre("bosque_c2", 33, 26, { brazalete_hierro: 1, oro: 60 }).cofre("bosque_c3", 17, 29, { tonico: 2 }).cofre("bosque_c4", 36, 11, { cartucho: 3, oro: 30 });
     b.set(8, 28, "gato"); b.inter(8, 28, "gato_chispita");
+    /* secretos del bosque: bolsillos rodeados de árboles */
+    function bolsillo(x, y, w, h, ex, ey, tile, g, cid, loot) {
+      b.rect(x - 1, y - 1, w + 2, h + 2, "arbol").rect(x, y, w, h, "hierba_oscura").set(ex, ey, tile).inter(ex, ey, g);
+      b.cofre(cid, x + w - 1, y + h - 1, loot);
+    }
+    bolsillo(15, 19, 3, 2, 14, 19, "arbusto_raro", "arbusto_raro", "bosque_s1", { esquirla: 1, granada: 3, oro: 80 });
+    bolsillo(27, 21, 3, 2, 26, 21, "roca_grande", "roca_grande", "bosque_s2", { esquirla: 1, tomo_cantos: 1 });
+    b.set(7, 8, "tronco_hueco").inter(7, 8, "tronco_hueco");
+    b.set(11, 13, "flor_neon").inter(11, 13, "flor_1").set(9, 23, "flor_neon").inter(9, 23, "flor_2").set(32, 17, "flor_neon").inter(32, 17, "flor_3");
     b.set(25, 6, "cristal_guardar"); b.inter(25, 6, "cristal_guardar");
     b.portal(0, 15, "brasa", 33, 15, "left").portal(0, 16, "brasa", 33, 15, "left");
     b.portal(41, 2, "mina1", 3, 25, "up");
@@ -160,6 +170,8 @@
     b.set(20, 3, "esc_abajo");
     b.set(26, 17, "cristal_guardar"); b.inter(26, 17, "cristal_guardar");
     b.cofre("mina1_c1", 8, 3, { mineral: 1 }).cofre("mina1_c2", 25, 24, { pocion_g: 1, cartucho: 2 }).cofre("mina1_c3", 33, 18, { anillo_chispa: 1 });
+    b.rect(10, 4, 2, 1, "cueva").set(9, 4, "grieta").inter(9, 4, "grieta_m1a").cofre("mina1_s1", 12, 4, { esquirla: 2, granada: 2 });
+    b.rect(7, 19, 3, 1, "cueva").set(6, 19, "puerta_oxidada").inter(6, 19, "puerta_oxidada").cofre("mina1_s2", 10, 19, { amuleto_guardian: 1 });
     b.portal(3, 26, "bosque", 41, 3, "down");
     b.portal(20, 3, "mina2", 3, 25, "down");
     b.zona(0, 0, 36, 28, "mina1", .08, 8);
@@ -177,6 +189,8 @@
     b.set(18, 13, "cristal_guardar").set(2, 10, "antorcha").set(16, 6, "antorcha").set(33, 20, "antorcha").set(15, 19, "antorcha");
     b.inter(18, 13, "cristal_guardar");
     b.cofre("mina2_c1", 9, 25, { pocion_g: 2, tonico: 2 }).cofre("mina2_c2", 33, 7, { sal_eter: 1, cartucho: 3 }).cofre("mina2_c3", 22, 6, { oro: 120, tomo_tormenta: 1 }).cofre("mina2_c4", 11, 20, { lente_neon: 1 });
+    b.rect(11, 14, 2, 1, "cueva").set(10, 14, "grieta").inter(10, 14, "grieta_m2a").cofre("mina2_s1", 13, 14, { esquirla: 2, pocion_g: 1 });
+    b.rect(24, 17, 1, 2, "cueva").set(24, 19, "grieta").inter(24, 19, "grieta_m2b").cofre("mina2_s2", 24, 16, { pistola_gemela: 1 });
     b.set(30, 22, "esc_abajo"); b.set(30, 5, "cueva");
     b.rect(30, 21, 1, 1, "cueva");
     b.portal(30, 22, "mina_jefe", 10, 14, "up");

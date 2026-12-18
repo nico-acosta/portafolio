@@ -28,17 +28,45 @@
     ])
   ];
   G.aldeano_mina = [
-    d("Aldeano", "Los faroles de la plaza parpadean cada noche. Mi abuelo decía que el éter de la mina era eterno..."),
-    d("Aldeano", "Ya no. Los mineros dicen que algo ahí abajo lo está chupando.")
+    si("f:recolector_vencido", [
+      d("Aldeano", "¡Los faroles ya no parpadean! Mi abuelo tenía razón: el éter volvió a su cauce."),
+      d("Aldeano", "Dicen que fuiste tú quien bajó a la mina. Esta noche la plaza invita.")
+    ], [
+      d("Aldeano", "Los faroles de la plaza parpadean cada noche. Mi abuelo decía que el éter de la mina era eterno..."),
+      d("Aldeano", "Ya no. Los mineros dicen que algo ahí abajo lo está chupando.")
+    ])
   ];
   G.aldeana_plaza = [
-    d("Aldeana", "¿Vas al bosque? Ten cuidado. Un tal Garra Roja manda a unos bandidos que cobran peaje a todo el mundo."),
-    d("Aldeana", "Antes eran ladrones de gallinas. Ahora tienen pistolas buenas, de las caras.")
+    si("f:colmillos_hecho", [d("Aldeana", "¿Te sienta bien el anillo? Mi hijo dice que pareces una cazadora de verdad.")], [
+      si("f:q_colmillos", [
+        si("i:colmillo:3", [
+          d("Aldeana", "¡Tres colmillos! Con esto tendré amuletos para todo el barrio. Toma, este lo hice para ti."),
+          { t: "quitar", i: "colmillo", n: 3 }, { t: "oro", n: 60 }, { t: "dar", i: "anillo_colmillo", n: 1 }, { t: "xp", n: 45 }, f("colmillos_hecho"),
+          n("Misión completada: Colmillos para la aldeana.")
+        ], [d("Aldeana", "Aún no tienes tres colmillos de lobo. Los lobos del bosque los sueltan a veces.")])
+      ], [
+        si("f:garra_vencido", [d("Aldeana", "Ya no cobran peaje en el camino. ¡Qué alivio!")], [
+          d("Aldeana", "¿Vas al bosque? Ten cuidado. Un tal Garra Roja manda a unos bandidos que cobran peaje a todo el mundo."),
+          d("Aldeana", "Antes eran ladrones de gallinas. Ahora tienen pistolas buenas, de las caras.")
+        ]),
+        d("Aldeana", "Los lobos me tienen sin dormir. Si me traes tres colmillos de lobo, te regalo un amuleto que hice."),
+        op(["Cuenta con ello.", [d(MAREN, "Tres colmillos. Entendido."), f("q_colmillos")]], ["Ahora no.", []])
+      ])
+    ])
   ];
   G.anciano_eter = [
     d("Anciano", "El éter es la sangre de la tierra, muchacha. Refinado, hace que la pólvora no falle y que el acero brille."),
-    d("Anciano", "Pero la tierra no da sangre para siempre. Mi consejo: si algo se apaga, averigua por qué antes de culpar a nadie.")
+    si("f:cap1_fin", [d("Anciano", "El sello del Duque... Mala señal. Cuando el hielo cruje, es que hay un peso arriba.")], [
+      d("Anciano", "Pero la tierra no da sangre para siempre. Mi consejo: si algo se apaga, averigua por qué antes de culpar a nadie.")
+    ])
   ];
+  G.guardia_plaza = [
+    si("f:capitan_entregado", [d("Guardia", "Garra Roja está en la celda. No para de preguntar por su sombrero.")], [
+      si("f:perdono_capitan", [d("Guardia", "Dicen que dejaste ir a Garra Roja. No pregunto, pero lo estamos vigilando.")], [d("Guardia", "El camino del bosque está más tranquilo.")])
+    ])
+  ];
+  G.minero_plaza = [d("Minero", "¡Las luces volvieron! Mañana bajamos otra vez. Gracias por lo que hiciste ahí abajo.")];
+  G.nino_juego = [d("Tilo", "Chispita y yo jugamos a ser artífices. Él es el ayudante, claro."), d("Tilo", "¡Cuando sea grande tendré una pistola como la tuya!")];
   G.orsen = [
     si("f:cap1_fin", [
       d(ORS, "Gracias a ti Villa Brasa sigue en pie. El sello del Duque Varek... esto es más grande que unos bandidos."),
@@ -81,6 +109,11 @@
       ])
     ]),
     op(["Comprar y vender", [{ t: "tienda", id: "forja" }]],
+      ["Mejorar equipo", [
+        si("f:brann_hecho", [d(BRA, "Tráeme esquirlas de éter y oro, y le saco más filo a lo que lleves."), { t: "mejorar" }], [
+          d(BRA, "Mejorar equipo... Primero trae el Mineral Neón, y hablamos de esquirlas.")
+        ])
+      ]],
       ["Hablar", [
         d(BRA, "Con el éter fallando, mis forjas apenas calientan. Si me traes Mineral Neón de la Mina Vieja, forjo algo para ti."),
         f("q_brann")
@@ -91,11 +124,39 @@
     op(["Descansar (10 de oro)", [
       si("o:10", [{ t: "oro", n: -10 }, { t: "curar" }, { t: "guardar" }, n("Duermes como una piedra. Te despiertas con las fuerzas renovadas. (Partida guardada)")],
         [d("Posadero", "Sin oro, no hay cama. Lo siento.")])
-    ]], ["Charlar", [d("Posadero", "Anoche un viajero dijo que vio a una caballera de armadura plateada en el bosque. Sola, contra una banda.")]], ["Nada.", []])
+    ]], ["Charlar", [si("f:recolector_vencido", [d("Posadero", "Desde que volvió la luz hay hasta cola en la barra. Hoy invita la casa... a medias.")], [d("Posadero", "Anoche un viajero dijo que vio a una caballera de armadura plateada en el bosque. Sola, contra una banda.")])]], ["Nada.", []])
   ];
-  G.viajero_posada = [d("Viajero", "Vine por el éter, pero aquí hay más sombras que luz. Si vas al este, no te separes del sendero.")];
+  G.viajero_posada = [
+    si("f:viajero_curado", [d("Tobías", "Ya no me arde la frente. Si pasas por el Castillo de Alba, pregunta por Tobías el viajero.")], [
+      si("f:q_viajero", [
+        si("i:antidoto", [
+          d("Viajero", "¡Un antídoto! Me llamo Tobías, y te debo una."),
+          { t: "quitar", i: "antidoto" }, { t: "dar", i: "cartucho", n: 3 }, { t: "oro", n: 25 }, { t: "xp", n: 30 }, f("viajero_curado"),
+          n("Misión completada: El viajero enfermo.")
+        ], [d("Viajero", "El almacén debería vender antídotos... Esto no aguanta mucho más.")])
+      ], [
+        d("Viajero", "Vine por el éter, pero aquí hay más sombras que luz. Si vas al este, no te separes del sendero."),
+        d("Viajero", "Me picó algo en el camino y el veneno no se me va. Un Antídoto me salvaría."),
+        op(["Te traigo uno.", [f("q_viajero")]], ["Suerte.", []])
+      ])
+    ])
+  ];
   G.madre_nino = [
-    si("f:gato_devuelto", [d("Mira", "Gracias por traer a Chispita. Mi hijo no para de sonreír.")], [
+    si("f:gato_devuelto", [
+      si("f:flores_hecho", [d("Mira", "Tilo pasó la tarde haciendo coronas con las flores. Eres un sol.")], [
+        si("f:q_flores", [
+          si("i:flor_neon:3", [
+            d("Mira", "¡Flores neón! Qué bellas... Toma, es lo mínimo."),
+            { t: "quitar", i: "flor_neon", n: 3 }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 35 }, { t: "xp", n: 40 }, f("flores_hecho"),
+            n("Misión completada: Flores para Tilo.")
+          ], [d("Mira", "Busca tres flores que brillen celeste entre la maleza del bosque. Tilo las vio una vez desde la ventana.")])
+        ], [
+          d("Mira", "Gracias por traer a Chispita. Mi hijo no para de sonreír."),
+          d("Mira", "Ahora sueña con un ramo de flores neón, de esas que brillan en el bosque. ¿Me traerías tres?"),
+          op(["Claro.", [f("q_flores")]], ["Luego.", []])
+        ])
+      ])
+    ], [
       d("Mira", "Mi hijo Tilo no deja de llorar. Su gato Chispita se escapó hacia el bosque y yo no puedo ir a buscarlo."),
       d("Mira", "Si lo ves, tiene la cola brillante. Ya sabrás: se pegó un trozo de cristal.")
     ])
@@ -177,6 +238,25 @@
       ])
     ])
   ];
+  /* ---- Secretos ---- */
+  function grieta(k, m, x, y) {
+    return [si("f:" + k, [], [si("i:granada", [
+      { t: "quitar", i: "granada" }, n("Lanzas una Granada a la grieta... ¡BUM! La pared se derrumba y deja ver un hueco."), { t: "tile", m: m, x: x, y: y, tile: "cueva" }, f(k)
+    ], [n("La pared está agrietada y suena hueca. Una Granada podría abrirla.")])])];
+  }
+  G.grieta_m1a = grieta("g_m1a", "mina1", 9, 4); G.grieta_m2a = grieta("g_m2a", "mina2", 10, 14); G.grieta_m2b = grieta("g_m2b", "mina2", 24, 19);
+  G.puerta_oxidada = [si("f:puerta_ox", [], [si("i:llave_oxidada", [
+    { t: "quitar", i: "llave_oxidada" }, n("La Llave Oxidada gira con un chirrido. La puerta cede."), { t: "tile", m: "mina1", x: 6, y: 19, tile: "cueva" }, f("puerta_ox")
+  ], [n("Una puerta vieja, cerrada con una cerradura oxidada. Necesita una llave.")])])];
+  G.arbusto_raro = [si("f:s_arbusto", [], [n("Entre las ramas hay un hueco. Las apartas y se abre un pasaje oculto."), { t: "tile", m: "bosque", x: 14, y: 19, tile: "hierba_oscura" }, f("s_arbusto")])];
+  G.roca_grande = [si("f:s_roca", [], [si("i:granada", [
+    { t: "quitar", i: "granada" }, n("Pones una Granada al pie de la roca y te apartas... ¡BUM! El camino queda libre."), { t: "tile", m: "bosque", x: 26, y: 21, tile: "hierba_oscura" }, f("s_roca")
+  ], [n("Una roca enorme bloquea el paso hacia un claro. Una Granada podría volarla.")])])];
+  G.tronco_hueco = [si("f:s_tronco", [n("El tronco está vacío.")], [
+    n("Metes la mano en el hueco del tronco y tocas algo frío."), { t: "dar", i: "llave_oxidada", n: 1 }, f("s_tronco")
+  ])];
+  function flor(k) { return [si("f:" + k, [n("Ya recogiste esta flor.")], [n("Una flor neón brilla entre la maleza. La recoges con cuidado."), { t: "dar", i: "flor_neon", n: 1 }, f(k)])]; }
+  G.flor_1 = flor("fl1"); G.flor_2 = flor("fl2"); G.flor_3 = flor("fl3");
   G.cristal_guardar = [n("El cristal late con una luz verde. Te sientes renovada."), { t: "curar" }, { t: "guardar" }, n("(Partida guardada)")];
 
   /* ---- Mina ---- */
