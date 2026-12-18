@@ -80,6 +80,7 @@
     recarga: function () { barrido("square", 300, 500, .05, .4); barrido("square", 500, 800, .05, .4, .1); }, muerte: function () { barrido("sawtooth", 400, 40, .5, .5); },
     puerta: function () { barrido("triangle", 330, 440, .12, .5); barrido("triangle", 440, 660, .12, .5, .1); }, cofre: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { barrido("square", f, f, .1, .35, i * .06); }); },
     nivel: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { barrido("square", f, f, .12, .4, i * .09); }); }, huir: function () { barrido("square", 800, 200, .3, .4); },
+    alerta: function () { barrido("square", 760, 760, .07, .35); barrido("square", 1080, 1080, .1, .35, .08); },
     encuentro: function () { barrido("sawtooth", 200, 1200, .35, .5); ruido(A.ctx.currentTime + .1, .25, .5, sfxG, 800); }, guardar: function () { [659, 784, 988, 1319].forEach(function (f, i) { barrido("triangle", f, f, .16, .5, i * .08); }); },
     comprar: function () { barrido("square", 1200, 1600, .05, .4); barrido("square", 1600, 2000, .06, .4, .06); }
   };

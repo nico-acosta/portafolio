@@ -204,13 +204,14 @@
   function dibFade() { if (!fade) return; var a = fade.fase === "out" ? fade.t / fade.dur : 1 - fade.t / fade.dur; g.globalAlpha = clamp(a, 0, 1); g.fillStyle = fade.color; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 
   /* ---------- mapa ---------- */
+  var aviso = null, monsOn = true, MON = { lobo: [3.8, 5], murcielago: [4.0, 5], murcielago_f: [4.0, 5], limo: [1.8, 3], limo_c: [1.8, 3], bandido: [3.2, 5], saqueador: [3, 5], cosechador: [2.6, 4], automata: [1.6, 4] };
   var mapa = null, trail = [], P = { x: 0, y: 0, d: "down", mov: null, paso: 0, anim: 0 }, camX = 0, camY = 0, dkC = A.mk(W, H), dkG = dkC.getContext("2d");
   function cargaMapa(id, x, y, d) {
     var def = Mp[id];
     mapa = { id: id, def: def, g: def.t.map(function (r) { return r.slice(); }), npcs: def.npcs.map(function (n) { return { id: n.id, x: n.x, y: n.y, ox: n.x, oy: n.y, sp: n.sp, g: n.g, dir: n.dir, si: n.si, vaga: n.vaga, enemigo: n.enemigo, mov: null, t: 1 + rnd() * 2, paso: 0 }; }) };
     S.cambios.forEach(function (c) { if (c.m === id && mapa.g[c.y]) mapa.g[c.y][c.x] = c.tile; });
     def.cofres.forEach(function (c) { if (S.f["c_" + c.id]) mapa.g[c.y][c.x] = "cofre_abierto"; });
-    S.mapa = id; P.x = x; P.y = y; P.d = d || "down"; P.mov = null; iniciaTrail(); Au.musica(def.musica); toastMsg(def.nombre); S.pe = 0; centra(); modo = "mapa";
+    S.mapa = id; P.x = x; P.y = y; P.d = d || "down"; P.mov = null; iniciaTrail(); Au.musica(def.musica); toastMsg(def.nombre); S.pe = 0; aviso = null; generaMons(); centra(); modo = "mapa";
   }
   function iniciaTrail() {
     trail = []; var v = VD[P.d], bx = P.x, by = P.y;
@@ -225,19 +226,22 @@
   function visible(n) { return (!n.si || cond(n.si)) && !S.f["oc_" + n.id]; }
   function npcEn(x, y) { for (var i = 0; i < mapa.npcs.length; i++) { var n = mapa.npcs[i]; if (!visible(n)) continue; if ((n.x === x && n.y === y) || (n.mov && n.x + n.mov.dx === x && n.y + n.mov.dy === y)) return n; } return null; }
   function solido(x, y) { var t = mapa.g[y] && mapa.g[y][x]; if (!t) return true; var d = TILES[t]; return !!(d && d.sol); }
-  function pasable(x, y) { if (x < 0 || y < 0 || x >= mapa.def.w || y >= mapa.def.h) return false; if (solido(x, y)) return false; if (npcEn(x, y)) return false; return true; }
+  function pasable(x, y) { if (x < 0 || y < 0 || x >= mapa.def.w || y >= mapa.def.h) return false; if (solido(x, y)) return false; if (npcEn(x, y)) return false; if (monEn(x, y)) return false; return true; }
   var VD = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, OP = { up: "down", down: "up", left: "right", right: "left" };
-  function bloqueado() { return ui.length > 0 || modoMapaBloqueo > 0 || !!fade || modo !== "mapa"; }
+  function bloqueado() { return ui.length > 0 || modoMapaBloqueo > 0 || !!fade || !!aviso || modo !== "mapa"; }
   function actualizaMapa(dt, toks) {
     mapa.npcs.forEach(function (n) {
       if (!visible(n)) return;
       if (n.mov) { n.mov.p += 36 * dt; if (n.mov.p >= TS) { n.x += n.mov.dx; n.y += n.mov.dy; n.mov = null; n.paso ^= 1; } return; }
       if (n.vaga && !bloqueado()) { n.t -= dt; if (n.t <= 0) { n.t = 1.5 + rnd() * 3; var ks = ["up", "down", "left", "right"], k = ks[Math.floor(rnd() * 4)], v = VD[k], nx = n.x + v[0], ny = n.y + v[1]; n.dir = k; if (Math.abs(nx - n.ox) <= 2 && Math.abs(ny - n.oy) <= 2 && pasable(nx, ny) && !(nx === P.x && ny === P.y) && !(P.mov && nx === P.x + P.mov.dx && ny === P.y + P.mov.dy)) n.mov = { dx: v[0], dy: v[1], p: 0 }; } }
     });
+    if (aviso) { aviso.t += dt; if (aviso.t > 0.75) { var az = aviso.z; aviso = null; encuentro(az); } if (P.mov) avanza(dt); return; }
+    if (bloqueado()) { if (P.mov) avanza(dt); return; }
+    actualizaMons(dt);
     if (bloqueado()) { if (P.mov) avanza(dt); return; }
     toks.forEach(function (k) { if (k === "ok") interactuar(); else if (k === "menu") abrirMenu(); });
     if (bloqueado()) return;
-    if (!P.mov) { var dir = dirHeld(); if (dir) { P.d = dir; var v = VD[dir], nx = P.x + v[0], ny = P.y + v[1]; if (pasable(nx, ny)) P.mov = { dx: v[0], dy: v[1], p: 0 }; } }
+    if (!P.mov) { var dir = dirHeld(); if (dir) { P.d = dir; var v = VD[dir], nx = P.x + v[0], ny = P.y + v[1]; var mo = monEn(nx, ny); if (mo) { contactoMon(mo); return; } if (pasable(nx, ny)) P.mov = { dx: v[0], dy: v[1], p: 0 }; } }
     if (P.mov) avanza(dt);
   }
   function avanza(dt) {
@@ -248,13 +252,92 @@
     var def = mapa.def, i;
     for (i = 0; i < def.portales.length; i++) { var p = def.portales[i]; if (p.x === P.x && p.y === P.y) { viaPortal(p); return; } }
     for (i = 0; i < def.eventos.length; i++) { var e = def.eventos[i]; if (P.x >= e.x && P.y >= e.y && P.x < e.x + e.w && P.y < e.y + e.h && cond(e.si)) { P.mov = null; ejecutarGuion(e.g, {}); return; } }
-    for (i = 0; i < def.zonas.length; i++) { var z = def.zonas[i]; if (P.x >= z.x && P.y >= z.y && P.x < z.x + z.w && P.y < z.y + z.h) { S.pe++; if (S.pe >= 8 && rnd() < z.tasa) { S.pe = 0; encuentro(z); } break; } }
+    for (i = 0; i < def.zonas.length; i++) { var z = def.zonas[i]; if (P.x >= z.x && P.y >= z.y && P.x < z.x + z.w && P.y < z.y + z.h) { S.pe++; if (modoMapaBloqueo === 0 && !aviso && S.pe >= 14 && rnd() < z.tasa * 0.3) { S.pe = 0; P.mov = null; aviso = { t: 0, z: z }; Au.sfx("alerta"); } break; } }
   }
   function viaPortal(p) {
     modoMapaBloqueo++; Au.sfx("puerta");
     transicion(function () { cargaMapa(p.a, p.ax, p.ay, p.d); guardar("auto"); }, function () { modoMapaBloqueo--; });
   }
   function fondoDe() { var m = mapa.def.musica; return m === "mina" ? "mina" : m === "jefe" ? "jefe" : "bosque"; }
+  /* ---------- monstruos visibles en el mapa ---------- */
+  var vetados = [];
+  function signo(x, y) { g.fillStyle = "#05060f"; g.fillRect(x - 1, y - 1, 6, 12); g.fillRect(x - 1, y + 11, 6, 5); g.fillStyle = "#ffd23f"; g.fillRect(x, y, 4, 8); g.fillRect(x, y + 11, 4, 4); }
+  function monEn(x, y) { for (var i = 0; i < mapa.mons.length; i++) { var m = mapa.mons[i]; if ((m.x === x && m.y === y) || (m.mov && m.x + m.mov.dx === x && m.y + m.mov.dy === y)) return m; } return null; }
+  function cercaVetado(x, y, r) { for (var i = 0; i < vetados.length; i++) if (Math.abs(vetados[i][0] - x) <= r && Math.abs(vetados[i][1] - y) <= r) return true; return false; }
+  function generaMons() {
+    var def = mapa.def, i, j; mapa.mons = []; mapa.resp = []; mapa.alcance = null; vetados = [];
+    def.portales.forEach(function (p) { vetados.push([p.x, p.y]); }); def.cofres.forEach(function (c) { vetados.push([c.x, c.y]); }); def.inter.forEach(function (c) { vetados.push([c.x, c.y]); });
+    def.npcs.forEach(function (n) { vetados.push([n.x, n.y]); });
+    def.eventos.forEach(function (e) { for (i = e.x; i < e.x + e.w; i++) for (j = e.y; j < e.y + e.h; j++) vetados.push([i, j]); });
+    if (!monsOn || !def.zonas.some(function (z) { return z.mons; })) return;
+    var vis = {}, cola = [[P.x, P.y]]; vis[P.x + "," + P.y] = 1;
+    while (cola.length) { var c = cola.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + "," + ny; if (!vis[k] && nx >= 0 && ny >= 0 && nx < def.w && ny < def.h && !solido(nx, ny)) { vis[k] = 1; cola.push([nx, ny]); } }); }
+    mapa.alcance = vis;
+    def.zonas.forEach(function (z, zi) { for (var k = 0; k < (z.mons || 0); k++) creaMon(zi, 7); });
+  }
+  function creaMon(zi, lejos) {
+    var z = mapa.def.zonas[zi];
+    for (var t = 0; t < 120; t++) {
+      var x = z.x + Math.floor(rnd() * z.w), y = z.y + Math.floor(rnd() * z.h);
+      if (!mapa.alcance[x + "," + y] || solido(x, y) || cercaVetado(x, y, 2) || npcEn(x, y) || monEn(x, y)) continue;
+      if (Math.abs(x - P.x) + Math.abs(y - P.y) < lejos) continue;
+      if (mapa.mons.some(function (m) { return Math.abs(m.x - x) + Math.abs(m.y - y) < 4; })) continue;
+      var grupo = Mo.elegirEncuentro(z.enc), v = 9, r = 0;
+      grupo.forEach(function (k) { var q = MON[k] || [3, 4]; v = Math.min(v, q[0]); r = Math.max(r, q[1]); });
+      mapa.mons.push({ x: x, y: y, ox: x, oy: y, zi: zi, grupo: grupo, v: v, r: r, est: "idle", t: 1 + rnd() * 2, cool: 0, perdido: 0, mov: null, fase: rnd() * 6 });
+      return true;
+    }
+    return false;
+  }
+  function linea(x0, y0, x1, y1) {
+    var dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx - dy;
+    while (!(x0 === x1 && y0 === y1)) { var e2 = 2 * e; if (e2 > -dy) { e -= dy; x0 += sx; } if (e2 < dx) { e += dx; y0 += sy; } if (!(x0 === x1 && y0 === y1) && solido(x0, y0)) return false; }
+    return true;
+  }
+  function libreMon(m, x, y) {
+    var z = mapa.def.zonas[m.zi], pj = P.mov ? { x: P.x + P.mov.dx, y: P.y + P.mov.dy } : P;
+    if (x < z.x || y < z.y || x >= z.x + z.w || y >= z.y + z.h || solido(x, y) || npcEn(x, y) || monEn(x, y)) return false;
+    if ((x === P.x && y === P.y) || (x === pj.x && y === pj.y)) return false;
+    for (var i = 0; i < vetados.length; i++) if (vetados[i][0] === x && vetados[i][1] === y) return false;
+    return true;
+  }
+  function pasoMon(m, tx, ty) {
+    var dx = tx - m.x, dy = ty - m.y, opc = [], i;
+    var h = dx ? [dx > 0 ? 1 : -1, 0] : null, v = dy ? [0, dy > 0 ? 1 : -1] : null;
+    if (Math.abs(dx) >= Math.abs(dy)) { if (h) opc.push(h); if (v) opc.push(v); } else { if (v) opc.push(v); if (h) opc.push(h); }
+    for (i = 0; i < opc.length; i++) if (libreMon(m, m.x + opc[i][0], m.y + opc[i][1])) { m.mov = { dx: opc[i][0], dy: opc[i][1], p: 0 }; return true; }
+    return false;
+  }
+  function actualizaMons(dt) {
+    if (mapa.resp.length && S.pasos >= mapa.resp[0].p) { var rr = mapa.resp.shift(); creaMon(rr.zi, 12); }
+    mapa.mons.slice().forEach(function (m) {
+      if (m.mov) { m.mov.p += m.v * TS * dt; if (m.mov.p >= TS) { m.x += m.mov.dx; m.y += m.mov.dy; m.mov = null; } else return; }
+      if (m.cool > 0) m.cool -= dt;
+      var pj = P.mov ? { x: P.x + P.mov.dx, y: P.y + P.mov.dy } : P, d = Math.sqrt((P.x - m.x) * (P.x - m.x) + (P.y - m.y) * (P.y - m.y));
+      var ve = m.cool <= 0 && d <= m.r && linea(m.x, m.y, P.x, P.y);
+      if (m.est === "alerta") { m.t -= dt; if (m.t <= 0) { m.est = "persigue"; m.perdido = 0; } return; }
+      if (m.est === "persigue") {
+        if (ve) m.perdido = 0; else { m.perdido += dt; if (m.perdido > 3 || d > m.r + 5) { m.est = "vuelve"; return; } }
+        if (Math.abs(pj.x - m.x) + Math.abs(pj.y - m.y) <= 1) { contactoMon(m); return; }
+        pasoMon(m, pj.x, pj.y); return;
+      }
+      if (ve) { m.est = "alerta"; m.t = 0.55; Au.sfx("alerta"); return; }
+      if (m.est === "vuelve") { if (m.x === m.ox && m.y === m.oy) { m.est = "idle"; m.t = 1; } else if (!pasoMon(m, m.ox, m.oy)) m.est = "idle"; return; }
+      m.t -= dt;
+      if (m.t <= 0) { m.t = 1.5 + rnd() * 3; var ks = [[0, -1], [0, 1], [-1, 0], [1, 0]], k = ks[Math.floor(rnd() * 4)], nx = m.x + k[0], ny = m.y + k[1]; if (Math.abs(nx - m.ox) <= 2 && Math.abs(ny - m.oy) <= 2 && libreMon(m, nx, ny)) m.mov = { dx: k[0], dy: k[1], p: 0 }; }
+    });
+  }
+  function contactoMon(m) {
+    if (modoMapaBloqueo > 0 || !mapa.mons.some(function (q) { return q === m; })) return;
+    modoMapaBloqueo++; Au.sfx("encuentro"); m.mov = null; P.mov = null;
+    combate(m.grupo.slice(), { fondo: fondoDe() }, function (r) {
+      modoMapaBloqueo--;
+      if (r === "derrota") { gameOver(); return; }
+      mapa.mons = mapa.mons.filter(function (q) { return q !== m; });
+      if (r === "victoria") mapa.resp.push({ p: S.pasos + 220 + Math.floor(rnd() * 160), zi: m.zi }); else { m.cool = 5; m.est = "vuelve"; mapa.mons.push(m); }
+      mapa.mons.forEach(function (q) { if (q.est === "alerta" || q.est === "persigue") { q.est = "vuelve"; q.cool = 2; } });
+    });
+  }
   function encuentro(z) {
     modoMapaBloqueo++; Au.sfx("encuentro");
     var lista = Mo.elegirEncuentro(z.enc);
@@ -298,7 +381,20 @@
         else g.drawImage(A.personaje(n.sp, n.dir, n.mov ? (Math.floor(tiempo * 6) % 2) : 0), Math.round(nx - camX), Math.round(ny - camY));
       } });
     });
+    mapa.mons.forEach(function (m) {
+      var mx = m.x * TS + (m.mov ? m.mov.dx * m.mov.p : 0), my = m.y * TS + (m.mov ? m.mov.dy * m.mov.p : 0), n = m.grupo.length;
+      ents.push({ y: my, dib: function () {
+        var rebote = m.mov || m.est === "persigue" ? Math.abs(Math.sin(tiempo * 9 + m.fase)) * 2 : 0, topY = 16;
+        m.grupo.slice(0, 3).forEach(function (k, i) {
+          var sp = D.ENEMIGOS[k].sprite, e = A.ENEMIGOS[sp], c = A.enemigo(sp), sc = Math.min(1, (n > 1 ? 20 : 24) / e.w), w = Math.round(e.w * sc), h = Math.round(e.h * sc);
+          var off = n === 1 ? 0 : n === 2 ? (i ? 6 : -6) : [-8, 8, 0][i], yy = (n === 3 && i === 2) ? -3 : 0;
+          g.drawImage(c, Math.round(mx - camX + 8 - w / 2 + off), Math.round(my - camY + 16 - h - rebote + yy), w, h); topY = Math.min(topY, 16 - h + yy);
+        });
+        if (m.est === "alerta" || m.est === "persigue") { var ey = Math.round(my - camY + topY - 17 - rebote); signo(Math.round(mx - camX + 6), ey); }
+      } });
+    });
     ents.sort(function (a, b) { return a.y - b.y; }).forEach(function (e) { e.dib(); });
+    if (aviso) { var ax = Math.round(px - camX + 6), ay = Math.round(py - camY - 17 - Math.abs(Math.sin(aviso.t * 14)) * 3); signo(ax, ay); }
     if (def.oscuro) {
       dkG.globalCompositeOperation = "source-over"; dkG.fillStyle = "rgba(2,3,10,.93)"; dkG.fillRect(0, 0, W, H); dkG.globalCompositeOperation = "destination-out";
       var cx = px - camX + 8, cy = py - camY + 8, R = def.oscuro, gr = dkG.createRadialGradient(cx, cy, 2, cx, cy, R); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(.6, "rgba(0,0,0,.8)"); gr.addColorStop(1, "rgba(0,0,0,0)");
@@ -659,6 +755,6 @@
   requestAnimationFrame(frame);
   if (/[?&]test/.test(location.search)) {
     window.EterTest = { get S() { return S; }, get P() { return P; }, get modo() { return modo; }, get C() { return C; }, get ui() { return ui; }, get mapa() { return mapa; }, get bloqueo() { return modoMapaBloqueo; }, Mo: Mo, D: D,
-      ir: function (id, x, y, d) { ui.length = 0; modoMapaBloqueo = 0; fade = null; cargaMapa(id, x, y, d || "down"); }, nueva: function () { nuevaPartida(); empezar(false); }, pulsa: pulsa, suelta: suelta, correr: function (id) { ejecutarGuion(id, {}); }, dar: dar, guardar: guardar, gameOver: gameOver, volverTitulo: volverTitulo, cargarDatos: cargarDatos, encuentro: function (enc) { modoMapaBloqueo++; combate(Mo.elegirEncuentro(enc), { fondo: fondoDe() }, function (r) { modoMapaBloqueo--; if (r === "derrota") gameOver(); }); } };
+      mons: function (on) { monsOn = on; if (mapa) generaMons(); }, ir: function (id, x, y, d) { ui.length = 0; modoMapaBloqueo = 0; fade = null; cargaMapa(id, x, y, d || "down"); }, nueva: function () { nuevaPartida(); empezar(false); }, pulsa: pulsa, suelta: suelta, correr: function (id) { ejecutarGuion(id, {}); }, dar: dar, guardar: guardar, gameOver: gameOver, volverTitulo: volverTitulo, cargarDatos: cargarDatos, encuentro: function (enc) { modoMapaBloqueo++; combate(Mo.elegirEncuentro(enc), { fondo: fondoDe() }, function (r) { modoMapaBloqueo--; if (r === "derrota") gameOver(); }); } };
   }
 })();
