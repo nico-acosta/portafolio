@@ -114,6 +114,7 @@
   G.tendero = [d("Tendero", "¿Qué te ofrezco?"), op(["Comprar y vender", [{ t: "tienda", id: "general" }]], ["Nada.", []])];
 
   /* ---- Bosque ---- */
+  G.mudo = [];
   G.ysolde_emboscada = [
     n("Disparos entre los árboles. Una mujer de armadura plateada lucha de espaldas a un tronco, rodeada."),
     d("Ysolde", "¡Fuera de aquí! ¡Soy de la Guardia del Duque!"),
@@ -124,7 +125,7 @@
       d("Ysolde", "Soy Ysolde, caballera de la Guardia. Seguía el rastro de la banda de Garra Roja: roban éter de las caravanas."),
       d(MAREN, "Yo voy a la Mina Vieja. El éter se apaga y alguien tiene que ver por qué."),
       d("Ysolde", "Entonces vamos juntas. Garra Roja tiene su campamento al este, pasando el puente. Ahí está la llave de la mina."),
-      { t: "unir", pj: "ysolde" }, f("ysolde_unida"),
+      { t: "unir", pj: "ysolde" }, f("ysolde_unida"), { t: "ocultar", id: "ysolde_npc" }, { t: "ocultar", id: "bandido_y1" }, { t: "ocultar", id: "bandido_y2" },
       n("¡Ysolde se une al grupo!"),
       { t: "obj", s: "Sigue el sendero al este, cruza el puente y llega al campamento de Garra Roja." }
     ] }

@@ -86,8 +86,8 @@
       for (var i = 0; i < w.items.length; i++) {
         var r = Math.floor(i / w.cols), cc = i % w.cols; if (r < w.off || r >= w.off + vis) continue;
         var it = w.items[i], px = x + 4 + cc * cw, py = ty + (r - w.off) * 11, col = it.off ? "3" : (i === w.sel ? "w" : "5");
-        if (i === w.sel) { txt("▶", px, py, "c"); }
-        txt(it.t, px + 8, py, it.c && !it.off ? it.c : col);
+        if (i === w.sel) { var pu = 0.22 + 0.1 * Math.sin(tiempo * 8); g.fillStyle = "rgba(0,229,255," + pu + ")"; g.fillRect(px - 2, py - 1, cw - 3, 11); g.fillStyle = "#00e5ff"; g.fillRect(px - 2, py - 1, 2, 11); txt("▶", px + 1, py, "y"); }
+        txt(it.t, px + 9, py, i === w.sel && !it.off ? "y" : it.c && !it.off ? it.c : col);
         if (it.der != null) txt(String(it.der), px + cw - 8 - A.ancho(String(it.der)), py, it.off ? "3" : "4");
       }
       if (fil > vis) { if (w.off > 0) txt("▲", x + ww - 10, ty - 1, "4"); if (w.off + vis < fil) txt("▼", x + ww - 10, y + hh - 12, "4"); }
@@ -543,7 +543,7 @@
     if (e.d.jefe) { var gr = g.createRadialGradient(posEne(i), y + c.height / 2, 10, posEne(i), y + c.height / 2, 70); gr.addColorStop(0, e.clave === "recolector" ? "rgba(255,47,208,.35)" : "rgba(255,80,60,.25)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(posEne(i) - 80, y - 30, 160, 140); }
     g.globalAlpha = v.alpha; g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x + 4, 96, c.width - 8, 3); g.drawImage(c, x, y);
     if (v.flash > 0) { tmpG.clearRect(0, 0, 160, 140); tmpG.globalCompositeOperation = "source-over"; tmpG.drawImage(c, 0, 0); tmpG.globalCompositeOperation = "source-atop"; tmpG.fillStyle = "rgba(255,255,255,.8)"; tmpG.fillRect(0, 0, c.width, c.height); tmpG.globalCompositeOperation = "source-over"; g.drawImage(tmpC, 0, 0, c.width, c.height, x, y, c.width, c.height); }
-    if (C.cursor === e) { g.globalAlpha = 1; txt("▼", Math.round(posEne(i) - 3), y - 12 + Math.round(Math.sin(tiempo * 8) * 2), "y"); }
+    if (C.cursor === e) { g.globalAlpha = 1; var bx = x - 3, by = y - 3, bw = c.width + 6, bh = c.height + 6, L = 7; g.fillStyle = Math.floor(tiempo * 6) % 2 ? "#ffe97a" : "#ffffff"; [[bx, by, 1, 1], [bx + bw - L, by, -1, 1], [bx, by + bh - 1, 1, -1], [bx + bw - L, by + bh - 1, -1, -1]].forEach(function (q) { g.fillRect(q[0], q[1], L, 2); g.fillRect(q[2] > 0 ? q[0] : q[0] + L - 2, q[3] > 0 ? q[1] : q[1] - L + 2, 2, L); }); txt("▼", Math.round(posEne(i) - 6), y - 20 + Math.round(Math.sin(tiempo * 8) * 2), "y", 2); }
     g.globalAlpha = 1;
     if (!e.d.jefe && !v.muerto) { barra(Math.round(posEne(i) - 16), 101, 32, 3, v.hp, e.maxHp, v.hp / e.maxHp > .5 ? "l" : v.hp / e.maxHp > .25 ? "y" : "R"); var l = "", k; for (k in v.est) l += EST_LETRA[k][0]; if (l) txt(l, Math.round(posEne(i) - 16), 105, "y"); }
   }
