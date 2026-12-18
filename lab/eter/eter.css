@@ -1,0 +1,28 @@
+/* Éter: contenedor del juego y controles táctiles */
+.eter-wrap { max-width: 960px; margin: 0 auto 1rem; }
+#ec { display: block; width: 100%; aspect-ratio: 16 / 9; background: #05060f; image-rendering: pixelated; image-rendering: crisp-edges; border: 3px solid #1c2038; border-radius: 6px; box-shadow: 0 0 0 1px #00e5ff55, 0 0 24px #00e5ff22; touch-action: none; user-select: none; -webkit-user-select: none; }
+.eter-ctl { display: none; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .8rem; padding: 0 .3rem; user-select: none; -webkit-user-select: none; touch-action: none; }
+.eter-dpad { display: grid; grid-template-columns: repeat(3, 3.6rem); grid-template-rows: repeat(3, 3.6rem); gap: .15rem; }
+.eter-dpad button { grid-area: auto; font-size: 1.3rem; }
+.eter-dpad .u { grid-column: 2; grid-row: 1; } .eter-dpad .l { grid-column: 1; grid-row: 2; } .eter-dpad .r { grid-column: 3; grid-row: 2; } .eter-dpad .d { grid-column: 2; grid-row: 3; }
+.eter-btns { display: grid; grid-template-columns: repeat(2, 4.2rem); grid-template-rows: 4.2rem auto; gap: .6rem; justify-items: center; }
+.eter-ctl button { cursor: pointer; font: inherit; font-weight: 700; color: var(--tinta); background: var(--panel); border: 2px solid var(--tinta); border-radius: 10px; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.eter-ctl button.on, .eter-ctl button:active { background: var(--senal); color: var(--senal-texto); border-color: var(--senal); }
+.eter-btns button { border-radius: 50%; width: 4.2rem; height: 4.2rem; font-size: 1.2rem; }
+.eter-btns .m { grid-column: 1 / 3; width: auto; height: auto; border-radius: 999px; padding: .5rem 1.6rem; font-size: .95rem; }
+@media (hover: none), (max-width: 760px) { .eter-ctl { display: flex; } }
+@media (max-width: 420px) { .eter-dpad { grid-template-columns: repeat(3, 3.2rem); grid-template-rows: repeat(3, 3.2rem); } .eter-btns { grid-template-columns: repeat(2, 3.8rem); grid-template-rows: 3.8rem auto; } .eter-btns button { width: 3.8rem; height: 3.8rem; } .eter-btns .m { width: auto; height: auto; } }
+.eter-tec { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .3rem 1.5rem; max-width: 46rem; color: var(--suave); font-size: .95rem; margin: .8rem 0; }
+.eter-tec kbd { font: inherit; font-weight: 600; color: var(--tinta); border: 1px solid var(--linea); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35rem; background: var(--panel); }
+@media (hover: none) { .eter-tec { display: none; } }
+.eter-fs { margin: .2rem 0 .6rem; }
+.eter-wrap:fullscreen { max-width: none; margin: 0; background: #05060f; display: flex; align-items: center; justify-content: center; position: relative; }
+.eter-wrap:fullscreen #ec { width: auto; height: 100%; max-width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.eter-wrap:fullscreen .eter-ctl { display: flex; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0 .8rem .8rem; pointer-events: none; }
+.eter-wrap:fullscreen .eter-ctl > * { pointer-events: auto; opacity: .72; }
+.eter-wrap:fullscreen .eter-dpad { grid-template-columns: repeat(3, 2.9rem); grid-template-rows: repeat(3, 2.9rem); }
+.eter-wrap:fullscreen .eter-btns { grid-template-columns: repeat(2, 3.3rem); grid-template-rows: 3.3rem auto; }
+.eter-wrap:fullscreen .eter-btns button { width: 3.3rem; height: 3.3rem; }
+.eter-wrap:fullscreen .eter-btns .m { width: auto; height: auto; padding: .35rem 1.1rem; font-size: .85rem; }
+.eter-pista { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin: 0 0 .8rem; color: var(--suave); font-size: .95rem; }
+.eter-pista .eter-fs { margin: 0; min-height: 2.4rem; padding: .35rem .9rem; }

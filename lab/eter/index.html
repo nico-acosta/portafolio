@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éter — Crónicas de las Minas · Lab · Nicolás Acosta</title>
+<meta name="description" content="RPG por turnos con pixelart y neón: espadas, pistolas y cristales de éter. Explora Villa Brasa, el Bosque Sombrío y la Mina Vieja.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Éter — Crónicas de las Minas · Lab · Nicolás Acosta">
+<meta property="og:description" content="RPG por turnos con pixelart y neón: espadas, pistolas y cristales de éter. Explora Villa Brasa, el Bosque Sombrío y la Mina Vieja.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/eter/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/eter.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="eter.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Éter — Crónicas de las Minas</h2>
+    <p class="eter-pista"><button type="button" class="hr-btn eter-fs" id="fs">Pantalla completa</button><span>En el celular se juega mejor en horizontal.</span></p>
+    <div class="eter-wrap" id="eterWrap">
+      <canvas id="ec" width="320" height="180" tabindex="0" role="img" aria-label="Pantalla del juego Éter. Se controla con teclado o con los botones de abajo."></canvas>
+      <div class="eter-ctl" id="ctl" aria-label="Controles táctiles">
+        <div class="eter-dpad">
+          <button type="button" class="u" data-k="up" aria-label="Arriba">▲</button>
+          <button type="button" class="l" data-k="left" aria-label="Izquierda">◀</button>
+          <button type="button" class="r" data-k="right" aria-label="Derecha">▶</button>
+          <button type="button" class="d" data-k="down" aria-label="Abajo">▼</button>
+        </div>
+        <div class="eter-btns">
+          <button type="button" data-k="cancel" aria-label="Cancelar (B)">B</button>
+          <button type="button" data-k="ok" aria-label="Aceptar o hablar (A)">A</button>
+          <button type="button" class="m" data-k="menu">Menú</button>
+        </div>
+      </div>
+    </div>
+    <div class="eter-tec">
+      <span><kbd>←↑↓→</kbd> o <kbd>WASD</kbd> moverse</span>
+      <span><kbd>Enter</kbd> / <kbd>Z</kbd> / <kbd>Espacio</kbd> aceptar y hablar</span>
+      <span><kbd>Esc</kbd> / <kbd>X</kbd> volver</span>
+      <span><kbd>M</kbd> menú (objetos, equipo, guardar)</span>
+    </div>
+    <p class="lab-intro">Un RPG por turnos de espadas, pistolas y cristales de éter. Eres Maren, una artífice de Villa Brasa, y la mina que alimenta al pueblo se está apagando. Explora, habla con la gente, forma un grupo y baja a la mina. Este es el Capítulo 1; la historia sigue creciendo.</p>
+    <ul class="hr-notas">
+      <li>Tu partida se guarda en este navegador (cristales verdes, posada, menú). No se sube nada a ningún servidor.</li>
+      <li>El sonido se genera en el navegador y empieza al tocar o pulsar una tecla. Puedes silenciarlo en el menú.</li>
+      <li>Las armas de fuego tienen balas limitadas: usa <em>Recargar</em> con cartuchos. Las espadas no gastan munición.</li>
+    </ul>
+  </section>
+</main>
+<script src="arte.js"></script>
+<script src="datos.js"></script>
+<script src="motor.js"></script>
+<script src="mapas.js"></script>
+<script src="guion.js"></script>
+<script src="audio.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
