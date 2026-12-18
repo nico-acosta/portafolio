@@ -24,14 +24,15 @@
     derrota: { bpm: 56, mel: "e4:2 d4:2 c4:2 b3:2 a3:6", bajo: "a2:4 f2:4 e2:6", una: 1 }
   };
   Object.keys(PISTAS).forEach(function (k) { var p = PISTAS[k]; p.m = parsea(p.mel); p.b = parsea(p.bajo); p.a = p.arp ? parsea(p.arp) : null; p.len = Math.max(p.m.len, p.b.len); });
-  var A = { PISTAS: PISTAS, freq: freq, parsea: parsea, activo: true, ctx: null, pista: null }, master, mus, sfxG, timer = null, cur = null;
+  var A = { PISTAS: PISTAS, freq: freq, parsea: parsea, activo: true, vm: 1, vs: 1, ctx: null, pista: null }, master, mus, sfxG, timer = null, cur = null;
   A.init = function () {
     if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
     var C = raiz.AudioContext || raiz.webkitAudioContext; if (!C) return;
-    try { A.ctx = new C(); master = A.ctx.createGain(); master.gain.value = A.activo ? 1 : 0; master.connect(A.ctx.destination); mus = A.ctx.createGain(); mus.gain.value = 0.13; mus.connect(master); sfxG = A.ctx.createGain(); sfxG.gain.value = 0.22; sfxG.connect(master); }
+    try { A.ctx = new C(); master = A.ctx.createGain(); master.gain.value = A.activo ? 1 : 0; master.connect(A.ctx.destination); mus = A.ctx.createGain(); mus.gain.value = 0.13 * A.vm; mus.connect(master); sfxG = A.ctx.createGain(); sfxG.gain.value = 0.22 * A.vs; sfxG.connect(master); }
     catch (e) { A.ctx = null; return; }
     if (A.pista) { var p = A.pista; A.pista = null; A.musica(p); }
   };
+  A.vol = function (vm, vs) { A.vm = vm; A.vs = vs; if (mus) mus.gain.value = 0.13 * vm; if (sfxG) sfxG.gain.value = 0.22 * vs; };
   A.mute = function (b) { A.activo = !b; if (master) master.gain.value = b ? 0 : 1; };
   function nota(t, dur, f, tipo, vol, dest) {
     var o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = tipo; o.frequency.value = f;

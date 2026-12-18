@@ -70,7 +70,7 @@
     b.portal(pAlc[0], pAlc[1], "alcalde", 5, 8, "up").portal(pForja[0], pForja[1], "forja", 6, 8, "up").portal(pPos[0], pPos[1], "posada", 7, 8, "up").portal(pCasa[0], pCasa[1], "casa1", 4, 6, "up").portal(pAlm[0], pAlm[1], "almacen", 5, 7, "up");
     b.portal(35, 13, "bosque", 1, 15, "right").portal(35, 14, "bosque", 1, 16, "right");
     b.npc("guardia1", 33, 13, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" }).npc("guardia2", 33, 14, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" });
-    b.npc("guardia_plaza", 23, 13, SP.guardia, "guardia_plaza", "left", { si: "f:garra_vencido" }).npc("minero_plaza", 14, 16, SP.aldeano, "minero_plaza", "up", { si: "f:recolector_vencido", vaga: 1 }).npc("nino2", 19, 18, SP.nino, "nino_juego", "left", { si: "f:gato_devuelto", vaga: 1 });
+    b.npc("guardia_plaza", 23, 13, SP.guardia, "guardia_plaza", "left", { si: "f:garra_vencido" }).npc("minero_plaza", 14, 16, SP.aldeano, "minero_plaza", "up", { si: "f:recolector_vencido", vaga: 1 }).npc("nino2", 19, 18, SP.nino, "nino_juego", "left", { si: "f:gato_devuelto", vaga: 1 }).npc("ysolde_plaza", 24, 14, SP.ysolde, "ysolde_plaza", "left", { si: "f:garra_vencido" }).npc("garra_libre", 28, 17, SP.bandido, "garra_libre", "left", { si: "f:perdono_capitan", vaga: 1 });
     b.npc("aldeano1", 15, 12, SP.aldeano, "aldeano_mina", "right").npc("aldeana1", 21, 16, SP.aldeana, "aldeana_plaza", "left").npc("nino", 11, 22, SP.nino, "nino_gato", "up", { si: "!f:gato_devuelto" }).npc("anciano", 30, 15, SP.anciano, "anciano_eter", "left", { vaga: 1 });
     b.inter(20, 15, "cartel_plaza");
     M.brasa = b.fin("Villa Brasa", { musica: "pueblo", spawn: { x: 17, y: 15, d: "up" } });

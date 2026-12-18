@@ -117,6 +117,8 @@
     amuleto_eter: { nombre: "Amuleto de Éter", slot: "acc", ep: 8, precio: 95, desc: "+8 PE máximos." },
     anillo_chispa: { nombre: "Anillo de Chispa", slot: "acc", spd: 3, precio: 110, desc: "+3 velocidad." },
     brazalete_hierro: { nombre: "Brazalete de Hierro", slot: "acc", def: 2, hp: 10, precio: 120, desc: "+2 DEF, +10 PV." },
+    insignia_guardia: { nombre: "Insignia de la Guardia", slot: "acc", def: 3, hp: 12, clave: 0, precio: 0, desc: "+3 DEF, +12 PV. Regalo de Ysolde." },
+    panuelo_rojo: { nombre: "Pañuelo Rojo", slot: "acc", atk: 3, spd: 2, precio: 0, desc: "+3 ATQ, +2 velocidad. Regalo de Garra Roja." },
     lente_neon: { nombre: "Lente Neón", slot: "acc", lck: 5, mag: 2, precio: 130, desc: "+5 suerte, +2 MAG." }
   };
   /* enemigos: hp, atk, def, mag, spd, lck; xp, oro; deb/res: elementos; acc: [[hab, peso]] o patron para jefes */

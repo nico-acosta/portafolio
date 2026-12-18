@@ -65,6 +65,35 @@
       si("f:perdono_capitan", [d("Guardia", "Dicen que dejaste ir a Garra Roja. No pregunto, pero lo estamos vigilando.")], [d("Guardia", "El camino del bosque está más tranquilo.")])
     ])
   ];
+  G.ysolde_plaza = [
+    si("f:ysolde_regalo", [
+      si("f:capitan_entregado", [d("Ysolde", "Garra Roja habló en el interrogatorio: el sello es del Duque. Lo llevaré yo misma a la capital cuando esto termine.")], [d("Ysolde", "Sigo pensando que lo dejaste ir. Pero la mina está a salvo, y eso pesa más. Vigilaré el camino.")])
+    ], [
+      si("f:recolector_vencido", [
+        d("Ysolde", "Me enteré de lo del fondo de la mina. Eso no lo hace cualquiera."),
+        si("f:capitan_entregado", [d("Ysolde", "Y entregaste a Garra Roja a la ley. La Guardia no olvida eso. Toma, mi insignia de repuesto.")], [d("Ysolde", "Aun si no estoy de acuerdo con cómo acabó lo del bandido, tú cumpliste. Toma, mi insignia de repuesto.")]),
+        { t: "dar", i: "insignia_guardia", n: 1 }, f("ysolde_regalo"), n("Obtienes la Insignia de la Guardia.")
+      ], [
+        si("f:capitan_entregado", [d("Ysolde", "Garra Roja está en la celda. Dice que solo cobraba peaje y que lo contrataron. El sello da vueltas en mi cabeza.")], [d("Ysolde", "Lo dejaste ir. Te seguí la corriente, pero no me quedo tranquila. Cuando termines en la mina, hablamos.")])
+      ])
+    ])
+  ];
+  G.garra_libre = [
+    si("f:garra_regalo", [d("Garra Roja", "Ando de honrado ahora, artífice. Es aburrido, pero duermo mejor.")], [
+      si("f:recolector_vencido", [
+        d("Garra Roja", "¡Bajaste hasta el fondo y volviste! Eso merece algo. Es mi pañuelo de la suerte; a mí me falló."),
+        { t: "dar", i: "panuelo_rojo", n: 1 }, f("garra_regalo"), n("Obtienes el Pañuelo Rojo.")
+      ], [
+        si("f:garra_tip", [
+          si("f:s_tronco", [d("Garra Roja", "Cuando salgas de la mina, ven a verme. Tengo algo para ti.")], [d("Garra Roja", "Acuérdate: un tronco hueco, al oeste del bosque. Algo brillaba adentro. Yo nunca metí la mano.")])
+        ], [
+          d("Garra Roja", "Artífice. Dije que te debía una. Toma, tres granadas: sirven para algo más que pelear."),
+          { t: "dar", i: "granada", n: 3 }, f("garra_tip"),
+          d("Garra Roja", "Y un dato: en el bosque, al oeste, hay un tronco hueco. Algo brilla adentro. Nunca me atreví a meter la mano.")
+        ])
+      ])
+    ])
+  ];
   G.minero_plaza = [d("Minero", "¡Las luces volvieron! Mañana bajamos otra vez. Gracias por lo que hiciste ahí abajo.")];
   G.nino_juego = [d("Tilo", "Chispita y yo jugamos a ser artífices. Él es el ayudante, claro."), d("Tilo", "¡Cuando sea grande tendré una pistola como la tuya!")];
   G.orsen = [

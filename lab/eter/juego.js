@@ -15,7 +15,7 @@
   var held = {}, cola = [], ordenDir = [];
   function pulsa(tok) { if (held[tok]) return; held[tok] = { t: 0, r: 0 }; cola.push(tok); if (DIRS[tok]) { ordenDir = ordenDir.filter(function (x) { return x !== tok; }); ordenDir.push(tok); } }
   function suelta(tok) { delete held[tok]; ordenDir = ordenDir.filter(function (x) { return x !== tok; }); }
-  window.addEventListener("keydown", function (e) { if (e.ctrlKey || e.metaKey || e.altKey) return; var t = KEYMAP[e.key]; if (!t) return; if ((e.key === "Enter" || e.key === " ") && e.target && e.target.closest && e.target.closest("button,a,input,select,textarea")) return; e.preventDefault(); Au.init(); pulsa(t); });
+  window.addEventListener("keydown", function (e) { if ((e.key === "F5" || e.key === "F9") && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (e.repeat) return; if (modo === "mapa" && mapa && !ui.length && !modoMapaBloqueo && !P.mov) { if (e.key === "F5") { if (guardar("rapido")) { Au.sfx("guardar"); toastMsg("Guardado rápido"); } } else { var dq = leerSlot("rapido"); if (dq) { cargarDatos(dq); empezar(false); } else toastMsg("No hay guardado rápido"); } } return; } if (e.ctrlKey || e.metaKey || e.altKey) return; var t = KEYMAP[e.key]; if (!t) return; if ((e.key === "Enter" || e.key === " ") && e.target && e.target.closest && e.target.closest("button,a,input,select,textarea")) return; e.preventDefault(); Au.init(); pulsa(t); });
   window.addEventListener("keyup", function (e) { var t = KEYMAP[e.key]; if (t) suelta(t); });
   window.addEventListener("blur", function () { Object.keys(held).forEach(suelta); });
   document.querySelectorAll("[data-k]").forEach(function (b) {
@@ -56,8 +56,13 @@
     try { localStorage.setItem("eter_" + slot, JSON.stringify({ v: 1, t: Date.now(), S: { v: 1, party: S.party, reserva: S.reserva, mej: S.mej, vistos: S.vistos, inv: S.inv, oro: S.oro, f: S.f, mapa: S.mapa, x: P.x, y: P.y, d: P.d, obj: S.obj, cambios: S.cambios, pasos: S.pasos, tiempo: S.tiempo } })); return true; } catch (e) { return false; }
   }
   function leerSlot(slot) { try { var d = JSON.parse(localStorage.getItem("eter_" + slot)); return d && d.v === 1 && d.S && d.S.party ? d : null; } catch (e) { return null; } }
-  function ultimoSlot() { var mejor = null; ["auto", "1", "2", "3"].forEach(function (k) { var d = leerSlot(k); if (d && (!mejor || d.t > mejor.t)) mejor = d; }); return mejor; }
+  function ultimoSlot() { var mejor = null; ["auto", "rapido", "1", "2", "3", "4", "5"].forEach(function (k) { var d = leerSlot(k); if (d && (!mejor || d.t > mejor.t)) mejor = d; }); return mejor; }
   function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
+  var OPC = (function () { var o = { mus: 10, sfx: 10, vib: 1, cont: 0, red: 0 }; try { var d = JSON.parse(localStorage.getItem("eter_opc")); if (d) Object.keys(o).forEach(function (k) { if (typeof d[k] === "number") o[k] = d[k]; }); } catch (e) {} return o; })();
+  function guardaOpc() { try { localStorage.setItem("eter_opc", JSON.stringify(OPC)); } catch (e) {} }
+  function aplicaOpc() { Au.vol(OPC.mus / 10, OPC.sfx / 10); cv.style.filter = OPC.cont ? "contrast(1.3) saturate(1.25) brightness(1.06)" : ""; }
+  aplicaOpc();
+  function vibra(n) { if (OPC.vib && navigator.vibrate) { try { navigator.vibrate(n); } catch (e) {} } }
   function sonidoPref() { try { return localStorage.getItem("eter_sonido") !== "0"; } catch (e) { return true; } }
   function guardaSonido(b) { try { localStorage.setItem("eter_sonido", b ? "1" : "0"); } catch (e) {} }
 
@@ -552,8 +557,57 @@
     pagina(l, null, "Misión");
   }
   function menuGuardar() {
-    var items = ["1", "2", "3"].map(function (k) { return { t: "Ranura " + k, der: "", desc: resumenSlot(leerSlot(k)) }; });
-    var w = Lista({ items: items, x: 100, y: 6, w: 214, h: 50, hl: 1, titulo: null, desc: function (it) { descBar(it.desc); }, onOk: function (i) { if (guardar(String(i + 1))) { Au.sfx("guardar"); toastMsg("Partida guardada"); items[i].desc = resumenSlot(leerSlot(String(i + 1))); } else toastMsg("No se pudo guardar"); }, onCancel: function () { quita(w); } });
+    var ks = ["rapido", "1", "2", "3", "4", "5"];
+    var items = ks.map(function (k) { return { t: k === "rapido" ? "Guardado rápido" : "Ranura " + k, der: "", desc: resumenSlot(leerSlot(k)) }; });
+    var w = Lista({ items: items, x: 100, y: 6, w: 214, h: items.length * 11 + 10, hl: 1, titulo: null, desc: function (it) { descBar(it.desc); }, onOk: function (i) { if (guardar(ks[i])) { Au.sfx("guardar"); toastMsg("Partida guardada"); items[i].desc = resumenSlot(leerSlot(ks[i])); } else toastMsg("No se pudo guardar"); }, onCancel: function () { quita(w); } });
+  }
+  var SLOTS = ["auto", "rapido", "1", "2", "3", "4", "5"];
+  function nombreSlot(k) { return k === "auto" ? "Auto  " : k === "rapido" ? "Rápido  " : "Ranura " + k + "  "; }
+  function menuCargar(x, y) {
+    var its = SLOTS.map(function (k) { var d = leerSlot(k); return { t: nombreSlot(k) + resumenSlot(d), off: !d }; });
+    var w = Lista({ items: its, x: x, y: y, w: 308, h: its.length * 11 + 10, hl: 1, onOk: function (j) { var d = leerSlot(SLOTS[j]); if (d) { cargarDatos(d); empezar(false); } else Au.sfx("error"); }, onCancel: function () { quita(w); } });
+  }
+  function menuOpciones(x, y) {
+    var items = [];
+    function pon() {
+      items.length = 0;
+      items.push({ t: "Sonido: " + (Au.activo ? "sí" : "no"), k: "son", desc: "Activa o silencia todo el audio." });
+      items.push({ t: "Música: " + OPC.mus + "/10", k: "mus", desc: "Volumen de la música." });
+      items.push({ t: "Efectos: " + OPC.sfx + "/10", k: "sfx", desc: "Volumen de los efectos de sonido." });
+      items.push({ t: "Vibración: " + (OPC.vib ? "sí" : "no"), k: "vib", desc: "En el celular, vibra al recibir golpes." });
+      items.push({ t: "Alto contraste: " + (OPC.cont ? "sí" : "no"), k: "cont", desc: "Colores más intensos y definidos." });
+      items.push({ t: "Menos destellos: " + (OPC.red ? "sí" : "no"), k: "red", desc: "Sin temblor de pantalla ni parpadeos blancos en combate." });
+      items.push({ t: "Combate: " + (velRapida ? "rápido" : "normal"), k: "vel", desc: "Velocidad de las animaciones de combate." });
+    }
+    pon();
+    var w = Lista({ items: items, x: x, y: y, w: 200, h: 7 * 11 + 10, hl: 1, desc: function (it) { descBar(it.desc); }, onCancel: function () { quita(w); },
+      onOk: function (i) {
+        var k = items[i].k;
+        if (k === "son") { Au.mute(Au.activo); guardaSonido(Au.activo); }
+        else if (k === "mus") OPC.mus = (OPC.mus + 2) % 12; else if (k === "sfx") OPC.sfx = (OPC.sfx + 2) % 12;
+        else if (k === "vib") { OPC.vib ^= 1; if (OPC.vib) vibra(40); } else if (k === "cont") OPC.cont ^= 1; else if (k === "red") OPC.red ^= 1;
+        else if (k === "vel") { velRapida = !velRapida; guardaVel(); }
+        guardaOpc(); aplicaOpc(); Au.sfx("ok"); pon();
+      } });
+  }
+  function pistaActual() {
+    var f = S.f;
+    if (f.cap1_fin) return "El capítulo 1 terminó. Busca secretos (grietas con Granada, una puerta oxidada, bolsillos ocultos del bosque), termina misiones y mejora tu equipo con Brann.";
+    if (f.recolector_vencido) return "El peligro de la mina pasó. Vuelve con el alcalde de Villa Brasa.";
+    if (f.reja_abierta) return "Baja hasta el fondo de la mina. Lleva pociones, descansa en los cristales verdes y mejora tu equipo antes del jefe.";
+    if (f.garra_vencido) return "Con la llave, entra a la Mina Vieja. Si te cuesta, habla con Brann y sube tu nivel en el bosque.";
+    if (f.ysolde_unida) return "Sigue el sendero del bosque al este, cruza el puente y busca el campamento. Ysolde te ayuda sola en combate.";
+    return "Habla con el alcalde y recorre Villa Brasa. Luego cruza la puerta del este hacia el Bosque Sombrío.";
+  }
+  function menuAyuda() {
+    var items = [{ t: "Pista", k: "p" }, { t: "Controles", k: "c" }, { t: "Consejos", k: "t" }];
+    var w = Lista({ items: items, x: 100, y: 6, w: 100, h: 3 * 11 + 10, hl: 1, onCancel: function () { quita(w); },
+      onOk: function (i) {
+        var k = items[i].k;
+        if (k === "p") pagina(["Objetivo:"].concat(A.envuelve(S.obj || "Explora Villa Brasa.", 40), [""], ["Pista:"], A.envuelve(pistaActual(), 40)), null, "Pista");
+        else if (k === "c") pagina(["Mover: flechas o WASD (o la cruz táctil)", "Aceptar / hablar: Enter, Z o Espacio (A)", "Volver: Esc, X o Retroceso (B)", "Menú: M", "Guardado rápido: F5   Carga rápida: F9", "En combate: M cambia la velocidad"], null, "Controles");
+        else pagina(["Los enemigos del mapa te persiguen: puedes esquivarlos.", "Atacarlos por la espalda da ventaja en combate.", "Las armas de fuego gastan balas: lleva cartuchos.", "Tus aliados luchan solos; tú diriges a Maren.", "Equipa tomos o bastones para cambiar de clase.", "Las grietas y rocas sospechosas esconden secretos."], null, "Consejos");
+      } });
   }
   function abrirMenu() {
     Au.sfx("ok"); var base = ui.length;
@@ -562,14 +616,13 @@
       S.party.forEach(function (p, i) { var s = Mo.stats(p), y = 26 + i * 24; g.drawImage(A.personaje(D.PERSONAJES[p.id].sprite, "down", 0), 106, y - 2); txt(p.nombre + "  Nv " + p.nivel, 126, y, "5"); txt("PV " + p.hp + "/" + s.hp + "  PE " + p.ep + "/" + s.ep, 126, y + 11, p.hp <= 0 ? "R" : "4"); });
       txt(mapa.def.nombre, 108, 28 + S.party.length * 24 + 4, "3");
     });
-    var items = [{ t: "Estado", k: "estado" }, { t: "Objetos", k: "obj" }, { t: "Equipo", k: "eq" }, { t: "Mapa", k: "mapa" }, { t: "Misión", k: "mision" }, { t: "Guardar", k: "guardar" }, { t: "Sonido: " + (Au.activo ? "sí" : "no"), k: "son" }, { t: "Combate: " + (velRapida ? "rápido" : "normal"), k: "vel" }, { t: "Título", k: "titulo" }];
+    var items = [{ t: "Estado", k: "estado" }, { t: "Objetos", k: "obj" }, { t: "Equipo", k: "eq" }, { t: "Mapa", k: "mapa" }, { t: "Misión", k: "mision" }, { t: "Guardar", k: "guardar" }, { t: "Cargar", k: "cargar" }, { t: "Ayuda", k: "ayuda" }, { t: "Opciones", k: "opc" }, { t: "Título", k: "titulo" }];
     var w = Lista({ items: items, x: 6, y: 6, w: 90, h: items.length * 11 + 10, hl: 1, onCancel: function () { cerrar(); },
       onOk: function (i) {
         var k = items[i].k;
         if (k === "estado") selMiembro("Estado", function (pj) { estadoPJ(pj); }, null, 100);
         else if (k === "obj") menuObjetos(); else if (k === "eq") menuEquipo(); else if (k === "mapa") menuMapa(); else if (k === "mision") menuMision(); else if (k === "guardar") menuGuardar();
-        else if (k === "son") { Au.mute(Au.activo); guardaSonido(Au.activo); items[i].t = "Sonido: " + (Au.activo ? "sí" : "no"); }
-        else if (k === "vel") { velRapida = !velRapida; guardaVel(); items[i].t = "Combate: " + (velRapida ? "rápido" : "normal"); }
+        else if (k === "cargar") menuCargar(6, 40); else if (k === "ayuda") menuAyuda(); else if (k === "opc") menuOpciones(100, 6);
         else { var c = Lista({ items: [{ t: "Volver al título (sin guardar)" }, { t: "Cancelar" }], x: 100, y: 120, w: 214, h: 32, hl: 1, onOk: function (j) { if (j === 0) { ui.length = base; volverTitulo(); } else quita(c); }, onCancel: function () { quita(c); } }); }
       } });
     function cerrar() { ui.length = base; }
@@ -686,7 +739,7 @@
     switch (e.t) {
       case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; Au.sfx(e.anim === "disparo" ? "disparo" : e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.espera = 0.7; break;
       case "txt": C.msg = e.s; C.espera = 0.8; break;
-      case "dmg": if (v) { v.hp = e.hp; v.flash = 0.2; } popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) C.shake = 0.25; if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = 0.55; break;
+      case "dmg": if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; } popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = 0.55; break;
       case "cura": if (v) v.hp = e.hp; popup(e.id, "+" + e.n, "l"); if (e.revive && v) { v.muerto = false; v.alpha = 1; } efecto("cura", e.id); C.espera = 0.5; break;
       case "ep": if (v) v.ep = e.ep; popup(e.id, (e.n > 0 ? "+" : "") + e.n + " PE", "c"); C.espera = 0.4; break;
       case "fallo": popup(e.id, "Falla", "4"); C.espera = 0.4; break;
@@ -806,17 +859,14 @@
   }
   function menuTitulo() {
     var ult = ultimoSlot(), items = [];
-    if (ult) items.push({ t: "Continuar", k: "c" }); items.push({ t: "Nueva partida", k: "n" }); if (ult) items.push({ t: "Cargar", k: "l" }); items.push({ t: "Sonido: " + (Au.activo ? "sí" : "no"), k: "s" });
+    if (ult) items.push({ t: "Continuar", k: "c" }); items.push({ t: "Nueva partida", k: "n" }); if (ult) items.push({ t: "Cargar", k: "l" }); items.push({ t: "Opciones", k: "s" });
     var w = Lista({ items: items, x: 110, y: 112, w: 100, h: items.length * 11 + 10, hl: 1,
       onOk: function (i) {
         var k = items[i].k;
         if (k === "c") { cargarDatos(ult); empezar(false); }
         else if (k === "n") { nuevaPartida(); empezar(true); }
-        else if (k === "s") { Au.mute(Au.activo); guardaSonido(Au.activo); items[i].t = "Sonido: " + (Au.activo ? "sí" : "no"); }
-        else if (k === "l") {
-          var ks = ["auto", "1", "2", "3"], its = ks.map(function (s) { var d = leerSlot(s); return { t: (s === "auto" ? "Auto  " : "Ranura " + s + "  ") + resumenSlot(d), off: !d }; });
-          var w2 = Lista({ items: its, x: 10, y: 40, w: 300, h: 56, hl: 1, onOk: function (j) { var d = leerSlot(ks[j]); if (d) { cargarDatos(d); empezar(false); } }, onCancel: function () { quita(w2); } });
-        }
+        else if (k === "s") menuOpciones(60, 30);
+        else if (k === "l") menuCargar(6, 24);
       } });
   }
   /* ---------- bucle principal ---------- */
