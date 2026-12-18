@@ -8,11 +8,11 @@
   D.PERSONAJES = {
     maren: { id: "maren", nombre: "Maren", clase: "Artífice", sprite: { pelo: "7", ropa: "b", ropa2: "B", gafas: 1, arma: 1, piel: "s", botas: "6" }, armas: ["pistola"],
       base: { hp: 40, ep: 14, atk: 6, def: 3, mag: 7, spd: 9, lck: 6 }, crece: { hp: 9, ep: 4, atk: 1.7, def: 1.2, mag: 1.9, spd: .9, lck: .4 },
-      hab: [["disparo_certero", 1], ["trampa_chispa", 2], ["parche", 3], ["sobrecarga", 5], ["granada_eter", 7]],
+      hab: [["trampa_chispa", 2], ["parche", 3], ["granada_eter", 7]],
       eq: { arma: "pistola_chispa", armadura: "chaleco_cuero", acc: null } },
     ysolde: { id: "ysolde", nombre: "Ysolde", clase: "Caballera", sprite: { pelo: "R", ropa: "e", ropa2: "E", armadura: 1, capa: "R", piel: "s", botas: "E" }, armas: ["espada"],
       base: { hp: 56, ep: 10, atk: 9, def: 6, mag: 3, spd: 7, lck: 4 }, crece: { hp: 12, ep: 3, atk: 2.3, def: 1.8, mag: 1, spd: .7, lck: .3 },
-      hab: [["tajo_neon", 1], ["muro_escudo", 2], ["estocada_rayo", 4], ["voz_mando", 6]],
+      hab: [["muro_escudo", 2], ["voz_mando", 6]],
       eq: { arma: "espada_guardia", armadura: "cota_malla", acc: null } }
   };
   /* habilidades: tipo fis|mag, p = multiplicador, obj: e (un enemigo) | E (todos) | a (un aliado) | A (todos aliados) | y (uno mismo) */
@@ -26,6 +26,12 @@
     muro_escudo: { nombre: "Muro de Escudo", desc: "Sube la defensa del grupo.", tipo: "buff", ep: 6, obj: "A", est: ["defup", 1], dur: 3, anim: "escudo" },
     estocada_rayo: { nombre: "Estocada Rayo", desc: "Embestida eléctrica. Puede aturdir.", tipo: "fis", p: 2.4, ep: 8, obj: "e", elem: "rayo", est: ["aturdido", .5], anim: "rayo" },
     voz_mando: { nombre: "Voz de Mando", desc: "Sube el ataque del grupo.", tipo: "buff", ep: 9, obj: "A", est: ["atkup", 1], dur: 3, anim: "escudo" },
+    bola_fuego: { nombre: "Bola de Fuego", desc: "Esfera ardiente. Puede quemar.", tipo: "mag", p: 1.9, ep: 6, obj: "e", elem: "fuego", est: ["quemadura", .35], anim: "explosion" },
+    lluvia_ascuas: { nombre: "Lluvia de Ascuas", desc: "Ascuas sobre todos los enemigos.", tipo: "mag", p: 1.15, ep: 12, obj: "E", elem: "fuego", anim: "explosion" },
+    cantico: { nombre: "Cántico de Éter", desc: "Cura a todo el grupo.", tipo: "cura", p: 1.3, base: 12, ep: 13, obj: "A", anim: "cura" },
+    luz_eter: { nombre: "Luz de Éter", desc: "Haz de luz pura contra un enemigo.", tipo: "mag", p: 1.7, ep: 7, obj: "e", elem: "eter", anim: "rayo" },
+    rayo_arcano: { nombre: "Rayo Arcano", desc: "Rayo del tomo. Puede aturdir.", tipo: "mag", p: 1.8, ep: 7, obj: "e", elem: "rayo", est: ["aturdido", .35], anim: "rayo" },
+    tormenta_eter: { nombre: "Tormenta de Éter", desc: "Rayos sobre todos los enemigos.", tipo: "mag", p: 1.35, ep: 14, obj: "E", elem: "rayo", anim: "rayo" },
     /* habilidades enemigas */
     e_mordisco: { nombre: "Mordisco Neón", tipo: "fis", p: 1.15, obj: "e", anim: "tajo" },
     e_aullido: { nombre: "Aullido", tipo: "buff", obj: "y", est: ["atkup", 1], dur: 3, anim: "escudo" },
@@ -61,12 +67,17 @@
     cristal_rojo: { nombre: "Cristal Roto", desc: "Un cristal de éter casi apagado.", clave: 1 }
   };
   /* equipo */
+  var GUN = [["disparo_certero", 1], ["sobrecarga", 5]], SW = [["tajo_neon", 1], ["estocada_rayo", 4]];
   D.EQ = {
-    pistola_chispa: { nombre: "Pistola de Chispa", slot: "arma", clase: "pistola", atk: 5, cap: 6, precio: 0, desc: "Tu fiel pistola. 6 balas." },
-    pistola_hierro: { nombre: "Pistola de Hierro", slot: "arma", clase: "pistola", atk: 9, cap: 6, precio: 140, desc: "Cañón reforzado. 6 balas." },
-    arcabuz_neon: { nombre: "Arcabuz Neón", slot: "arma", clase: "pistola", atk: 14, cap: 8, precio: 420, desc: "Forjado por Brann. 8 balas." },
-    espada_guardia: { nombre: "Espada de la Guardia", slot: "arma", clase: "espada", atk: 7, precio: 0, desc: "Acero honesto." },
-    espada_neon: { nombre: "Espada Neón", slot: "arma", clase: "espada", atk: 13, precio: 360, desc: "El filo brilla con éter." },
+    pistola_chispa: { nombre: "Pistola de Chispa", slot: "arma", clase: "pistola", atk: 5, cap: 6, precio: 0, desc: "Tu fiel pistola. 6 balas.", hab: GUN },
+    pistola_hierro: { nombre: "Pistola de Hierro", slot: "arma", clase: "pistola", atk: 9, cap: 6, precio: 140, desc: "Cañón reforzado. 6 balas.", hab: GUN },
+    arcabuz_neon: { nombre: "Arcabuz Neón", slot: "arma", clase: "pistola", atk: 14, cap: 8, precio: 420, desc: "Forjado por Brann. 8 balas.", hab: GUN },
+    espada_guardia: { nombre: "Espada de la Guardia", slot: "arma", clase: "espada", atk: 7, precio: 90, desc: "Acero honesto.", hab: SW },
+    espada_neon: { nombre: "Espada Neón", slot: "arma", clase: "espada", atk: 13, precio: 360, desc: "El filo brilla con éter.", hab: SW },
+    baston_eter: { nombre: "Bastón de Éter", slot: "arma", clase: "baston", atk: 2, mag: 5, ep: 6, precio: 150, desc: "+5 MAG +6 PE. Para hechiceras." },
+    tomo_brasas: { nombre: "Tomo de Brasas", slot: "tomo", mag: 3, ep: 6, precio: 130, desc: "Bola de Fuego, Ascuas. +3 MAG", hab: [["bola_fuego", 1], ["lluvia_ascuas", 5]] },
+    tomo_cantos: { nombre: "Libro de Cantos", slot: "tomo", mag: 2, ep: 10, precio: 150, desc: "Cántico, Luz de Éter. +2 MAG", hab: [["cantico", 1], ["luz_eter", 4]] },
+    tomo_tormenta: { nombre: "Tomo de Tormenta", slot: "tomo", mag: 4, ep: 8, precio: 260, desc: "Rayo Arcano, Tormenta. +4 MAG", hab: [["rayo_arcano", 1], ["tormenta_eter", 6]] },
     chaleco_cuero: { nombre: "Chaleco de Cuero", slot: "armadura", def: 3, precio: 60, desc: "Ligero y barato." },
     cota_malla: { nombre: "Cota de Malla", slot: "armadura", def: 6, precio: 170, desc: "Anillos de acero." },
     peto_acero: { nombre: "Peto de Acero", slot: "armadura", def: 10, precio: 400, desc: "Pesado, pero firme." },
@@ -99,8 +110,8 @@
     mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "cosechador", "murcielago_f"], 1]]
   };
   D.TIENDAS = {
-    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "cartucho", "granada", "sal_eter"] },
-    forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_neon", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "cartucho"] }
+    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "cartucho", "granada", "sal_eter", "tomo_brasas", "tomo_cantos"] },
+    forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "cartucho"] }
   };
   D.xpNecesaria = function (n) { return Math.round(14 * Math.pow(n, 1.5)); };
   E.Datos = D;

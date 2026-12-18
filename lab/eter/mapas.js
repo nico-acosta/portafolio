@@ -126,7 +126,7 @@
     b.scatter("roca", 14, ["hierba_oscura"], 78);
     b.set(39, 5, "camino").set(40, 5, "camino").rect(40, 2, 2, 4, "camino");
     b.set(41, 2, "boca_mina").set(40, 2, "cueva_muro");
-    b.cofre("bosque_c1", 9, 6, { pocion: 2, cartucho: 2 }).cofre("bosque_c2", 33, 26, { brazalete_hierro: 1, oro: 60 }).cofre("bosque_c3", 17, 29, { tonico: 2 }).cofre("bosque_c4", 36, 11, { cartucho: 3, oro: 30 });
+    b.cofre("bosque_c1", 9, 6, { pocion: 2, cartucho: 2, tomo_brasas: 1 }).cofre("bosque_c2", 33, 26, { brazalete_hierro: 1, oro: 60 }).cofre("bosque_c3", 17, 29, { tonico: 2 }).cofre("bosque_c4", 36, 11, { cartucho: 3, oro: 30 });
     b.set(8, 28, "gato"); b.inter(8, 28, "gato_chispita");
     b.set(25, 6, "cristal_guardar"); b.inter(25, 6, "cristal_guardar");
     b.portal(0, 15, "brasa", 33, 15, "left").portal(0, 16, "brasa", 33, 15, "left");
@@ -176,7 +176,7 @@
     b.set(5, 8, "runa").set(19, 7, "runa").set(31, 5, "runa").set(14, 22, "runa");
     b.set(18, 13, "cristal_guardar").set(2, 10, "antorcha").set(16, 6, "antorcha").set(33, 20, "antorcha").set(15, 19, "antorcha");
     b.inter(18, 13, "cristal_guardar");
-    b.cofre("mina2_c1", 9, 25, { pocion_g: 2, tonico: 2 }).cofre("mina2_c2", 33, 7, { sal_eter: 1, cartucho: 3 }).cofre("mina2_c3", 22, 6, { oro: 120 }).cofre("mina2_c4", 11, 20, { lente_neon: 1 });
+    b.cofre("mina2_c1", 9, 25, { pocion_g: 2, tonico: 2 }).cofre("mina2_c2", 33, 7, { sal_eter: 1, cartucho: 3 }).cofre("mina2_c3", 22, 6, { oro: 120, tomo_tormenta: 1 }).cofre("mina2_c4", 11, 20, { lente_neon: 1 });
     b.set(30, 22, "esc_abajo"); b.set(30, 5, "cueva");
     b.rect(30, 21, 1, 1, "cueva");
     b.portal(30, 22, "mina_jefe", 10, 14, "up");

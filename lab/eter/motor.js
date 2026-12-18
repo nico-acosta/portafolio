@@ -14,7 +14,7 @@
     var d = D.PERSONAJES[pj.id], n = pj.nivel - 1, b = d.base, c = d.crece, s = {};
     ["hp", "ep", "atk", "def", "mag", "spd", "lck"].forEach(function (k) { s[k] = R(b[k] + c[k] * n); });
     s.cap = 0;
-    ["arma", "armadura", "acc"].forEach(function (sl) {
+    ["arma", "armadura", "acc", "tomo"].forEach(function (sl) {
       var e = pj.eq[sl] && D.EQ[pj.eq[sl]]; if (!e) return;
       if (e.atk) s.atk += e.atk; if (e.def) s.def += e.def; if (e.hp) s.hp += e.hp; if (e.ep) s.ep += e.ep; if (e.spd) s.spd += e.spd; if (e.lck) s.lck += e.lck; if (e.mag) s.mag += e.mag; if (e.cap) s.cap = e.cap;
     });
@@ -24,14 +24,28 @@
     var d = D.PERSONAJES[id], pj = { id: id, nombre: d.nombre, nivel: nivel || 1, xp: 0, eq: JSON.parse(JSON.stringify(d.eq)), estados: {} };
     var s = M.stats(pj); pj.hp = s.hp; pj.ep = s.ep; pj.balas = s.cap; return pj;
   };
-  M.habilidades = function (pj) { return D.PERSONAJES[pj.id].hab.filter(function (h) { return h[1] <= pj.nivel; }).map(function (h) { return h[0]; }); };
+  /* habilidades: las del equipo (arma, tomo...) y las propias del personaje */
+  function entradasHab(pj) {
+    var r = []; ["arma", "tomo", "armadura", "acc"].forEach(function (sl) { var e = pj.eq && pj.eq[sl] && D.EQ[pj.eq[sl]]; if (e && e.hab) e.hab.forEach(function (h) { r.push(h); }); });
+    return r.concat(D.PERSONAJES[pj.id].hab);
+  }
+  M.habilidades = function (pj) { var v = {}; return entradasHab(pj).filter(function (h) { return h[1] <= pj.nivel && !v[h[0]] && (v[h[0]] = 1); }).map(function (h) { return h[0]; }); };
+  M.proximaHab = function (pj) { var m = null; entradasHab(pj).forEach(function (h) { if (h[1] > pj.nivel && (!m || h[1] < m[1])) m = h; }); return m; };
+  /* la clase depende de lo que lleva equipado */
+  M.clase = function (pj) {
+    var a = pj.eq && pj.eq.arma && D.EQ[pj.eq.arma], t = pj.eq && pj.eq.tomo && D.EQ[pj.eq.tomo], c = a ? a.clase : null;
+    if (c === "pistola") return t ? "Artífice Arcana" : "Artífice";
+    if (c === "espada") return t ? "Hoja Arcana" : "Caballera";
+    if (c === "baston" || t) return "Hechicera";
+    return "Aprendiz";
+  };
   /* suma xp; devuelve lista de mensajes de subida */
   M.ganarXp = function (pj, xp) {
     var msgs = []; if (pj.nivel >= D.NIVEL_MAX) return msgs; pj.xp += xp;
     while (pj.nivel < D.NIVEL_MAX && pj.xp >= D.xpNecesaria(pj.nivel)) {
-      var a = M.stats(pj); pj.xp -= D.xpNecesaria(pj.nivel); pj.nivel++; var b = M.stats(pj);
+      var a = M.stats(pj), antes = M.habilidades(pj); pj.xp -= D.xpNecesaria(pj.nivel); pj.nivel++; var b = M.stats(pj);
       pj.hp += b.hp - a.hp; pj.ep += b.ep - a.ep;
-      var nuevas = D.PERSONAJES[pj.id].hab.filter(function (h) { return h[1] === pj.nivel; }).map(function (h) { return D.HAB[h[0]].nombre; });
+      var nuevas = M.habilidades(pj).filter(function (h) { return antes.indexOf(h) < 0; }).map(function (h) { return D.HAB[h].nombre; });
       msgs.push({ nivel: pj.nivel, hp: b.hp - a.hp, ep: b.ep - a.ep, atk: b.atk - a.atk, def: b.def - a.def, mag: b.mag - a.mag, nuevas: nuevas });
     }
     if (pj.nivel >= D.NIVEL_MAX) pj.xp = 0; return msgs;
@@ -48,7 +62,7 @@
     var es = lista.map(function (k, i) { return cEne(k, i); });
     var tot = {}; lista.forEach(function (k) { tot[k] = (tot[k] || 0) + 1; }); var vistos = {};
     es.forEach(function (e) { if (tot[e.clave] > 1) { vistos[e.clave] = (vistos[e.clave] || 0) + 1; e.nombre += " " + String.fromCharCode(64 + vistos[e.clave]); } });
-    return { a: party.map(cPJ), e: es, inv: inv, ronda: 0, jefe: !!opts.jefe, sinHuir: !!opts.jefe, fin: null };
+    return { lider: party[0].id, a: party.map(cPJ), e: es, inv: inv, ronda: 0, jefe: !!opts.jefe, sinHuir: !!opts.jefe, fin: null };
   };
   var vivos = function (l) { return l.filter(function (c) { return c.pj ? c.pj.hp > 0 : c.hp > 0; }); };
   var hpDe = function (c) { return c.pj ? c.pj.hp : c.hp; };
@@ -139,6 +153,42 @@
     for (i = 0; i < d.acc.length; i++) { x -= d.acc[i][1]; if (x <= 0) { hid = d.acc[i][0]; break; } }
     e.turno++; return hid ? { hab: hid } : { t: "atacar" };
   }
+  /* IA de los aliados: actúan solos; el jugador solo da órdenes al líder */
+  M.iaAliado = function (st, c) {
+    var pj = c.pj, amigos = vivos(st.a), rivales = vivos(st.e), lider = st.a[0];
+    var frac = function (x) { return hpDe(x) / maxHpDe(x); };
+    var usables = M.habilidades(pj).filter(function (h) { return M.puedeUsar(st, c, h); });
+    var curas = usables.filter(function (h) { return D.HAB[h].tipo === "cura"; });
+    var peor = amigos.slice().sort(function (p, q) { return frac(p) - frac(q); })[0];
+    if (peor && frac(peor) < (peor.id === st.lider ? 0.55 : 0.4)) {
+      var heridos = amigos.filter(function (x) { return frac(x) < 0.7; }).length, hc = null;
+      curas.forEach(function (h) { var o = D.HAB[h].obj; if (!hc || (heridos > 1 && o === "A") || (heridos <= 1 && o === "a")) hc = h; });
+      if (hc) return { t: "hab", hab: hc, obj: peor.id };
+      var it = frac(peor) < 0.3 && (st.inv.pocion_g || 0) > 0 ? "pocion_g" : (st.inv.pocion || 0) > 0 ? "pocion" : null;
+      if (it && frac(peor) < 0.35 && rnd() < 0.8) return { t: "obj", item: it, obj: peor.id };
+    }
+    var i, h, hb;
+    for (i = 0; i < usables.length; i++) {
+      h = usables[i]; hb = D.HAB[h];
+      if (hb.tipo === "buff" && hb.est && rivales.length && !amigos.some(function (a) { return a.est[hb.est[0]]; }) && (st.jefe || rivales.length > 1 || st.ronda <= 2) && rnd() < 0.75) return { t: "hab", hab: h };
+    }
+    if (c.st.cap > 0 && pj.balas <= 0 && M.puedeRecargar(st, c)) return { t: "rec" };
+    if (frac(c) < 0.25 && rnd() < 0.4) return { t: "def" };
+    var reserva = curas.length ? Math.min.apply(null, curas.map(function (x) { return D.HAB[x].ep || 0; })) : 0;
+    var ataques = usables.filter(function (x) { var q = D.HAB[x]; return (q.tipo === "fis" || q.tipo === "mag" || q.tipo === "drena") && ((q.ep || 0) === 0 || pj.ep - q.ep >= reserva); });
+    var objetivoPara = function (q) {
+      var deb = rivales.filter(function (e) { return q && q.elem && e.d && (e.d.deb || []).indexOf(q.elem) >= 0; });
+      var l = deb.length ? deb : rivales; return l.slice().sort(function (a, b) { return hpDe(a) - hpDe(b); })[0];
+    };
+    if (ataques.length && rnd() < 0.78) {
+      var varios = rivales.length >= 3, pool = ataques.filter(function (x) { return varios ? D.HAB[x].obj === "E" : true; });
+      if (!pool.length) pool = ataques;
+      var tot = 0; pool.forEach(function (x) { tot += D.HAB[x].p * (D.HAB[x].obj === "E" ? (varios ? 2 : 0.8) : 1); });
+      var r = rnd() * tot, ch = pool[0]; for (i = 0; i < pool.length; i++) { r -= D.HAB[pool[i]].p * (D.HAB[pool[i]].obj === "E" ? (varios ? 2 : 0.8) : 1); if (r <= 0) { ch = pool[i]; break; } }
+      var q = D.HAB[ch]; return q.obj === "e" ? { t: "hab", hab: ch, obj: objetivoPara(q).id } : { t: "hab", hab: ch };
+    }
+    return { t: "atacar", obj: objetivoPara(null).id };
+  };
   function ejecutar(st, ev, a, plan) {
     if (!plan) plan = { t: "atacar" };
     if (plan.t === "def") { a.est.defiende = 1; ev.push({ t: "acc", id: a.id, s: a.nombre + " se cubre.", anim: "escudo" }); return; }
@@ -159,7 +209,8 @@
   function revisaFin(st, ev) {
     if (st.fin) return true;
     if (!vivos(st.e).length) { st.fin = "victoria"; ev.push({ t: "fin", r: "victoria" }); return true; }
-    if (!vivos(st.a).length) { st.fin = "derrota"; ev.push({ t: "fin", r: "derrota" }); return true; }
+    var L = st.a.filter(function (c) { return c.id === st.lider; })[0];
+    if (!vivos(st.a).length || (L && hpDe(L) <= 0)) { st.fin = "derrota"; ev.push({ t: "fin", r: "derrota" }); return true; }
     return false;
   }
   /* una ronda completa. planes: {id: plan} de los aliados vivos */
@@ -167,13 +218,14 @@
     var ev = [], acts = [], i;
     st.ronda++; vivos(st.a).forEach(function (c) { delete c.est.defiende; });
     vivos(st.e).forEach(function (c) { delete c.est.defiende; });
-    vivos(st.a).forEach(function (c) { var p = planes[c.id] || { t: "atacar" }; acts.push({ c: c, plan: p, prio: p.t === "def" ? 1 : 0 }); });
+    vivos(st.a).forEach(function (c) { var p = planes[c.id], auto = !p && c.id !== st.lider; acts.push({ c: c, plan: p || { t: "atacar" }, auto: auto, prio: p && p.t === "def" ? 1 : 0 }); });
     vivos(st.e).forEach(function (c) { acts.push({ c: c, plan: iaEnemigo(st, c), prio: 0 }); });
     acts.forEach(function (x) { x.v = x.c.st.spd * (0.85 + rnd() * 0.3); });
     acts.sort(function (p, q) { return q.prio - p.prio || q.v - p.v; });
     for (i = 0; i < acts.length; i++) {
       var x = acts[i], c = x.c; if (hpDe(c) <= 0) continue;
       if (c.est.aturdido) { delete c.est.aturdido; ev.push({ t: "txt", s: c.nombre + " está aturdido." }); ev.push({ t: "estado", id: c.id, e: "aturdido", off: 1 }); continue; }
+      if (x.auto) x.plan = M.iaAliado(st, c);
       ejecutar(st, ev, c, x.plan);
       if (revisaFin(st, ev)) return ev;
     }

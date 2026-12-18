@@ -52,7 +52,7 @@
   function resumenSlot(d) { if (!d) return "- vacío -"; var s = d.S, m = Mp[s.mapa]; return "Nv " + s.party[0].nivel + " · " + (m ? m.nombre : s.mapa) + " · " + fmtTiempo(s.tiempo); }
   function fmtTiempo(t) { t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return h + ":" + (m < 10 ? "0" : "") + m; }
   function guardar(slot) {
-    try { localStorage.setItem("eter_" + slot, JSON.stringify({ v: 1, t: Date.now(), S: { v: 1, party: S.party, inv: S.inv, oro: S.oro, f: S.f, mapa: S.mapa, x: P.x, y: P.y, d: P.d, obj: S.obj, cambios: S.cambios, pasos: S.pasos, tiempo: S.tiempo } })); return true; } catch (e) { return false; }
+    try { localStorage.setItem("eter_" + slot, JSON.stringify({ v: 1, t: Date.now(), S: { v: 1, party: S.party, reserva: S.reserva, inv: S.inv, oro: S.oro, f: S.f, mapa: S.mapa, x: P.x, y: P.y, d: P.d, obj: S.obj, cambios: S.cambios, pasos: S.pasos, tiempo: S.tiempo } })); return true; } catch (e) { return false; }
   }
   function leerSlot(slot) { try { var d = JSON.parse(localStorage.getItem("eter_" + slot)); return d && d.v === 1 && d.S && d.S.party ? d : null; } catch (e) { return null; } }
   function ultimoSlot() { var mejor = null; ["auto", "1", "2", "3"].forEach(function (k) { var d = leerSlot(k); if (d && (!mejor || d.t > mejor.t)) mejor = d; }); return mejor; }
@@ -172,7 +172,17 @@
       case "tienda": tienda(c.id, sig); break;
       case "curar": S.party.forEach(Mo.descanso); Au.sfx("cura"); sig(); break;
       case "guardar": guardar("auto"); Au.sfx("guardar"); sig(); break;
-      case "unir": if (!S.party.some(function (p) { return p.id === c.pj; })) S.party.push(Mo.nuevoPJ(c.pj, Math.max(3, S.party[0].nivel))); sig(); break;
+      case "unir": if (!S.party.some(function (p) { return p.id === c.pj; })) {
+          var rv = S.reserva && S.reserva[c.pj], np = rv || Mo.nuevoPJ(c.pj, Math.max(3, S.party[0].nivel));
+          if (rv) { delete S.reserva[c.pj]; while (np.nivel < S.party[0].nivel - 1 && np.nivel < D.NIVEL_MAX) np.nivel++; Mo.descanso(np); }
+          S.party.push(np);
+        } sig(); break;
+      case "salir": (function () {
+        var ix = S.party.map(function (p) { return p.id; }).indexOf(c.pj); if (ix < 1) return;
+        var q = S.party.splice(ix, 1)[0], base = D.PERSONAJES[q.id].eq;
+        ["arma", "tomo", "armadura", "acc"].forEach(function (sl) { var it = q.eq[sl]; if (it && base[sl] !== it) { dar(it, 1); q.eq[sl] = null; } });
+        S.reserva = S.reserva || {}; S.reserva[q.id] = q;
+      })(); sig(); break;
       case "ocultar": S.f["oc_" + (c.id === "$npc" ? cx.npc : c.id)] = 1; sig(); break;
       case "tile": S.cambios.push({ m: c.m, x: c.x, y: c.y, tile: c.tile }); if (mapa && mapa.id === c.m) mapa.g[c.y][c.x] = c.tile; Au.sfx("puerta"); sig(); break;
       case "capitulo": guardar("auto"); tarjeta(c.s, sig); break;
@@ -314,15 +324,15 @@
   function estadoPJ(pj) {
     var w = { entrada: function (k) { if (k === "ok" || k === "cancel") { Au.sfx("cancel"); quita(w); } } }, s = Mo.stats(pj), d = D.PERSONAJES[pj.id];
     w.dib = function () {
-      g.fillStyle = "#0b0d1a"; g.fillRect(6, 6, W - 12, H - 12); ventana(6, 6, W - 12, H - 12, 1); txt(pj.nombre + " - " + d.clase, 14, 12, "y"); txt("Nv " + pj.nivel, W - 60, 12, "c");
+      g.fillStyle = "#0b0d1a"; g.fillRect(6, 6, W - 12, H - 12); ventana(6, 6, W - 12, H - 12, 1); txt(pj.nombre + " - " + Mo.clase(pj), 14, 12, "y"); txt("Nv " + pj.nivel, W - 60, 12, "c");
       g.drawImage(A.personaje(d.sprite, "down", 0), 16, 30, 32, 32);
       txt("XP " + (pj.nivel >= D.NIVEL_MAX ? "MAX" : pj.xp + "/" + D.xpNecesaria(pj.nivel)), 14, 70, "4");
       var st = [["PV", pj.hp + "/" + s.hp], ["PE", pj.ep + "/" + s.ep], ["ATQ", s.atk], ["DEF", s.def], ["MAG", s.mag], ["VEL", s.spd], ["SUE", s.lck]];
-      st.forEach(function (r, i) { txt(r[0], 60, 28 + i * 11, "4"); txt(String(r[1]), 92, 28 + i * 11, "5"); });
-      txt("Equipo", 170, 28, "c"); ["arma", "armadura", "acc"].forEach(function (sl, i) { txt((pj.eq[sl] ? nombreObj(pj.eq[sl]) : "-"), 170, 40 + i * 11, "5"); });
-      if (s.cap) txt("Balas " + pj.balas + "/" + s.cap, 170, 74, "y");
-      txt("Habilidades", 14, 108, "c"); Mo.habilidades(pj).forEach(function (h, i) { var hb = D.HAB[h], cost = (hb.ep ? hb.ep + " PE " : "") + (hb.balas ? hb.balas + " bala" : ""); txt(hb.nombre, 14 + (i % 2) * 150, 120 + Math.floor(i / 2) * 11, "5"); txt(cost.trim(), 14 + (i % 2) * 150 + 98, 120 + Math.floor(i / 2) * 11, "4"); });
-      var prox = d.hab.filter(function (h) { return h[1] > pj.nivel; })[0]; if (prox) txt("Próxima: " + D.HAB[prox[0]].nombre + " (Nv " + prox[1] + ")", 14, H - 20, "3");
+      st.forEach(function (r, i) { txt(r[0], 66, 28 + i * 11, "4"); txt(String(r[1]), 98, 28 + i * 11, "5"); });
+      txt("Equipo", 170, 28, "c"); ["arma", "tomo", "armadura", "acc"].forEach(function (sl, i) { txt((pj.eq[sl] ? nombreObj(pj.eq[sl]) : "-"), 170, 40 + i * 11, "5"); });
+      if (s.cap) txt("Balas " + pj.balas + "/" + s.cap, 170, 86, "y");
+      txt("Habilidades", 14, 104, "c"); Mo.habilidades(pj).forEach(function (h, i) { var hb = D.HAB[h], cost = ((hb.ep ? hb.ep + "PE " : "") + (hb.balas ? hb.balas + "b" : "")).trim(), cx = 14 + (i % 2) * 156, cy = 115 + Math.floor(i / 2) * 11; txt(hb.nombre, cx, cy, "5"); txt(cost, cx + 146 - A.ancho(cost), cy, "4"); });
+      var prox = Mo.proximaHab(pj); if (prox) txt("Próxima: " + D.HAB[prox[0]].nombre + " (Nv " + prox[1] + ")", 14, H - 10, "3");
     };
     ui.push(w);
   }
@@ -347,20 +357,21 @@
     selMiembro("¿Quién?", function (pj, wm) { slotsEquipo(pj); }, null, 100);
   }
   function slotsEquipo(pj) {
-    var nombres = { arma: "Arma", armadura: "Armadura", acc: "Accesorio" }, slots = ["arma", "armadura", "acc"];
+    var nombres = { arma: "Arma", tomo: "Tomo", armadura: "Armadura", acc: "Accesorio" }, slots = ["arma", "tomo", "armadura", "acc"];
     var items = slots.map(function (sl) { return { t: nombres[sl], der: pj.eq[sl] ? nombreObj(pj.eq[sl]) : "-" }; });
-    var w = Lista({ items: items, x: 100, y: 6, w: 214, h: 58, hl: 1, titulo: pj.nombre, onOk: function (i) { candidatos(pj, slots[i], w); }, onCancel: function () { quita(w); } });
+    var w = Lista({ items: items, x: 100, y: 6, w: 214, h: 70, hl: 1, titulo: pj.nombre + " - " + Mo.clase(pj), onOk: function (i) { candidatos(pj, slots[i], w); }, onCancel: function () { quita(w); } });
   }
   function candidatos(pj, sl, wPadre) {
-    var d = D.PERSONAJES[pj.id], ids = Object.keys(S.inv).filter(function (k) { var e = D.EQ[k]; return e && S.inv[k] > 0 && e.slot === sl && (sl !== "arma" || d.armas.indexOf(e.clase) >= 0); });
-    var items = [{ t: "(Quitar)", id: null }].concat(ids.map(function (k) { return { t: D.EQ[k].nombre, id: k, der: "x" + S.inv[k] }; }));
+    var d = D.PERSONAJES[pj.id], ids = Object.keys(S.inv).filter(function (k) { var e = D.EQ[k]; return e && S.inv[k] > 0 && e.slot === sl; });
+    var items = [{ t: "(Quitar)", id: null, desc: 1 }].concat(ids.map(function (k) { return { t: D.EQ[k].nombre, id: k, der: "x" + S.inv[k], desc: 1 }; }));
     if (pj.eq[sl] === undefined) pj.eq[sl] = null;
     var diff = function (id) {
       var antes = Mo.stats(pj), eq = pj.eq[sl]; pj.eq[sl] = id; var desp = Mo.stats(pj); pj.eq[sl] = eq; var r = [];
       [["atk", "ATQ"], ["def", "DEF"], ["hp", "PV"], ["ep", "PE"], ["spd", "VEL"], ["mag", "MAG"], ["lck", "SUE"]].forEach(function (k) { if (antes[k[0]] !== desp[k[0]]) r.push(k[1] + " " + antes[k[0]] + "→" + desp[k[0]]); });
-      return r.length ? r.join("  ") : "Sin cambios";
+      var e = id && D.EQ[id], h = e && e.hab && e.hab.length ? "  +" + e.hab.length + " habilidades" : "", t = (r.length ? r.join("  ") : "Sin cambios") + h;
+      return t.length > 46 ? t.slice(0, 46) : t;
     };
-    var w = Lista({ items: items, x: 100, y: 68, w: 214, h: Math.min(items.length, 7) * 11 + 10, hl: 1, desc: function (it) { descBar(diff(it.id)); },
+    var w = Lista({ items: items, x: 100, y: 80, w: 214, h: Math.min(items.length, 6) * 11 + 10, hl: 1, desc: function (it) { descBar(diff(it.id)); },
       onOk: function (i) {
         var nuevo = items[i].id, viejo = pj.eq[sl]; if (viejo === nuevo) return;
         if (viejo) dar(viejo, 1); if (nuevo) S.inv[nuevo]--; pj.eq[sl] = nuevo;
@@ -443,7 +454,7 @@
   function popup(id, s, c) { var p = centroTarget(id); C.pop.push({ x: p.x, y: p.y - 8, s: s, c: c, t: 0 }); }
   function efecto(tipo, id) { var p = centroTarget(id); C.fx.push({ tipo: tipo || "tajo", x: p.x, y: p.y, t: 0, dur: tipo === "explosion" ? 0.5 : 0.35 }); }
   function nuevaRonda() {
-    C.planes = {}; C.vivosA = Mo.vivos(C.st.a).map(function (c) { return c.id; }); C.qi = 0; C.fase = "menu"; C.msg = ""; abreComandos();
+    C.planes = {}; var lid = Mo.vivos(C.st.a).filter(function (c) { return c.id === C.st.lider; })[0] || Mo.vivos(C.st.a)[0]; C.vivosA = [lid.id]; C.qi = 0; C.fase = "menu"; C.msg = ""; abreComandos();
   }
   function actorActual() { return C.st.a.filter(function (c) { return c.id === C.vivosA[C.qi]; })[0]; }
   function abreComandos() {

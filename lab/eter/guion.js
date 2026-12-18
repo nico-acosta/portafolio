@@ -42,7 +42,8 @@
   G.orsen = [
     si("f:cap1_fin", [
       d(ORS, "Gracias a ti Villa Brasa sigue en pie. El sello del Duque Varek... esto es más grande que unos bandidos."),
-      d(ORS, "Cuando estés lista, el camino al Castillo de Alba está abierto. Falta poco para el siguiente capítulo.")
+      d(ORS, "Cuando estés lista, el camino al Castillo de Alba está abierto. Falta poco para el siguiente capítulo."),
+      d(ORS, "Ah, y la caballera Ysolde pasó por aquí. Dijo que te esperaría en el camino al castillo.")
     ], [
       si("f:sello", [
         d(ORS, "¡Estás viva! ¿Y esa cera? ..."),
@@ -124,7 +125,7 @@
       d("Ysolde", "Buen disparo. Pensé que me tocaba pelear hasta el último cartucho."),
       d("Ysolde", "Soy Ysolde, caballera de la Guardia. Seguía el rastro de la banda de Garra Roja: roban éter de las caravanas."),
       d(MAREN, "Yo voy a la Mina Vieja. El éter se apaga y alguien tiene que ver por qué."),
-      d("Ysolde", "Entonces vamos juntas. Garra Roja tiene su campamento al este, pasando el puente. Ahí está la llave de la mina."),
+      d("Ysolde", "Entonces vamos juntas hasta el campamento de Garra Roja, al este, pasando el puente. Ahí está la llave de la mina."),
       { t: "unir", pj: "ysolde" }, f("ysolde_unida"), { t: "ocultar", id: "ysolde_npc" }, { t: "ocultar", id: "bandido_y1" }, { t: "ocultar", id: "bandido_y2" },
       n("¡Ysolde se une al grupo!"),
       { t: "obj", s: "Sigue el sendero al este, cruza el puente y llega al campamento de Garra Roja." }
@@ -155,9 +156,14 @@
         d("Ysolde", "Con gusto. La Guardia paga por esta captura."), { t: "oro", n: 100 }, f("capitan_entregado")
       ]], ["Dejarlo ir.", [
         d(MAREN, "Lárgate. Si te vuelvo a ver cobrando peajes, no habrá segunda vez."),
-        d("Garra Roja", "Me debes una, artífice."), f("perdono_capitan")
+        d("Garra Roja", "Me debes una, artífice."), f("perdono_capitan"),
+        d("Ysolde", "No me gusta, pero la llave es lo que importa. Yo informaré a la Guardia de lo que pasó aquí.")
       ]]),
       { t: "dar", i: "llave_mina", n: 1 }, f("garra_vencido"), n("Obtienes la Llave de la Mina."),
+      d("Ysolde", "Tu camino sigue hacia la mina; el mío, de vuelta al cuartel. Si el sello es del Duque, el Duque tiene que oírlo de mí."),
+      d(MAREN, "Ten cuidado, Ysolde. Gracias por la ayuda."),
+      d("Ysolde", "Tú ten cuidado, artífice. Nos volveremos a ver."),
+      { t: "salir", pj: "ysolde" }, f("ysolde_fuera"), n("Ysolde se marcha. Vuelves a estar sola."),
       { t: "obj", s: "Con la llave, entra a la Mina Vieja (puerta al noreste del bosque)." },
       { t: "ocultar", id: "bandido_c1" }, { t: "ocultar", id: "bandido_c2" }
     ] }
@@ -187,19 +193,19 @@
   G.rele_1 = rele("r1", "mina1", 33, 10); G.rele_2 = rele("r2", "mina1", 3, 3); G.rele_3 = rele("r3", "mina1", 31, 24);
   G.aviso_jefe = [
     f("aviso_jefe"), n("El suelo vibra con un latido grave, mecánico, que sube desde abajo."),
-    si("f:ysolde_unida", [d("Ysolde", "Eso no es un animal. Es una máquina.")]),
-    d(MAREN, "Hay un cristal de guardado detrás de nosotras. Descansa y prepara tus objetos antes de bajar.")
+    d(MAREN, "(Eso no es un animal. Es una máquina.)"),
+    d(MAREN, "Hay un cristal de guardado detrás de mí. Descansa y prepara tus objetos antes de bajar.")
   ];
   G.recolector = [
     n("En el centro de la sala, una máquina enorme succiona hilos de luz azul de las paredes. Un núcleo magenta late en su pecho."),
-    d("Ysolde", "El Recolector... Está drenando el éter de la mina."),
+    d(MAREN, "El Recolector... Está drenando el éter de la mina."),
     d(MAREN, "Hay que desconectarlo. Aunque sea a balazos."),
     { t: "pelea", enem: ["recolector"], jefe: true, fondo: "jefe", ganar: [
       n("El núcleo del Recolector-7 se apaga con un largo suspiro. Los hilos de luz regresan a los cristales."),
       f("recolector_vencido"),
       n("Entre sus engranajes brilla un pequeño sello de cera con una corona grabada. Lo tomas."),
       { t: "dar", i: "sello_varek", n: 1 }, f("sello"),
-      d("Ysolde", "Es la corona del Duque Varek. Esta máquina no es cosa de bandidos..."),
+      d(MAREN, "La corona del Duque Varek. Esta máquina no es cosa de bandidos..."),
       d(MAREN, "Alguien la instaló aquí para vaciar el éter de Villa Brasa."),
       { t: "obj", s: "Vuelve a Villa Brasa y muéstrale el sello al alcalde Orsen." },
       { t: "ocultar", id: "recolector" }, { t: "tp", m: "alcalde", x: 5, y: 8, d: "up" }
