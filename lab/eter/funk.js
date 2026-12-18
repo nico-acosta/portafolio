@@ -58,7 +58,7 @@
 
   /* ---- voces ---- */
   function ruidoBuf(ctx) {
-    if (ctx._nb) return ctx._nb; var n = Math.floor(ctx.sampleRate * 1.5), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), s = 12345;
+    if (ctx._nb) return ctx._nb; var n = Math.floor(ctx.sampleRate * 3), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), s = 12345;
     for (var i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) >>> 0; d[i] = (s / 4294967296) * 2 - 1; }
     return (ctx._nb = b);
   }
@@ -116,7 +116,7 @@
     var f = hz(m), fin = t + dur + .05, g = ctx.createGain(); env(g, t, .003, .045 * v, .05, .2, Math.min(dur, .12));
     osc(ctx, "square", f, t, fin).connect(g); g.connect(d);
   }
-  function ruidoFuente(ctx, t, dur) { var s = ctx.createBufferSource(); s.buffer = ruidoBuf(ctx); s.start(t, (t * 7.3) % 1, dur + .05); return s; }
+  function ruidoFuente(ctx, t, dur) { var s = ctx.createBufferSource(); s.buffer = ruidoBuf(ctx); s.start(t, (t * 7.3) % 1.5, dur + .05); return s; }
   function bombo(ctx, d, t, v) {
     var o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(46, t + .1);
     g.gain.setValueAtTime(.95 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .26); o.connect(g); g.connect(d); o.start(t); o.stop(t + .3);

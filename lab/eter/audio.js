@@ -28,7 +28,7 @@
   A.init = function () {
     if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
     var C = raiz.AudioContext || raiz.webkitAudioContext; if (!C) return;
-    try { A.ctx = new C(); master = A.ctx.createGain(); master.gain.value = A.activo ? 1 : 0; master.connect(A.ctx.destination); mus = A.ctx.createGain(); mus.gain.value = 0.13 * A.vm; var cmp = A.ctx.createDynamicsCompressor(); cmp.threshold.value = -16; cmp.ratio.value = 4; cmp.attack.value = 0.003; cmp.release.value = 0.15; mus.connect(cmp); cmp.connect(master); sfxG = A.ctx.createGain(); sfxG.gain.value = 0.22 * A.vs; sfxG.connect(master); }
+    try { A.ctx = new C(); master = A.ctx.createGain(); master.gain.value = A.activo ? 1 : 0; master.connect(A.ctx.destination); mus = A.ctx.createGain(); mus.gain.value = 0.13 * A.vm; var cmp = A.ctx.createDynamicsCompressor(); cmp.threshold.value = -6; cmp.knee.value = 8; cmp.ratio.value = 3; cmp.attack.value = 0.012; cmp.release.value = 0.25; mus.connect(cmp); cmp.connect(master); sfxG = A.ctx.createGain(); sfxG.gain.value = 0.22 * A.vs; sfxG.connect(master); }
     catch (e) { A.ctx = null; return; }
     if (A.pista) { var p = A.pista; A.pista = null; A.musica(p); }
   };

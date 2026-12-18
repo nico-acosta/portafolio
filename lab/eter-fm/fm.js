@@ -15,7 +15,7 @@
   function init() {
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return true; }
     var C = window.AudioContext || window.webkitAudioContext; if (!C) { estado("Tu navegador no admite audio Web."); return false; }
-    ctx = new C(); outG = ctx.createGain(); var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .15;
+    ctx = new C(); outG = ctx.createGain(); var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -6; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .25;
     an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .78; outG.connect(comp); comp.connect(an); an.connect(ctx.destination); aplicaVol(); return true;
   }
   function aplicaVol() { if (outG) outG.gain.value = est.vol * est.vol * .6; }
@@ -168,7 +168,7 @@
     btn.disabled = true; estado("Renderizando «" + INFO[i][1] + "»…");
     setTimeout(function () {
       try {
-        var oc = new Off(1, Math.ceil(dur * sr), sr), comp = oc.createDynamicsCompressor(), m = oc.createGain(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .15; m.gain.value = .13 * F.NIVEL; m.connect(comp); comp.connect(oc.destination);
+        var oc = new Off(1, Math.ceil(dur * sr), sr), comp = oc.createDynamicsCompressor(), m = oc.createGain(); comp.threshold.value = -6; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .25; m.gain.value = .13 * F.NIVEL; m.connect(comp); comp.connect(oc.destination);
         for (var j = 0; j < b.bars; j++) F.barra(oc, m, P, j, .1 + j * P.barDur);
         var p = oc.startRendering();
         p.then(function (buf) {
