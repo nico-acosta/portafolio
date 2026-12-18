@@ -39,18 +39,20 @@
     if (pasos % PASOS) avisos.push(nombre + ": termina a mitad de compás (" + pasos + " pasos)");
     return { ev: ev, compases: Math.max(1, Math.ceil(pasos / PASOS)), avisos: avisos };
   }
-  var CAPAS = ["bs", "st", "br", "ky", "ld", "ar"];
+  var BAT = ["dr", "pc", "pb", "pe"], CAPAS = ["bs", "st", "br", "ky", "ld", "ar"];
   F.NIVEL = .5;
   F.prepara = function (T) {
     if (T._p) return T._p;
     var P = { bpm: T.bpm, sw: T.sw || 0, una: !!T.una, gain: T.gain || 1, capas: {}, avisos: [], bars: 1 };
-    if (T.dr) { P.dr = parseBateria(T.dr, "dr"); P.avisos = P.avisos.concat(P.dr.avisos); P.bars = Math.max(P.bars, P.dr.compases); }
+    BAT.forEach(function (k) {
+      if (!T[k]) return; var d = parseBateria(T[k], k); P.avisos = P.avisos.concat(d.avisos); P.bars = Math.max(P.bars, d.compases);
+      d.porBarra = []; for (var j = 0; j < d.compases; j++) d.porBarra.push([]); d.ev.forEach(function (e) { d.porBarra[Math.floor(e.s / PASOS)].push(e); }); P[k] = d;
+    });
     CAPAS.forEach(function (k) {
       if (!T[k]) return; var c = parseMelodica(T[k], k); P.avisos = P.avisos.concat(c.avisos); P.bars = Math.max(P.bars, c.compases);
       c.porBarra = []; for (var i = 0; i < c.compases; i++) c.porBarra.push([]);
       c.ev.forEach(function (e) { c.porBarra[Math.floor(e.s / PASOS)].push(e); }); P.capas[k] = c;
     });
-    if (P.dr) { P.dr.porBarra = []; for (var j = 0; j < P.dr.compases; j++) P.dr.porBarra.push([]); P.dr.ev.forEach(function (e) { P.dr.porBarra[Math.floor(e.s / PASOS)].push(e); }); }
     P.barDur = 60 / P.bpm * 4; T._p = P; return P;
   };
 
@@ -129,11 +131,32 @@
   function crash(ctx, d, t) {
     var n = ruidoFuente(ctx, t, 1.3), hp = filtro(ctx, "highpass", 4500, .6), g = ctx.createGain(); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.2); n.connect(hp); hp.connect(g); g.connect(d); n.stop(t + 1.35);
   }
+  function conga(ctx, d, t, f0, f1, dur, v) {
+    var o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6);
+    g.gain.setValueAtTime(.7 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(d); o.start(t); o.stop(t + dur + .02);
+    var n = ruidoFuente(ctx, t, .03), bp = filtro(ctx, "bandpass", 1500, 1), ng = ctx.createGain(); ng.gain.setValueAtTime(.22 * v, t); ng.gain.exponentialRampToValueAtTime(.001, t + .03); n.connect(bp); bp.connect(ng); ng.connect(d); n.stop(t + .05);
+  }
+  function slap(ctx, d, t) {
+    var n = ruidoFuente(ctx, t, .08), bp = filtro(ctx, "bandpass", 1900, 1.6), g = ctx.createGain(); g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); n.connect(bp); bp.connect(g); g.connect(d); n.stop(t + .1);
+    conga(ctx, d, t, 430, 380, .06, .5);
+  }
+  function clave(ctx, d, t) {
+    [2350, 1850].forEach(function (f, i) { var o = ctx.createOscillator(), g = ctx.createGain(); o.type = i ? "triangle" : "sine"; o.frequency.value = f; g.gain.setValueAtTime(.38, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(g); g.connect(d); o.start(t); o.stop(t + .09); });
+  }
+  function cencerro(ctx, d, t) {
+    var bp = filtro(ctx, "bandpass", 1250, 1.4), g = ctx.createGain(); g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+    [587, 845].forEach(function (f) { var o = ctx.createOscillator(); o.type = "square"; o.frequency.value = f; o.connect(bp); o.start(t); o.stop(t + .22); }); bp.connect(g); g.connect(d);
+  }
+  function shaker(ctx, d, t, v) {
+    var n = ruidoFuente(ctx, t, .06), hp = filtro(ctx, "highpass", 5800, .7), g = ctx.createGain(); g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.12 * v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + .06); n.connect(hp); hp.connect(g); g.connect(d); n.stop(t + .08);
+  }
   function golpe(ctx, d, t, c) {
     switch (c) {
       case "k": bombo(ctx, d, t, 1); break; case "K": bombo(ctx, d, t, 1); crash(ctx, d, t); break;
       case "s": caja(ctx, d, t, 1); break; case "g": caja(ctx, d, t, .28); break;
       case "h": hat(ctx, d, t, .035, .7); break; case "H": hat(ctx, d, t, .04, 1.2); break; case "o": hat(ctx, d, t, .2, 1); break;
+      case "x": conga(ctx, d, t, 345, 300, .14, .8); break; case "q": conga(ctx, d, t, 215, 188, .24, 1); break; case "z": slap(ctx, d, t); break;
+      case "l": clave(ctx, d, t); break; case "b": cencerro(ctx, d, t); break; case "m": shaker(ctx, d, t, 1); break; case "M": shaker(ctx, d, t, 1.8); break;
       case "t": tom(ctx, d, t, 230, 1); break; case "u": tom(ctx, d, t, 150, 1); break; case "c": crash(ctx, d, t); break;
     }
   }
@@ -150,7 +173,7 @@
     if (!mu.ky) cada("ky", function (t, dur, e) { teclas(ctx, d, t, dur, e.n, e.v * gv); });
     if (!mu.ld) cada("ld", function (t, dur, e) { lead(ctx, d, t, dur, e.n[0], e.v * gv); });
     if (!mu.ar) cada("ar", function (t, dur, e) { e.n.forEach(function (m, i) { arp(ctx, d, t + i * pd * .5, dur * .5, m + 12, e.v * gv); }); });
-    if (P.dr && !mu.dr) P.dr.porBarra[bar % P.dr.compases].forEach(function (e) { golpe(ctx, d, tiempo(e.s), e.c); });
+    BAT.forEach(function (k) { if (P[k] && !mu[k]) P[k].porBarra[bar % P[k].compases].forEach(function (e) { golpe(ctx, d, tiempo(e.s), e.c); }); });
   };
   /* renderiza una pista completa a un OfflineAudioContext (para pruebas) */
   F.renderiza = function (ctx, T, vueltas) {

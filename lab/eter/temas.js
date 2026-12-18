@@ -194,28 +194,63 @@
     )
   };
 
-  /* ===== TÍTULO: funk elegante (Fa menor) ===== */
+  /* ===== TÍTULO: groove afrolatino de tambores y bajo (Re menor, 108 BPM, 48 compases) ===== */
+  var Z = "................", zr = function (n) { return rep(Z, n); };
+  var KA = "k.h.g.k.h.k.g.h.", KB = "k.h.g.k.h.k.g.hk", KF = "k.h.g.kgh.kgtttu", KC = "K.h.g.k.o.k.g.hk", KR = "k.......k.k.tutu";
+  var T1 = "..xx..qz..xxx.qz", T2 = "x.xx.xqzx.xxx.qz", T3 = "xxqzxxqzxxqzxqzz";
+  var CL = unir("l.....l.....l...", "....l...l......."), SH = "mmMmmmMmmmMmmmMm", COW = "b..b..b.b..b.b..";
+  var BA = "d2! . . d2, . . a2 . . d2 . . f2 . a2 .", BB = "d2! . d2, . . a2 . d3 . . c3 . a2 . f2 .", BC = "d2! d2, . d3 . a2, . c3 . d2! . f2 a2 . c3 d3!";
+  var BAg = "g1! . . g1, . . d2 . . g1 . . bb1 . d2 .", BBg = "g1! . g1, . . d2 . g2 . . f2 . d2 . bb1 .", BCg = "g1! g1, . g2 . d2, . f2 . g1! . bb1 d2 . f2 g2!";
+  var BAa = "a1! . . a1, . . e2 . . a1 . . c#2 . e2 .", BBa = "a1! . a1, . . e2 . a2 . . g2 . e2 . c#2 .", BCa = "a1! a1, . a2 . e2, . g2 . a1! . c#2 e2 . g2 a2!";
+  var BAe = "e2! . . e2, . . b2 . . e2 . . g2 . b2 .", BBe = "e2! . e2, . . b2 . e3 . . d3 . b2 . g2 .", BCe = "e2! e2, . e3 . b2, . d3 . e2! . g2 b2 . d3 e3!";
+  var BBm = "a1! . a1, . . e2 . a2 . . g2 . e2 . c2 .", BCm = "a1! a1, . a2 . e2, . g2 . a1! . c2 e2 . g2 a2!", BBb = "b1! . b1, . . f#2 . b2 . . a2 . f#2 . d#2 .", BCb = "b1! b1, . b2 . f#2, . a2 . b1! . d#2 f#2 . a2 b2!";
+  var MON = function (ac) { return ritmo(ac, "X . . X . . X . X . . X . . X ."); };
+  var FR = function (a, b, c, d) { return unir(MON(a), MON(b), MON(c), MON(d)); };
+  var DM = FR("Dm9", "Dm9", "Gm9", "A7b9"), EM = FR("Em9", "Em9", "Am9", "B7b9");
+  var L1 = "a5 . . f5 . . d5 . . . . . . . . .", L2 = "f5 . . a5 . . c6 - - . . . . . . .", L3 = ". . . . d5 . . f5 . . g5 . . . . .", L4 = "e5 . . g5 . . c#6 - - - - . . . . .";
+  var M1 = "b5 . . g5 . . e5 . . . . . . . . .", M2 = "g5 . . b5 . . d6 - - . . . . . . .", M3 = ". . . . e5 . . g5 . . a5 . . . . .", M4 = "f#5 . . a5 . . d#6 - - - - . . . . .";
+  var FRASE = function (a, b, c, d) { return unir(a, b, c, d); };
   T.titulo = {
-    bpm: 96, sw: .18, gain: 1,
-    dr: unir("Khhh sHhg hgkh sHho", "khhh sHhg hhkh sgHh", "khhh sHhg hgkh sHho", "khhh sHhg hhkh sHhg", "khhh sHhg hgkh sHho", "khhh sHhg hhkh sgHh", "khhh sHhg hgkh sHho", "khhh sHhg kHhu tuts"),
-    bs: unir(
-      "f2! . . f2, . f3 . c3 . . f2 . ab2 . c3 eb3,", "bb1! . . bb1, . bb2 . f2 . . bb1 . d2 . f2 ab2,",
-      "eb2! . . eb2, . eb3 . bb2 . . eb2 . g2 . bb2 d3,", "ab1! . . ab1, . ab2 . eb2 . . ab1 . c2 . eb2 g2,",
-      "db2! . . db2, . db3 . ab2 . . db2 . f2 . ab2 c3,", "c2! . . c2, . c3 . g2 . . c2 . e2 . g2 bb2,",
-      "f2! . f2, . . f3 . c3 . ab2 . f2 . g2 ab2 c3,", "c2! . . c2, . c3 . bb2 . . e2 . g2 . bb2 c3!"
+    bpm: 108, sw: .1, gain: .8,
+    dr: unir(
+      zr(4),
+      KA, KA, KA, KB,
+      KA, KB, KA, KF,
+      KA, KB, KA, KB, KA, KB, KA, KF,
+      ".... .... .... ....", ".... .... .... ....", ".... .... .... ....", KR,
+      KC, KB, KA, KB, KA, KB, KA, KF,
+      KC, KB, KB, KB, KB, KB, KB, KF,
+      KA, KA, KA, KB, zr(4)
     ),
-    st: unir(ritmo("Fm9", COMP_A), ritmo("Bb13", COMP_A), ritmo("Ebmaj9", COMP_B), ritmo("Abmaj9", COMP_A), ritmo("Dbmaj7", COMP_B), ritmo("C7b9", COMP_A), ritmo("Fm9", COMP_B), ritmo("C7#9", COMP_C)),
-    ky: unir(piano("Fm9"), piano("Bb13"), piano("Ebmaj9"), piano("Abmaj9"), piano("Dbmaj7"), piano("C7b9"), piano("Fm9"), piano("C7#9")),
-    ld: unir(
-      ". . c5 . f5 - - . ab5 . g5 . f5 . eb5 .", "d5 - - . f5 . ab5 . . g5 . f5 . d5 - -",
-      "g5 . . bb5 - - . . d6 - - . c6 . bb5 .", "c6 - - . eb6 . c6 . . ab5 - - . . . .",
-      "f5 . . ab5 . c6 . . db6 - - . c6 . ab5 .", "g5 . bb5 . db6 - - . c6 . bb5 . g5 . e5 .",
-      "f5 . ab5 . c6 - - . eb6 . d6 . c6 . ab5 .", "g5 - - . e5 . g5 . bb5 . db6 - - . c6! .",
-      "c6 . f6 - - . ab6 . . f6 . c6 . ab5 . f5", "d6 - - . f6 . d6 . bb5 . . d6 . f6 - -",
-      "bb5 . d6 . g6 - - . f6 . d6 . bb5 . g5 .", "eb6 - - . c6 . ab5 . . c6 . eb6 - - . .",
-      "db6 . c6 . ab5 . f5 . . ab5 . c6 . db6 - -", "bb5 . db6 . e6 - - . db6 . bb5 . g5 . e5 .",
-      "f6 - . ab6 . c7 - - . ab6 . f6 . c6 . ab5", "g5 . bb5 . db6 . e6 - - - - - - - - -"
-    )
+    pc: unir(
+      T1, T1, T2, T3,
+      T1, T1, T1, T2,
+      T2, T1, T2, T1,
+      T2, T1, T2, T1, T2, T1, T2, T3,
+      T3, T3, T3, T3,
+      T2, T1, T2, T1, T2, T1, T2, T3,
+      T2, T2, T2, T3, T2, T2, T2, T3,
+      T1, T1, T1, T2, T1, T1, T1, T1
+    ),
+    pb: rep(CL, 24),
+    pe: unir(
+      rep(SH, 20), zr(4), rep(SH, 8), rep(COW, 8), rep(SH, 8)
+    ),
+    bs: unir(
+      rep(calla, 4),
+      BA, BA, BAg, BAa,
+      BA, BB, BBg, BBa,
+      BA, BB, BBg, BBa, BC, BA, BCg, BCa,
+      BC, BC, BCg, BCa,
+      BA, BB, BBg, BBa, BC, BB, BCg, BCa,
+      BAe, BBe, BBm, BBb, BCe, BBe, BCm, BCb,
+      BA, BB, BAg, BAa, BA, BB, BAg, BAa
+    ),
+    st: unir(rep(calla, 8), DM, DM, DM, rep(calla, 4), DM, DM, EM, EM, rep(calla, 8)),
+    br: unir(rep(calla, 16), BRK("Dm9"), BRK("Dm9"), BRK("Gm9"), LARGO("A7b9"), rep(calla, 8),
+             BRK("Dm9"), BRK("Dm9"), BRK("Gm9"), LARGO("A7b9"), BRK("Em9"), BRK("Em9"), BRK("Am9"), LARGO("B7b9"),
+             BRK("Em9"), BRK("Em9"), BRK("Am9"), LARGO("B7b9"), rep(calla, 8)),
+    ld: unir(rep(calla, 24), FRASE(L1, L2, L3, L4), FRASE(L1, L2, L3, L4), FRASE(M1, M2, M3, M4), FRASE(M1, M2, M3, M4), rep(calla, 8))
   };
 
   /* ===== JINGLES ===== */
@@ -387,17 +422,17 @@
 
   /* ===== CRÉDITOS: popurrí de los temas principales (104 BPM) ===== */
   var trozo = function (txt, a, n) { return txt.split(" | ").slice(a, a + n).join(" | "); };
-  var SECC = [["titulo", 0], ["pueblo", 0], ["bosque", 0], ["combate", 0], ["jefe_final", 0], ["titulo", 4]];
+  var SECC = [["titulo", 12], ["pueblo", 0], ["bosque", 0], ["combate", 0], ["jefe_final", 0], ["titulo", 28]];
   var medley = function (k, vacio) { return SECC.map(function (q) { var src = T[q[0]][k]; return src ? trozo(src, q[1], 4) : vacio; }).join(" | "); };
   T.creditos = {
     bpm: 104, sw: .18, gain: 1,
-    dr: medley("dr", rep("................", 4)), bs: medley("bs"), st: medley("st", rep(calla, 4)), ky: medley("ky", rep(calla, 4)),
+    dr: medley("dr", rep("................", 4)), pc: medley("pc", rep("................", 4)), pb: medley("pb", rep("................", 4)), pe: medley("pe", rep("................", 4)), bs: medley("bs"), st: medley("st", rep(calla, 4)), ky: medley("ky", rep(calla, 4)),
     br: medley("br", rep(calla, 4)), ld: medley("ld", rep(calla, 4))
   };
 
   /* catálogo para el reproductor: orden, nombre, escena y tonalidad */
   E.TemasInfo = [
-    ["titulo", "Pantalla de título", "Título", "Fa menor", "Funk elegante con novenas y trece."],
+    ["titulo", "Tambores en Brasa", "Pantalla de título", "Re menor, sube a Mi menor", "Percusión afrolatina y bajo protagonista, con sección de ruptura y casi sin melodía."],
     ["pueblo", "Brasa al Sol", "Villa Brasa", "Fa mayor", "Soleado y relajado, bajo caminante."],
     ["casa", "Sobremesa", "Casas y almacén", "Do mayor", "Lounge funk con piano eléctrico."],
     ["posada", "Último trago", "Posada El Fuelle", "Mib mayor", "Balada funk, escobillas y notas largas."],

@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   if (!F || !T || !INFO) { $("fm-estado").textContent = "No se pudo cargar la música del juego."; return; }
   var JINGLES = { cristal: 1, nivel: 1, mision: 1, secreto: 1, victoria: 1, derrota: 1 };
-  var CAPAS = [["dr", "Batería"], ["bs", "Bajo"], ["st", "Acordes"], ["br", "Metales"], ["ky", "Teclas"], ["ld", "Melodía"], ["ar", "Destellos"]];
+  var CAPAS = [["dr", "Batería"], ["pc", "Congas"], ["pb", "Clave"], ["pe", "Shaker y cencerro"], ["bs", "Bajo"], ["st", "Acordes"], ["br", "Metales"], ["ky", "Teclas"], ["ld", "Melodía"], ["ar", "Destellos"]];
   var ctx = null, outG = null, an = null, cur = null, timer = null, orden = [], pos = 0;
   var est = { i: 0, vol: .8, tempo: 1, modo: "lista", azar: false, silencio: {}, solo: null, sonando: false };
   try { var gd = JSON.parse(localStorage.getItem("eterfm") || "{}"); if (typeof gd.vol === "number") est.vol = gd.vol; if (gd.modo) est.modo = gd.modo; if (gd.azar) est.azar = true; } catch (e) {}
@@ -84,7 +84,7 @@
   function construyeMix() {
     mixEl.innerHTML = ""; var b = base(est.i);
     CAPAS.forEach(function (c) {
-      var k = c[0], hay = k === "dr" ? !!b.dr : !!b.capas[k]; if (!hay) return;
+      var k = c[0], hay = /^(dr|pc|pb|pe)$/.test(k) ? !!b[k] : !!b.capas[k]; if (!hay) return;
       var w = document.createElement("div"); w.className = "fm-capa"; w.setAttribute("data-capa", k);
       var sp = document.createElement("span"); sp.textContent = c[1];
       var bm = document.createElement("button"); bm.type = "button"; bm.textContent = "Silenciar"; bm.setAttribute("aria-label", "Silenciar " + c[1]);
