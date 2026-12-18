@@ -41,7 +41,7 @@
       si("f:q_colmillos", [
         si("i:colmillo:3", [
           d("Aldeana", "¡Tres colmillos! Con esto tendré amuletos para todo el barrio. Toma, este lo hice para ti."),
-          { t: "quitar", i: "colmillo", n: 3 }, { t: "oro", n: 60 }, { t: "dar", i: "anillo_colmillo", n: 1 }, { t: "xp", n: 45 }, f("colmillos_hecho"), { t: "jingle", s: "mision" },
+          { t: "quitar", i: "colmillo", n: 3 }, { t: "oro", n: 60 }, { t: "dar", i: "anillo_colmillo", n: 1 }, { t: "xp", n: 34 }, f("colmillos_hecho"), { t: "jingle", s: "mision" },
           n("Misión completada: Colmillos para la aldeana.")
         ], [d("Aldeana", "Aún no tienes tres colmillos de lobo. Los lobos del bosque los sueltan a veces.")])
       ], [
@@ -132,7 +132,7 @@
       si("i:mineral", [
         d(BRA, "¡Eso es Mineral Neón! Dame un momento..."), n("Brann forja durante un rato. El yunque suelta chispas azules."),
         d(BRA, "Aquí está: el Arcabuz Neón, 8 balas y tiro limpio. Va por la casa."),
-        { t: "quitar", i: "mineral" }, { t: "dar", i: "arcabuz_neon", n: 1 }, f("brann_hecho"), { t: "jingle", s: "mision" }, { t: "xp", n: 60 }
+        { t: "quitar", i: "mineral" }, { t: "dar", i: "arcabuz_neon", n: 1 }, f("brann_hecho"), { t: "jingle", s: "mision" }, { t: "xp", n: 45 }
       ], [
         si("f:q_brann", [d(BRA, "El Mineral Neón está en un cofre de la sala noroeste de la Mina Vieja. Tráelo y te forjo algo especial.")], [])
       ])
@@ -160,7 +160,7 @@
       si("f:q_viajero", [
         si("i:antidoto", [
           d("Viajero", "¡Un antídoto! Me llamo Tobías, y te debo una."),
-          { t: "quitar", i: "antidoto" }, { t: "dar", i: "cartucho", n: 3 }, { t: "oro", n: 25 }, { t: "xp", n: 30 }, f("viajero_curado"), { t: "jingle", s: "mision" },
+          { t: "quitar", i: "antidoto" }, { t: "dar", i: "cartucho", n: 3 }, { t: "oro", n: 25 }, { t: "xp", n: 22 }, f("viajero_curado"), { t: "jingle", s: "mision" },
           n("Misión completada: El viajero enfermo.")
         ], [d("Viajero", "El almacén debería vender antídotos... Esto no aguanta mucho más.")])
       ], [
@@ -176,7 +176,7 @@
         si("f:q_flores", [
           si("i:flor_neon:3", [
             d("Mira", "¡Flores neón! Qué bellas... Toma, es lo mínimo."),
-            { t: "quitar", i: "flor_neon", n: 3 }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 35 }, { t: "xp", n: 40 }, f("flores_hecho"), { t: "jingle", s: "mision" },
+            { t: "quitar", i: "flor_neon", n: 3 }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 35 }, { t: "xp", n: 30 }, f("flores_hecho"), { t: "jingle", s: "mision" },
             n("Misión completada: Flores para Tilo.")
           ], [d("Mira", "Busca tres flores que brillen celeste entre la maleza del bosque. Tilo las vio una vez desde la ventana.")])
         ], [
@@ -194,7 +194,7 @@
     si("f:gato_devuelto", [d("Tilo", "¡Chispita duerme en mi cama! Es la mejor.")], [
       si("i:gato", [
         d("Tilo", "¡CHISPITA! ¡Lo trajiste!"), d("Tilo", "Toma, es todo lo que tengo..."),
-        { t: "quitar", i: "gato" }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 30 }, { t: "xp", n: 45 }, f("gato_devuelto"), { t: "jingle", s: "mision" },
+        { t: "quitar", i: "gato" }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 30 }, { t: "xp", n: 34 }, f("gato_devuelto"), { t: "jingle", s: "mision" },
         n("Misión completada: El gato perdido.")
       ], [
         d("Tilo", "Mi gato Chispita se perdió en el bosque. Tiene la cola brillante... ¿lo buscas?"), f("q_gato"),
