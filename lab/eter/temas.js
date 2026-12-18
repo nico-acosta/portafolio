@@ -235,6 +235,190 @@
     ld: unir("e5 - - - - - - - c5 - - - a4 - - -", "d5 - - - - - - - f5 - - - e5 - - -", "c5 - - - a4 - - - f4 - - - a4 - - -", "g#4 - - - b4 - - - e5 - - - - - - -")
   };
 
+  /* ===== CAMPAMENTO DE GARRA ROJA: funk sucio de bandidos, shuffle (Mi menor) ===== */
+  T.campamento = {
+    bpm: 116, sw: .3, gain: 1,
+    dr: unir("k.hg shhg k.hk shhg", "k.hg shhg k.hk shhg", "k.hg shhg k.hk shog", "k.hg shhg k.hk shhg", "k.hg shhg k.hk shhg", "k.hg shhg k.hk shhg", "k.hg shhg k.hk shog", "k.hg shhg ttuu sstt"),
+    bs: unir(
+      "e2! . e2, . . g2 . e2 . b2 . . a2 . g2 e2", "e2! . . e2, . d3 . b2 . g2 . . a2 . b2 d3,",
+      "a1! . a1, . . c2 . a1 . e2 . . d2 . c2 a1", "a1! . . a1, . e2 . g2 . a2 . . g2 . e2 c2,",
+      "c2! . c2, . . e2 . c2 . g2 . . bb2 . g2 e2", "b1! . b1, . . d#2 . b1 . f#2 . . a2 . f#2 d#2",
+      "e2! . e2, . . g2 . e2 . b2 . . a2 . g2 e2", "b1! . . b1, . d#2 . f#2 . a2 . . c3 . bb2 f#2,"
+    ),
+    st: unir(ritmo("Em7", COMP_B), ritmo("Em7", COMP_A), ritmo("Am7", COMP_B), ritmo("Am7", COMP_A), ritmo("C9", COMP_B), ritmo("B7#9", COMP_B), ritmo("Em7", COMP_B), ritmo("B7b9", COMP_C)),
+    br: unir(rep(calla, 4), BRK("C9"), BRK("B7#9"), LARGO("Em7"), BRK("B7b9")),
+    ld: unir(
+      "b4 . . d5 . e5 - . . g5 . e5 . d5 . b4", "e5 . . g5 . b5 - - . a5 . g5 . e5 . .",
+      "a4 . . c5 . e5 - . . d5 . c5 . a4 . .", "c5 . e5 . g5 - - . e5 . c5 . a4 . . .",
+      "g5 . . e5 . c5 . . bb4 . c5 . e5 - - -", "d#5 . f#5 . a5 - - . g5 . f#5 . d#5 . b4 .",
+      "b4 . d5 . e5 . g5 . b5 - - . a5 . g5 .", "f#5 . a5 . c6 - - . bb5 . f#5 . d#5 - - -"
+    )
+  };
+
+  /* ===== TEMA DE YSOLDE: noble y marcial, pero con groove (Re mayor) ===== */
+  var MARCHA = function (ac) { return ac + " . " + ac + " . " + ac + " - . . " + ac + " . . . " + ac + " - - -"; };
+  T.ysolde = {
+    bpm: 108, sw: .15, gain: 1,
+    dr: unir("Khhh sHhs hkhh sHgs", "khhh sHhs hkhh sHgs", "khhh sHhs hkhh sHgs", "khhh sHhs hkhh sHgs", "khhh sHhs hkhh sHgs", "khhh sHhs hkhh sHgs", "khhh sHhs hkhh sHgs", "khhh sHhs kHhu tuts"),
+    bs: unir(
+      "d2! . . d2, . d3 . a2 . . d2 . f#2 . a2 c#3,", "b1! . . b1, . b2 . f#2 . . b1 . d2 . f#2 a2,",
+      "e2! . . e2, . e3 . b2 . . e2 . g2 . b2 d3,", "a1! . . a1, . a2 . e2 . . a1 . c#2 . e2 g2,",
+      "d2! . d2, . . d3 . a2 . f#2 . d2 . e2 f#2 a2,", "f#2! . . f#2, . f#3 . c#3 . . f#2 . a2 . c#3 e3,",
+      "g2! . . g2, . g3 . d3 . . g2 . b2 . d3 f#3,", "a1! . . a1, . a2 . c3 . . e2 . g2 . c3 a2!"
+    ),
+    st: unir(R("Dmaj7"), R("Bm9"), R("Em9"), R("A13"), R("Dmaj7"), R("F#m7"), R("Gmaj7"), R("A7#9")),
+    br: unir(MARCHA("Dmaj7"), MARCHA("Bm9"), MARCHA("Em9"), MARCHA("A13"), MARCHA("Dmaj7"), MARCHA("F#m7"), MARCHA("Gmaj7"), LARGO("A7#9")),
+    ld: unir(
+      "f#5 - . a5 . d6 - - . c#6 . a5 . f#5 . .", "d6 - . b5 . f#5 . . a5 . b5 - - . . .",
+      "g5 - . b5 . e6 - - . d6 . b5 . g5 . .", "e5 . g5 . a5 . c#6 - . e6 - - - - - -",
+      "d6 - . a5 . f#5 . d5 . f#5 . a5 . d6 - -", "c#6 - . a5 . f#5 . . a5 . c#6 - - . . .",
+      "b5 - . d6 . g6 - - . f#6 . d6 . b5 . .", "c6 . e6 . g6 . a6 - - - - - - - - -"
+    )
+  };
+
+  /* ===== FORJA DE BRANN: ritmo de yunque (Do menor) ===== */
+  T.forja = {
+    bpm: 100, sw: .2, gain: 1,
+    dr: unir("kht. sht. khtk shtu", "kht. sht. khtk shtu", "kht. sht. khtk shtu", "kht. shtt khtk shtu", "Kht. sht. khtk shtu", "kht. sht. khtk shtu", "kht. sht. khtk shtu", "kht. sht. ttuu sstt"),
+    bs: unir(
+      "c2! . . c2, . eb2 . . g2 . c2 . bb1 . c2 .", "c2! . c3 . c2, . eb2 . g2 . bb2 . g2 . eb2 c2",
+      "f2! . . f2, . a2 . . c3 . f2 . eb3 . c3 a2", "f2! . f3 . f2, . a2 . c3 . eb3 . c3 . a2 f2",
+      "c2! . . c2, . eb2 . . g2 . c2 . bb1 . c2 .", "ab1! . . ab1, . c2 . . eb2 . ab1 . g2 . eb2 c2",
+      "g1! . . g1, . b1 . . d2 . g1 . ab2 . f2 d2", "g1! . g2 . g1, . b1 . d2 . f2 . bb2 . g2! ."
+    ),
+    st: unir(ritmo("Cm7", COMP_B), ritmo("Cm7", COMP_A), ritmo("F9", COMP_B), ritmo("F9", COMP_A), ritmo("Cm7", COMP_B), ritmo("Abmaj7", COMP_A), ritmo("G7b9", COMP_B), ritmo("G7#9", COMP_C)),
+    ld: unir(
+      "g5 . g5 . . eb5 . . g5 . bb5 - . g5 . .", "c6 . bb5 . g5 . eb5 . g5 . . . c5 - - -",
+      "a5 . a5 . . f5 . . a5 . c6 - . a5 . .", "eb6 . c6 . a5 . f5 . a5 . . . f5 - - -",
+      "g5 . g5 . . eb5 . . g5 . bb5 - . g5 . .", "ab5 . c6 . eb6 - - . c6 . ab5 . eb5 - - -",
+      "d6 . ab5 . g5 . f5 . d5 . ab4 . g4 - - -", "b5 . d6 . f6 - - . ab6 . g6 . d6 . b5 ."
+    )
+  };
+
+  /* ===== MINA PROFUNDA: oscura, escasa, con destellos arpegiados (Sib menor) ===== */
+  T.mina2 = {
+    bpm: 84, sw: .08, gain: 1,
+    dr: unir("k... ..h. s... .g.h", "k... ..h. s... .g.h", "k... ..h. s... .g.h", "k... ..h. s... .gth", "k... ..h. s... .g.h", "k... ..h. s... .g.h", "k..h ..h. s... .g.h", "k... ..h. s.k. tuts"),
+    bs: unir(
+      "bb1! . . . . . . bb1, . . . . db2 . . f2", "bb1! . . bb1, . . . . bb2 . . ab2 . f2 . db2",
+      "gb1! . . . . . . gb1, . . . . bb1 . . db2", "gb1! . . gb1, . . . . gb2 . . f2 . db2 . bb1",
+      "eb2! . . . . . . eb2, . . . . gb2 . . bb2", "db2! . . . . . . db2, . . . . f2 . . ab2",
+      "f2! . . f2, . . ab2 . . . cb3 . . a2 . .", "f2! . . f2, . . a2 . . . c3 . gb3 . e3 ."
+    ),
+    ky: unir(piano("Bbm9"), piano("Bbm9"), piano("Gbmaj7"), piano("Gbmaj7"), piano("Ebm9"), piano("Dbmaj7"), piano("Fdim7"), piano("F7b9")),
+    ar: unir(ritmo("Bbm9", ". . . . . . . . X . . . . X . ."), ritmo("Bbm9", ". . . . X . . . . . . . X . . ."), ritmo("Gbmaj7", ". . . . . . . . X . . . . X . ."), ritmo("Gbmaj7", ". . . . X . . . . . . . X . . ."),
+             ritmo("Ebm9", ". . . . . . . . X . . . . X . ."), ritmo("Dbmaj7", ". . . . X . . . . . . . X . . ."), ritmo("Fdim7", ". . . . . . . . X . . . . X . ."), ritmo("F7b9", ". . . . X . . . X . . . X . . .")),
+    ld: unir(
+      rep(calla, 4),
+      "bb5 - - - - - - - ab5 - - - gb5 - - -", "f5 - - - - - - - ab5 - - - db6 - - -",
+      "cb6 - - - ab5 - - - f5 - - - ab5 - - -", "c6 - - - gb5 - - - e5 - - - - - - -"
+    )
+  };
+
+  /* ===== JEFE FINAL (Recolector-7): acentos 3-3-3-3-2-2 y ascenso cromático Re -> Re b -> Mi -> Fa ===== */
+  var gA = function (r, u) { return [r + "!", ".", ".", r + "!", ".", ".", r + "!", ".", ".", r + "!", ".", ".", u + "!", ".", r + "!", "."].join(" "); };
+  var gB = function (r, u, m3, p5, m7) { return [r + "!", r + ",", ".", u, ".", r + ",", r + ",", ".", m7, ".", r + "!", ".", m3, ".", p5, m7 + "!"].join(" "); };
+  var AC = function (ac) { return ritmo(ac, "X . . X . . X . . X . . X . X ."); };
+  T.jefe_final = {
+    bpm: 160, sw: .08, gain: 1,
+    dr: unir("Khhs hhkh hshh khsh", "Khhh shgh kkhh sgsg", "Khhs hhkh hshh khsh", "khhh shgh kkhh sgsg", "Khhs hhkh hshh khsh", "khhh shgh kkhh sgsg", "Khhs hhkh hshh khsh", "khhh shgh kkhh sgsg", "Khhs hhkh hshh khsh", "khhh shgh kkhh sgsg", "Khhs hhkh hshh khsh", "khhh shgh ttuu ssss"),
+    bs: unir(
+      gA("d2", "d3"), gB("d2", "d3", "f2", "a2", "c3"), gA("eb2", "eb3"), gB("eb2", "eb3", "gb2", "bb2", "db3"),
+      gA("e2", "e3"), gB("e2", "e3", "g2", "b2", "d3"), gA("f2", "f3"), gB("f2", "f3", "ab2", "c3", "eb3"),
+      "d2! d2, . d3 . d2, d2, . c3 . d2! . f2 . a2 c3!", "bb1! bb1, . bb2 . bb1, bb1, . ab2 . bb1! . d2 . f2 ab2!",
+      "a1! a1, . a2 . a1, a1, . g2 . a1! . c#2 . e2 g2!", "a1! . a1, . a2 . . a1, . c#2 . e2 . g2 bb2 a2!"
+    ),
+    st: unir(AC("Dm9"), AC("Dm9"), AC("Ebm9"), AC("Ebm9"), AC("Em9"), AC("Em9"), AC("Fm9"), AC("Fm9"), AC("Dm9"), AC("Bb9"), AC("A7#9"), AC("A7b9")),
+    br: unir(LARGO("Dm9"), BRK("Dm9"), BRK("Ebm9"), BRK("Ebm9"), BRK("Em9"), BRK("Em9"), BRK("Fm9"), BRK("Fm9"), LARGO("Dm9"), BRK("Bb9"), BRK("A7#9"), LARGO("A7b9")),
+    ld: unir(
+      "d5 f5 a5 d6 - . c6 a5 . f5 . d5 f5 a5 . .", "e5 g5 bb5 e6 - . d6 bb5 . g5 . e5 g5 bb5 d6 -",
+      "eb5 gb5 bb5 eb6 - . db6 bb5 . gb5 . eb5 gb5 bb5 . .", "f5 ab5 cb6 f6 - . eb6 cb6 . ab5 . f5 ab5 cb6 eb6 -",
+      "e5 g5 b5 e6 - . d6 b5 . g5 . e5 g5 b5 . .", "f#5 a5 c6 f#6 - . e6 c6 . a5 . f#5 a5 c6 e6 -",
+      "f5 ab5 c6 f6 - . eb6 c6 . ab5 . f5 ab5 c6 . .", "g5 bb5 db6 g6 - . f6 db6 . bb5 . g5 bb5 db6 f6 -",
+      "a5 - - . f5 . d5 . a5 - - . d6 - - .", "bb5 . d6 . f6 - - . ab6 . f6 . d6 . bb5 .",
+      "c#6 . e6 . g6 . c7 - - . bb6 . g6 . e6 .", "bb6 . a6 . g6 . e6 . c#6 . a5 . e5 - - -"
+    )
+  };
+
+  /* ===== PISTAS CORTAS Y TEMAS QUIETOS ===== */
+  T.posada = {
+    bpm: 76, sw: .3, gain: 1,
+    dr: unir("k.h. ..h. s.h. g.h.", "k.h. ..h. s.h. g.h.", "k.h. ..h. s.h. g.h.", "k.h. ..h. s.h. g.ho", "k.h. ..h. s.h. g.h.", "k.h. ..h. s.h. g.h.", "k.h. ..h. s.h. g.h.", "k.h. ..h. s.h. g.ho"),
+    bs: unir(
+      "eb2! . . . . . eb2, . . . bb2 . . . g2 .", "c2! . . . . . c2, . . . g2 . . . eb2 .", "f2! . . . . . f2, . . . c3 . . . ab2 .", "bb1! . . . . . bb1, . . . f2 . . . d2 .",
+      "g1! . . . . . g1, . . . d2 . . . bb1 .", "c2! . . . . . c2, . . . e2 . . . gb2 .", "f2! . . . . . f2, . . . c3 . . . ab2 .", "bb1! . . . . . bb1, . . . d2 . . ab2 . f2"
+    ),
+    ky: unir(piano("Ebmaj9"), piano("Cm9"), piano("Fm9"), piano("Bb13"), piano("Gm7"), piano("C7b9"), piano("Fm9"), piano("Bb7#9")),
+    ld: unir(
+      "g5 - - - - - bb5 - - - g5 - - . . .", "eb5 - - - - - g5 - - - c6 - - - - -", "f5 - - - ab5 - - - c6 - - - bb5 - - -", "d6 - - - - - - - f5 - - - - - - .",
+      "d5 - - - g5 - - - bb5 - - - a5 - - -", "gb5 - - - bb5 - - - db6 - - - c6 - - -", "ab5 - - - f5 - - - c5 - - - ab4 - - -", "f5 - - - ab5 - - - d6 - - - - - - -"
+    )
+  };
+  T.cristal = {
+    bpm: 90, sw: .1, una: 1, gain: 1,
+    bs: unir("c2! . . . . . . . g2 . . . . . . .", "f2! . . . . . . . c3 . . . . . . ."),
+    ky: unir(piano("Cmaj9"), piano("Fmaj9")),
+    ar: unir(ritmo("Cmaj9", "X . . . X . . . X . . . X . . ."), ritmo("Fmaj9", "X . . . X . . . X . . . X . . .")),
+    ld: unir("e6 . g6 . c7 - - - - - - - - - - -", "a6 . c7 . f6 - - - - - - - - - - -")
+  };
+  T.nivel = {
+    bpm: 128, sw: .1, una: 1, gain: 1,
+    dr: unir("Khhh shgh kkhh ssss", "Khhh h... .... ...."),
+    bs: unir("c2! . c2, . c3 . . c2, . e2 . g2 . c3 . g2", "f2! . . . g2 . . . c3 - - - - - - -"),
+    st: unir(ritmo("C", COMP_C), calla),
+    br: unir(BRK("C"), LARGO("C")),
+    ld: unir("c6 e6 g6 c7 - . g6 e6 c7 - - - - - - -", "e7 . c7 . g6 . c7 - - - - - - - - -")
+  };
+  T.secreto = {
+    bpm: 100, sw: .1, una: 1, gain: 1,
+    bs: unir("c2! . . . . . . . . . . . c2, . . .", "c2! - - - - - - - - - - - - - - -"),
+    ky: unir(piano("C7#9"), piano("Cmaj9")),
+    ar: unir(ritmo("C7#9", "X . . . X . . . X . . . X . . ."), ritmo("Cmaj9", "X . . . . . . . . . . . . . . .")),
+    ld: unir("c5 . d5 . e5 . gb5 . ab5 . bb5 . c6 - - -", "e6 - - - - - - - c6 - - - - - - -")
+  };
+  T.mision = {
+    bpm: 120, sw: .12, una: 1, gain: 1,
+    dr: unir("Khhh shgh kkhh sgsg", "Khhh h... .... ...."),
+    bs: unir("g2! . g2, . g3 . . g2, . b2 . d3 . g3 . d3", "g2! . . . d3 . . . g2 - - - - - - -"),
+    st: unir(ritmo("G", COMP_C), calla),
+    br: unir(BRK("G"), LARGO("G6")),
+    ld: unir("d6 . g6 . b6 - . g6 . d6 . b5 . d6 . g6", "g6 - - - - - - - - - - - - - - -")
+  };
+
+  /* ===== CRÉDITOS: popurrí de los temas principales (104 BPM) ===== */
+  var trozo = function (txt, a, n) { return txt.split(" | ").slice(a, a + n).join(" | "); };
+  var SECC = [["titulo", 0], ["pueblo", 0], ["bosque", 0], ["combate", 0], ["jefe_final", 0], ["titulo", 4]];
+  var medley = function (k, vacio) { return SECC.map(function (q) { var src = T[q[0]][k]; return src ? trozo(src, q[1], 4) : vacio; }).join(" | "); };
+  T.creditos = {
+    bpm: 104, sw: .18, gain: 1,
+    dr: medley("dr", rep("................", 4)), bs: medley("bs"), st: medley("st", rep(calla, 4)), ky: medley("ky", rep(calla, 4)),
+    br: medley("br", rep(calla, 4)), ld: medley("ld", rep(calla, 4))
+  };
+
+  /* catálogo para el reproductor: orden, nombre, escena y tonalidad */
+  E.TemasInfo = [
+    ["titulo", "Pantalla de título", "Título", "Fa menor", "Funk elegante con novenas y trece."],
+    ["pueblo", "Brasa al Sol", "Villa Brasa", "Fa mayor", "Soleado y relajado, bajo caminante."],
+    ["casa", "Sobremesa", "Casas y almacén", "Do mayor", "Lounge funk con piano eléctrico."],
+    ["posada", "Último trago", "Posada El Fuelle", "Mib mayor", "Balada funk, escobillas y notas largas."],
+    ["forja", "Yunque y chispas", "Forja de Brann", "Do menor", "Golpes de yunque en la batería."],
+    ["bosque", "Sombras con ritmo", "Bosque Sombrío", "Re menor", "Breakbeat, metales y sustitución tritonal."],
+    ["campamento", "Peaje y pólvora", "Campamento de Garra Roja", "Mi menor", "Shuffle sucio de bandidos."],
+    ["ysolde", "Guardia con groove", "Tema de Ysolde", "Re mayor", "Marcha noble con bajo funky."],
+    ["mina", "Eco en la veta", "Mina Vieja (nivel 1)", "Re menor", "Dark funk en medio tiempo."],
+    ["mina2", "Fondo de cristal", "Mina Vieja (nivel 2)", "Sib menor", "Escaso, oscuro, con destellos arpegiados."],
+    ["combate", "Pólvora y acero", "Combate", "La menor", "Funk-rock acelerado."],
+    ["jefe", "Núcleo en llamas", "Jefes", "Mi menor", "Puente en Sol menor y sustituciones."],
+    ["jefe_final", "Recolector-7", "Jefe final", "Re menor, sube por semitonos", "Acentos 3-3-3-3-2-2 y ascenso cromático."],
+    ["creditos", "Éter, gracias por jugar", "Créditos", "Varias", "Popurrí de los temas principales."],
+    ["cristal", "Luz verde", "Cristal de guardado", "Do mayor", "Jingle breve y luminoso."],
+    ["nivel", "¡Subes de nivel!", "Subida de nivel", "Do mayor", "Fanfarria corta."],
+    ["mision", "Misión cumplida", "Misión completada", "Sol mayor", "Fanfarria alegre."],
+    ["secreto", "Pasaje oculto", "Secreto descubierto", "Do, escala de tonos enteros", "Misterioso y brillante."],
+    ["victoria", "¡Victoria!", "Fin de combate", "Fa mayor", "Jingle de victoria."],
+    ["derrota", "El éter se apaga", "Derrota", "La menor", "Jingle lento y triste."]
+  ];
+
   E.Temas = T;
   if (typeof module !== "undefined") module.exports = T;
 })(typeof window !== "undefined" ? window : globalThis);

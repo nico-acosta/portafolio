@@ -81,11 +81,11 @@
     b.set(9, 2, "hogar").set(3, 3, "yunque").set(1, 2, "estante").set(2, 2, "estante").set(10, 4, "barril").set(10, 5, "barril").rect(3, 5, 6, 1, "mostrador").rect(4, 7, 4, 2, "alfombra");
     b.npc("brann", 5, 4, SP.herrero, "brann", "down"); b.portal(6, 9, "brasa", 26, 8, "down");
     b.cofre("forja_c1", 1, 7, { oro: 25 });
-    M.forja = b.fin("Forja de Brann", { musica: "casa", interior: true, spawn: { x: 6, y: 8, d: "up" } });
+    M.forja = b.fin("Forja de Brann", { musica: "forja", interior: true, spawn: { x: 6, y: 8, d: "up" } });
     b = interior("posada", 14, 10, "madera", 7);
     b.rect(1, 2, 2, 1, "cama").rect(4, 2, 2, 1, "cama").rect(10, 2, 3, 1, "estante").set(12, 4, "barril").set(12, 5, "barril").rect(4, 5, 6, 1, "mostrador").rect(10, 7, 2, 1, "mesa").rect(2, 7, 2, 1, "mesa").rect(5, 7, 4, 2, "alfombra");
     b.npc("posadero", 6, 4, SP.posadero, "posadero", "down").npc("viajero", 11, 8, SP.aldeano, "viajero_posada", "left"); b.portal(7, 9, "brasa", 9, 9, "down");
-    M.posada = b.fin("Posada El Fuelle", { musica: "casa", interior: true, spawn: { x: 7, y: 8, d: "up" } });
+    M.posada = b.fin("Posada El Fuelle", { musica: "posada", interior: true, spawn: { x: 7, y: 8, d: "up" } });
     b = interior("alcalde", 12, 10, "madera", 5);
     b.rect(1, 2, 3, 1, "estante").rect(8, 2, 3, 1, "estante").rect(4, 3, 4, 1, "mesa").rect(3, 5, 6, 3, "alfombra").set(10, 5, "barril");
     b.npc("orsen", 5, 2, SP.alcalde, "orsen", "down"); b.portal(5, 9, "brasa", 17, 8, "down");
@@ -197,7 +197,7 @@
     b.portal(3, 26, "mina1", 20, 4, "up");
     b.zona(0, 0, 36, 28, "mina2", .09, 8);
     b.evento(28, 14, 5, 2, "aviso_jefe", "!f:aviso_jefe");
-    M.mina2 = b.fin("Mina Vieja (nivel 2)", { musica: "mina", oscuro: 66, spawn: { x: 3, y: 25, d: "up" } });
+    M.mina2 = b.fin("Mina Vieja (nivel 2)", { musica: "mina2", oscuro: 66, spawn: { x: 3, y: 25, d: "up" } });
   })();
   (function () {
     var b = new B("mina_jefe", 20, 16, "cueva_muro");

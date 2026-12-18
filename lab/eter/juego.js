@@ -157,7 +157,7 @@
     var i = 0; (function sig() {
       if (i >= msgs.length) { if (cb) cb(); return; } var m = msgs[i++], l = [quien + " sube al nivel " + m.nivel + "!"];
       l.push("PV +" + m.hp + "  PE +" + m.ep + "  ATQ +" + m.atk + "  DEF +" + m.def + "  MAG +" + m.mag); m.nuevas.forEach(function (h) { l.push("Aprende: " + h); });
-      Au.sfx("nivel"); pagina(l, sig, "¡Subida de nivel!");
+      Au.sfx("nivel"); Au.jingle("nivel"); pagina(l, sig, "¡Subida de nivel!");
     })();
   }
   function darXp(xp, cb) {
@@ -192,8 +192,10 @@
       })(); sig(); break;
       case "ocultar": S.f["oc_" + (c.id === "$npc" ? cx.npc : c.id)] = 1; sig(); break;
       case "tile": S.cambios.push({ m: c.m, x: c.x, y: c.y, tile: c.tile }); if (mapa && mapa.id === c.m) mapa.g[c.y][c.x] = c.tile; Au.sfx("puerta"); sig(); break;
-      case "capitulo": guardar("auto"); tarjeta(c.s, sig); break;
-      case "pelea": combate(c.enem, { jefe: c.jefe, fondo: c.fondo, sinHuir: c.sinHuir || c.jefe }, function (r) { if (r === "victoria") correr(c.ganar, sig, cx); else if (r === "huida") sig(); else gameOver(); }); break;
+      case "musica": Au.musica(c.s || (mapa ? mapa.def.musica : "pueblo")); sig(); break;
+      case "jingle": Au.jingle(c.s); sig(); break;
+      case "capitulo": guardar("auto"); Au.musica("creditos"); tarjeta(c.s, function () { Au.musica(mapa ? mapa.def.musica : "pueblo"); sig(); }); break;
+      case "pelea": combate(c.enem, { jefe: c.jefe, fondo: c.fondo, musica: c.musica, sinHuir: c.sinHuir || c.jefe }, function (r) { if (r === "victoria") correr(c.ganar, sig, cx); else if (r === "huida") sig(); else gameOver(); }); break;
       default: sig();
     }
   }
@@ -657,7 +659,7 @@
     C = { st: st, fin: fin, o: o, fase: "intro", t: 0, msg: "", cola: [], vis: {}, fx: [], pop: [], planes: {}, qi: 0, shake: 0, fondo: o.fondo || "bosque", espera: 0, anim: null, cmd: null, cursor: null, cmdSel: {}, musicaPrev: mapa ? mapa.def.musica : "pueblo" };
     snapVis(true);
     var n = st.e.length; C.msg = o.sorpresa === "a" ? "¡Ataque sorpresa!" : o.sorpresa === "e" ? "¡Te emboscaron!" : o.jefe ? st.e[0].nombre + " bloquea el camino!" : (n > 1 ? "Aparecen " + n + " enemigos!" : st.e[0].nombre + " aparece!");
-    transicion(function () { modo = "combate"; Au.musica(o.jefe ? "jefe" : "combate"); C.t = 0; }, null, "#ffffff", 0.22);
+    transicion(function () { modo = "combate"; Au.musica(o.musica || (o.jefe ? "jefe" : "combate")); C.t = 0; }, null, "#ffffff", 0.22);
   }
   function snapVis(nuevo) {
     var all = C.st.a.concat(C.st.e);

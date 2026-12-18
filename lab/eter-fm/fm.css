@@ -1,0 +1,38 @@
+/* Éter FM: reproductor de la música del juego */
+.fm { max-width: 62rem; margin: 0 auto; }
+.fm-vis { position: relative; background: #070a16; border: 2px solid #1c2038; border-radius: 10px; box-shadow: 0 0 0 1px #00e5ff44, 0 0 28px #00e5ff1f; overflow: hidden; }
+.fm-vis canvas { display: block; width: 100%; height: 11rem; }
+.fm-ahora { position: absolute; left: 0; right: 0; top: 0; padding: .7rem 1rem; display: flex; flex-direction: column; gap: .15rem; pointer-events: none; background: linear-gradient(#070a16e6, #070a1600); }
+.fm-ahora b { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.35rem; color: #ffe97a; line-height: 1.15; }
+.fm-ahora span { color: #9fe9ff; font-size: .9rem; }
+.fm-info { color: var(--suave); font-size: .95rem; margin: .6rem 0 .2rem; min-height: 1.4em; }
+.fm-prog { display: grid; grid-template-columns: auto 1fr auto; gap: .7rem; align-items: center; margin: .6rem 0; font-variant-numeric: tabular-nums; color: var(--suave); font-size: .9rem; }
+.fm input[type="range"] { width: 100%; accent-color: var(--senal); min-height: 2rem; }
+.fm-ctl { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .4rem 0 1rem; }
+.fm-ctl button, .fm-mix button, .fm-pie button { font: inherit; cursor: pointer; color: var(--tinta); background: var(--panel); border: 2px solid var(--linea); border-radius: 10px; min-height: 2.6rem; padding: .3rem .9rem; }
+.fm-ctl button:hover, .fm-mix button:hover, .fm-pie button:hover { border-color: var(--tinta); }
+.fm-ctl button:focus-visible, .fm-mix button:focus-visible, .fm-lista button:focus-visible, .fm-pie button:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.fm-ctl .fm-play { background: var(--senal); border-color: var(--senal); color: #fff; font-weight: 700; min-width: 5.6rem; }
+.fm-ctl button[aria-pressed="true"] { border-color: var(--senal); color: var(--senal-texto); font-weight: 700; }
+.fm-ctl label, .fm-pie label { display: inline-flex; gap: .5rem; align-items: center; color: var(--suave); font-size: .92rem; }
+.fm-ctl select { font: inherit; color: var(--tinta); background: var(--panel); border: 2px solid var(--linea); border-radius: 8px; min-height: 2.6rem; padding: 0 .5rem; }
+.fm-ctl input[type="range"] { width: 8rem; }
+.fm h3 { font-family: "Bricolage Grotesque", sans-serif; margin: 1.4rem 0 .5rem; font-size: 1.15rem; }
+.fm-mix { display: flex; flex-wrap: wrap; gap: .5rem; }
+.fm-capa { display: inline-flex; border: 2px solid var(--linea); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.fm-capa span { padding: .45rem .8rem; align-self: center; font-size: .92rem; }
+.fm-capa button { min-height: 2.4rem; border: 0; border-left: 2px solid var(--linea); border-radius: 0; padding: .2rem .65rem; font-size: .85rem; }
+.fm-capa.off span { text-decoration: line-through; color: var(--suave); }
+.fm-capa button[aria-pressed="true"] { background: var(--senal); color: #fff; }
+.fm-capa.off { opacity: .7; }
+.fm-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .5rem; }
+.fm-lista li { margin: 0; }
+.fm-lista button { width: 100%; text-align: left; font: inherit; cursor: pointer; color: var(--tinta); background: var(--panel); border: 2px solid var(--linea); border-radius: 10px; padding: .55rem .8rem; display: grid; gap: .1rem; min-height: 3.6rem; }
+.fm-lista button:hover { border-color: var(--tinta); }
+.fm-lista button[aria-current="true"] { border-color: var(--senal); box-shadow: inset 4px 0 0 var(--senal); }
+.fm-lista b { font-weight: 700; }
+.fm-lista small { color: var(--suave); }
+.fm-pie { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: 1.2rem; }
+.fm-estado { min-height: 1.4em; color: var(--suave); font-size: .92rem; }
+@media (max-width: 520px) { .fm-lista { grid-template-columns: 1fr; } .fm-vis canvas { height: 9rem; } .fm-ctl input[type="range"] { width: 6rem; } }
+@media (prefers-reduced-motion: reduce) { .fm-vis { box-shadow: none; } }

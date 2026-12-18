@@ -143,14 +143,14 @@
     var pd = 60 / P.bpm / 4, tiempo = function (s) { var k = s % PASOS; return t0 + k * pd + (k % 2 ? P.sw * pd : 0); };
     var cap = P.capas;
     function cada(k, fn) { var c = cap[k]; if (!c) return; c.porBarra[bar % c.compases].forEach(function (e) { var ti = tiempo(e.s), dur = Math.max(.04, e.l * pd * (k === "bs" || k === "st" || k === "ar" ? .9 : .98)); fn(ti, dur, e); }); }
-    var gv = P.gain;
-    cada("bs", function (t, dur, e) { bajo(ctx, d, t, dur, e.n[0], e.v * gv); });
-    cada("st", function (t, dur, e) { stab(ctx, d, t, Math.min(dur, .2), e.n, e.v * gv); });
-    cada("br", function (t, dur, e) { metal(ctx, d, t, dur, e.n, e.v * gv); });
-    cada("ky", function (t, dur, e) { teclas(ctx, d, t, dur, e.n, e.v * gv); });
-    cada("ld", function (t, dur, e) { lead(ctx, d, t, dur, e.n[0], e.v * gv); });
-    cada("ar", function (t, dur, e) { e.n.forEach(function (m, i) { arp(ctx, d, t + i * pd * .5, dur * .5, m + 12, e.v * gv); }); });
-    if (P.dr) P.dr.porBarra[bar % P.dr.compases].forEach(function (e) { golpe(ctx, d, tiempo(e.s), e.c); });
+    var gv = P.gain, mu = P.mute || {};
+    if (!mu.bs) cada("bs", function (t, dur, e) { bajo(ctx, d, t, dur, e.n[0], e.v * gv); });
+    if (!mu.st) cada("st", function (t, dur, e) { stab(ctx, d, t, Math.min(dur, .2), e.n, e.v * gv); });
+    if (!mu.br) cada("br", function (t, dur, e) { metal(ctx, d, t, dur, e.n, e.v * gv); });
+    if (!mu.ky) cada("ky", function (t, dur, e) { teclas(ctx, d, t, dur, e.n, e.v * gv); });
+    if (!mu.ld) cada("ld", function (t, dur, e) { lead(ctx, d, t, dur, e.n[0], e.v * gv); });
+    if (!mu.ar) cada("ar", function (t, dur, e) { e.n.forEach(function (m, i) { arp(ctx, d, t + i * pd * .5, dur * .5, m + 12, e.v * gv); }); });
+    if (P.dr && !mu.dr) P.dr.porBarra[bar % P.dr.compases].forEach(function (e) { golpe(ctx, d, tiempo(e.s), e.c); });
   };
   /* renderiza una pista completa a un OfflineAudioContext (para pruebas) */
   F.renderiza = function (ctx, T, vueltas) {

@@ -76,6 +76,13 @@
     }
     pasar(); timer = setInterval(pasar, 60);
   };
+  A.jingle = function (nombre) {
+    var TF = E.Temas && E.Funk && E.Temas[nombre]; if (!A.ctx || !A.activo || !TF) return;
+    var P = E.Funk.prepara(TF), g = A.ctx.createGain(), t0 = A.ctx.currentTime + 0.03; g.gain.value = E.Funk.NIVEL * 1.15; g.connect(mus);
+    for (var i = 0; i < P.bars; i++) E.Funk.barra(A.ctx, g, P, i, t0 + i * P.barDur);
+    var dur = P.bars * P.barDur + 0.6;
+    if (cur && cur.g) { try { cur.g.gain.setTargetAtTime(0.3, t0 - 0.03, 0.05); cur.g.gain.setTargetAtTime(1, t0 + dur - 0.4, 0.3); } catch (e) {} }
+  };
   A.parar = function () { A.pista = null; if (timer) clearInterval(timer); timer = null; if (cur && cur.g && A.ctx) cur.g.gain.setTargetAtTime(0, A.ctx.currentTime, 0.08); cur = null; };
   function barrido(tipo, f0, f1, dur, vol, delay) {
     var t = A.ctx.currentTime + (delay || 0), o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);

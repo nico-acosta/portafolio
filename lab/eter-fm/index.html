@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éter FM · Lab · Nicolás Acosta</title>
+<meta name="description" content="Reproductor con toda la música funk de Éter, generada en vivo por el sintetizador del juego: mezclador por instrumento, tempo ajustable y descarga en WAV.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Éter FM · Lab · Nicolás Acosta">
+<meta property="og:description" content="Reproductor con toda la música funk de Éter, generada en vivo por el sintetizador del juego: mezclador por instrumento, tempo ajustable y descarga en WAV.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/eter-fm/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/eter-fm.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="fm.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Éter FM</h2>
+    <p class="lab-intro">Todas las canciones de <a href="../eter/">Éter — Crónicas de las Minas</a>, tocadas en vivo por el mismo sintetizador del juego. Sin archivos de audio: el navegador genera cada nota. Silencia o aísla el bajo, la batería o la melodía mientras suena, cambia el tempo y descarga cualquier pista como WAV.</p>
+    <div class="fm">
+      <div class="fm-vis">
+        <canvas id="fm-cv" aria-hidden="true"></canvas>
+        <div class="fm-ahora"><b id="fm-titulo">Éter FM</b><span id="fm-escena"></span></div>
+      </div>
+      <p class="fm-info" id="fm-desc"></p>
+      <div class="fm-prog"><span id="fm-tiempo">0:00</span><input type="range" id="fm-pos" min="0" max="100" value="0" step="1" aria-label="Posición dentro de la pista (compás)"><span id="fm-total">0:00</span></div>
+      <div class="fm-ctl">
+        <button type="button" id="fm-ant" aria-label="Pista anterior">⏮</button>
+        <button type="button" id="fm-play" class="fm-play">Play</button>
+        <button type="button" id="fm-sig" aria-label="Pista siguiente">⏭</button>
+        <button type="button" id="fm-azar" aria-pressed="false">Aleatorio</button>
+        <label>Al terminar
+          <select id="fm-modo"><option value="pista">Repetir la pista</option><option value="lista">Pasar a la siguiente</option><option value="una">Detenerse</option></select>
+        </label>
+        <label>Volumen <input type="range" id="fm-vol" min="0" max="100" value="80" aria-label="Volumen"></label>
+        <label>Tempo <input type="range" id="fm-tempo" min="70" max="130" value="100" aria-label="Tempo"><output id="fm-tempo-v">100 %</output></label>
+      </div>
+      <h3>Mezclador por instrumento</h3>
+      <div class="fm-mix" id="fm-mix"></div>
+      <ul id="fm-lista" hidden></ul>
+      <div class="fm-pie">
+        <button type="button" id="fm-desc-wav">Descargar esta pista con la mezcla actual (WAV)</button>
+        <span class="fm-estado" id="fm-estado" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+    <ul class="hr-notas">
+      <li>La música se genera en tu dispositivo y no se envía nada a ningún servidor. El audio empieza cuando tocas Play.</li>
+      <li>Teclado: <kbd>Espacio</kbd> play y pausa, <kbd>N</kbd> siguiente, <kbd>P</kbd> anterior.</li>
+      <li>Usa el mismo código de música que el juego: si cambia una pista allá, cambia aquí.</li>
+    </ul>
+  </section>
+</main>
+<script src="../eter/funk.js"></script>
+<script src="../eter/temas.js"></script>
+<script src="fm.js"></script>
+</body>
+</html>

@@ -41,7 +41,7 @@
       si("f:q_colmillos", [
         si("i:colmillo:3", [
           d("Aldeana", "¡Tres colmillos! Con esto tendré amuletos para todo el barrio. Toma, este lo hice para ti."),
-          { t: "quitar", i: "colmillo", n: 3 }, { t: "oro", n: 60 }, { t: "dar", i: "anillo_colmillo", n: 1 }, { t: "xp", n: 45 }, f("colmillos_hecho"),
+          { t: "quitar", i: "colmillo", n: 3 }, { t: "oro", n: 60 }, { t: "dar", i: "anillo_colmillo", n: 1 }, { t: "xp", n: 45 }, f("colmillos_hecho"), { t: "jingle", s: "mision" },
           n("Misión completada: Colmillos para la aldeana.")
         ], [d("Aldeana", "Aún no tienes tres colmillos de lobo. Los lobos del bosque los sueltan a veces.")])
       ], [
@@ -132,7 +132,7 @@
       si("i:mineral", [
         d(BRA, "¡Eso es Mineral Neón! Dame un momento..."), n("Brann forja durante un rato. El yunque suelta chispas azules."),
         d(BRA, "Aquí está: el Arcabuz Neón, 8 balas y tiro limpio. Va por la casa."),
-        { t: "quitar", i: "mineral" }, { t: "dar", i: "arcabuz_neon", n: 1 }, f("brann_hecho"), { t: "xp", n: 60 }
+        { t: "quitar", i: "mineral" }, { t: "dar", i: "arcabuz_neon", n: 1 }, f("brann_hecho"), { t: "jingle", s: "mision" }, { t: "xp", n: 60 }
       ], [
         si("f:q_brann", [d(BRA, "El Mineral Neón está en un cofre de la sala noroeste de la Mina Vieja. Tráelo y te forjo algo especial.")], [])
       ])
@@ -160,7 +160,7 @@
       si("f:q_viajero", [
         si("i:antidoto", [
           d("Viajero", "¡Un antídoto! Me llamo Tobías, y te debo una."),
-          { t: "quitar", i: "antidoto" }, { t: "dar", i: "cartucho", n: 3 }, { t: "oro", n: 25 }, { t: "xp", n: 30 }, f("viajero_curado"),
+          { t: "quitar", i: "antidoto" }, { t: "dar", i: "cartucho", n: 3 }, { t: "oro", n: 25 }, { t: "xp", n: 30 }, f("viajero_curado"), { t: "jingle", s: "mision" },
           n("Misión completada: El viajero enfermo.")
         ], [d("Viajero", "El almacén debería vender antídotos... Esto no aguanta mucho más.")])
       ], [
@@ -176,7 +176,7 @@
         si("f:q_flores", [
           si("i:flor_neon:3", [
             d("Mira", "¡Flores neón! Qué bellas... Toma, es lo mínimo."),
-            { t: "quitar", i: "flor_neon", n: 3 }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 35 }, { t: "xp", n: 40 }, f("flores_hecho"),
+            { t: "quitar", i: "flor_neon", n: 3 }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 35 }, { t: "xp", n: 40 }, f("flores_hecho"), { t: "jingle", s: "mision" },
             n("Misión completada: Flores para Tilo.")
           ], [d("Mira", "Busca tres flores que brillen celeste entre la maleza del bosque. Tilo las vio una vez desde la ventana.")])
         ], [
@@ -194,7 +194,7 @@
     si("f:gato_devuelto", [d("Tilo", "¡Chispita duerme en mi cama! Es la mejor.")], [
       si("i:gato", [
         d("Tilo", "¡CHISPITA! ¡Lo trajiste!"), d("Tilo", "Toma, es todo lo que tengo..."),
-        { t: "quitar", i: "gato" }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 30 }, { t: "xp", n: 45 }, f("gato_devuelto"),
+        { t: "quitar", i: "gato" }, { t: "dar", i: "tonico", n: 2 }, { t: "oro", n: 30 }, { t: "xp", n: 45 }, f("gato_devuelto"), { t: "jingle", s: "mision" },
         n("Misión completada: El gato perdido.")
       ], [
         d("Tilo", "Mi gato Chispita se perdió en el bosque. Tiene la cola brillante... ¿lo buscas?"), f("q_gato"),
@@ -212,17 +212,17 @@
     d("Bandido", "Aquí no hay duque que valga. ¡Suelta la espada!"),
     d(MAREN, "(Si tiro ahora, tendrán que mirar para otro lado.)"),
     { t: "pelea", enem: ["bandido_h"], fondo: "bosque", sinHuir: true, ganar: [
-      d("Ysolde", "Buen disparo. Pensé que me tocaba pelear hasta el último cartucho."),
+      { t: "musica", s: "ysolde" }, d("Ysolde", "Buen disparo. Pensé que me tocaba pelear hasta el último cartucho."),
       d("Ysolde", "Soy Ysolde, caballera de la Guardia. Seguía el rastro de la banda de Garra Roja: roban éter de las caravanas."),
       d(MAREN, "Yo voy a la Mina Vieja. El éter se apaga y alguien tiene que ver por qué."),
       d("Ysolde", "Entonces vamos juntas hasta el campamento de Garra Roja, al este, pasando el puente. Ahí está la llave de la mina."),
       { t: "unir", pj: "ysolde" }, f("ysolde_unida"), { t: "ocultar", id: "ysolde_npc" }, { t: "ocultar", id: "bandido_y1" }, { t: "ocultar", id: "bandido_y2" },
       n("¡Ysolde se une al grupo!"),
-      { t: "obj", s: "Sigue el sendero al este, cruza el puente y llega al campamento de Garra Roja." }
+      { t: "obj", s: "Sigue el sendero al este, cruza el puente y llega al campamento de Garra Roja." }, { t: "musica" }
     ] }
   ];
   G.campamento_entrada = [
-    f("camp_visto"),
+    f("camp_visto"), { t: "musica", s: "campamento" },
     n("Entre los árboles aparece el campamento: tiendas remendadas, una fogata y varios hombres armados. En el centro, un hombre de sombrero rojo se limpia la pistola."),
     d("Ysolde", "Es él. Garra Roja. Si lo derrotamos, la mina vuelve a estar abierta."),
     d(MAREN, "Descansa antes. Hay un cristal verde al norte del sendero que cura y guarda tu partida.")
@@ -270,23 +270,23 @@
   /* ---- Secretos ---- */
   function grieta(k, m, x, y) {
     return [si("f:" + k, [], [si("i:granada", [
-      { t: "quitar", i: "granada" }, n("Lanzas una Granada a la grieta... ¡BUM! La pared se derrumba y deja ver un hueco."), { t: "tile", m: m, x: x, y: y, tile: "cueva" }, f(k)
+      { t: "quitar", i: "granada" }, n("Lanzas una Granada a la grieta... ¡BUM! La pared se derrumba y deja ver un hueco."), { t: "tile", m: m, x: x, y: y, tile: "cueva" }, { t: "jingle", s: "secreto" }, f(k)
     ], [n("La pared está agrietada y suena hueca. Una Granada podría abrirla.")])])];
   }
   G.grieta_m1a = grieta("g_m1a", "mina1", 9, 4); G.grieta_m2a = grieta("g_m2a", "mina2", 10, 14); G.grieta_m2b = grieta("g_m2b", "mina2", 24, 19);
   G.puerta_oxidada = [si("f:puerta_ox", [], [si("i:llave_oxidada", [
-    { t: "quitar", i: "llave_oxidada" }, n("La Llave Oxidada gira con un chirrido. La puerta cede."), { t: "tile", m: "mina1", x: 6, y: 19, tile: "cueva" }, f("puerta_ox")
+    { t: "quitar", i: "llave_oxidada" }, n("La Llave Oxidada gira con un chirrido. La puerta cede."), { t: "tile", m: "mina1", x: 6, y: 19, tile: "cueva" }, { t: "jingle", s: "secreto" }, f("puerta_ox")
   ], [n("Una puerta vieja, cerrada con una cerradura oxidada. Necesita una llave.")])])];
-  G.arbusto_raro = [si("f:s_arbusto", [], [n("Entre las ramas hay un hueco. Las apartas y se abre un pasaje oculto."), { t: "tile", m: "bosque", x: 14, y: 19, tile: "hierba_oscura" }, f("s_arbusto")])];
+  G.arbusto_raro = [si("f:s_arbusto", [], [n("Entre las ramas hay un hueco. Las apartas y se abre un pasaje oculto."), { t: "tile", m: "bosque", x: 14, y: 19, tile: "hierba_oscura" }, { t: "jingle", s: "secreto" }, f("s_arbusto")])];
   G.roca_grande = [si("f:s_roca", [], [si("i:granada", [
-    { t: "quitar", i: "granada" }, n("Pones una Granada al pie de la roca y te apartas... ¡BUM! El camino queda libre."), { t: "tile", m: "bosque", x: 26, y: 21, tile: "hierba_oscura" }, f("s_roca")
+    { t: "quitar", i: "granada" }, n("Pones una Granada al pie de la roca y te apartas... ¡BUM! El camino queda libre."), { t: "tile", m: "bosque", x: 26, y: 21, tile: "hierba_oscura" }, { t: "jingle", s: "secreto" }, f("s_roca")
   ], [n("Una roca enorme bloquea el paso hacia un claro. Una Granada podría volarla.")])])];
   G.tronco_hueco = [si("f:s_tronco", [n("El tronco está vacío.")], [
     n("Metes la mano en el hueco del tronco y tocas algo frío."), { t: "dar", i: "llave_oxidada", n: 1 }, f("s_tronco")
   ])];
   function flor(k) { return [si("f:" + k, [n("Ya recogiste esta flor.")], [n("Una flor neón brilla entre la maleza. La recoges con cuidado."), { t: "dar", i: "flor_neon", n: 1 }, f(k)])]; }
   G.flor_1 = flor("fl1"); G.flor_2 = flor("fl2"); G.flor_3 = flor("fl3");
-  G.cristal_guardar = [n("El cristal late con una luz verde. Te sientes renovada."), { t: "curar" }, { t: "guardar" }, n("(Partida guardada)")];
+  G.cristal_guardar = [n("El cristal late con una luz verde. Te sientes renovada."), { t: "curar" }, { t: "jingle", s: "cristal" }, { t: "guardar" }, n("(Partida guardada)")];
 
   /* ---- Mina ---- */
   function rele(k, m, x, y) {
@@ -309,7 +309,7 @@
     n("En el centro de la sala, una máquina enorme succiona hilos de luz azul de las paredes. Un núcleo magenta late en su pecho."),
     d(MAREN, "El Recolector... Está drenando el éter de la mina."),
     d(MAREN, "Hay que desconectarlo. Aunque sea a balazos."),
-    { t: "pelea", enem: ["recolector"], jefe: true, fondo: "jefe", ganar: [
+    { t: "pelea", enem: ["recolector"], jefe: true, musica: "jefe_final", fondo: "jefe", ganar: [
       n("El núcleo del Recolector-7 se apaga con un largo suspiro. Los hilos de luz regresan a los cristales."),
       f("recolector_vencido"),
       n("Entre sus engranajes brilla un pequeño sello de cera con una corona grabada. Lo tomas."),
