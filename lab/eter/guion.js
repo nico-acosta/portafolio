@@ -225,7 +225,7 @@
     f("camp_visto"), { t: "musica", s: "campamento" },
     n("Entre los árboles aparece el campamento: tiendas remendadas, una fogata y varios hombres armados. En el centro, un hombre de sombrero rojo se limpia la pistola."),
     d("Ysolde", "Es él. Garra Roja. Si lo derrotamos, la mina vuelve a estar abierta."),
-    d(MAREN, "Descansa antes. Hay un cristal verde al norte del sendero que cura y guarda tu partida.")
+    d("Ysolde", "Deberías curar tus puntos de salud y guardar la partida aquí, antes de enfrentarlo.")
   ];
   G.bandido_camp = [
     d("Bandido", "¡Alto! ¿Quién os manda?"),
@@ -286,7 +286,6 @@
   ])];
   function flor(k) { return [si("f:" + k, [n("Ya recogiste esta flor.")], [n("Una flor neón brilla entre la maleza. La recoges con cuidado."), { t: "dar", i: "flor_neon", n: 1 }, f(k)])]; }
   G.flor_1 = flor("fl1"); G.flor_2 = flor("fl2"); G.flor_3 = flor("fl3");
-  G.cristal_guardar = [n("El cristal late con una luz verde. Te sientes renovada."), { t: "curar" }, { t: "jingle", s: "cristal" }, { t: "guardar" }, n("(Partida guardada)")];
 
   /* ---- Mina ---- */
   function rele(k, m, x, y) {
@@ -303,7 +302,7 @@
   G.aviso_jefe = [
     f("aviso_jefe"), n("El suelo vibra con un latido grave, mecánico, que sube desde abajo."),
     d(MAREN, "(Eso no es un animal. Es una máquina.)"),
-    d(MAREN, "Hay un cristal de guardado detrás de mí. Descansa y prepara tus objetos antes de bajar.")
+    d(MAREN, "Mejor me curo, guardo la partida y preparo mis objetos antes de bajar.")
   ];
   G.recolector = [
     n("En el centro de la sala, una máquina enorme succiona hilos de luz azul de las paredes. Un núcleo magenta late en su pecho."),

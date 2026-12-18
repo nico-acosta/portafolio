@@ -303,9 +303,8 @@
       var mk = function (x, y, col) { g.fillStyle = col; g.fillRect(ox + x * esc - (esc < 3 ? 1 : 0), oy + y * esc - (esc < 3 ? 1 : 0), Math.max(esc, 3), Math.max(esc, 3)); };
       def.portales.forEach(function (q) { if (a[q.y * def.w + q.x]) mk(q.x, q.y, "#00e5ff"); });
       def.cofres.forEach(function (q) { if (a[q.y * def.w + q.x]) mk(q.x, q.y, S.f["c_" + q.id] ? "#6b6f86" : "#ff9d3a"); });
-      for (y = 0; y < def.h; y++) for (x = 0; x < def.w; x++) if (a[y * def.w + x] && mapa.g[y][x] === "cristal_guardar") mk(x, y, "#9dff3a");
       if (Math.floor(tiempo * 3) % 2) mk(P.x, P.y, "#ffe97a");
-      var lg = [["#ffe97a", "Tú"], ["#00e5ff", "Salida"], ["#ff9d3a", "Cofre"], ["#6b6f86", "Abierto"], ["#9dff3a", "Cristal"]], lx = 14;
+      var lg = [["#ffe97a", "Tú"], ["#00e5ff", "Salida"], ["#ff9d3a", "Cofre"], ["#6b6f86", "Abierto"]], lx = 14;
       lg.forEach(function (q) { g.fillStyle = q[0]; g.fillRect(lx, H - 19, 5, 5); txt(q[1], lx + 8, H - 21, "4"); lx += 16 + A.ancho(q[1]); });
     };
     ui.push(w);
@@ -622,7 +621,7 @@
     var f = S.f;
     if (f.cap1_fin) return "El capítulo 1 terminó. Busca secretos (grietas con Granada, una puerta oxidada, bolsillos ocultos del bosque), termina misiones y mejora tu equipo con Brann.";
     if (f.recolector_vencido) return "El peligro de la mina pasó. Vuelve con el alcalde de Villa Brasa.";
-    if (f.reja_abierta) return "Baja hasta el fondo de la mina. Lleva pociones, descansa en los cristales verdes y mejora tu equipo antes del jefe.";
+    if (f.reja_abierta) return "Baja hasta el fondo de la mina. Lleva pociones, cúrate, guarda la partida y mejora tu equipo antes del jefe.";
     if (f.garra_vencido) return "Con la llave, entra a la Mina Vieja. Si te cuesta, habla con Brann y sube tu nivel en el bosque.";
     if (f.ysolde_unida) return "Sigue el sendero del bosque al este, cruza el puente y busca el campamento. Ysolde te ayuda sola en combate.";
     return "Habla con el alcalde y recorre Villa Brasa. Luego cruza la puerta del este hacia el Bosque Sombrío.";

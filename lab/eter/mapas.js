@@ -138,7 +138,6 @@
     bolsillo(27, 21, 3, 2, 26, 21, "roca_grande", "roca_grande", "bosque_s2", { esquirla: 1, tomo_cantos: 1 });
     b.set(7, 8, "tronco_hueco").inter(7, 8, "tronco_hueco");
     b.set(11, 13, "flor_neon").inter(11, 13, "flor_1").set(9, 23, "flor_neon").inter(9, 23, "flor_2").set(32, 17, "flor_neon").inter(32, 17, "flor_3");
-    b.set(25, 6, "cristal_guardar"); b.inter(25, 6, "cristal_guardar");
     b.portal(0, 15, "brasa", 33, 15, "left").portal(0, 16, "brasa", 33, 15, "left");
     b.portal(41, 2, "mina1", 3, 25, "up");
     b.evento(14, 12, 2, 5, "ysolde_emboscada", "!f:ysolde_unida");
@@ -168,7 +167,6 @@
     b.set(33, 10, "rele_off").set(3, 3, "rele_off").set(31, 24, "rele_off");
     b.inter(33, 10, "rele_1").inter(3, 3, "rele_2").inter(31, 24, "rele_3");
     b.set(20, 3, "esc_abajo");
-    b.set(26, 17, "cristal_guardar"); b.inter(26, 17, "cristal_guardar");
     b.cofre("mina1_c1", 8, 3, { mineral: 1 }).cofre("mina1_c2", 25, 24, { pocion_g: 1, cartucho: 2 }).cofre("mina1_c3", 33, 18, { anillo_chispa: 1 });
     b.rect(10, 4, 2, 1, "cueva").set(9, 4, "grieta").inter(9, 4, "grieta_m1a").cofre("mina1_s1", 12, 4, { esquirla: 2, granada: 2 });
     b.rect(7, 19, 3, 1, "cueva").set(6, 19, "puerta_oxidada").inter(6, 19, "puerta_oxidada").cofre("mina1_s2", 10, 19, { amuleto_guardian: 1 });
@@ -186,8 +184,7 @@
     b.set(3, 26, "esc_arriba").set(3, 25, "cueva");
     b.scatter("cristal", 10, ["cueva_muro"], 71);
     b.set(5, 8, "runa").set(19, 7, "runa").set(31, 5, "runa").set(14, 22, "runa");
-    b.set(18, 13, "cristal_guardar").set(2, 10, "antorcha").set(16, 6, "antorcha").set(33, 20, "antorcha").set(15, 19, "antorcha");
-    b.inter(18, 13, "cristal_guardar");
+    b.set(2, 10, "antorcha").set(16, 6, "antorcha").set(33, 20, "antorcha").set(15, 19, "antorcha");
     b.cofre("mina2_c1", 9, 25, { pocion_g: 2, tonico: 2 }).cofre("mina2_c2", 33, 7, { sal_eter: 1, cartucho: 3 }).cofre("mina2_c3", 22, 6, { oro: 120, tomo_tormenta: 1 }).cofre("mina2_c4", 11, 20, { lente_neon: 1 });
     b.rect(11, 14, 2, 1, "cueva").set(10, 14, "grieta").inter(10, 14, "grieta_m2a").cofre("mina2_s1", 13, 14, { esquirla: 2, pocion_g: 1 });
     b.rect(24, 17, 1, 2, "cueva").set(24, 19, "grieta").inter(24, 19, "grieta_m2b").cofre("mina2_s2", 24, 16, { pistola_gemela: 1 });
