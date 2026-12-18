@@ -18,6 +18,9 @@
   window.addEventListener("keydown", function (e) { if ((e.key === "F5" || e.key === "F9") && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (e.repeat) return; if (modo === "mapa" && mapa && !ui.length && !modoMapaBloqueo && !P.mov) { if (e.key === "F5") { if (guardar("rapido")) { Au.sfx("guardar"); toastMsg("Guardado rápido"); } } else { var dq = leerSlot("rapido"); if (dq) { cargarDatos(dq); empezar(false); } else toastMsg("No hay guardado rápido"); } } return; } if (e.ctrlKey || e.metaKey || e.altKey) return; var t = KEYMAP[e.key]; if (!t) return; if ((e.key === "Enter" || e.key === " ") && e.target && e.target.closest && e.target.closest("button,a,input,select,textarea")) return; e.preventDefault(); Au.init(); pulsa(t); });
   window.addEventListener("keyup", function (e) { var t = KEYMAP[e.key]; if (t) suelta(t); });
   window.addEventListener("blur", function () { Object.keys(held).forEach(suelta); });
+  /* los navegadores bloquean el audio hasta el primer toque o tecla: cualquiera de ellos lo activa */
+  ["pointerdown", "touchend", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { Au.init(); }, { passive: true }); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Au.ctx && Au.ctx.state === "suspended") Au.init(); });
   document.querySelectorAll("[data-k]").forEach(function (b) {
     var k = b.getAttribute("data-k");
     b.addEventListener("pointerdown", function (e) { e.preventDefault(); Au.init(); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add("on"); pulsa(k); });
@@ -853,6 +856,7 @@
     var t = "ÉTER", w = A.ancho(t) * 5, x = Math.round((W - w) / 2);
     A.texto(g, t, x + 3, 25, "#ff2fd0", 5); A.texto(g, t, x - 2, 22, "#00e5ff", 5); A.texto(g, t, x, 22, "#ffffff", 5);
     txtC("Crónicas de las Minas", 82, "c"); txtC("Capítulo 1", 94, "m");
+    if (Au.activo && (!Au.ctx || Au.ctx.state !== "running") && Math.floor(tiempo * 1.5) % 2 === 0) { txtC("Toca la pantalla o pulsa una tecla", 4, "4"); txtC("para activar el sonido", 14, "4"); }
   }
   function volverTitulo() { modo = "titulo"; ui.length = 0; modoMapaBloqueo = 0; C = null; fade = null; mapa = null; Au.musica("titulo"); menuTitulo(); }
   function empezar(nueva) {
@@ -895,7 +899,7 @@
     });
     document.addEventListener("fullscreenchange", function () { fsBtn.textContent = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa"; });
   }
-  Au.activo = sonidoPref(); Au.musica("titulo"); volverTitulo();
+  Au.activo = sonidoPref(); Au.musica("titulo"); volverTitulo(); try { Au.init(); } catch (e) {}
   requestAnimationFrame(frame);
   if (/[?&]test/.test(location.search)) {
     window.EterTest = { get S() { return S; }, get P() { return P; }, get modo() { return modo; }, get C() { return C; }, get ui() { return ui; }, get mapa() { return mapa; }, get bloqueo() { return modoMapaBloqueo; }, Mo: Mo, D: D,
