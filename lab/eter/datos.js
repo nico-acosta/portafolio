@@ -33,7 +33,7 @@
     rayo_arcano: { nombre: "Rayo Arcano", desc: "Rayo del tomo. Puede aturdir.", tipo: "mag", p: 1.8, ep: 7, obj: "e", elem: "rayo", est: ["aturdido", .35], anim: "rayo" },
     tormenta_eter: { nombre: "Tormenta de Éter", desc: "Rayos sobre todos los enemigos.", tipo: "mag", p: 1.35, ep: 14, obj: "E", elem: "rayo", anim: "rayo" },
     /* maestría de armas */
-    tiro_rapido: { nombre: "Tiro Rápido", desc: "Dos disparos veloces.", tipo: "fis", p: 1.05, balas: 2, golpes: 2, ep: 0, obj: "e", anim: "disparo" },
+    tiro_rapido: { nombre: "Tiro Rápido", desc: "Dos disparos veloces. Cuesta 2 PE.", tipo: "fis", p: 1.05, balas: 2, golpes: 2, ep: 2, obj: "e", anim: "disparo" },
     bala_perforante: { nombre: "Bala Perforante", desc: "Ignora casi toda la defensa.", tipo: "fis", p: 2.3, balas: 1, ep: 4, obj: "e", perfora: 1, sinFallo: 1, anim: "disparo" },
     lluvia_plomo: { nombre: "Lluvia de Plomo", desc: "Balas sobre todos los enemigos.", tipo: "fis", p: 1.3, balas: 3, ep: 8, obj: "E", anim: "disparo" },
     corte_cruzado: { nombre: "Corte Cruzado", desc: "Dos tajos seguidos.", tipo: "fis", p: 1.1, golpes: 2, ep: 5, obj: "e", anim: "tajo" },
