@@ -43,7 +43,7 @@
   F.NIVEL = .5;
   F.prepara = function (T) {
     if (T._p) return T._p;
-    var P = { bpm: T.bpm, sw: T.sw || 0, una: !!T.una, gain: T.gain || 1, capas: {}, avisos: [], bars: 1 };
+    var P = { bpm: T.bpm, sw: T.sw || 0, una: !!T.una, gain: T.gain || 1, leadTipo: T.leadTipo || "pulso", brassOct: typeof T.brassOct === "number" ? T.brassOct : 12, capas: {}, avisos: [], bars: 1 };
     BAT.forEach(function (k) {
       if (!T[k]) return; var d = parseBateria(T[k], k); P.avisos = P.avisos.concat(d.avisos); P.bars = Math.max(P.bars, d.compases);
       d.porBarra = []; for (var j = 0; j < d.compases; j++) d.porBarra.push([]); d.ev.forEach(function (e) { d.porBarra[Math.floor(e.s / PASOS)].push(e); }); P[k] = d;
@@ -85,11 +85,11 @@
     notas.forEach(function (m) { var f = hz(m); osc(ctx, "sawtooth", f, t, fin, -5).connect(lp); osc(ctx, "square", f, t, fin, 6).connect(lp); });
     lp.connect(hp); hp.connect(g); g.connect(d);
   }
-  function metal(ctx, d, t, dur, notas, v) {
+  function metal(ctx, d, t, dur, notas, v, oct) {
     var fin = t + dur + 0.15, g = ctx.createGain(), lp = filtro(ctx, "lowpass", 800, 1.2);
     lp.frequency.setValueAtTime(700, t); lp.frequency.linearRampToValueAtTime(3600, t + .06); lp.frequency.exponentialRampToValueAtTime(1800, t + Math.max(.12, dur));
     env(g, t, .012, .05 * v / Math.sqrt(notas.length / 3), .1, .75, dur);
-    notas.forEach(function (m) { var f = hz(m + 12); osc(ctx, "sawtooth", f, t, fin, -9).connect(lp); osc(ctx, "sawtooth", f, t, fin, 9).connect(lp); });
+    notas.forEach(function (m) { var f = hz(m + (typeof oct === "number" ? oct : 12)); osc(ctx, "sawtooth", f, t, fin, -9).connect(lp); osc(ctx, "sawtooth", f, t, fin, 9).connect(lp); });
     lp.connect(g); g.connect(d);
   }
   function teclas(ctx, d, t, dur, notas, v) {
@@ -106,6 +106,11 @@
     o.setPeriodicWave(pulso(ctx, .27)); o.frequency.value = f; lfo.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(14, t + Math.max(.15, dur * .6));
     lfo.connect(lg); lg.connect(o.detune); env(g, t, .006, .1 * v, .06, .75, dur);
     o.start(t); o.stop(fin); lfo.start(t); lfo.stop(fin); o.connect(lp); lp.connect(g); g.connect(d);
+  }
+  function leadSuave(ctx, d, t, dur, m, v) {
+    var f = hz(m), fin = t + dur + .12, g = ctx.createGain(), lp = filtro(ctx, "lowpass", 1900, .5), lfo = ctx.createOscillator(), lg = ctx.createGain(), o1 = osc(ctx, "triangle", f, t, fin), o2 = osc(ctx, "sine", f * 2, t, fin, 4), o3 = osc(ctx, "sine", f, t, fin, -5), g2 = ctx.createGain();
+    g2.gain.value = .22; lfo.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(9, t + Math.max(.2, dur * .7)); lfo.connect(lg); lg.connect(o1.detune); lg.connect(o3.detune); lfo.start(t); lfo.stop(fin);
+    env(g, t, .014, .16 * v, .12, .72, dur); o1.connect(lp); o3.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(d);
   }
   function arp(ctx, d, t, dur, m, v) {
     var f = hz(m), fin = t + dur + .05, g = ctx.createGain(); env(g, t, .003, .045 * v, .05, .2, Math.min(dur, .12));
@@ -169,9 +174,9 @@
     var gv = P.gain, mu = P.mute || {};
     if (!mu.bs) cada("bs", function (t, dur, e) { bajo(ctx, d, t, dur, e.n[0], e.v * gv); });
     if (!mu.st) cada("st", function (t, dur, e) { stab(ctx, d, t, Math.min(dur, .2), e.n, e.v * gv); });
-    if (!mu.br) cada("br", function (t, dur, e) { metal(ctx, d, t, dur, e.n, e.v * gv); });
+    if (!mu.br) cada("br", function (t, dur, e) { metal(ctx, d, t, dur, e.n, e.v * gv, P.brassOct); });
     if (!mu.ky) cada("ky", function (t, dur, e) { teclas(ctx, d, t, dur, e.n, e.v * gv); });
-    if (!mu.ld) cada("ld", function (t, dur, e) { lead(ctx, d, t, dur, e.n[0], e.v * gv); });
+    if (!mu.ld) cada("ld", function (t, dur, e) { (P.leadTipo === "suave" ? leadSuave : lead)(ctx, d, t, dur, e.n[0], e.v * gv); });
     if (!mu.ar) cada("ar", function (t, dur, e) { e.n.forEach(function (m, i) { arp(ctx, d, t + i * pd * .5, dur * .5, m + 12, e.v * gv); }); });
     BAT.forEach(function (k) { if (P[k] && !mu[k]) P[k].porBarra[bar % P[k].compases].forEach(function (e) { golpe(ctx, d, tiempo(e.s), e.c); }); });
   };
