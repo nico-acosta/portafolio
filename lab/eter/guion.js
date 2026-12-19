@@ -99,15 +99,15 @@
   G.orsen = [
     si("f:cap1_fin", [
       d(ORS, "Gracias a ti Villa Brasa sigue en pie. El sello del Duque Varek... esto es más grande que unos bandidos."),
-      d(ORS, "Cuando estés lista, el camino al Castillo de Alba está abierto. Falta poco para el siguiente capítulo."),
-      d(ORS, "Ah, y la caballera Ysolde pasó por aquí. Dijo que te esperaría en el camino al castillo.")
+      d(ORS, "El camino al oeste, hacia el Castillo de Alba, ya está abierto. Los guardias de la salida te dejarán pasar."),
+      d(ORS, "Ysolde dice que conoce cómo se mueve la gente de Varek. Escúchala, y lleva pociones: el camino es largo.")
     ], [
       si("f:sello", [
         d(ORS, "¡Estás viva! ¿Y esa cera? ..."),
         d(ORS, "El sello personal del Duque Varek. Entonces es verdad: alguien de arriba se llevó el éter de nuestra mina."),
         d(ORS, "Toma tu paga, 150 de oro. Te la ganaste con creces."),
-        { t: "oro", n: 150 }, f("cap1_fin"), { t: "obj", s: "Capítulo 1 completo. Puedes terminar misiones pendientes." },
-        { t: "capitulo", s: "Fin del Capítulo 1|Continuará: El Castillo de Alba" }
+        { t: "oro", n: 150 }, f("cap1_fin"), { t: "obj", s: "Sal de Villa Brasa por el oeste y sigue el camino hasta el Castillo de Alba." }, { t: "jingle", s: "mision" },
+        d(ORS, "Villa Brasa te debe mucho. Ve a Alba: si el éter se fue hacia allá, ahí está la respuesta.")
       ], [
         si("f:carta", [
           d(ORS, "Cruza el Bosque Sombrío hasta la Mina Vieja. Los bandidos de Garra Roja cierran el camino."),
@@ -324,6 +324,150 @@
     ] }
   ];
   G.recolector_inicio = G.recolector;
+
+  /* ============ CAPÍTULO 2 ============ */
+  G.guardia_oeste = [d("Guardia", "El camino al oeste está cerrado hasta que se arregle lo de la mina. Órdenes del alcalde.")];
+  G.cap2_inicio = [
+    { t: "titulo", s: "Capítulo 2|El Castillo de Alba" },
+    d(MAREN, "El sello del Duque Varek. Y ahora su camino lleva directo a su castillo."),
+    d(YSO, "Alba es la ciudad más grande de la región. Si el éter de la mina se fue para allá, ahí habrá pruebas."),
+    d(YSO, "Pero ojo: la guardia de Alba responde a Varek, no al Reino. No confíes en un uniforme solo porque se parezca al mío."),
+    f("cap2_inicio"), { t: "obj", s: "Sigue el camino al oeste, cruza el río y llega a la ciudad de Alba." }
+  ];
+  G.mercader_camino = [d("Mercader", "Voy y vengo entre Alba y Villa Brasa. Desde hace unas semanas el camino está lleno de perros de caza del Duque."), { t: "tienda", id: "general" }];
+  var DUQ = "Guardia del Duque";
+  G.peaje = [
+    d(DUQ, "¡Alto! Puente cerrado por orden del Duque. Tasa de éter: 150 de oro por cabeza, o un salvoconducto."),
+    d(YSO, "Eso no existe. La Guardia jamás cobró por cruzar un puente."),
+    d(DUQ, "Ahora sí. Paguen, o den media vuelta."),
+    op(["Pagar 150 de oro.", [si("o:150", [
+        { t: "oro", n: -150 }, d(DUQ, "Cruzan bajo su responsabilidad. Y esto, para la puerta de Alba."), { t: "dar", i: "salvoconducto", n: 1 }, n("Obtienes el Salvoconducto del Duque."),
+        f("peaje_vencido"), { t: "ocultar", id: "guardia_peaje1" }, { t: "ocultar", id: "guardia_peaje2" }
+      ], [d(MAREN, "No me alcanza el oro para esto.")])]],
+      ["Abrirnos paso.", [d(YSO, "Ya hemos pagado demasiado en Villa Brasa. Apártense."), { t: "pelea", enem: ["guardia_duque", "guardia_duque"], fondo: "bosque", ganar: [
+        n("Los guardias caen. En el bolsillo de uno encuentras un Salvoconducto sellado."), { t: "dar", i: "salvoconducto", n: 1 }, n("Obtienes el Salvoconducto del Duque."), f("peaje_vencido"),
+        { t: "ocultar", id: "guardia_peaje1" }, { t: "ocultar", id: "guardia_peaje2" }, { t: "jingle", s: "mision" },
+        d(YSO, "Y yo que juré servir a la ley... Ahora la ley la dicta quien cobra por pasar.")
+      ] }]],
+      ["Todavía no.", [d(MAREN, "Volvamos. Aún no estamos listas.")]])
+  ];
+  G.tizon = [
+    d(MAREN, "Un perro de caza flaco, con el collar roto. Debe ser el de Pip."),
+    n("Tizón te huele las manos y mueve la cola. Después sale corriendo hacia el oeste, rumbo a Alba."),
+    f("perro_hallado"), { t: "ocultar", id: "tizon" }, { t: "jingle", s: "mision" }
+  ];
+  G.guardia_puerta_alba = [
+    si("i:salvoconducto:1", [
+      d(DUQ, "Salvoconducto sellado y en regla. Adelante. Y nada de armas desenfundadas dentro de las murallas."),
+      { t: "quitar", i: "salvoconducto" }, f("alba_entrada"), { t: "ocultar", id: "guardia_alba1" }, { t: "ocultar", id: "guardia_alba2" },
+      { t: "obj", s: "Averigua en Alba qué se hizo con el éter robado. Empieza por la taberna y el taller del alquimista." }
+    ], [d(DUQ, "Alba solo admite a quien trae salvoconducto. Pídanlo en el puente, como todos."), d(YSO, "Lo del puente fue un abuso...")])
+  ];
+  G.alba_llegada = [
+    d(MAREN, "Alba... Brilla toda la ciudad. Los faroles, los estandartes, hasta las fuentes."),
+    d(YSO, "Todo ese éter que no llegó a Villa Brasa. Mira cuánto sobra aquí."),
+    d(MAREN, "Hay que preguntar. La gente de la taberna sabe más que cualquier guardia."),
+    f("alba_visto")
+  ];
+  G.guardia_castillo = [
+    si("f:castillo_abierto", [], [
+      d(DUQ, "El castillo no recibe visitas. El Duque Varek solo concede audiencia con cita previa."),
+      d(MAREN, "Tenemos un sello suyo. Salió de la mina de Villa Brasa."),
+      d(DUQ, "¿Un sello? Entonces tendrán que explicarlo ante el Capitán, no ante mí. Mañana. Hoy no."),
+      d(YSO, "Entrar por la puerta principal no va a funcionar. Busquemos otra forma.")
+    ])
+  ];
+  G.guardia_ronda = [d(DUQ, "Circulen. El Duque se preocupa de que Alba esté siempre tranquila y bien iluminada.")];
+  G.noble_alba = [
+    d("Noble", "¿Visitan Alba? El Duque es un benefactor: gracias a él esta ciudad no se apaga jamás."),
+    d("Noble", "Dicen que la mina de Villa Brasa dejó de dar éter, pero aquí no falta ni una lámpara. Cosas de la administración, supongo.")
+  ];
+  G.cronista_alba = [
+    si("f:cronista_hablado", [d("Cronista", "Ya te lo conté todo. Cuando el hielo cruje, es que hay un peso arriba.")], [
+      d("Cronista", "Hace treinta años el Duque Varek era un hombre cercano. Después construyó la Cámara del Éter bajo el castillo."),
+      d("Cronista", "Nadie la ha visto. Las carretas entran de noche y salen vacías. Dicen que las cloacas pasan justo por debajo."),
+      f("cronista_hablado"), { t: "obj", s: "Un cronista habla de la Cámara del Éter bajo el castillo. Las cloacas de Alba podrían llegar hasta allí." }
+    ])
+  ];
+  G.vendedora_alba = [d("Vendedora", "¡Flores del jardín del Duque! Bueno... flores que crecieron cerca del jardín del Duque."), d("Vendedora", "Eso sí: desde que subieron la tasa de éter, hasta las velas cuestan el doble.")];
+  G.cartel_alba = [n("ALBA. \"Bajo la luz del Duque, nadie camina a oscuras.\""), si("f:alba_visto", [n("Alguien rayó debajo: \"Pregunta quién paga la luz\".")])];
+  G.reja_cloaca = [
+    si("f:kael_unido", [
+      d("Kael", "La reja de las cloacas. Está sellada con un candado de éter: se abre con ácido de alquimista, no con llaves."),
+      d("Kael", "Necesito preparar el ácido. Dame un poco de tiempo y algunos materiales, y mañana abrimos paso.")
+    ], [n("Una reja de hierro cubre una entrada a las cloacas. Está sellada con un candado de éter.")])
+  ];
+  G.pip = [
+    si("f:perro_devuelto", [d("Pip", "¡Tizón duerme en mi cama! Ahora tengo un perro y un amigo guardia, jaja.")], [
+      si("f:perro_hallado", [
+        d("Pip", "¡Tizón volvió solo! Dijo mi mamá que lo habías encontrado tú. ¡Gracias!"),
+        { t: "oro", n: 50 }, { t: "dar", i: "granada", n: 2 }, { t: "xp", n: 40 }, f("perro_devuelto"), { t: "jingle", s: "mision" },
+        n("Misión completada: El perro de Pip. Recibes 2 Granadas.")
+      ], [
+        si("f:q_perro", [d("Pip", "¿Has visto a Tizón? Es marrón, flaco, con un collar roto. Se escapó hacia las ruinas del camino.")], [
+          d("Pip", "Perdí a Tizón, mi perro. Se escapó cuando los guardias soltaron a los perros de caza."),
+          d("Pip", "Seguro se fue a las ruinas del camino, al este. ¿Me ayudas a buscarlo?"),
+          op(["Claro.", [d(MAREN, "Lo buscaré en las ruinas del camino."), f("q_perro")]], ["Ahora no.", []])
+        ])
+      ])
+    ])
+  ];
+  G.tabernera_alba = [
+    si("f:lamparas_hecho", [d("Rosalba", "Las lámparas brillan como nunca. Este vaso va por la casa.")], [
+      si("f:q_lamparas", [
+        si("i:esquirla:2", [
+          d("Rosalba", "¡Dos esquirlas! Con esto las lámparas aguantan un mes entero. Toma, te lo ganaste."),
+          { t: "quitar", i: "esquirla", n: 2 }, { t: "oro", n: 150 }, { t: "dar", i: "tonico", n: 2 }, { t: "xp", n: 55 }, f("lamparas_hecho"), { t: "jingle", s: "mision" },
+          n("Misión completada: Las lámparas de Rosalba.")
+        ], [d("Rosalba", "Necesito dos Esquirlas de Éter. Las sueltan algunos bichos de las minas.")])
+      ], [
+        d("Rosalba", "Bienvenidas a El Alambique. ¡Las lámparas se me apagan cada noche, por culpa de los recortes del Duque!"),
+        d("Rosalba", "Si me consiguen dos Esquirlas de Éter, las lámparas aguantan un mes. Les pago bien."),
+        op(["Cuenta con ello.", [d(MAREN, "Dos esquirlas. Veré qué puedo hacer."), f("q_lamparas")]], ["Ahora no.", []])
+      ])
+    ])
+  ];
+  G.bardo_alba = [
+    d("Bardo", "♪ Sube, sube la luz del Duque, baja, baja la bolsa del pueblo... ♪"),
+    d("Bardo", "Es una canción vieja. A los guardias no les hace gracia, pero a la gente sí.")
+  ];
+  G.parroquiano_alba = [
+    d("Parroquiano", "Yo trabajaba cargando las carretas del Duque. Siempre de noche, siempre hacia la Cámara."),
+    d("Parroquiano", "Dicen que hay un viejo alquimista, Kael, que trabajó allí abajo. Tiene su taller al otro lado de la plaza."),
+    { t: "obj", s: "Un parroquiano dice que Kael, un alquimista de la plaza, trabajó en la Cámara del Éter. Visita su taller." }
+  ];
+  G.tendero_alba = [d("Tendero", "El Emporio de Alba, para servirles. Equipo de la mejor guardia, y a precio de ciudad."), { t: "tienda", id: "emporio_alba" }];
+  G.tobias = [
+    si("f:botiquin_hecho", [d("Tobías", "Sigo vivo gracias a ti. Pasa cuando quieras.")], [
+      si("f:q_botiquin", [
+        si("i:pocion:3", [
+          d("Tobías", "¡Tres pociones! Ahora sí puedo atender a los heridos de la guardia. Toma, esto es lo mejor que tengo."),
+          { t: "quitar", i: "pocion", n: 3 }, { t: "oro", n: 40 }, { t: "dar", i: "talisman_alba", n: 1 }, { t: "xp", n: 65 }, f("botiquin_hecho"), { t: "jingle", s: "mision" },
+          n("Misión completada: El botiquín de Tobías. Obtienes el Talismán de Alba.")
+        ], [d("Tobías", "Aún me faltan tres pociones para el botiquín.")])
+      ], [
+        d("Tobías", si_viajero()),
+        d("Tobías", "Me quedé sin pociones: la guardia del Duque confiscó mi botica por 'faltar a la tasa'. Si me consigues tres, atiendo a los heridos del barrio."),
+        op(["Te las traigo.", [d(MAREN, "Tres pociones. Voy a por ellas."), f("q_botiquin")]], ["Ahora no.", []])
+      ])
+    ])
+  ];
+  function si_viajero() { return "Maren, ¿cierto? El viajero de Villa Brasa me habló de ti: dice que le curaste la frente. Gracias a ti ya estoy de pie de nuevo."; }
+  G.kael = [
+    si("f:sello", [
+      d("Kael", "¿Visitas? Pasen, pero sin tocar nada: casi todo explota."),
+      d(MAREN, "Buscamos información sobre la Cámara del Éter. Me dijeron que usted trabajó ahí abajo."),
+      d("Kael", "Trabajé. Fui aprendiz del Maestro Ardan, alquimista de la corte. Me echaron cuando pregunté a dónde iba tanto éter."),
+      d(MAREN, "A Villa Brasa le quitaron el suyo. Salió de la mina. Había una máquina... con este sello."),
+      d("Kael", "...El sello personal de Varek. Entonces es cierto. Se lo llevaba todo: la ciudad no es luz, es un saqueo a quien no puede quejarse."),
+      d("Kael", "Conozco la ruta hasta la Cámara: pasa por las cloacas. Necesitaré ir con ustedes: yo sé abrir lo que está cerrado."),
+      d(YSO, "No esperaba un tercer aliado. Pero te prefiero a ti que a la guardia."),
+      { t: "unir", pj: "kael" }, f("kael_unido"), { t: "ocultar", id: "kael" }, { t: "jingle", s: "mision" },
+      n("Kael se une al grupo."),
+      d("Kael", "Primero hay que preparar el ácido para la reja de las cloacas. Descansen, equípense en el Emporio, y vuelvan a hablarme cuando estén listas."),
+      { t: "obj", s: "Kael se une al grupo. Equípate en Alba y termina las misiones de la ciudad; luego se abrirá el camino por las cloacas." }
+    ], [d("Kael", "No hay visitas hoy. Salvo que traigas algo que me interese... un sello, una carta. Algo del Duque.")])
+  ];
   E.Guion = G;
   if (typeof module !== "undefined") module.exports = G;
 })(typeof window !== "undefined" ? window : globalThis);

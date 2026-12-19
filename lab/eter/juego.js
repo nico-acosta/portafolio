@@ -197,6 +197,7 @@
       case "tile": S.cambios.push({ m: c.m, x: c.x, y: c.y, tile: c.tile }); if (mapa && mapa.id === c.m) mapa.g[c.y][c.x] = c.tile; Au.sfx("puerta"); sig(); break;
       case "musica": Au.musica(c.s || (mapa ? mapa.def.musica : "pueblo")); sig(); break;
       case "jingle": Au.jingle(c.s); sig(); break;
+      case "titulo": tarjeta(c.s, sig); break;
       case "capitulo": guardar("auto"); Au.musica("creditos"); tarjeta(c.s, function () { Au.musica(mapa ? mapa.def.musica : "pueblo"); sig(); }); break;
       case "pelea": combate(c.enem, { jefe: c.jefe, fondo: c.fondo, musica: c.musica, sinHuir: c.sinHuir || c.jefe }, function (r) { if (r === "victoria") correr(c.ganar, sig, cx); else if (r === "huida") sig(); else gameOver(); }); break;
       default: sig();
@@ -216,7 +217,7 @@
   function dibFade() { if (!fade) return; var a = fade.fase === "out" ? fade.t / fade.dur : 1 - fade.t / fade.dur; g.globalAlpha = clamp(a, 0, 1); g.fillStyle = fade.color; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 
   /* ---------- mapa ---------- */
-  var aviso = null, monsOn = true, MON = { lobo: [3.8, 5], murcielago: [4.0, 5], murcielago_f: [4.0, 5], limo: [1.8, 3], limo_c: [1.8, 3], bandido: [3.2, 5], saqueador: [3, 5], cosechador: [2.6, 4], automata: [1.6, 4] };
+  var aviso = null, monsOn = true, MON = { lobo: [3.8, 5], murcielago: [4.0, 5], murcielago_f: [4.0, 5], limo: [1.8, 3], limo_c: [1.8, 3], bandido: [3.2, 5], saqueador: [3, 5], cosechador: [2.6, 4], automata: [1.6, 4], guardia_duque: [2.6, 5], perro_caza: [4.4, 5] };
   var mapa = null, trail = [], P = { x: 0, y: 0, d: "down", mov: null, paso: 0, anim: 0 }, camX = 0, camY = 0, dkC = A.mk(W, H), dkG = dkC.getContext("2d");
   function cargaMapa(id, x, y, d) {
     var def = Mp[id];
@@ -628,7 +629,10 @@
   }
   function pistaActual() {
     var f = S.f;
-    if (f.cap1_fin) return "El capítulo 1 terminó. Busca secretos (grietas con Granada, una puerta oxidada, bolsillos ocultos del bosque), termina misiones y mejora tu equipo con Brann.";
+    if (f.kael_unido) return "Kael ya está en el grupo. Equípate en el Emporio de Alba, ayuda a los vecinos (Pip, Rosalba, Tobías) y prepárate: las cloacas serán el siguiente paso.";
+    if (f.alba_entrada) return "Estás en Alba. Pregunta en la taberna y en la plaza; el taller de Kael (sureste) tiene lo que buscas.";
+    if (f.cap2_inicio) return "Sigue el camino al oeste. En el puente te pedirán un salvoconducto: puedes pagar 150 de oro o abrirte paso peleando. En la puerta de Alba se lo entregas al guardia.";
+    if (f.cap1_fin) return "Sal por el oeste de Villa Brasa hacia Alba. Antes, busca secretos (grietas con Granada, una puerta oxidada, bolsillos ocultos del bosque), termina misiones y mejora tu equipo con Brann.";
     if (f.recolector_vencido) return "El peligro de la mina pasó. Vuelve con el alcalde de Villa Brasa.";
     if (f.reja_abierta) return "Baja hasta el fondo de la mina. Lleva pociones, cúrate, guarda la partida y mejora tu equipo antes del jefe.";
     if (f.garra_vencido) return "Con la llave, entra a la Mina Vieja. Si te cuesta, habla con Brann y sube tu nivel en el bosque.";
@@ -859,7 +863,7 @@
       var v = C.vis[a.id], x = i * 80, y = 114, s = a.st, act = C.fase === "menu" && C.vivosA && C.vivosA[C.qi] === a.id, pj = a.pj;
       ventana(x, y, 79, 36, act); txt(pj.nombre, x + 4, y + 3, v.hp <= 0 ? "3" : act ? "y" : "5");
       if (s.cap) { for (var b = 0; b < s.cap; b++) { g.fillStyle = b < v.balas ? "#f2c94c" : "#2e3560"; g.fillRect(x + 78 - (s.cap - b) * 4, y + 5, 3, 5); } }
-      var hpc = v.hp / s.hp > .5 ? "5" : v.hp / s.hp > .25 ? "y" : "R"; txt(v.hp + "/" + s.hp, x + 4, y + 13, v.hp <= 0 ? "3" : hpc);
+      var hpc = v.hp / s.hp > .5 ? "5" : v.hp / s.hp > .25 ? "y" : "R"; var hpt = v.hp + "/" + s.hp; if (A.ancho(hpt) > 39) hpt = String(v.hp); txt(hpt, x + 4, y + 13, v.hp <= 0 ? "3" : hpc);
       barra(x + 44, y + 16, 30, 4, v.hp, s.hp, v.hp / s.hp > .5 ? "l" : v.hp / s.hp > .25 ? "y" : "R");
       txt(String(v.ep), x + 4, y + 23, "c"); barra(x + 44, y + 26, 30, 3, v.ep, s.ep, "c");
       var l = "", k; for (k in v.est) l += EST_LETRA[k][0]; if (l) txt(l, x + 24, y + 23, "y");

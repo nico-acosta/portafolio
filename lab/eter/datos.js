@@ -3,7 +3,7 @@
   "use strict";
   var E = raiz.Eter = raiz.Eter || {};
   var D = {};
-  D.NIVEL_MAX = 10;
+  D.NIVEL_MAX = 14;
   /* crecimiento: base en nivel 1 + por nivel */
   D.PERSONAJES = {
     maren: { id: "maren", nombre: "Maren", clase: "Artífice", sprite: { pelo: "7", ropa: "b", ropa2: "B", gafas: 1, arma: 1, piel: "s", botas: "6" }, armas: ["pistola"],
@@ -13,7 +13,11 @@
     ysolde: { id: "ysolde", nombre: "Ysolde", clase: "Caballera", sprite: { pelo: "R", ropa: "e", ropa2: "E", armadura: 1, capa: "R", piel: "s", botas: "E" }, armas: ["espada"],
       base: { hp: 56, ep: 10, atk: 9, def: 6, mag: 3, spd: 7, lck: 4 }, crece: { hp: 9.5, ep: 2.6, atk: 1.8, def: 1.4, mag: .8, spd: .6, lck: .3 },
       hab: [["muro_escudo", 2], ["voz_mando", 6]],
-      eq: { arma: "espada_guardia", armadura: "cota_malla", acc: null } }
+      eq: { arma: "espada_guardia", armadura: "cota_malla", acc: null } },
+    kael: { id: "kael", nombre: "Kael", clase: "Alquimista", sprite: { pelo: "5", ropa: "L", ropa2: "g", delantal: 1, gafas: 1, capa: "C", piel: "S", botas: "6" }, armas: ["baston"],
+      base: { hp: 38, ep: 24, atk: 4, def: 3, mag: 9, spd: 8, lck: 5 }, crece: { hp: 6.5, ep: 4.5, atk: .8, def: .9, mag: 1.9, spd: .7, lck: .4 },
+      hab: [["frasco_acido", 1], ["elixir_alba", 3], ["bruma_torpe", 6]],
+      eq: { arma: "baston_eter", armadura: "chaleco_cuero", acc: null } }
   };
   /* habilidades: tipo fis|mag, p = multiplicador, obj: e (un enemigo) | E (todos) | a (un aliado) | A (todos aliados) | y (uno mismo) */
   D.HAB = {
@@ -32,6 +36,9 @@
     luz_eter: { nombre: "Luz de Éter", desc: "Haz de luz pura contra un enemigo.", tipo: "mag", p: 1.7, ep: 7, obj: "e", elem: "eter", anim: "rayo" },
     rayo_arcano: { nombre: "Rayo Arcano", desc: "Rayo del tomo. Puede aturdir.", tipo: "mag", p: 1.8, ep: 7, obj: "e", elem: "rayo", est: ["aturdido", .35], anim: "rayo" },
     tormenta_eter: { nombre: "Tormenta de Éter", desc: "Rayos sobre todos los enemigos.", tipo: "mag", p: 1.35, ep: 14, obj: "E", elem: "rayo", anim: "rayo" },
+    frasco_acido: { nombre: "Frasco Ácido", desc: "Frasco corrosivo. Puede envenenar.", tipo: "mag", p: 1.6, ep: 5, obj: "e", elem: "eter", est: ["veneno", .5], anim: "explosion" },
+    elixir_alba: { nombre: "Elixir de Alba", desc: "Cura a todo el grupo.", tipo: "cura", p: 1.0, base: 18, ep: 11, obj: "A", anim: "cura" },
+    bruma_torpe: { nombre: "Bruma Torpe", desc: "Niebla que puede aturdir a todos.", tipo: "mag", p: .9, ep: 12, obj: "E", elem: "eter", est: ["aturdido", .3], anim: "explosion" },
     /* maestría de armas */
     tiro_rapido: { nombre: "Tiro Rápido", desc: "Dos disparos veloces. Cuesta 2 PE.", tipo: "fis", p: 1.05, balas: 2, golpes: 2, ep: 2, obj: "e", anim: "disparo" },
     bala_perforante: { nombre: "Bala Perforante", desc: "Ignora casi toda la defensa.", tipo: "fis", p: 2.3, balas: 1, ep: 4, obj: "e", perfora: 1, sinFallo: 1, anim: "disparo" },
@@ -52,6 +59,7 @@
     e_veneno: { nombre: "Baba Corrosiva", tipo: "fis", p: .9, obj: "e", est: ["veneno", .6], anim: "tajo" },
     e_disparo: { nombre: "Tiro de Chispa", tipo: "fis", p: 1.2, obj: "e", anim: "disparo" },
     e_golpe: { nombre: "Culatazo", tipo: "fis", p: 1.0, obj: "e", est: ["aturdido", .12], anim: "tajo" },
+    e_embiste: { nombre: "Embestida de Escudo", tipo: "fis", p: 1.25, obj: "e", est: ["aturdido", .3], anim: "tajo" },
     e_tiro_doble: { nombre: "Tiro Doble", tipo: "fis", p: .85, obj: "e", golpes: 2, anim: "disparo" },
     e_sucia: { nombre: "Cuchillada Sucia", tipo: "fis", p: 1.2, obj: "e", est: ["veneno", .8], anim: "tajo" },
     e_grito: { nombre: "Grito de Guerra", tipo: "buff", obj: "y", est: ["atkup", 1], dur: 3, anim: "escudo" },
@@ -83,6 +91,7 @@
     tonico: { nombre: "Tónico de Éter", desc: "Restaura 22 PE.", ep: 22, precio: 28, uso: "a" },
     antidoto: { nombre: "Antídoto", desc: "Cura veneno y quemaduras.", cura: ["veneno", "quemadura"], precio: 10, uso: "a" },
     pergamino: { nombre: "Pergamino de Retorno", desc: "Te lleva de vuelta a Villa Brasa. Solo fuera de combate.", precio: 60, uso: "retorno" },
+    salvoconducto: { nombre: "Salvoconducto del Duque", desc: "Documento sellado que permite entrar a Alba.", clave: 1, uso: "k" },
     cartucho: { nombre: "Cartucho", desc: "Recarga un arma de fuego.", precio: 12, uso: "rec" },
     granada: { nombre: "Granada", desc: "Daña a todos los enemigos (35).", dano: 35, elem: "fuego", precio: 32, uso: "E" },
     sal_eter: { nombre: "Sal de Éter", desc: "Revive a un aliado con la mitad de PV.", revive: 1, precio: 70, uso: "k" },
@@ -120,6 +129,12 @@
     brazalete_hierro: { nombre: "Brazalete de Hierro", slot: "acc", def: 2, hp: 10, precio: 120, desc: "+2 DEF, +10 PV." },
     insignia_guardia: { nombre: "Insignia de la Guardia", slot: "acc", def: 3, hp: 12, clave: 0, precio: 0, desc: "+3 DEF, +12 PV. Regalo de Ysolde." },
     panuelo_rojo: { nombre: "Pañuelo Rojo", slot: "acc", atk: 3, spd: 2, precio: 0, desc: "+3 ATQ, +2 velocidad. Regalo de Garra Roja." },
+    revolver_alba: { nombre: "Revólver de Alba", slot: "arma", clase: "pistola", atk: 19, cap: 8, precio: 620, desc: "Acabado de la guardia de Alba. 8 balas.", hab: GUN },
+    espada_alba: { nombre: "Espada de Alba", slot: "arma", clase: "espada", atk: 18, precio: 560, desc: "Hoja templada con éter refinado.", hab: SW },
+    baston_alba: { nombre: "Bastón de Alba", slot: "arma", clase: "baston", atk: 3, mag: 9, ep: 10, precio: 520, desc: "+9 MAG +10 PE." },
+    coraza_alba: { nombre: "Coraza de Alba", slot: "armadura", def: 14, precio: 720, desc: "Placas con filo neón." },
+    jubon_alquimista: { nombre: "Jubón de Alquimista", slot: "armadura", def: 8, mag: 4, ep: 8, precio: 480, desc: "+8 DEF, +4 MAG, +8 PE." },
+    talisman_alba: { nombre: "Talismán de Alba", slot: "acc", hp: 20, def: 2, precio: 360, desc: "+20 PV, +2 DEF." },
     lente_neon: { nombre: "Lente Neón", slot: "acc", lck: 5, mag: 2, precio: 130, desc: "+5 suerte, +2 MAG." }
   };
   /* enemigos: hp, atk, def, mag, spd, lck; xp, oro; deb/res: elementos; acc: [[hab, peso]] o patron para jefes */
@@ -127,6 +142,8 @@
     lobo: { nombre: "Lobo Neón", sprite: "lobo", hp: 38, atk: 10, def: 2, mag: 4, spd: 10, lck: 3, xp: 8, oro: 5, deb: ["fuego"], acc: [[null, 3], ["e_mordisco", 2], ["e_aullido", 1]], drops: [["pocion", .12], ["colmillo", .4]] },
     murcielago: { nombre: "Murciélago de Éter", sprite: "murcielago", hp: 26, atk: 8, def: 1, mag: 8, spd: 14, lck: 4, xp: 7, oro: 4, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 2]], drops: [["tonico", .12]] },
     limo: { nombre: "Limo de Cristal", sprite: "limo", hp: 62, atk: 9, def: 5, mag: 4, spd: 5, lck: 2, xp: 9, oro: 6, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 2]], drops: [["antidoto", .2]] },
+    guardia_duque: { nombre: "Guardia del Duque", sprite: "guardia_duque", hp: 320, atk: 30, def: 14, mag: 3, spd: 7, lck: 3, xp: 46, oro: 28, deb: ["rayo"], acc: [[null, 2], ["e_embiste", 2], ["e_disparo", 2]], drops: [["pocion", .3], ["cartucho", .25], ["esquirla", .1]] },
+    perro_caza: { nombre: "Perro de Caza", sprite: "perro", hp: 150, atk: 24, def: 5, mag: 3, spd: 13, lck: 4, xp: 22, oro: 9, deb: ["fuego"], acc: [[null, 2], ["e_mordisco", 3], ["e_aullido", 1]], drops: [["pocion", .2]] },
     bandido: { nombre: "Bandido", sprite: "bandido", foco: "herido", hp: 56, atk: 13, def: 3, mag: 2, spd: 8, lck: 5, xp: 11, oro: 14, acc: [["e_disparo", 3], [null, 2], ["e_golpe", 1]], drops: [["cartucho", .25], ["pocion", .1]] },
     saqueador: { nombre: "Saqueador", sprite: "saqueador", hp: 82, atk: 16, def: 5, mag: 2, spd: 7, lck: 4, xp: 14, oro: 18, acc: [["e_sucia", 2], ["e_disparo", 2], [null, 1], ["e_llamar", 2]], drops: [["cartucho", .3], ["antidoto", .15]] },
     cosechador: { nombre: "Cosechador", sprite: "cosechador", hp: 89, atk: 14, def: 5, mag: 14, spd: 9, lck: 4, xp: 18, oro: 22, deb: ["rayo"], acc: [["e_magia", 3], [null, 1], ["e_chupa", 2], ["e_cura_eter", 2]], drops: [["pocion", .3], ["tonico", .25], ["esquirla", .15]] },
@@ -142,10 +159,12 @@
   D.ENCUENTROS = {
     bosque: [[["lobo"], 3], [["lobo", "lobo"], 3], [["murcielago", "lobo"], 2], [["limo"], 2], [["bandido"], 1], [["bandido", "lobo"], 1]],
     bosque_hondo: [[["lobo", "lobo"], 2], [["bandido", "bandido"], 3], [["bandido", "saqueador"], 2], [["limo", "limo"], 2], [["murcielago", "murcielago", "lobo"], 2]],
+    camino_alba: [[["perro_caza"], 3], [["perro_caza", "perro_caza"], 2], [["guardia_duque"], 2], [["bandido", "perro_caza"], 1], [["guardia_duque", "perro_caza"], 2]],
     mina1: [[["murcielago_f", "murcielago_f"], 3], [["limo_c"], 3], [["limo_c", "murcielago_f"], 2], [["cosechador"], 2], [["murcielago_f", "cosechador"], 1]],
     mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "limo_c", "murcielago_f"], 1]]
   };
   D.TIENDAS = {
+    emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "revolver_alba", "espada_alba", "baston_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
     general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "tomo_brasas", "tomo_cantos"] },
     forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "cartucho"] }
   };

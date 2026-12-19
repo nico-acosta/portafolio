@@ -48,7 +48,10 @@
     alcalde: { pelo: "5", ropa: "P", ropa2: "p", sombrero: "P", barba: 1, piel: "s", botas: "6", capa: "M" }, tendero: { pelo: "8", ropa: "b", ropa2: "B", delantal: 1, piel: "s", gafas: 1, botas: "6" },
     ysolde: { pelo: "R", ropa: "e", ropa2: "E", armadura: 1, capa: "R", piel: "s", botas: "E" }, madre: { pelo: "6", ropa: "c", ropa2: "C", piel: "s", botas: "6" },
     capitan: { pelo: "R", ropa: "R", ropa2: "6", sombrero: "r", botas: "n", capa: "r", arma: 1, piel: "S", barba: 1 }, bandido: { pelo: "k", ropa: "r", ropa2: "n", mascara: "n", botas: "n", arma: 1, piel: "S" },
-    cosechador: { capucha: "M", neon: "m", ropa: "2", ropa2: "n", botas: "n", capa: "P" }
+    cosechador: { capucha: "M", neon: "m", ropa: "2", ropa2: "n", botas: "n", capa: "P" },
+    guardiaD: { pelo: "k", ropa: "B", ropa2: "P", armadura: 1, sombrero: "E", botas: "n", capa: "m", arma: 1, piel: "s" }, noble: { pelo: "9", ropa: "p", ropa2: "P", sombrero: "m", capa: "M", piel: "s", botas: "6" },
+    kael: { pelo: "5", ropa: "L", ropa2: "g", delantal: 1, gafas: 1, capa: "C", piel: "S", botas: "6" }, tobias: { pelo: "4", ropa: "G", ropa2: "g", barba: 1, capa: "7", piel: "s", botas: "6" },
+    tabernera: { pelo: "R", ropa: "o", ropa2: "R", delantal: 1, piel: "s", botas: "6" }, bardo: { pelo: "y", ropa: "m", ropa2: "M", sombrero: "m", piel: "s", botas: "6" }
   };
   var M = {};
   /* ===== VILLA BRASA ===== */
@@ -69,6 +72,8 @@
     b.cofre("brasa_c2", 32, 9, { cartucho: 2, tonico: 1 });
     b.portal(pAlc[0], pAlc[1], "alcalde", 5, 8, "up").portal(pForja[0], pForja[1], "forja", 6, 8, "up").portal(pPos[0], pPos[1], "posada", 7, 8, "up").portal(pCasa[0], pCasa[1], "casa1", 4, 6, "up").portal(pAlm[0], pAlm[1], "almacen", 5, 7, "up");
     b.portal(35, 13, "bosque", 1, 15, "right").portal(35, 14, "bosque", 1, 16, "right");
+    b.rect(0, 13, 3, 2, "camino").portal(0, 13, "camino_alba", 52, 11, "left").portal(0, 14, "camino_alba", 52, 12, "left");
+    b.npc("guardia_oeste1", 3, 13, SP.guardia, "guardia_oeste", "left", { si: "!f:cap1_fin" }).npc("guardia_oeste2", 3, 14, SP.guardia, "guardia_oeste", "left", { si: "!f:cap1_fin" });
     b.npc("guardia1", 33, 13, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" }).npc("guardia2", 33, 14, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" });
     b.npc("guardia_plaza", 23, 13, SP.guardia, "guardia_plaza", "left", { si: "f:garra_vencido" }).npc("minero_plaza", 14, 16, SP.aldeano, "minero_plaza", "up", { si: "f:recolector_vencido", vaga: 1 }).npc("nino2", 19, 18, SP.nino, "nino_juego", "left", { si: "f:gato_devuelto", vaga: 1 }).npc("ysolde_plaza", 24, 14, SP.ysolde, "ysolde_plaza", "left", { si: "f:garra_vencido" }).npc("garra_libre", 28, 17, SP.bandido, "garra_libre", "left", { si: "f:perdono_capitan", vaga: 1 });
     b.npc("aldeano1", 15, 12, SP.aldeano, "aldeano_mina", "right").npc("aldeana1", 21, 16, SP.aldeana, "aldeana_plaza", "left").npc("nino", 11, 22, SP.nino, "nino_gato", "up", { si: "!f:gato_devuelto" }).npc("anciano", 30, 15, SP.anciano, "anciano_eter", "left", { vaga: 1 });
@@ -208,6 +213,78 @@
     b.evento(5, 9, 10, 2, "recolector_inicio", "!f:recolector_vencido");
     b.npc("recolector", 10, 6, null, "recolector", "down", { si: "!f:recolector_vencido", enemigo: "recolector" });
     M.mina_jefe = b.fin("Cámara del Núcleo", { musica: "jefe", oscuro: 230, spawn: { x: 10, y: 14, d: "up" } });
+  })();
+  /* ===== CAPÍTULO 2: CAMINO DE ALBA 54x24 ===== */
+  (function () {
+    var b = new B("camino_alba", 54, 24, "hierba");
+    b.scatter("flores", 70, ["hierba"], 41).borde("arbol", 2);
+    b.rect(0, 11, 54, 2, "camino");
+    b.rect(16, 5, 2, 7, "camino").rect(7, 6, 2, 5, "camino").rect(41, 13, 2, 7, "camino").rect(37, 18, 9, 4, "camino");
+    b.rect(26, 2, 2, 20, "agua").rect(26, 11, 2, 2, "puente");
+    b.rect(14, 3, 9, 5, "adoquin").set(14, 3, "columna").set(22, 3, "columna").set(14, 7, "columna").set(22, 7, "columna");
+    b.set(25, 10, "farol").set(28, 10, "farol").set(25, 13, "farol").set(28, 13, "farol");
+    b.set(40, 19, "fogata").set(38, 19, "barril").set(44, 19, "barril");
+    var libre = [[0, 9, 54, 6], [6, 4, 4, 7], [13, 2, 11, 10], [36, 12, 11, 10], [24, 1, 6, 22]];
+    b.scatter("arbol", 170, ["hierba", "flores"], 55, libre).scatter("arbusto", 46, ["hierba", "flores"], 56, libre).scatter("roca", 16, ["hierba"], 57, libre);
+    b.cofre("camino_c1", 7, 5, { pocion: 2, cartucho: 2 }).cofre("camino_c2", 19, 4, { oro: 90, tonico: 1, esquirla: 1 }).cofre("camino_c3", 44, 20, { pocion_g: 1, granada: 2 }).cofre("camino_c4", 8, 19, { oro: 60, cartucho: 3 });
+    b.portal(53, 11, "brasa", 1, 13, "right").portal(53, 12, "brasa", 1, 14, "right");
+    b.portal(0, 11, "alba", 42, 16, "left").portal(0, 12, "alba", 42, 17, "left");
+    b.evento(46, 9, 6, 6, "cap2_inicio", "!f:cap2_inicio");
+    b.evento(26, 10, 2, 4, "peaje", "!f:peaje_vencido");
+    b.npc("guardia_peaje1", 24, 11, SP.guardiaD, "mudo", "right", { si: "!f:peaje_vencido" }).npc("guardia_peaje2", 24, 12, SP.guardiaD, "mudo", "right", { si: "!f:peaje_vencido" });
+    b.npc("mercader_camino", 41, 17, SP.tendero, "mercader_camino", "down");
+    b.npc("tizon", 18, 6, null, "tizon", "down", { si: "f:q_perro&!f:perro_hallado", enemigo: "perro_caza" });
+    b.zona(2, 2, 50, 20, "camino_alba", 0, 10);
+    M.camino_alba = b.fin("Camino de Alba", { musica: "bosque", spawn: { x: 50, y: 11, d: "left" } });
+  })();
+  /* ===== CIUDAD DE ALBA 44x34 ===== */
+  (function () {
+    var b = new B("alba", 44, 34, "adoquin");
+    b.borde("muralla", 2).rect(2, 2, 40, 1, "almena");
+    b.rect(3, 4, 7, 5, "hierba").scatter("flores", 14, ["hierba"], 61).rect(37, 3, 5, 4, "hierba").scatter("flores", 8, ["hierba"], 62);
+    b.scatter("arbusto", 4, ["hierba"], 63);
+    /* castillo */
+    b.rect(12, 2, 20, 8, "muralla").rect(12, 2, 20, 1, "almena").set(15, 5, "estandarte").set(28, 5, "estandarte").set(19, 5, "estandarte").set(24, 5, "estandarte");
+    b.rect(21, 8, 2, 2, "puerta").rect(21, 10, 2, 6, "alfombra_roja");
+    /* corredor de la puerta este */
+    b.rect(38, 14, 6, 2, "muralla").rect(38, 18, 6, 2, "muralla").rect(42, 16, 2, 2, "adoquin");
+    /* plaza */
+    b.set(21, 19, "fuente").set(17, 16, "columna").set(26, 16, "columna").set(17, 22, "columna").set(26, 22, "columna");
+    b.set(14, 14, "farol").set(28, 14, "farol").set(14, 24, "farol").set(29, 24, "farol");
+    /* edificios */
+    var pTab = b.casa(4, 13, 8, 6, 3), pEmp = b.casa(29, 8, 8, 6, 3), pTob = b.casa(4, 24, 6, 5, 2), pKael = b.casa(33, 24, 7, 5, 3);
+    b.rect(13, 25, 8, 4, "muralla").set(14, 26, "ventana").set(17, 26, "ventana").set(20, 26, "ventana").set(16, 28, "cartel");
+    b.portal(pTab[0], pTab[1], "taberna_alba", 7, 8, "up").portal(pEmp[0], pEmp[1], "emporio_alba", 5, 7, "up").portal(pTob[0], pTob[1], "casa_tobias", 4, 6, "up").portal(pKael[0], pKael[1], "taller_kael", 6, 7, "up");
+    /* reja de las cloacas */
+    b.set(21, 31, "reja_cloaca").inter(21, 31, "reja_cloaca");
+    b.inter(20, 24, "cartel_alba"); b.set(20, 24, "cartel");
+    b.cofre("alba_c1", 4, 7, { oro: 70, pocion: 2 }).cofre("alba_c2", 40, 5, { tonico: 2, cartucho: 2 });
+    b.portal(43, 16, "camino_alba", 1, 11, "right").portal(43, 17, "camino_alba", 1, 12, "right");
+    b.npc("guardia_alba1", 38, 16, SP.guardiaD, "guardia_puerta_alba", "right", { si: "!f:alba_entrada" }).npc("guardia_alba2", 38, 17, SP.guardiaD, "guardia_puerta_alba", "right", { si: "!f:alba_entrada" });
+    b.npc("guardia_castillo1", 21, 11, SP.guardiaD, "guardia_castillo", "down", { si: "!f:castillo_abierto" }).npc("guardia_castillo2", 22, 11, SP.guardiaD, "guardia_castillo", "down", { si: "!f:castillo_abierto" });
+    b.npc("guardia_ronda", 26, 18, SP.guardiaD, "guardia_ronda", "left", { vaga: 1 }).npc("noble_alba", 24, 20, SP.noble, "noble_alba", "left").npc("cronista", 16, 20, SP.anciano, "cronista_alba", "right").npc("vendedora", 30, 20, SP.aldeana, "vendedora_alba", "down", { vaga: 1 });
+    b.npc("pip", 9, 21, SP.nino, "pip", "right");
+    b.evento(37, 16, 2, 2, "alba_llegada", "f:alba_entrada&!f:alba_visto");
+    M.alba = b.fin("Ciudad de Alba", { musica: "pueblo", spawn: { x: 42, y: 16, d: "left" } });
+    /* interiores */
+    b = interior("taberna_alba", 14, 10, "madera", 7);
+    b.rect(1, 2, 2, 1, "cama").rect(10, 2, 3, 1, "estante").rect(4, 2, 4, 1, "estante").set(12, 4, "barril").set(12, 5, "barril").rect(4, 5, 6, 1, "mostrador").rect(10, 7, 2, 1, "mesa").rect(2, 7, 2, 1, "mesa").rect(5, 7, 3, 2, "alfombra");
+    b.npc("tabernera", 6, 4, SP.tabernera, "tabernera_alba", "down").npc("bardo", 3, 8, SP.bardo, "bardo_alba", "right").npc("parroquiano", 11, 8, SP.aldeano, "parroquiano_alba", "left"); b.portal(7, 9, "alba", 7, 19, "down");
+    M.taberna_alba = b.fin("Taberna El Alambique", { musica: "posada", interior: true, spawn: { x: 7, y: 8, d: "up" } });
+    b = interior("emporio_alba", 12, 9, "madera", 5);
+    b.rect(1, 2, 3, 1, "estante").rect(8, 2, 3, 1, "estante").rect(3, 4, 6, 1, "mostrador").rect(3, 6, 6, 2, "alfombra").set(10, 5, "barril");
+    b.npc("tendero_alba", 5, 3, SP.tendero, "tendero_alba", "down"); b.portal(5, 8, "alba", 32, 14, "down");
+    M.emporio_alba = b.fin("Emporio de Alba", { musica: "casa", interior: true, spawn: { x: 5, y: 7, d: "up" } });
+    b = interior("casa_tobias", 10, 8, "madera", 4);
+    b.rect(1, 2, 2, 1, "cama").rect(6, 2, 3, 1, "estante").rect(3, 4, 4, 1, "mesa").set(8, 5, "barril").rect(3, 5, 4, 2, "alfombra");
+    b.npc("tobias", 4, 3, SP.tobias, "tobias", "down"); b.portal(4, 7, "alba", 6, 29, "down");
+    b.cofre("tobias_c1", 1, 6, { pocion: 1, antidoto: 2 });
+    M.casa_tobias = b.fin("Casa de Tobías", { musica: "casa", interior: true, spawn: { x: 4, y: 6, d: "up" } });
+    b = interior("taller_kael", 12, 9, "piedra", 6);
+    b.rect(1, 2, 4, 1, "estante").rect(8, 2, 3, 1, "estante").set(10, 4, "hogar").rect(3, 4, 5, 1, "mesa").set(1, 5, "barril").set(1, 6, "barril").rect(4, 6, 4, 2, "alfombra");
+    b.npc("kael", 6, 3, SP.kael, "kael", "down", { si: "!f:kael_unido" }); b.portal(6, 8, "alba", 36, 29, "down");
+    b.cofre("taller_c1", 10, 7, { esquirla: 2, tonico: 1 });
+    M.taller_kael = b.fin("Taller de Kael", { musica: "forja", interior: true, spawn: { x: 6, y: 7, d: "up" } });
   })();
   /* aplica cambios de tiles por banderas (cofres abiertos, reja, relés) */
   E.Mapas = { M: M, SP: SP, B: B, azar: azar };

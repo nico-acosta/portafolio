@@ -103,6 +103,15 @@
   def("ventana", { sol: 1 }, function () { var c = pared("f", "E", "4", 21), g = c.getContext("2d"), p = pincel(g); p.R(3, 3, 10, 9, "6"); p.R(4, 4, 8, 7, "y"); p.R(4, 7, 8, 1, "6"); p.R(7, 4, 2, 7, "6"); p.R(4, 4, 8, 1, "9"); return c; });
   DIBUJO.puerta_f = null;
   DIBUJO.puerta = function () { var c = pared("f", "E", "4", 21), g = c.getContext("2d"), p = pincel(g); p.R(3, 1, 10, 15, "6"); p.R(4, 2, 8, 14, "7"); p.R(4, 2, 1, 14, "8"); p.R(8, 2, 1, 14, "6"); p.R(10, 9, 1, 2, "y"); p.R(4, 2, 8, 1, "6"); return c; };
+ /* ciudad de Alba */
+  def("adoquin", {}, function () { return proc("e", [["f", .12], ["3", .1]], 41, function (p) { for (var y = 0; y < 16; y += 4) p.R(0, y, 16, 1, "E"); for (var j = 0; j < 4; j++) for (var x = (j % 2 ? 4 : 0); x < 16; x += 8) p.R(x, j * 4, 1, 4, "E"); }); });
+  def("muralla", { sol: 1 }, function () { return pared("e", "E", "f", 42); });
+  def("almena", { sol: 1 }, function () { var c = pared("e", "E", "f", 42), g = c.getContext("2d"), p = pincel(g); p.R(0, 0, 16, 5, "n"); p.R(0, 0, 4, 5, "e"); p.R(6, 0, 4, 5, "e"); p.R(12, 0, 4, 5, "e"); p.R(0, 4, 16, 1, "E"); return c; });
+  def("estandarte", { sol: 1, glow: "#ff2fd0", glowR: 26 }, function () { var c = pared("e", "E", "f", 42), g = c.getContext("2d"), p = pincel(g); p.R(4, 1, 8, 11, "M"); p.R(5, 2, 6, 9, "m"); p.R(6, 12, 4, 1, "M"); p.R(7, 13, 2, 1, "M"); p.R(7, 4, 2, 4, "w"); p.R(3, 0, 10, 1, "y"); return c; });
+  def("fuente", { sol: 1, glow: "#00e5ff", glowR: 30 }, function () { return proc("e", [["f", .12], ["3", .1]], 41, function (p) { p.O(8, 9, 7, 5, "E"); p.O(8, 9, 6, 4, "f"); p.O(8, 9, 5, 3, "B"); p.R(7, 3, 2, 6, "f"); p.P(8, 2, "c"); p.P(6, 4, "c"); p.P(10, 4, "c"); p.R(7, 9, 2, 1, "c"); }); });
+  def("columna", { sol: 1 }, function () { return proc("e", [["f", .12], ["3", .1]], 41, function (p) { p.R(5, 1, 6, 2, "f"); p.R(6, 3, 4, 10, "f"); p.R(7, 3, 1, 10, "5"); p.R(9, 3, 1, 10, "E"); p.R(4, 13, 8, 2, "f"); p.R(4, 14, 8, 1, "E"); }); });
+  def("alfombra_roja", {}, function () { return proc("r", [["R", .1]], 43, function (p) { p.R(0, 0, 1, 16, "y"); p.R(15, 0, 1, 16, "y"); }); });
+  def("reja_cloaca", { sol: 1 }, function () { return proc("e", [["f", .12], ["3", .1]], 41, function (p) { p.R(2, 2, 12, 12, "n"); for (var x = 3; x < 14; x += 3) p.R(x, 2, 1, 12, "e"); p.R(2, 7, 12, 1, "e"); p.P(5, 11, "l"); p.P(10, 12, "L"); }); });
   def("valla", { sol: 1 }, function () { return proc("G", [["g", .1], ["h", .05]], 11, function (p) { p.R(1, 6, 3, 8, "7"); p.R(12, 6, 3, 8, "7"); p.R(0, 8, 16, 2, "8"); p.R(0, 11, 16, 2, "8"); p.R(1, 6, 3, 1, "9"); p.R(12, 6, 3, 1, "9"); }); });
   def("cartel", { sol: 1 }, function () { return proc("G", [["g", .1]], 11, function (p) { p.R(7, 8, 2, 7, "7"); p.R(2, 2, 12, 7, "8"); p.R(2, 2, 12, 1, "9"); p.R(2, 8, 12, 1, "6"); p.R(4, 4, 8, 1, "6"); p.R(4, 6, 6, 1, "6"); }); });
   def("pozo", { sol: 1 }, function () { return proc("G", [["g", .1]], 11, function (p) { p.O(8, 9, 7, 5, "E"); p.O(8, 9, 6, 4, "e"); p.O(8, 9, 4, 3, "B"); p.R(5, 8, 6, 1, "c"); p.R(2, 1, 1, 9, "7"); p.R(13, 1, 1, 9, "7"); p.R(2, 1, 12, 2, "8"); }); });
@@ -209,6 +218,13 @@
   enemigo("saqueador", 16, 16, 3, humano({ pelo: "7", ropa: "E", ropa2: "n", sombrero: "n", botas: "n", arma: 1, piel: "s", barba: 1 }));
   enemigo("cosechador", 16, 16, 3, humano({ capucha: "M", neon: "m", ropa: "2", ropa2: "n", botas: "n", capa: "P", arma: 1 }));
   enemigo("capitan", 16, 16, 4, humano({ pelo: "R", ropa: "R", ropa2: "6", sombrero: "r", botas: "n", capa: "r", arma: 1, piel: "S", barba: 1 }));
+  enemigo("guardia_duque", 16, 16, 3, humano({ pelo: "k", ropa: "B", ropa2: "P", armadura: 1, sombrero: "E", botas: "n", capa: "m", arma: 1, piel: "s" }));
+  enemigo("perro", 30, 22, 2, function (p) {
+    p.R(0, 8, 3, 2, "7"); p.R(2, 9, 5, 2, "7"); p.O(14, 13, 10, 5, "7"); p.O(14, 15, 7, 2, "9");
+    p.R(6, 16, 3, 6, "7"); p.R(10, 17, 3, 5, "6"); p.R(17, 17, 3, 5, "6"); p.R(21, 16, 3, 6, "7");
+    p.O(24, 9, 5, 5, "7"); p.R(26, 11, 4, 3, "9"); p.P(29, 11, "n"); p.R(22, 4, 2, 4, "6"); p.R(26, 5, 2, 3, "6"); p.R(24, 8, 2, 1, "R"); p.P(25, 8, "w");
+    p.R(9, 12, 12, 1, "m"); p.R(23, 13, 4, 1, "m"); p.R(27, 14, 1, 2, "w");
+  });
   enemigo("autómata", 24, 26, 2, function (p) {
     p.R(4, 2, 16, 9, "E"); p.R(5, 3, 14, 7, "e"); p.R(7, 5, 3, 2, "c"); p.R(14, 5, 3, 2, "c"); p.R(9, 8, 6, 1, "n");
     p.R(2, 12, 20, 9, "E"); p.R(3, 13, 18, 7, "e"); p.R(9, 14, 6, 5, "n"); p.R(10, 15, 4, 3, "m"); p.R(0, 12, 3, 8, "E"); p.R(21, 12, 3, 8, "E");
