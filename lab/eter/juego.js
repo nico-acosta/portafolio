@@ -218,7 +218,7 @@
   function dibFade() { if (!fade) return; var a = fade.fase === "out" ? fade.t / fade.dur : 1 - fade.t / fade.dur; g.globalAlpha = clamp(a, 0, 1); g.fillStyle = fade.color; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 
   /* ---------- mapa ---------- */
-  var aviso = null, monsOn = true, MON = { lobo: [3.8, 5], murcielago: [4.0, 5], murcielago_f: [4.0, 5], limo: [1.8, 3], limo_c: [1.8, 3], bandido: [3.2, 5], saqueador: [3, 5], cosechador: [2.6, 4], automata: [1.6, 4], guardia_duque: [2.6, 5], perro_caza: [4.4, 5] };
+  var aviso = null, monsOn = true, MON = { lobo: [3.8, 5], murcielago: [4.0, 5], murcielago_f: [4.0, 5], limo: [1.8, 3], limo_c: [1.8, 3], bandido: [3.2, 5], saqueador: [3, 5], cosechador: [2.6, 4], automata: [1.6, 4], guardia_duque: [2.6, 5], perro_caza: [4.4, 5], rata_cloaca: [4.6, 5], aprendiz: [2.8, 5], centinela: [1.8, 5], cangrejo_neon: [2.2, 4], medusa_neon: [2.8, 5], contrabandista: [3.2, 5], pirata: [2.8, 5] };
   var mapa = null, trail = [], P = { x: 0, y: 0, d: "down", mov: null, paso: 0, anim: 0 }, camX = 0, camY = 0, dkC = A.mk(W, H), dkG = dkC.getContext("2d");
   function cargaMapa(id, x, y, d) {
     var def = Mp[id];
@@ -272,7 +272,7 @@
     modoMapaBloqueo++; Au.sfx("puerta");
     transicion(function () { cargaMapa(p.a, p.ax, p.ay, p.d); guardar("auto"); }, function () { modoMapaBloqueo--; });
   }
-  function fondoDe() { var m = mapa.def.musica || ""; return /cloacas/.test(m) ? "cloaca" : /castillo/.test(m) ? "castillo" : /mina/.test(m) ? "mina" : /jefe|camara|ardan|varek/.test(m) ? "jefe" : "bosque"; }
+  function fondoDe() { var m = mapa.def.musica || ""; return /costa|puerto|marea/.test(m) ? "playa" : /faro/.test(m) ? "mina" : /sifon|moraga/.test(m) ? "jefe" : /cloacas/.test(m) ? "cloaca" : /castillo/.test(m) ? "castillo" : /mina/.test(m) ? "mina" : /jefe|camara|ardan|varek/.test(m) ? "jefe" : "bosque"; }
   /* ---------- exploración y minimapa ---------- */
   function marcaVisto() {
     var def = mapa.def, w = def.w, a = S.vistos[mapa.id], i, x, y;
@@ -630,7 +630,12 @@
   }
   function pistaActual() {
     var f = S.f;
-    if (f.cap2_fin) return "El capítulo 2 terminó. Visita a los vecinos de Alba, equípate y espera el siguiente capítulo.";
+    if (f.cap3_fin) return "El capítulo 3 terminó. Visita a los vecinos de Puerto Salobre, equípate y espera el siguiente capítulo.";
+    if (f.faro_abierto) return "Baja por el Faro Hueco: baja las tres palancas para abrir la reja del fondo y desciende al sótano. Lleva pociones: el Sifón es fuerte.";
+    if (f.moraga_vencida) return "Con la llave del faro, ve al muelle al este de la costa y cruza hasta el Faro Hueco.";
+    if (f.puerto_visto) return "La Capitana Moraga está en la taberna La Sirena Gris. Antes, mejora tu equipo en el puerto y ayuda a los vecinos (Bruno y Pelaya).";
+    if (f.cap2_fin) return "Sigue el camino al norte desde el camino de Alba hasta la costa y busca Puerto Salobre.";
+    if (f.cap2_fin_old) return "El capítulo 2 terminó. Visita a los vecinos de Alba, equípate y espera el siguiente capítulo.";
     if (f.varek_llega) return "El Duque Varek llega a la Cámara del Éter. Habla con él para el combate final.";
     if (f.roldan_vencido) return "Sube por la escalera del fondo del salón hasta la Cámara del Éter. Prepara pociones y guarda antes del jefe.";
     if (f.ysolde_libre) return "Sube al salón del castillo. El Capitán Roldán te cierra el paso: lleva pociones y usa Disparo Certero.";

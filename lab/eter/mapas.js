@@ -42,6 +42,7 @@
     var cx = salida; b.set(cx, h - 1, "alfombra"); return b;
   }
   var SP = {
+    pescador: { pelo: "5", ropa: "B", ropa2: "b", sombrero: "y", barba: 1, piel: "S", botas: "6" }, pescadora: { pelo: "R", ropa: "c", ropa2: "C", delantal: 1, piel: "s", botas: "6" }, contra: { pelo: "k", ropa: "b", ropa2: "n", sombrero: "n", mascara: "n", botas: "n", arma: 1, piel: "s", capa: "B" }, moraga: { pelo: "R", ropa: "B", ropa2: "n", sombrero: "n", capa: "r", botas: "n", arma: 1, piel: "S" },
     aldeano: { pelo: "7", ropa: "8", ropa2: "6", piel: "s", botas: "6" }, aldeana: { pelo: "R", ropa: "m", ropa2: "M", piel: "s", botas: "6" }, anciano: { pelo: "5", ropa: "p", ropa2: "P", piel: "S", barba: 1, botas: "6" },
     nino: { pelo: "9", ropa: "y", ropa2: "o", piel: "s", botas: "6" }, guardia: { pelo: "k", ropa: "e", ropa2: "E", armadura: 1, piel: "s", botas: "E", sombrero: "E", arma: 1 },
     herrero: { pelo: "k", ropa: "6", ropa2: "0", delantal: 1, barba: 1, piel: "S", botas: "6" }, posadero: { pelo: "5", ropa: "G", ropa2: "g", delantal: 1, piel: "s", botas: "6" },
@@ -225,11 +226,13 @@
     b.rect(14, 3, 9, 5, "adoquin").set(14, 3, "columna").set(22, 3, "columna").set(14, 7, "columna").set(22, 7, "columna");
     b.set(25, 10, "farol").set(28, 10, "farol").set(25, 13, "farol").set(28, 13, "farol");
     b.set(40, 19, "fogata").set(38, 19, "barril").set(44, 19, "barril");
-    var libre = [[0, 9, 54, 6], [6, 4, 4, 7], [13, 2, 11, 10], [36, 12, 11, 10], [24, 1, 6, 22]];
+    b.rect(34, 0, 2, 12, "camino");
+    var libre = [[0, 9, 54, 6], [6, 4, 4, 7], [13, 2, 11, 10], [36, 12, 11, 10], [24, 1, 6, 22], [32, 0, 6, 12]];
     b.scatter("arbol", 170, ["hierba", "flores"], 55, libre).scatter("arbusto", 46, ["hierba", "flores"], 56, libre).scatter("roca", 16, ["hierba"], 57, libre);
     b.cofre("camino_c1", 7, 5, { pocion: 2, cartucho: 2 }).cofre("camino_c2", 19, 4, { oro: 90, tonico: 1, esquirla: 1 }).cofre("camino_c3", 44, 20, { pocion_g: 1, granada: 2 }).cofre("camino_c4", 8, 19, { oro: 60, cartucho: 3 });
     b.portal(53, 11, "brasa", 1, 13, "right").portal(53, 12, "brasa", 1, 14, "right");
     b.portal(0, 11, "alba", 42, 16, "left").portal(0, 12, "alba", 42, 17, "left");
+    b.portal(34, 0, "costa_norte", 28, 24, "up").portal(35, 0, "costa_norte", 29, 24, "up");
     b.evento(46, 9, 6, 6, "cap2_inicio", "!f:cap2_inicio");
     b.evento(26, 10, 2, 4, "peaje", "!f:peaje_vencido");
     b.npc("guardia_peaje1", 24, 11, SP.guardiaD, "mudo", "right", { si: "!f:peaje_vencido" }).npc("guardia_peaje2", 24, 12, SP.guardiaD, "mudo", "right", { si: "!f:peaje_vencido" });
@@ -380,7 +383,92 @@
     b.npc("kael_c", 12, 18, SP.kael, "mudo", "up", { si: "f:kael_llega&!f:kael_unido2" });
     b.npc("ysolde_c", 18, 18, SP.ysolde, "mudo", "up", { si: "f:ysolde_llega&!f:ysolde_unida2" });
     b.zona(3, 3, 24, 18, "camara", 0, 4);
-    M.camara_eter = b.fin("Cámara del Éter", { musica: "camara", oscuro: 60, spawn: { x: 14, y: 21, d: "up" } });
+    M.camara_eter = b.fin("Cámara del Éter", { musica: "camara", spawn: { x: 14, y: 21, d: "up" } });
+  })();
+
+  /* ===== CAPÍTULO 3: la costa ===== */
+  (function () {
+    var b = new B("costa_norte", 56, 26, "arena");
+    b.rect(0, 0, 56, 4, "agua").rect(48, 4, 8, 14, "agua").rect(0, 22, 12, 4, "agua");
+    b.rect(26, 22, 6, 4, "camino");
+    b.rect(28, 20, 2, 5, "camino").rect(8, 10, 22, 2, "camino").rect(28, 10, 2, 11, "camino");
+    b.rect(32, 5, 16, 8, "agua").rect(31, 8, 18, 2, "puente").rect(48, 5, 8, 8, "arena");
+    var pF = b.casa(49, 5, 5, 6, 2); b.set(53, 7, "faro_t").set(52, 7, "faro_t");
+    b.portal(pF[0], pF[1], "faro1", 4, 22, "up");
+    b.rect(30, 8, 1, 2, "camino");
+    var libre = [[26, 20, 6, 6], [0, 9, 32, 4], [30, 8, 2, 4], [48, 5, 8, 8], [27, 9, 4, 12]];
+    b.scatter("roca", 26, ["arena"], 101, libre).scatter("arbusto", 34, ["arena"], 102, libre);
+    b.set(20, 14, "ancla").set(10, 18, "caja").set(11, 18, "caja");
+    b.cofre("costa_c1", 4, 8, { pocion: 2, tonico: 1 }).cofre("costa_c2", 20, 18, { oro: 150, cartucho: 3 }).cofre("costa_c3", 42, 16, { pocion_g: 1, esquirla: 1 }).cofre("costa_c4", 14, 5, { granada: 2, antidoto: 2 });
+    b.portal(28, 25, "camino_alba", 34, 2, "down").portal(29, 25, "camino_alba", 35, 2, "down");
+    b.portal(0, 10, "puerto", 1, 14, "right").portal(0, 11, "puerto", 1, 15, "right");
+    b.npc("guardia_faro1", 36, 8, SP.contra, "guardia_faro", "right", { si: "!f:faro_abierto" }).npc("guardia_faro2", 36, 9, SP.contra, "guardia_faro", "right", { si: "!f:faro_abierto" });
+    b.npc("pescador_costa", 24, 11, SP.pescador, "pescador_costa", "down");
+    b.zona(1, 4, 46, 18, "costa", 0, 9);
+    M.costa_norte = b.fin("Costa del Norte", { musica: "costa", spawn: { x: 28, y: 24, d: "up" } });
+  })();
+  (function () {
+    var b = new B("puerto", 44, 30, "arena");
+    b.rect(0, 0, 44, 3, "agua").rect(34, 3, 10, 27, "agua").rect(28, 20, 8, 2, "puente");
+    b.rect(14, 12, 14, 9, "adoquin").set(21, 16, "fuente");
+    b.rect(0, 14, 14, 2, "camino").rect(28, 14, 2, 2, "camino").rect(20, 21, 2, 8, "camino");
+    var pTab = b.casa(6, 5, 8, 6, 3), pTie = b.casa(22, 5, 8, 6, 3), pBru = b.casa(5, 21, 7, 5, 2);
+    b.rect(24, 22, 8, 5, "muro").rect(24, 22, 8, 1, "alero").set(27, 24, "cartel").rect(24, 26, 8, 1, "caja");
+    b.portal(pTab[0], pTab[1], "taberna_puerto", 8, 8, "up").portal(pTie[0], pTie[1], "tienda_puerto", 5, 7, "up").portal(pBru[0], pBru[1], "casa_bruno", 4, 6, "up");
+    b.set(30, 14, "caja").set(31, 15, "caja").set(29, 20, "ancla").set(35, 20, "caja").set(35, 21, "caja").set(16, 12, "farol").set(26, 12, "farol");
+    b.scatter("roca", 12, ["arena"], 111, [[0, 3, 44, 27]].slice(0, 0)).scatter("arbusto", 8, ["arena"], 112, [[0, 12, 34, 10], [12, 4, 20, 8], [4, 20, 10, 6], [18, 20, 6, 10]]);
+    b.inter(15, 22, "cartel_puerto"); b.set(15, 22, "cartel");
+    b.cofre("puerto_c1", 3, 28, { oro: 110, pocion: 2 }).cofre("puerto_c2", 32, 8, { tonico: 2, granada: 1 });
+    b.portal(0, 14, "costa_norte", 1, 10, "right").portal(0, 15, "costa_norte", 1, 11, "right");
+    b.npc("contra_plaza1", 18, 14, SP.contra, "contra_plaza", "right").npc("contra_plaza2", 24, 17, SP.contra, "contra_plaza", "left");
+    b.npc("pelaya", 16, 26, SP.pescadora, "pelaya", "up").npc("pescador_muelle", 32, 21, SP.pescador, "pescador_muelle", "down");
+    b.evento(1, 13, 3, 4, "puerto_llegada", "!f:puerto_visto");
+    M.puerto = b.fin("Puerto Salobre", { musica: "puerto", spawn: { x: 1, y: 14, d: "right" } });
+    b = interior("taberna_puerto", 16, 10, "madera", 8);
+    b.rect(2, 2, 12, 1, "estante").rect(3, 4, 10, 1, "mostrador").rect(2, 7, 2, 1, "mesa").rect(12, 7, 2, 1, "mesa").rect(6, 6, 4, 3, "alfombra").set(14, 3, "barril").set(1, 3, "barril");
+    b.npc("moraga", 8, 3, SP.moraga, "moraga_taberna", "down", { si: "!f:moraga_vencida" }).npc("camarera_puerto", 5, 3, SP.tabernera, "camarera_puerto", "down").npc("marinero_puerto", 3, 8, SP.pescador, "marinero_puerto", "right");
+    b.portal(8, 9, "puerto", 11, 12, "down");
+    M.taberna_puerto = b.fin("Taberna La Sirena Gris", { musica: "posada", interior: true, spawn: { x: 8, y: 8, d: "up" } });
+    b = interior("tienda_puerto", 12, 9, "madera", 5);
+    b.rect(1, 2, 3, 1, "estante").rect(8, 2, 3, 1, "estante").rect(3, 4, 6, 1, "mostrador").rect(3, 6, 6, 2, "alfombra").set(10, 5, "barril");
+    b.npc("tendero_puerto", 5, 3, SP.tendero, "tendero_puerto", "down"); b.portal(5, 8, "puerto", 25, 12, "down");
+    M.tienda_puerto = b.fin("Aparejos Salobre", { musica: "casa", interior: true, spawn: { x: 5, y: 7, d: "up" } });
+    b = interior("casa_bruno", 10, 8, "madera", 4);
+    b.rect(1, 2, 2, 1, "cama").rect(6, 2, 3, 1, "estante").rect(3, 4, 4, 1, "mesa").set(8, 5, "barril").rect(3, 5, 4, 2, "alfombra");
+    b.npc("bruno", 4, 3, SP.pescador, "bruno", "down"); b.portal(4, 7, "puerto", 6, 27, "down");
+    b.cofre("bruno_c1", 1, 6, { pocion: 1, tonico: 1 });
+    M.casa_bruno = b.fin("Casa de Bruno", { musica: "casa", interior: true, spawn: { x: 4, y: 6, d: "up" } });
+  })();
+  (function () {
+    var b = new B("faro1", 34, 26, "pared"), c = cueva2(b, "piedra"), sala = c.sala, pas = c.pas;
+    sala(2, 19, 6, 6); pas(7, 21, 13, 21); sala(13, 15, 8, 9); pas(20, 19, 27, 19); sala(27, 15, 6, 8); pas(29, 14, 29, 9); sala(24, 3, 9, 7);
+    pas(13, 18, 13, 9); sala(4, 4, 14, 6); pas(17, 6, 24, 6);
+    b.rect(14, 24, 2, 1, "piedra");
+    for (var i = 0; i < 5; i++) b.set(5 + i * 3, 4, "tubo_eter");
+    b.rect(25, 3, 7, 1, "tubo_eter");
+    b.set(4, 19, "caja").set(5, 19, "caja").set(14, 15, "caja").set(20, 15, "caja").set(27, 15, "caja").set(5, 9, "caja").set(7, 9, "caja");
+    b.set(3, 19, "antorcha").set(14, 15, "antorcha").set(21, 18, "antorcha").set(27, 17, "antorcha").set(25, 4, "antorcha").set(5, 4, "antorcha");
+    b.set(28, 12, "reja").set(29, 12, "reja");
+    b.rect(6, 15, 1, 4, "piedra");
+    b.set(18, 9, "rele_off").set(6, 15, "rele_off").set(31, 22, "rele_off");
+    b.inter(18, 9, "palanca_1"); b.inter(6, 15, "palanca_2"); b.inter(31, 22, "palanca_3");
+    b.cofre("faro_c1", 31, 5, { pocion_g: 2, tonico: 2 }).cofre("faro_c2", 8, 8, { esquirla: 2, cartucho: 3 }).cofre("faro_c3", 32, 17, { oro: 220, granada: 2 });
+    b.set(4, 24, "esc_arriba"); b.portal(4, 24, "costa_norte", 51, 11, "down");
+    b.set(26, 4, "esc_abajo"); b.portal(26, 4, "faro_sifon", 12, 17, "up");
+    b.zona(0, 0, 34, 26, "faro1", 0, 8);
+    M.faro1 = b.fin("Faro Hueco", { musica: "faro", oscuro: 120, spawn: { x: 4, y: 23, d: "up" } });
+  })();
+  (function () {
+    var b = new B("faro_sifon", 26, 20, "pared");
+    b.rect(2, 2, 22, 15, "piedra"); b.rect(10, 17, 4, 2, "piedra");
+    for (var x = 3; x < 23; x += 2) b.set(x, 2, "tubo_eter");
+    b.rect(8, 5, 10, 6, "baldosa"); b.set(7, 4, "runa").set(18, 4, "runa").set(7, 11, "runa").set(18, 11, "runa");
+    b.set(4, 14, "cristal").set(21, 14, "cristal").set(4, 5, "cristal").set(21, 5, "cristal");
+    b.set(12, 18, "esc_arriba"); b.portal(12, 18, "faro1", 26, 5, "down");
+    b.evento(6, 12, 14, 3, "sifon_inicio", "!f:sifon_vencido");
+    b.npc("sifon", 13, 7, null, "sifon_inicio", "down", { si: "!f:sifon_vencido", enemigo: "sifon" });
+    b.cofre("sifon_c1", 3, 16, { pocion_g: 3, esquirla: 2 });
+    M.faro_sifon = b.fin("Sótano del Faro", { musica: "sifon", oscuro: 160, spawn: { x: 12, y: 17, d: "up" } });
   })();
   /* aplica cambios de tiles por banderas (cofres abiertos, reja, relés) */
   E.Mapas = { M: M, SP: SP, B: B, azar: azar };

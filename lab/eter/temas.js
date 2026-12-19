@@ -599,6 +599,73 @@
     ]
   });
 
+  /* ===== CAPÍTULO 3: costa ===== */
+  var LDS = function (a, b2) { return { a: a, b: b2 }; };
+  T.puerto = pista({
+    bpm: 114, sw: .18, gain: .85, tonica: "bb", leadTipo: "suave", brassOct: 0,
+    leads: LDS(["s12 . . s16 - - s19 . s17 . s16 . s14 . s12 .", "s10 . . s14 - - s17 - - s16 . . . . . .", "s17 . . s19 - - s22 . s21 . s19 . s17 . s16 .", "s14 - - - - - . . . . . . . . . ."],
+      ["s24 . . s22 - - s19 . s17 . s19 . s22 - - .", "s21 . . s19 - - s17 . . s16 - - . . . .", "s17 . s19 . s21 - - . s22 . s21 . s19 . s17 .", "s19 - - - - - . . . . . . . . . ."]),
+    sec: [
+      { n: 4, prog: ["Bb9"], dr: null, pc: 1, pb: 1, pe: "sh", bs: "c" },
+      { n: 8, prog: ["Bb9", "Bb9", "Eb9", "Bb9", "Bb9", "Eb9", "F7", "F7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1 },
+      { n: 8, prog: ["Eb9", "Eb9", "Bb9", "Bb9", "Gm9", "Cm9", "F7", "F7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "a", st: "b", ky: 1, br: "a", ld: "a" },
+      { n: 4, prog: ["Bb9"], dr: null, pc: 1, pb: 1, pe: "cow", bs: "c" },
+      { n: 8, prog: ["Bb9", "Bb9", "Eb9", "Bb9", "Bb9", "Eb9", "F7", "F7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "c", ky: 1, br: "b", ld: "b" },
+      { n: 4, prog: ["Eb9", "F7", "Bb9", "Bb9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1, br: "a" }
+    ]
+  });
+  T.costa = pista({
+    bpm: 108, sw: .14, gain: .85, tonica: "d", leadTipo: "suave", brassOct: 0,
+    leads: LDS(["s12 . . s15 - - s17 . s19 . s17 . s15 . s12 .", "s10 . . s12 - - s15 - - . . . s14 . . .", "s17 . . s19 - - s22 . s21 . s19 . s17 . s15 .", "s12 - - - - - . . . . . . . . . ."],
+      ["s24 . . s22 - - s19 . s21 . s22 - - . . .", "s19 . . s17 - - s15 . . s17 - - . . . .", "s15 . s17 . s19 - - . s22 . s21 . s19 . s17 .", "s17 - - - - - . . . . . . . . . ."]),
+    sec: [
+      { n: 4, prog: ["Dm9"], dr: null, pc: 1, pb: 1, pe: "sh", bs: "c" },
+      { n: 8, prog: ["Dm9", "Dm9", "G9", "G9", "Dm9", "Dm9", "Bbmaj9", "A7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "a", st: "b", ky: 1 },
+      { n: 8, prog: ["Dm9", "Bbmaj9", "Gm9", "A7", "Dm9", "G9", "Bbmaj9", "A7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1, br: "a", ld: "a" },
+      { n: 4, prog: ["Dm9", "Gm9"], dr: "ocho", pc: 1, pb: 1, pe: "cow", bs: "c", ky: 1 },
+      { n: 8, prog: ["Dm9", "Dm9", "G9", "G9", "Dm9", "Dm9", "Bbmaj9", "A7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "c", ky: 1, br: "b", ld: "b" },
+      { n: 4, prog: ["Bbmaj9", "A7", "Dm9", "Dm9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1 }
+    ]
+  });
+  T.faro = pista({
+    bpm: 102, sw: .1, gain: .85, tonica: "f#", octB: 1, leadTipo: "suave", brassOct: 0,
+    leads: LDS([". . . . s12 - - . . . . . s14 . s12 .", ". . . . s15 - - . . . s14 . . . . .", "s12 . . . . . s14 - - . . . s17 - - .", "s15 - - - - - . . . . . . . . . ."], [""]),
+    sec: [
+      { n: 4, prog: ["F#m9"], dr: "ocho", pc: 0, pb: 1, bs: "c", ky: 1 },
+      { n: 8, prog: ["F#m9", "F#m9", "Dmaj7", "C#7b9", "F#m9", "F#m9", "Bm9", "C#7b9"], dr: "ocho", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "e", ky: 1 },
+      { n: 8, prog: ["F#m9", "Dmaj7", "Emaj7", "C#7b9", "F#m9", "Bm9", "C#7b9", "C#7b9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "a", st: "d", ky: 1, ld: "a" },
+      { n: 4, prog: ["F#m9", "Bm9"], dr: null, pc: 1, pb: 1, bs: "f", ky: 1 },
+      { n: 8, prog: ["F#m9", "F#m9", "Dmaj7", "C#7b9", "F#m9", "F#m9", "Bm9", "C#7b9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "cow", bs: "b", st: "c", ky: 1, br: "c", ld: "a" },
+      { n: 4, prog: ["F#m9"], dr: "ocho", fill: 1, pc: 0, pb: 1, bs: "c", ky: 1 }
+    ]
+  });
+  T.moraga = pista({
+    bpm: 126, sw: .08, gain: .85, tonica: "g", octB: 1, brassOct: 0, leadTipo: "suave",
+    leads: LDS(["s12 . s12 s15 - - s17 . s15 . s12 . s10 . . .", "s14 . s14 s17 - - s19 . s17 . s14 . s12 . . .", "s19 . . s17 - - s15 . s14 . s12 - - . . .", "s12 - - s14 - - s15 - - s17 - - . . . ."], [""]),
+    sec: [
+      { n: 4, prog: ["Gm9"], dr: "tambor", pc: 1, pb: 1, pe: "sh", bs: "e" },
+      { n: 8, prog: ["Gm9", "Gm9", "Eb9", "D7b9", "Gm9", "Gm9", "Cm9", "D7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "d", ky: 1, br: "b" },
+      { n: 8, prog: ["Gm9", "Eb9", "Cm9", "D7b9", "Gm9", "Eb9", "D7b9", "D7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "b", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Gm9", "Cm9"], dr: null, pc: 1, pb: 1, pe: "cow", bs: "f" },
+      { n: 8, prog: ["Gm9", "Gm9", "Eb9", "D7b9", "Gm9", "Gm9", "Cm9", "D7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "c", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Gm9", "Eb9", "D7b9", "D7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "d", br: "a" }
+    ]
+  });
+  T.sifon = pista({
+    bpm: 130, sw: .04, gain: .85, tonica: "c", octB: 1, brassOct: 0, leadTipo: "suave",
+    leads: LDS(["s12 . s12 s15 - - s19 . s17 . s15 . s12 . s10 .", "s14 . s14 s17 - - s21 . s19 . s17 . s14 . s12 .", "s19 . . s22 - - s19 . s17 . s15 - - . . .", "s12 - - s15 - - s17 - - s19 - - . . . ."],
+      ["s24 . . s22 - - s19 . s22 . s24 - - . . .", "s26 . . s24 - - s22 . s19 . s17 - - . . .", "s19 . s22 . s24 - - . s26 . s24 . s22 . s19 .", "s24 - - - - - . . . . . . . . . ."]),
+    sec: [
+      { n: 4, prog: ["Cm9"], dr: "tambor", pc: 1, pb: 1, pe: "sh", bs: "b" },
+      { n: 8, prog: ["Cm9", "Cm9", "Abmaj9", "G7b9", "Cm9", "Cm9", "Fm9", "G7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "d", ky: 1, br: "b" },
+      { n: 8, prog: ["Cm9", "Abmaj9", "Fm9", "G7b9", "Cm9", "Abmaj9", "G7b9", "G7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "b", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Cm9", "Fm9"], dr: null, pc: 1, pb: 1, pe: "cow", bs: "f" },
+      { n: 8, prog: ["Cm9", "Cm9", "Abmaj9", "G7b9", "Cm9", "Cm9", "Fm9", "G7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "c", ky: 1, br: "b", ld: "b" },
+      { n: 8, prog: ["Cm9", "Abmaj9", "Fm9", "G7b9", "Cm9", "Abmaj9", "G7b9", "G7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "d", ky: 1, br: "b", ld: "b" },
+      { n: 4, prog: ["Cm9", "Fm9", "G7b9", "Cm9"], dr: "tambor", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "d", br: "a" }
+    ]
+  });
+
   E.TemasInfo = [
     ["titulo", "Tambores en Brasa", "Pantalla de título", "Re menor", "Percusión afrolatina y bajo protagonista, con sección de ruptura y casi sin melodía."],
     ["pueblo", "Brasa al Sol", "Villa Brasa", "Fa mayor", "Soleado y relajado, bajo caminante."],
@@ -627,7 +694,12 @@
     ["camara", "Núcleo Latiente", "Cámara del Éter", "Si menor", "Pulso rápido, bajo de semicorcheas y metales cortantes."],
     ["ardan", "Alquimia Roja", "Jefe: Maestro Ardan", "Re menor", "Tenso y brillante, con melodía de pulso y metales."],
     ["varek", "Corona de Éter", "Jefe final: Duque Varek", "Mi menor", "Épico: percusión afrolatina y bajo a fondo."],
-    ["amanecer", "Amanecer en Alba", "Epílogo del capítulo 2", "Fa mayor", "Cálido y relajado, cierre del capítulo."]
+    ["amanecer", "Amanecer en Alba", "Epílogo del capítulo 2", "Fa mayor", "Cálido y relajado, cierre del capítulo."],
+    ["puerto", "Brisa Salobre", "Puerto Salobre", "Si bemol mixolidio", "Groove de puerto con metales y bajo caminante, aire de calipso."],
+    ["costa", "Arena y Neón", "Costa del Norte", "Re dórico", "Funk de playa: percusión ligera, piano eléctrico y bajo móvil."],
+    ["faro", "Luz Hueca", "Faro Hueco", "Fa sostenido menor", "Sigilo húmedo, hi-hat nervioso y acordes de piano."],
+    ["moraga", "Abordaje", "Jefa: Capitana Moraga", "Sol menor", "Percusión afrolatina rápida, bajo de semicorcheas y metales cortantes."],
+    ["sifon", "Sifón Voraz", "Jefe final: El Sifón", "Do menor", "Épico y mecánico: tambores, bajo a fondo y melodía de pulso."]
   ];
 
   E.Temas = T;

@@ -80,6 +80,9 @@
     e_onda: { nombre: "Onda Dorada", tipo: "mag", p: 1.15, obj: "E", elem: "eter", anim: "rayo" },
     e_absorbe: { nombre: "Absorber Flujo", tipo: "mag", p: .9, obj: "e", elem: "eter", anim: "rayo", cura: .6 },
     e_vigia: { nombre: "Haz Vigilante", tipo: "mag", p: 1.1, obj: "e", elem: "eter", anim: "rayo" },
+    e_pinza: { nombre: "Pinzazo", tipo: "fis", p: 1.3, obj: "e", est: ["aturdido", .25], anim: "tajo" },
+    e_descarga_m: { nombre: "Latigazo Eléctrico", tipo: "mag", p: 1.2, obj: "e", elem: "rayo", est: ["aturdido", .2], anim: "rayo" },
+    e_sable: { nombre: "Sablazo", tipo: "fis", p: 1.35, obj: "e", anim: "tajo" },
     e_pisotón: { nombre: "Pisotón", tipo: "fis", p: 1.3, obj: "e", est: ["aturdido", .25], anim: "tajo" }
   };
   /* maestría: cada acción con esa clase suma puntos; rangos dan bono y habilidades */
@@ -99,6 +102,7 @@
     tonico: { nombre: "Tónico de Éter", desc: "Restaura 22 PE.", ep: 22, precio: 28, uso: "a" },
     antidoto: { nombre: "Antídoto", desc: "Cura veneno y quemaduras.", cura: ["veneno", "quemadura"], precio: 10, uso: "a" },
     pergamino: { nombre: "Pergamino de Retorno", desc: "Te lleva de vuelta a Villa Brasa. Solo fuera de combate.", precio: 60, uso: "retorno" },
+    llave_faro: { nombre: "Llave del Faro", desc: "Abre el portón del Faro Hueco.", clave: 1, uso: "k" },
     llave_calabozo: { nombre: "Llave del Calabozo", desc: "Abre las celdas del castillo.", clave: 1, uso: "k" },
     salvoconducto: { nombre: "Salvoconducto del Duque", desc: "Documento sellado que permite entrar a Alba.", clave: 1, uso: "k" },
     cartucho: { nombre: "Cartucho", desc: "Recarga un arma de fuego.", precio: 12, uso: "rec" },
@@ -144,6 +148,13 @@
     coraza_alba: { nombre: "Coraza de Alba", slot: "armadura", def: 14, precio: 720, desc: "Placas con filo neón." },
     jubon_alquimista: { nombre: "Jubón de Alquimista", slot: "armadura", def: 8, mag: 4, ep: 8, precio: 480, desc: "+8 DEF, +4 MAG, +8 PE." },
     talisman_alba: { nombre: "Talismán de Alba", slot: "acc", hp: 20, def: 2, precio: 360, desc: "+20 PV, +2 DEF." },
+    revolver_salobre: { nombre: "Revólver Salobre", slot: "arma", clase: "pistola", atk: 24, cap: 8, precio: 900, desc: "Pistola de corsario. 8 balas.", hab: GUN },
+    sable_corsario: { nombre: "Sable Corsario", slot: "arma", clase: "espada", atk: 23, precio: 840, desc: "Filo curvo, hecho para abordajes.", hab: SW },
+    baston_marea: { nombre: "Bastón de Marea", slot: "arma", clase: "baston", atk: 4, mag: 12, ep: 12, precio: 800, desc: "+12 MAG +12 PE." },
+    coraza_salobre: { nombre: "Coraza Salobre", slot: "armadura", def: 18, precio: 1000, desc: "Escamas de metal pulido por la sal." },
+    chaleco_marino: { nombre: "Chaleco Marino", slot: "armadura", def: 11, mag: 5, ep: 10, precio: 760, desc: "+11 DEF, +5 MAG, +10 PE." },
+    amuleto_marea: { nombre: "Amuleto de Marea", slot: "acc", hp: 30, mag: 3, precio: 520, desc: "+30 PV, +3 MAG." },
+    pistola_abordaje: { nombre: "Pistola de Abordaje", slot: "arma", clase: "pistola", atk: 27, cap: 6, desc: "Premio de la Capitana Moraga. 6 balas, golpea fuerte.", hab: GUN },
     lente_neon: { nombre: "Lente Neón", slot: "acc", lck: 5, mag: 2, precio: 130, desc: "+5 suerte, +2 MAG." }
   };
   /* enemigos: hp, atk, def, mag, spd, lck; xp, oro; deb/res: elementos; acc: [[hab, peso]] o patron para jefes */
@@ -169,6 +180,12 @@
     rey_rata: { nombre: "Rey de las Cloacas", sprite: "rey_rata", jefe: 1, hp: 520, atk: 22, def: 7, mag: 3, spd: 9, lck: 3, xp: 170, oro: 120, deb: ["fuego"], patron: ["e_mordisco", "e_veneno", "e_aullido", "e_pesado", "e_mordisco", "e_veneno"], drops: [] },
     ardan: { nombre: "Maestro Ardan", sprite: "ardan", jefe: 1, hp: 400, atk: 12, def: 8, mag: 16, spd: 10, lck: 4, xp: 420, oro: 260, deb: ["rayo"], patron: ["e_acido", "e_magia", "e_bruma", "e_carga", "e_descarga", "e_acido"], drops: [] },
     varek: { nombre: "Duque Varek", sprite: "varek", jefe: 1, hp: 1900, atk: 34, def: 14, mag: 30, spd: 10, lck: 5, xp: 900, oro: 600, patron: ["e_estoque", "e_onda", "e_orden", "e_absorbe", "e_carga", "e_decreto", "e_estoque", "e_onda"], drops: [] },
+    cangrejo_neon: { nombre: "Cangrejo Neón", sprite: "cangrejo", hp: 120, atk: 19, def: 14, mag: 3, spd: 5, lck: 2, xp: 58, oro: 30, deb: ["rayo"], acc: [[null, 3], ["e_pinza", 2]], drops: [["pocion", .25], ["colmillo", .3]] },
+    medusa_neon: { nombre: "Medusa Eléctrica", sprite: "medusa", hp: 85, atk: 8, def: 3, mag: 22, spd: 10, lck: 3, xp: 56, oro: 26, deb: ["fuego"], res: ["rayo"], acc: [["e_descarga_m", 3], [null, 1], ["e_bruma", 1]], drops: [["tonico", .25], ["antidoto", .2], ["esquirla", .15]] },
+    contrabandista: { nombre: "Contrabandista", sprite: "contrabandista", hp: 130, atk: 21, def: 9, mag: 4, spd: 9, lck: 4, xp: 64, oro: 40, acc: [["e_disparo", 3], [null, 1], ["e_tiro_doble", 2]], drops: [["cartucho", .35], ["pocion", .3], ["esquirla", .15]] },
+    pirata: { nombre: "Pirata del Sifón", sprite: "pirata", hp: 150, atk: 21, def: 10, mag: 3, spd: 7, lck: 4, xp: 78, oro: 52, acc: [[null, 2], ["e_sable", 3], ["e_grito", 1]], drops: [["pocion", .3], ["pocion_g", .12]] },
+    moraga: { nombre: "Capitana Moraga", sprite: "moraga", jefe: 1, hp: 380, atk: 20, def: 9, mag: 6, spd: 12, lck: 6, xp: 620, oro: 400, patron: ["e_tiro_doble", "e_disparo", "e_grito", "e_sable", "e_tiro_doble", "e_pesado"], drops: [] },
+    sifon: { nombre: "El Sifón", sprite: "sifon", jefe: 1, hp: 640, atk: 20, def: 11, mag: 19, spd: 6, lck: 2, xp: 1100, oro: 700, res: ["fuego"], deb: ["rayo"], resEst: .25, patron: ["e_brazo", "e_absorbe", "e_pisotón", "e_carga", "e_descarga", "e_bruma"], drops: [] },
     recolector: { nombre: "Recolector-7", sprite: "recolector", jefe: 1, hp: 581, atk: 25, def: 11, mag: 21, spd: 7, lck: 2, xp: 357, oro: 300, deb: ["rayo"], resEst: .25, patron: ["e_brazo", "e_drenar", "e_pisotón", "e_carga", "e_descarga"], drops: [] }
   };
   /* grupos de encuentros: [lista de enemigos] */
@@ -179,11 +196,14 @@
     cloacas2: [[["rata_cloaca", "rata_cloaca"], 2], [["aprendiz"], 3], [["aprendiz", "rata_cloaca"], 2], [["limo_c", "aprendiz"], 1]],
     castillo: [[["guardia_duque"], 3], [["centinela"], 2], [["guardia_duque", "perro_caza"], 1], [["aprendiz", "guardia_duque"], 1]],
     camara: [[["centinela"], 2], [["aprendiz", "aprendiz"], 2], [["centinela", "aprendiz"], 1]],
+    costa: [[["cangrejo_neon"], 3], [["medusa_neon"], 3], [["cangrejo_neon", "medusa_neon"], 2], [["contrabandista"], 2], [["contrabandista", "medusa_neon"], 1]],
+    faro1: [[["contrabandista"], 3], [["pirata"], 2], [["contrabandista", "contrabandista"], 2], [["pirata", "contrabandista"], 1], [["medusa_neon", "contrabandista"], 1]],
     camino_alba: [[["perro_caza"], 3], [["perro_caza", "perro_caza"], 2], [["guardia_duque"], 3], [["bandido", "perro_caza"], 1], [["guardia_duque", "perro_caza"], 1]],
     mina1: [[["murcielago_f", "murcielago_f"], 3], [["limo_c"], 3], [["limo_c", "murcielago_f"], 2], [["cosechador"], 2], [["murcielago_f", "cosechador"], 1]],
     mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "limo_c", "murcielago_f"], 1]]
   };
   D.TIENDAS = {
+    tienda_puerto: { nombre: "Aparejos Salobre", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "revolver_salobre", "sable_corsario", "baston_marea", "coraza_salobre", "chaleco_marino", "amuleto_marea"] },
     emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "revolver_alba", "espada_alba", "baston_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
     general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "tomo_brasas", "tomo_cantos"] },
     forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "cartucho"] }

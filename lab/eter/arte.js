@@ -121,6 +121,12 @@
   def("trono", { sol: 1 }, function () { return proc("r", [["R", .1]], 83, function (p) { p.R(3, 0, 10, 12, "y"); p.R(4, 1, 8, 10, "r"); p.R(3, 12, 10, 3, "o"); p.R(2, 5, 2, 8, "y"); p.R(12, 5, 2, 8, "y"); p.P(8, 3, "w"); }); });
   def("nucleo", { sol: 1, anim: 3, glow: "#ff2fd0", glowR: 46 }, function (f) { return proc("1", [["2", .1]], 84, function (p) { p.R(2, 12, 12, 3, "E"); p.O(8, 7, 5, 6, f % 2 ? "M" : "m"); p.O(8, 7, 3, 4, "w"); p.R(7, 0, 2, 3, "c"); p.P(3, 8, "c"); p.P(12, 6, "c"); }); });
   def("jaula", { sol: 1 }, function () { return proc("1", [["2", .1]], 85, function (p) { for (var x = 2; x < 15; x += 3) p.R(x, 0, 1, 16, "e"); p.R(0, 3, 16, 1, "f"); p.R(0, 12, 16, 1, "f"); }); });
+  /* capítulo 3: costa */
+  def("arena", {}, function () { return proc("y", [["o", .05], ["8", .02]], 91, function (p) { }); });
+  def("caja", { sol: 1 }, function () { return proc("8", [["7", .1]], 92, function (p) { p.R(2, 3, 12, 11, "6"); p.R(3, 4, 10, 9, "8"); p.R(2, 8, 12, 1, "6"); p.R(7, 3, 2, 11, "6"); p.R(2, 3, 12, 1, "9"); }); });
+  def("ancla", { sol: 1 }, function () { return proc("y", [["o", .1]], 93, function (p) { p.R(7, 1, 2, 11, "E"); p.R(5, 3, 6, 1, "E"); p.R(3, 9, 2, 3, "E"); p.R(11, 9, 2, 3, "E"); p.R(3, 12, 10, 1, "E"); p.R(7, 1, 2, 2, "f"); }); });
+  def("tubo_eter", { sol: 1, anim: 3, glow: "#ff2fd0", glowR: 30 }, function (f) { return proc("1", [["2", .1]], 94, function (p) { p.R(0, 5, 16, 6, "e"); p.R(0, 6, 16, 4, f % 2 ? "M" : "m"); p.R(0, 5, 16, 1, "f"); p.R(0, 10, 16, 1, "E"); p.R(6, 3, 4, 10, "E"); p.R(7, 4, 2, 8, "e"); }); });
+  def("faro_t", { sol: 1, glow: "#ffd23a", glowR: 40 }, function () { return proc("e", [["f", .12], ["3", .1]], 95, function (p) { p.R(4, 0, 8, 16, "f"); p.R(5, 0, 6, 16, "e"); p.R(6, 2, 4, 4, "y"); p.R(7, 3, 2, 2, "w"); p.R(4, 8, 8, 1, "r"); p.R(4, 12, 8, 1, "r"); }); });
   def("valla", { sol: 1 }, function () { return proc("G", [["g", .1], ["h", .05]], 11, function (p) { p.R(1, 6, 3, 8, "7"); p.R(12, 6, 3, 8, "7"); p.R(0, 8, 16, 2, "8"); p.R(0, 11, 16, 2, "8"); p.R(1, 6, 3, 1, "9"); p.R(12, 6, 3, 1, "9"); }); });
   def("cartel", { sol: 1 }, function () { return proc("G", [["g", .1]], 11, function (p) { p.R(7, 8, 2, 7, "7"); p.R(2, 2, 12, 7, "8"); p.R(2, 2, 12, 1, "9"); p.R(2, 8, 12, 1, "6"); p.R(4, 4, 8, 1, "6"); p.R(4, 6, 6, 1, "6"); }); });
   def("pozo", { sol: 1 }, function () { return proc("G", [["g", .1]], 11, function (p) { p.O(8, 9, 7, 5, "E"); p.O(8, 9, 6, 4, "e"); p.O(8, 9, 4, 3, "B"); p.R(5, 8, 6, 1, "c"); p.R(2, 1, 1, 9, "7"); p.R(13, 1, 1, 9, "7"); p.R(2, 1, 12, 2, "8"); }); });
@@ -259,6 +265,23 @@
     p.R(8, 26, 4, 6, "6"); p.R(16, 28, 4, 4, "6"); p.R(26, 28, 4, 4, "6"); p.R(31, 26, 4, 6, "7"); p.R(0, 20, 6, 2, "7"); p.R(0, 22, 4, 2, "7"); p.R(3, 24, 6, 2, "7");
     p.R(13, 14, 14, 1, "m"); p.R(15, 16, 3, 3, "G"); p.R(21, 18, 3, 3, "G");
   });
+  enemigo("cangrejo", 26, 18, 2, function (p) {
+    p.O(13, 11, 9, 5, "r"); p.O(13, 12, 7, 3, "R"); p.R(2, 3, 5, 6, "r"); p.R(3, 4, 3, 3, "m"); p.R(19, 3, 5, 6, "r"); p.R(20, 4, 3, 3, "m"); p.R(5, 8, 3, 2, "r"); p.R(18, 8, 3, 2, "r");
+    p.R(6, 15, 2, 3, "r"); p.R(10, 16, 2, 2, "r"); p.R(15, 16, 2, 2, "r"); p.R(19, 15, 2, 3, "r"); p.P(11, 7, "w"); p.P(15, 7, "w"); p.R(11, 8, 1, 3, "r"); p.R(15, 8, 1, 3, "r"); p.P(11, 6, "n"); p.P(15, 6, "n");
+  });
+  enemigo("medusa", 24, 26, 2, function (p) {
+    p.O(12, 8, 10, 8, "M"); p.O(12, 9, 8, 6, "m"); p.R(2, 8, 20, 4, "m"); p.O(12, 7, 6, 4, "c"); p.P(9, 8, "w"); p.P(15, 8, "w");
+    for (var i = 0; i < 6; i++) { p.R(3 + i * 3, 14, 1, 8 + (i % 2) * 3, "M"); p.P(3 + i * 3, 22 + (i % 2) * 3, "c"); }
+  });
+  enemigo("contrabandista", 16, 16, 3, humano({ pelo: "k", ropa: "b", ropa2: "n", sombrero: "n", mascara: "n", botas: "n", arma: 1, piel: "s", capa: "B" }));
+  enemigo("pirata", 16, 16, 3, humano({ pelo: "7", ropa: "r", ropa2: "6", sombrero: "n", botas: "n", arma: 1, piel: "S", barba: 1 }));
+  enemigo("moraga", 16, 16, 4, humano({ pelo: "R", ropa: "B", ropa2: "n", sombrero: "n", capa: "r", botas: "n", arma: 1, piel: "S" }));
+  enemigo("sifon", 56, 44, 2, function (p) {
+    p.R(6, 2, 44, 14, "E"); p.R(8, 3, 40, 12, "e"); p.R(10, 5, 8, 6, "c"); p.R(38, 5, 8, 6, "c"); p.R(20, 6, 16, 4, "n"); for (var k = 0; k < 7; k++) p.R(21 + k * 2, 7, 1, 2, k % 2 ? "m" : "M");
+    p.R(2, 16, 52, 14, "E"); p.R(4, 17, 48, 12, "e"); p.O(28, 23, 12, 7, "n"); p.O(28, 23, 10, 6, "M"); p.O(28, 23, 6, 4, "m"); p.O(28, 23, 3, 2, "w");
+    for (var t = 0; t < 4; t++) { p.R(2 + t * 14, 30, 6, 14, "E"); p.R(3 + t * 14, 31, 4, 12, "m"); }
+    p.R(0, 18, 4, 18, "f"); p.R(52, 18, 4, 18, "f");
+  });
   var cacheE = {};
   function enemigoCanvas(nombre) {
     if (cacheE[nombre]) return cacheE[nombre]; var d = ENE[nombre], b = mk(d.w, d.h), g = b.getContext("2d"); d.fn(pincel(g), g);
@@ -268,13 +291,19 @@
   function fondo(nombre) {
     var k = "f_" + nombre; if (cacheE[k]) return cacheE[k]; var c = mk(320, 118), g = c.getContext("2d"), p = pincel(g), r = azar(77), i;
     var grad = g.createLinearGradient(0, 0, 0, 118);
-    if (nombre === "mina") { grad.addColorStop(0, "#05060f"); grad.addColorStop(1, "#1c2038"); } else if (nombre === "jefe") { grad.addColorStop(0, "#14051f"); grad.addColorStop(1, "#2a0f3a"); } else if (nombre === "cloaca") { grad.addColorStop(0, "#04100c"); grad.addColorStop(1, "#143228"); } else if (nombre === "castillo") { grad.addColorStop(0, "#0a0a1e"); grad.addColorStop(1, "#2a1a3c"); } else { grad.addColorStop(0, "#0c1230"); grad.addColorStop(1, "#1f4d2b"); }
+    if (nombre === "mina") { grad.addColorStop(0, "#05060f"); grad.addColorStop(1, "#1c2038"); } else if (nombre === "jefe") { grad.addColorStop(0, "#14051f"); grad.addColorStop(1, "#2a0f3a"); } else if (nombre === "cloaca") { grad.addColorStop(0, "#04100c"); grad.addColorStop(1, "#143228"); } else if (nombre === "castillo") { grad.addColorStop(0, "#0a0a1e"); grad.addColorStop(1, "#2a1a3c"); } else if (nombre === "playa") { grad.addColorStop(0, "#0b1d4a"); grad.addColorStop(1, "#1d5a8a"); } else { grad.addColorStop(0, "#0c1230"); grad.addColorStop(1, "#1f4d2b"); }
     g.fillStyle = grad; g.fillRect(0, 0, 320, 118);
     if (nombre === "bosque" || nombre === "camino") {
       for (i = 0; i < 40; i++) p.P(Math.floor(r() * 320), Math.floor(r() * 50), i % 5 ? "4" : "w");
       for (i = 0; i < 9; i++) { var x = Math.floor(i * 40 + r() * 20); p.R(x, 40, 10, 78, "1"); p.O(x + 5, 36, 24, 20, "0"); p.O(x + 5, 34, 20, 15, "g"); p.O(x + 2, 30, 10, 7, "G"); }
       for (i = 0; i < 14; i++) p.P(Math.floor(r() * 320), 50 + Math.floor(r() * 50), "l");
       p.R(0, 98, 320, 20, "g"); for (i = 0; i < 60; i++) p.P(Math.floor(r() * 320), 98 + Math.floor(r() * 20), i % 2 ? "G" : "0");
+    } else if (nombre === "playa") {
+      for (i = 0; i < 50; i++) p.P(Math.floor(r() * 320), Math.floor(r() * 40), i % 4 ? "4" : "w");
+      p.O(250, 38, 18, 18, "y"); p.O(250, 38, 12, 12, "w");
+      p.R(0, 55, 320, 30, "B"); for (i = 0; i < 40; i++) p.R(Math.floor(r() * 320), 55 + Math.floor(r() * 30), 6, 1, i % 2 ? "c" : "b");
+      p.R(0, 84, 320, 34, "y"); for (i = 0; i < 80; i++) p.P(Math.floor(r() * 320), 84 + Math.floor(r() * 34), i % 2 ? "o" : "8");
+      p.R(30, 28, 5, 56, "7"); p.R(26, 26, 13, 3, "G"); p.R(240, 70, 3, 18, "7");
     } else if (nombre === "cloaca") {
       for (i = 0; i < 24; i++) { var by = i * 5; for (var bx = (i % 2 ? 0 : 16); bx < 320; bx += 32) p.R(bx, by, 30, 4, i % 3 ? "2" : "1"); }
       p.R(0, 28, 320, 6, "e"); p.R(0, 29, 320, 1, "f"); for (i = 0; i < 6; i++) p.R(20 + i * 56, 28, 8, 40, "E");

@@ -646,7 +646,106 @@
     d("Ardan", "Hay una vena que corre al norte, hacia la costa. Allí el Duque envió un último cargamento hace dos meses. Nunca regresó."),
     d(MAREN, "¿Y ahora?"),
     d("Ardan", "Ahora alguien más lo está bebiendo. Y no sé quién."),
-    { t: "obj", s: "Ardan habla de una vena de éter al norte, junto a la costa. Algo se la está llevando. (Capítulo 3: próximamente)" }
+    { t: "titulo", s: "Capítulo 3|La Vena del Norte" },
+    { t: "tp", m: "camino_alba", x: 35, y: 10, d: "up" },
+    d(MAREN, "(Una vena de éter junto a la costa. Hay un camino al norte, saliendo del camino de Alba.)"),
+    { t: "obj", s: "Sigue el camino que sube al norte desde el camino de Alba, hasta la costa. Busca Puerto Salobre." }
+  ];
+  /* ============ CAPÍTULO 3 ============ */
+  G.pescador_costa = [d("Pescador", "Cuidado con los cangrejos de la orilla: el éter les endureció el caparazón. Las pistolas rebotan; mejor hechizos o ataques fuertes."), d("Pescador", "Y no se acerquen al faro: ahí mandan Los Sifón, y no dejan pasar a nadie.")];
+  G.guardia_faro = [
+    si("i:llave_faro:1", [
+      d("Contrabandista", "Esa llave... ¿De dónde la sacaste?"),
+      d(MAREN, "De la Capitana. Déjenme pasar."),
+      d("Contrabandista", "Si la Capitana cayó, estamos perdidos. Pasa. Pero no te prometo que el Sifón te deje salir."),
+      f("faro_abierto"), { t: "ocultar", id: "guardia_faro1" }, { t: "ocultar", id: "guardia_faro2" },
+      { t: "obj", s: "Cruza el muelle hasta el Faro Hueco y baja hasta el sótano: ahí está lo que bebe la vena." }
+    ], [d("Contrabandista", "El faro está cerrado por orden de la Capitana Moraga. Sin llave, no pasa nadie."), d(MAREN, "(La Capitana debe estar en el pueblo, en la taberna.)")])
+  ];
+  G.puerto_llegada = [
+    n("Puerto Salobre. Redes colgadas al viento, barcas varadas... y gente armada con pañuelos oscuros vigilando cada esquina."),
+    d(MAREN, "(Aquí pasa algo raro. Los pescadores no miran a los ojos.)"),
+    f("puerto_visto"), { t: "obj", s: "Habla con los vecinos de Puerto Salobre. La Capitana de la banda debe estar en la taberna La Sirena Gris." }
+  ];
+  G.contra_plaza = [d("Contrabandista", "Circula, forastera. Puerto Salobre es de Los Sifón desde que la vena se abrió."), d("Contrabandista", "Si traes oro, la tienda atiende. Si traes preguntas, la Capitana atiende. En la taberna.")];
+  G.cartel_puerto = [n("PUERTO SALOBRE. \"Pesca libre... mientras pagues el peaje a Los Sifón\".")];
+  G.pescador_muelle = [d("Pescador", "Antes se veían las luces del faro desde mar adentro. Ahora solo se ven barcos que no preguntan nada."), d("Pescador", "Cargan barriles por la noche. Cada barril brilla.")];
+  G.tendero_puerto = [d("Tendera", "Aparejos Salobre. Todo lo que el mar traiga... y lo que Los Sifón no se llevaron."), { t: "tienda", id: "tienda_puerto" }];
+  G.camarera_puerto = [d("Camarera", "La Capitana bebe ron del fondo. No le gustan las interrupciones, pero tampoco las historias largas.")];
+  G.marinero_puerto = [d("Marinero", "Yo trabajé en el faro de ayudante. El sótano se abrió a un pozo que huele a ozono. Nadie volvió de bajar."), d("Marinero", "Hay tres palancas que cortan las bombas. Sin eso, la reja del fondo no se abre.")];
+  G.moraga_taberna = [
+    d("Moraga", "Vaya. La chica de Alba. Se corre la voz rápido en este mar."),
+    d(MAREN, "Capitana Moraga. Vengo por la vena. Y por el faro."),
+    d("Moraga", "Ah. Quieres las llaves. Todos las quieren. Pero el negocio es el negocio: el éter sobrante de Alba sigue valiendo en el norte."),
+    d(MAREN, "Sobrante no. Robado. Villa Brasa se apagó por eso."),
+    d("Moraga", "Entonces vas a tener que quitármelas. No me gusta repetir ofertas."),
+    { t: "pelea", enem: ["moraga"], jefe: true, musica: "moraga", fondo: "playa", ganar: [
+      f("moraga_vencida"), { t: "ocultar", id: "moraga" },
+      d("Moraga", "...Buen tiro. Hacía años que nadie me desarmaba."),
+      d("Moraga", "Toma la llave del faro. Pero escucha: yo solo vendía. Lo que bebe la vena no es mío. Lo trajo alguien de Alba hace dos meses."),
+      d("Moraga", "El Sifón. Una máquina de Ardan, vieja y hambrienta. Se despertó sola. Ya no obedece a nadie."),
+      { t: "dar", i: "llave_faro", n: 1 }, { t: "dar", i: "pistola_abordaje", n: 1 }, { t: "jingle", s: "mision" },
+      n("Obtienes la Llave del Faro y la Pistola de Abordaje."),
+      { t: "obj", s: "Con la llave del faro, ve al muelle de la costa (al este del puerto) y cruza hasta el Faro Hueco." }
+    ] }
+  ];
+  G.bruno = [
+    si("f:redes_hecho", [d("Bruno", "Las redes ya están listas. Y mi hijo volvió a pescar. Gracias, Maren.")], [
+      si("f:q_redes", [
+        si("i:colmillo:3", [
+          d("Bruno", "¡Tres colmillos de cangrejo! Con esto remiendo las redes en una tarde. Toma lo prometido."),
+          { t: "quitar", i: "colmillo", n: 3 }, { t: "oro", n: 150 }, { t: "dar", i: "pocion_g", n: 2 }, { t: "xp", n: 120 }, f("redes_hecho"), { t: "jingle", s: "mision" },
+          n("Misión completada: Redes rotas.")
+        ], [d("Bruno", "Aún me faltan tres colmillos de cangrejo o de lobo. Los cangrejos de la costa suelen soltarlos.")])
+      ], [
+        d("Bruno", "Perdón por la casa tan desordenada. Los Sifón rompieron mis redes cuando me negué a pagarles."),
+        d("Bruno", "Con tres colmillos de bicho, remiendo redes nuevas. Si me los traes, te pago bien."),
+        op(["Cuenta con ello.", [d(MAREN, "Tres colmillos. Los traeré."), f("q_redes")]], ["Ahora no.", []])
+      ])
+    ])
+  ];
+  G.pelaya = [
+    si("f:pelaya_hecho", [d("Pelaya", "Mi marido ya camina. Qué buen remedio... y qué buena gente.")], [
+      si("f:q_pelaya", [
+        si("i:tonico:2&i:antidoto:1", [
+          d("Pelaya", "¡Dos tónicos y un antídoto! La picadura de medusa lo tenía en cama. Toma, es poco pero de corazón."),
+          { t: "quitar", i: "tonico", n: 2 }, { t: "quitar", i: "antidoto", n: 1 }, { t: "oro", n: 120 }, { t: "dar", i: "granada", n: 3 }, { t: "xp", n: 100 }, f("pelaya_hecho"), { t: "jingle", s: "mision" },
+          n("Misión completada: La picadura de medusa.")
+        ], [d("Pelaya", "Necesito dos tónicos y un antídoto. La tienda del puerto los vende.")])
+      ], [
+        d("Pelaya", "Mi marido salió a pescar y una medusa de éter lo picó. Necesito dos tónicos y un antídoto para bajarle la fiebre."),
+        op(["Yo me encargo.", [d(MAREN, "Dos tónicos y un antídoto. Vuelvo enseguida."), f("q_pelaya")]], ["Ahora no.", []])
+      ])
+    ])
+  ];
+  function palanca(k) {
+    return [si("f:" + k, [n("La palanca ya está abajo.")], [
+      n("Tiras de la palanca. Las bombas del sótano reducen su ritmo con un gemido."), f(k),
+      si("f:p1&f:p2&f:p3", [n("Un clac profundo retumba al norte. ¡La reja se abrió!"), { t: "tile", m: "faro1", x: 28, y: 12, tile: "reja_abierta" }, { t: "tile", m: "faro1", x: 29, y: 12, tile: "reja_abierta" }], [n("Todavía faltan palancas por bajar.")])
+    ])];
+  }
+  G.palanca_1 = palanca("p1"); G.palanca_2 = palanca("p2"); G.palanca_3 = palanca("p3");
+  G.sifon_inicio = [
+    n("En el centro del sótano, una máquina enorme de bronce y cristal se alimenta de una columna de luz magenta que sube desde el suelo."),
+    d(MAREN, "El Sifón. Bebiendo la vena entera."),
+    n("Un zumbido grave sacude las paredes. La máquina gira sus brazos hacia ti."),
+    { t: "pelea", enem: ["sifon"], jefe: true, musica: "sifon", fondo: "jefe", ganar: [
+      f("sifon_vencido"), { t: "ocultar", id: "sifon" }, { t: "jingle", s: "mision" },
+      n("El Sifón se queda sin impulso. Los brazos de bronce caen. La columna de luz magenta se hunde de nuevo bajo el suelo."),
+      d(MAREN, "La vena vuelve a su cauce..."),
+      f("cap3_fin"), { t: "ir", s: "epilogo3" }
+    ] }
+  ];
+  G.epilogo3 = [
+    { t: "musica", s: "amanecer" },
+    n("Pasan los días. El faro vuelve a encenderse, esta vez con una luz amarilla y limpia. Los barcos del mar vuelven a la costa."),
+    { t: "oro", n: 600 }, { t: "xp", n: 400 }, { t: "dar", i: "esquirla", n: 3 },
+    n("Puerto Salobre te recompensa: 600 de oro y 3 Esquirlas de Éter."),
+    d("Bruno", "Maren, el mar sigue brillando en las noches. Pero ya no es veneno."),
+    { t: "tp", m: "puerto", x: 20, y: 18, d: "down" },
+    { t: "titulo", s: "Fin del Capítulo 3|Marea Baja" },
+    d(MAREN, "(La vena está a salvo. Pero ese zumbido... el Sifón no se despertó solo. Alguien lo encendió.)"),
+    { t: "obj", s: "Capítulo 3 terminado. Equípate, termina las misiones del puerto y descansa. El capítulo 4 llegará pronto." }
   ];
   E.Guion = G;
   if (typeof module !== "undefined") module.exports = G;
