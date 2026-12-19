@@ -35,3 +35,10 @@ if (nube) {
     ion.observe(nube);
   } else { nube.classList.add('visible'); }
 }
+
+(function () {
+  var a = document.getElementById("perfil-abrir"), v = document.getElementById("perfil-visor");
+  if (!a || !v || !v.showModal) return;
+  a.addEventListener("click", function () { v.showModal(); });
+  v.addEventListener("click", function (e) { if (e.target === v) v.close(); });
+})();

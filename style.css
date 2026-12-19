@@ -51,7 +51,15 @@ h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 2rem; }
 
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
 h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); font-weight: 700; letter-spacing: -.02em; }
-.perfil { display: block; width: clamp(7rem, 16vw, 9.5rem); height: auto; aspect-ratio: 1; border-radius: 50%; background: var(--panel); border: 3px solid var(--senal); margin-bottom: 1.4rem; object-fit: cover; }
+.perfil-boton { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; margin-bottom: 1.4rem; border-radius: 50%; }
+.perfil-boton:focus-visible { outline: 3px solid var(--senal); outline-offset: 4px; }
+.perfil { display: block; width: clamp(9rem, 22vw, 13rem); height: auto; aspect-ratio: 1; border-radius: 50%; background: var(--panel); object-fit: cover; transition: transform .25s ease; }
+.perfil-boton:hover .perfil { transform: scale(1.03); }
+.perfil-visor { border: 0; padding: 0; background: var(--panel); border-radius: 50%; width: min(86vmin, 34rem); aspect-ratio: 1; overflow: visible; }
+.perfil-visor::backdrop { background: rgba(20, 32, 43, .72); }
+.perfil-visor img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.perfil-cerrar { position: absolute; top: .2rem; right: .2rem; z-index: 1; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: var(--tinta); color: var(--fondo); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.perfil-cerrar:hover { background: var(--senal); }
 .bajada { max-width: 34rem; font-size: 1.2rem; color: var(--suave); margin: 1.4rem 0 2rem; }
 .acciones { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0; }
 .boton {
