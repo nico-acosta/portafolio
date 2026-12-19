@@ -1,0 +1,30 @@
+/* Directorio de anexos */
+.ax-ctl { display: flex; flex-wrap: wrap; gap: .7rem; margin: 0 0 .6rem; position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: .6rem 0; }
+.ax-busca { flex: 1 1 18rem; }
+.ax-busca input, .ax-area select { width: 100%; box-sizing: border-box; padding: .7rem .9rem; font: inherit; color: var(--tinta); background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; min-height: 2.9rem; }
+.ax-area { flex: 0 1 15rem; }
+.ax-busca input:focus-visible, .ax-area select:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.ax-n { color: var(--suave); font-size: .9rem; margin: 0 0 1rem; }
+
+.ax-grupo { margin: 0 0 1.6rem; }
+.ax-grupo h3 { font-size: 1.05rem; margin: 0 0 .5rem; display: flex; align-items: baseline; gap: .5rem; }
+.ax-grupo h3 span { font: 400 .82rem var(--fuente-texto, inherit); color: var(--suave); }
+.ax-tabla { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; overflow: hidden; }
+.ax-tabla li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; padding: .55rem .9rem; border-top: 1px solid var(--linea); }
+.ax-tabla li:first-child { border-top: 0; }
+.ax-nom { flex: 1 1 14rem; min-width: 0; }
+.ax-nom small { display: block; color: var(--suave); font-size: .8rem; }
+.ax-nums { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ax-num { cursor: pointer; font: 500 1rem var(--fuente-texto, inherit); font-variant-numeric: tabular-nums; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 4px; padding: .3rem .6rem; min-height: 2.3rem; }
+.ax-num:hover, .ax-num:focus-visible { border-color: var(--tinta); }
+.ax-num:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.ax-num.ax-ext { font-size: .88rem; }
+.ax-tag { display: inline-block; font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); border: 1px dashed var(--linea); border-radius: 4px; padding: 0 .4rem; vertical-align: middle; }
+mark { background: var(--senal); color: inherit; border-radius: 2px; padding: 0 .05em; }
+
+.ax-sobre { max-width: 46rem; margin-top: 2rem; color: var(--suave); }
+.ax-sobre summary { cursor: pointer; color: var(--tinta); font-weight: 500; }
+.ax-toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%) translateY(150%); background: var(--tinta); color: var(--fondo); padding: .55rem 1rem; border-radius: 6px; font-size: .95rem; transition: transform .2s ease; pointer-events: none; }
+.ax-toast.on { transform: translateX(-50%) translateY(0); }
+@media (prefers-reduced-motion: reduce) { .ax-toast { transition: none; } }
+@media (max-width: 30rem) { .ax-area { flex-basis: 100%; } }
