@@ -40,6 +40,11 @@
       total++;
     }
     let html = '';
+    if (!terminos.length && !area) {
+      const dest = datos.filter((d) => d.destacado).sort((a, b) => a.destacado - b.destacado);
+      html += `<div class="ax-dest"><h3>Más usados</h3><ul class="ax-dest-lista">${dest.map((d) =>
+        `<li><span class="ax-dest-nom">${esc(d.nombre)}</span><button type="button" class="ax-num" data-n="${esc(d.anexos[0])}" aria-label="Copiar ${esc(d.anexos[0])}">${esc(d.anexos[0])}</button></li>`).join('')}</ul></div>`;
+    }
     for (const [nombreArea, filas] of grupos) {
       html += `<div class="ax-grupo"><h3>${resaltar(nombreArea, terminos)} <span>${filas.length}</span></h3><ul class="ax-tabla">`;
       for (const d of filas) {
@@ -47,7 +52,7 @@
           `<button type="button" class="ax-num${a.replace(/\D/g, '').length > 5 ? ' ax-ext' : ''}" data-n="${esc(a)}" aria-label="Copiar ${esc(a)}">${resaltar(a, terminos)}</button>`).join('');
         const extra = [d.nota ? esc(d.nota) : '', d.fuente === 'pared' ? '<span class="ax-tag">pared</span>' : '']
           .filter(Boolean).join(' ');
-        html += `<li><div class="ax-nom">${resaltar(d.nombre, terminos)}${extra ? `<small>${extra}</small>` : ''}</div><div class="ax-nums">${nums}</div></li>`;
+        html += `<li${d.destacado ? ' class="ax-fav"' : ''}><div class="ax-nom">${resaltar(d.nombre, terminos)}${extra ? `<small>${extra}</small>` : ''}</div><div class="ax-nums">${nums}</div></li>`;
       }
       html += '</ul></div>';
     }

@@ -27,3 +27,11 @@ mark { background: var(--senal); color: inherit; border-radius: 2px; padding: 0 
 .ax-toast.on { transform: translateX(-50%) translateY(0); opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ax-toast { transition: none; } }
 @media (max-width: 30rem) { .ax-area { flex-basis: 100%; } }
+
+.ax-dest { margin: 0 0 1.6rem; column-span: all; }
+.ax-dest h3 { font-size: 1.05rem; margin: 0 0 .5rem; }
+.ax-dest-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem; }
+.ax-dest-lista li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem .8rem; background: var(--panel); border: 1px solid var(--linea); border-left: 4px solid var(--senal); border-radius: 6px; }
+.ax-dest-nom { font-weight: 500; min-width: 0; }
+.ax-dest-lista .ax-num { font-size: 1.2rem; font-weight: 700; min-height: 2.6rem; padding: .3rem .8rem; }
+.ax-tabla li.ax-fav { box-shadow: inset 4px 0 0 var(--senal); }
