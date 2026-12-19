@@ -253,7 +253,7 @@
     if (bloqueado()) { if (P.mov) avanza(dt); return; }
     toks.forEach(function (k) { if (k === "ok") interactuar(); else if (k === "menu") abrirMenu(); });
     if (bloqueado()) return;
-    if (!P.mov) { var dir = dirHeld(); if (dir) { P.d = dir; var v = VD[dir], nx = P.x + v[0], ny = P.y + v[1]; var mo = monEn(nx, ny); if (mo) { contactoMon(mo, mo.est === "idle" ? "a" : null); return; } if (pasable(nx, ny)) P.mov = { dx: v[0], dy: v[1], p: 0 }; } }
+    if (!P.mov) { var dir = dirHeld(); if (dir) { P.d = dir; var v = VD[dir], nx = P.x + v[0], ny = P.y + v[1]; var mo = monEn(nx, ny); if (mo) { contactoMon(mo, mo.est !== "persigue" ? "a" : null); return; } if (pasable(nx, ny)) P.mov = { dx: v[0], dy: v[1], p: 0 }; } }
     if (P.mov) avanza(dt);
   }
   function avanza(dt) {
@@ -361,18 +361,18 @@
   function actualizaMons(dt) {
     if (mapa.resp.length && S.pasos >= mapa.resp[0].p) { var rr = mapa.resp.shift(); creaMon(rr.zi, 12); }
     mapa.mons.slice().forEach(function (m) {
-      if (m.mov) { m.mov.p += m.v * TS * dt; if (m.mov.p >= TS) { m.x += m.mov.dx; m.y += m.mov.dy; m.mov = null; } else return; }
+      if (m.mov) { m.mov.p += m.v * (m.est === "persigue" ? 0.8 : 1) * TS * dt; if (m.mov.p >= TS) { m.x += m.mov.dx; m.y += m.mov.dy; m.mov = null; } else return; }
       if (m.cool > 0) m.cool -= dt;
       var pj = P.mov ? { x: P.x + P.mov.dx, y: P.y + P.mov.dy } : P, d = Math.sqrt((P.x - m.x) * (P.x - m.x) + (P.y - m.y) * (P.y - m.y));
-      var dx0 = P.x - m.x, dy0 = P.y - m.y, dot = dx0 * m.fx + dy0 * m.fy, rv = m.est === "persigue" ? m.r : dot > 0 ? m.r : dot === 0 ? m.r * 0.5 : 0;
+      var dx0 = P.x - m.x, dy0 = P.y - m.y, lat, dot = dx0 * m.fx + dy0 * m.fy, lat = Math.abs(dx0 * m.fy - dy0 * m.fx), rv = m.est === "persigue" ? m.r * 0.8 : (dot > 0 && lat <= dot) ? m.r * 0.6 : 0;
       var ve = m.cool <= 0 && d <= rv && linea(m.x, m.y, P.x, P.y);
       if (m.est === "alerta") { m.t -= dt; if (m.t <= 0) { m.est = "persigue"; m.perdido = 0; } return; }
       if (m.est === "persigue") {
-        if (ve) m.perdido = 0; else { m.perdido += dt; if (m.perdido > 3 || d > m.r + 5) { m.est = "vuelve"; return; } }
+        if (ve) m.perdido = 0; else { m.perdido += dt; if (m.perdido > 1.2 || d > m.r + 2) { m.est = "vuelve"; return; } }
         if (Math.abs(pj.x - m.x) + Math.abs(pj.y - m.y) <= 1) { var vd = VD[P.d]; contactoMon(m, (m.x - pj.x) * vd[0] + (m.y - pj.y) * vd[1] < 0 ? "e" : null); return; }
         pasoMon(m, pj.x, pj.y); return;
       }
-      if (ve) { m.est = "alerta"; m.t = 0.55; m.fx = Math.abs(dx0) >= Math.abs(dy0) ? (dx0 > 0 ? 1 : -1) : 0; m.fy = m.fx ? 0 : (dy0 > 0 ? 1 : -1); Au.sfx("alerta"); return; }
+      if (ve) { m.est = "alerta"; m.t = 0.9; m.fx = Math.abs(dx0) >= Math.abs(dy0) ? (dx0 > 0 ? 1 : -1) : 0; m.fy = m.fx ? 0 : (dy0 > 0 ? 1 : -1); Au.sfx("alerta"); return; }
       if (m.est === "vuelve") { if (m.x === m.ox && m.y === m.oy) { m.est = "idle"; m.t = 1; } else if (!pasoMon(m, m.ox, m.oy)) m.est = "idle"; return; }
       m.t -= dt;
       if (m.t <= 0) { m.t = 1.5 + rnd() * 3; var ks = [[0, -1], [0, 1], [-1, 0], [1, 0]], k = ks[Math.floor(rnd() * 4)], nx = m.x + k[0], ny = m.y + k[1]; m.fx = k[0]; m.fy = k[1]; if (Math.abs(nx - m.ox) <= 2 && Math.abs(ny - m.oy) <= 2 && libreMon(m, nx, ny)) m.mov = { dx: k[0], dy: k[1], p: 0 }; }
@@ -642,7 +642,7 @@
         var k = items[i].k;
         if (k === "p") pagina(["Objetivo:"].concat(A.envuelve(S.obj || "Explora Villa Brasa.", 40), [""], ["Pista:"], A.envuelve(pistaActual(), 40)), null, "Pista");
         else if (k === "c") pagina(["Mover: flechas o WASD (o la cruz táctil)", "Aceptar / hablar: Enter, Z o Espacio (A)", "Volver: Esc, X o Retroceso (B)", "Menú: M", "Guardado rápido: F5   Carga rápida: F9", "En combate: M cambia la velocidad"], null, "Controles");
-        else pagina(["Los enemigos del mapa te persiguen: puedes esquivarlos.", "Atacarlos por la espalda da ventaja en combate.", "Las armas de fuego gastan balas: lleva cartuchos.", "Tus aliados luchan solos; tú diriges a Maren.", "Equipa tomos o bastones para cambiar de clase.", "Las grietas y rocas sospechosas esconden secretos."], null, "Consejos");
+        else pagina(["No hay combates al azar: los enemigos se ven en el mapa y solo te notan de frente.", "Atacarlos antes de que te vean da ventaja en combate.", "Las armas de fuego gastan balas: lleva cartuchos.", "Tus aliados luchan solos; tú diriges a Maren.", "Equipa tomos o bastones para cambiar de clase.", "Las grietas y rocas sospechosas esconden secretos."], null, "Consejos");
       } });
   }
   function abrirMenu() {

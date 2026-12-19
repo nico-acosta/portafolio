@@ -34,7 +34,7 @@
   P.cofre = function (id, x, y, loot) { this.set(x, y, "cofre"); this.d.cofres.push({ id: id, x: x, y: y, loot: loot }); return this; };
   P.evento = function (x, y, w, h, g, si) { this.d.eventos.push({ x: x, y: y, w: w, h: h, g: g, si: si || null }); return this; };
   P.inter = function (x, y, g) { this.d.inter.push({ x: x, y: y, g: g }); return this; };
-  P.zona = function (x, y, w, h, enc, tasa, mons) { this.d.zonas.push({ x: x, y: y, w: w, h: h, enc: enc, tasa: tasa || 0.07, mons: mons || 0 }); return this; };
+  P.zona = function (x, y, w, h, enc, tasa, mons) { this.d.zonas.push({ x: x, y: y, w: w, h: h, enc: enc, tasa: 0, mons: mons || 0 }); return this; };
   P.fin = function (nombre, extra) { this.d.nombre = nombre; this.d.t = this.t; for (var k in extra) this.d[k] = extra[k]; return this.d; };
   /* interior básico: devuelve constructor con puerta en el centro inferior */
   function interior(id, w, h, suelo, salida) {
@@ -145,7 +145,7 @@
     b.evento(28, 5, 3, 7, "campamento_entrada", "!f:camp_visto");
     b.npc("garra", 35, 5, SP.capitan, "garra_roja", "down", { si: "!f:garra_vencido" });
     b.npc("bandido_c1", 32, 7, SP.bandido, "bandido_camp", "right", { si: "!f:garra_vencido" }).npc("bandido_c2", 38, 7, SP.bandido, "bandido_camp", "left", { si: "!f:garra_vencido" });
-    b.zona(2, 2, 18, 28, "bosque", .07, 6).zona(23, 2, 19, 28, "bosque_hondo", .08, 7);
+    b.zona(2, 2, 18, 28, "bosque", .07, 8).zona(23, 2, 19, 28, "bosque_hondo", .08, 9);
     M.bosque = b.fin("Bosque Sombrío", { musica: "bosque", spawn: { x: 2, y: 15, d: "right" } });
   })();
   /* ===== MINAS ===== */
@@ -172,7 +172,7 @@
     b.rect(7, 19, 3, 1, "cueva").set(6, 19, "puerta_oxidada").inter(6, 19, "puerta_oxidada").cofre("mina1_s2", 10, 19, { amuleto_guardian: 1 });
     b.portal(3, 26, "bosque", 41, 3, "down");
     b.portal(20, 3, "mina2", 3, 25, "down");
-    b.zona(0, 0, 36, 28, "mina1", .04, 5);
+    b.zona(0, 0, 36, 28, "mina1", .04, 7);
     b.evento(1, 22, 6, 6, "mina_pergamino", "!f:pergamino_dado");
     M.mina1 = b.fin("Mina Vieja (nivel 1)", { musica: "mina", oscuro: 64, spawn: { x: 3, y: 25, d: "up" } });
   })();
@@ -193,7 +193,7 @@
     b.rect(30, 21, 1, 1, "cueva");
     b.portal(30, 22, "mina_jefe", 10, 14, "up");
     b.portal(3, 26, "mina1", 20, 4, "up");
-    b.zona(0, 0, 36, 28, "mina2", .04, 5);
+    b.zona(0, 0, 36, 28, "mina2", .04, 7);
     b.evento(28, 14, 5, 2, "aviso_jefe", "!f:aviso_jefe");
     M.mina2 = b.fin("Mina Vieja (nivel 2)", { musica: "mina2", oscuro: 66, spawn: { x: 3, y: 25, d: "up" } });
   })();
