@@ -13,13 +13,13 @@
   var datos = items.map(function (li) {
     var tipoTxt = li.querySelector(".tipo").textContent;
     return {
-      li: li, tipo: li.dataset.tipo, fecha: li.dataset.fecha, n: +li.dataset.n, disp: li.dataset.disp,
+      li: li, tipo: li.dataset.tipo, fecha: li.dataset.fecha, n: +li.dataset.n, rel: +li.dataset.rel || 0, disp: li.dataset.disp,
       titulo: li.querySelector("h3").textContent,
       texto: norm(li.querySelector("h3").textContent + " " + li.querySelector("p").textContent + " " + li.dataset.tags.replace(/_/g, " ") + " " + tipoTxt)
     };
   });
 
-  var estado = { q: "", tipo: "", cel: false, orden: "recientes" };
+  var estado = { q: "", tipo: "", cel: false, orden: "relevancia" };
 
   function leeUrl() {
     var p = new URLSearchParams(location.search);
@@ -27,14 +27,14 @@
     var t = p.get("tipo") || "";
     estado.tipo = ORDEN_TIPOS.indexOf(t) >= 0 ? t : "";
     estado.cel = p.get("cel") === "1";
-    var o = p.get("orden"); estado.orden = (o === "az" || o === "tipo") ? o : "recientes";
+    var o = p.get("orden"); estado.orden = (o === "az" || o === "tipo" || o === "recientes") ? o : "relevancia";
   }
   function escribeUrl() {
     var p = new URLSearchParams();
     if (estado.q) p.set("q", estado.q);
     if (estado.tipo) p.set("tipo", estado.tipo);
     if (estado.cel) p.set("cel", "1");
-    if (estado.orden !== "recientes") p.set("orden", estado.orden);
+    if (estado.orden !== "relevancia") p.set("orden", estado.orden);
     var s = p.toString();
     try { history.replaceState(null, "", location.pathname + (s ? "?" + s : "")); } catch (e) { /* nada */ }
   }
@@ -52,6 +52,7 @@
       var ta = ORDEN_TIPOS.indexOf(a.tipo), tb = ORDEN_TIPOS.indexOf(b.tipo);
       if (ta !== tb) return ta - tb;
     }
+    if (estado.orden === "relevancia" && a.rel !== b.rel) return b.rel - a.rel;
     if (a.fecha !== b.fecha) return a.fecha < b.fecha ? 1 : -1;
     return b.n - a.n;
   }
