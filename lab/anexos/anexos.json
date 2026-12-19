@@ -190,7 +190,7 @@
 {"area":"Mantención","nombre":"Héctor Núñez (subgerente)","anexos":["5454"]},
 {"area":"Mantención","nombre":"Yasna Ahumada (mesa de ayuda)","anexos":["5451"],"destacado":11},
 {"area":"Mantención","nombre":"Margarita González","anexos":["5476"]},
-{"area":"Guardias","nombre":"Portería P1 Oficina","anexos":["5481"],"destacado":12},
+{"area":"Guardias","nombre":"Portería P1 Oficina","anexos":["5481"],"destacado":12,"etiqueta":"Seguridad · Guardias"},
 {"area":"Guardias","nombre":"Portería P2 Centro Médico","anexos":["5482"]},
 {"area":"Guardias","nombre":"Portería P3 Bombero Villalobos","anexos":["5483"]},
 {"area":"Ropería","nombre":"Ropería","anexos":["5448"]},

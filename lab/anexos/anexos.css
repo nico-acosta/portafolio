@@ -35,3 +35,4 @@ mark { background: var(--senal); color: inherit; border-radius: 2px; padding: 0 
 .ax-dest-nom { font-weight: 500; min-width: 0; }
 .ax-dest-lista .ax-num { font-size: 1.2rem; font-weight: 700; min-height: 2.6rem; padding: .3rem .8rem; }
 .ax-tabla li.ax-fav { box-shadow: inset 4px 0 0 var(--senal); }
+.ax-dest-nom small { display: block; margin-top: .1rem; font-weight: 400; font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; }

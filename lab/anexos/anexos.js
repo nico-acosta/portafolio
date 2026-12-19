@@ -43,7 +43,7 @@
     if (!terminos.length && !area) {
       const dest = datos.filter((d) => d.destacado).sort((a, b) => a.destacado - b.destacado);
       html += `<div class="ax-dest"><h3>Más usados</h3><ul class="ax-dest-lista">${dest.map((d) =>
-        `<li><span class="ax-dest-nom">${esc(d.nombre)}</span><button type="button" class="ax-num" data-n="${esc(d.anexos[0])}" aria-label="Copiar ${esc(d.anexos[0])}">${esc(d.anexos[0])}</button></li>`).join('')}</ul></div>`;
+        `<li><span class="ax-dest-nom">${esc(d.nombre)}<small>${esc(d.etiqueta || d.area)}</small></span><button type="button" class="ax-num" data-n="${esc(d.anexos[0])}" aria-label="Copiar ${esc(d.anexos[0])}">${esc(d.anexos[0])}</button></li>`).join('')}</ul></div>`;
     }
     for (const [nombreArea, filas] of grupos) {
       html += `<div class="ax-grupo"><h3>${resaltar(nombreArea, terminos)} <span>${filas.length}</span></h3><ul class="ax-tabla">`;
