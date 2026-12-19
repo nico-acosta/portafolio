@@ -299,6 +299,10 @@
     ])];
   }
   G.rele_1 = rele("r1", "mina1", 33, 10); G.rele_2 = rele("r2", "mina1", 3, 3); G.rele_3 = rele("r3", "mina1", 31, 24);
+  G.mina_pergamino = [
+    n("Junto a la entrada hay una caja de provisiones con el sello de Villa Brasa. Dentro hay dos Pergaminos de Retorno: sirven para volver al pueblo si te quedas sin pociones."),
+    { t: "dar", i: "pergamino", n: 2 }, f("pergamino_dado"), n("Obtienes 2 Pergaminos de Retorno. Se usan desde Objetos, fuera de combate.")
+  ];
   G.aviso_jefe = [
     f("aviso_jefe"), n("El suelo vibra con un latido grave, mecánico, que sube desde abajo."),
     d(MAREN, "(Eso no es un animal. Es una máquina.)"),

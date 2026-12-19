@@ -270,7 +270,7 @@
     modoMapaBloqueo++; Au.sfx("puerta");
     transicion(function () { cargaMapa(p.a, p.ax, p.ay, p.d); guardar("auto"); }, function () { modoMapaBloqueo--; });
   }
-  function fondoDe() { var m = mapa.def.musica; return m === "mina" ? "mina" : m === "jefe" ? "jefe" : "bosque"; }
+  function fondoDe() { var m = mapa.def.musica || ""; return /mina/.test(m) ? "mina" : /jefe/.test(m) ? "jefe" : "bosque"; }
   /* ---------- exploración y minimapa ---------- */
   function marcaVisto() {
     var def = mapa.def, w = def.w, a = S.vistos[mapa.id], i, x, y;
@@ -385,7 +385,7 @@
       modoMapaBloqueo--;
       if (r === "derrota") { gameOver(); return; }
       mapa.mons = mapa.mons.filter(function (q) { return q !== m; });
-      if (r === "victoria") mapa.resp.push({ p: S.pasos + 220 + Math.floor(rnd() * 160), zi: m.zi }); else { m.cool = 5; m.est = "vuelve"; mapa.mons.push(m); }
+      if (r === "victoria") { if (!/^mina/.test(mapa.def.zonas[m.zi].enc)) mapa.resp.push({ p: S.pasos + 220 + Math.floor(rnd() * 160), zi: m.zi }); } else { m.cool = 5; m.est = "vuelve"; mapa.mons.push(m); }
       mapa.mons.forEach(function (q) { if (q.est === "alerta" || q.est === "persigue") { q.est = "vuelve"; q.cool = 2; } });
     });
   }
@@ -436,11 +436,10 @@
       var mx = m.x * TS + (m.mov ? m.mov.dx * m.mov.p : 0), my = m.y * TS + (m.mov ? m.mov.dy * m.mov.p : 0), n = m.grupo.length;
       ents.push({ y: my, dib: function () {
         var rebote = m.mov || m.est === "persigue" ? Math.abs(Math.sin(tiempo * 9 + m.fase)) * 2 : 0, topY = 16;
-        m.grupo.slice(0, 3).forEach(function (k, i) {
-          var sp = D.ENEMIGOS[k].sprite, e = A.ENEMIGOS[sp], c = A.enemigo(sp), sc = Math.min(1, (n > 1 ? 20 : 24) / e.w), w = Math.round(e.w * sc), h = Math.round(e.h * sc);
-          var off = n === 1 ? 0 : n === 2 ? (i ? 6 : -6) : [-8, 8, 0][i], yy = (n === 3 && i === 2) ? -3 : 0;
-          var dxp = Math.round(mx - camX + 8 - w / 2 + off), dyp = Math.round(my - camY + 16 - h - rebote + yy);
-          if (m.fx < 0) { g.save(); g.translate(dxp + w, 0); g.scale(-1, 1); g.drawImage(c, 0, dyp, w, h); g.restore(); } else g.drawImage(c, dxp, dyp, w, h); topY = Math.min(topY, 16 - h + yy);
+        [m.grupo[0]].forEach(function (k, i) {
+          var sp = D.ENEMIGOS[k].sprite, e = A.ENEMIGOS[sp], c = A.enemigo(sp), sc = Math.min(1, 24 / e.w), w = Math.round(e.w * sc), h = Math.round(e.h * sc);
+          var dxp = Math.round(mx - camX + 8 - w / 2), dyp = Math.round(my - camY + 16 - h - rebote);
+          if (m.fx < 0) { g.save(); g.translate(dxp + w, 0); g.scale(-1, 1); g.drawImage(c, 0, dyp, w, h); g.restore(); } else g.drawImage(c, dxp, dyp, w, h); topY = Math.min(topY, 16 - h);
         });
         if (m.est === "alerta" || m.est === "persigue") { var ey = Math.round(my - camY + topY - 17 - rebote); signo(Math.round(mx - camX + 6), ey); }
       } });
@@ -521,11 +520,21 @@
     if (!ids.length) { toastMsg("No llevas objetos."); return; }
     var w = Lista({ items: ids.map(function (k) { return { t: D.OBJ[k].nombre, der: "x" + S.inv[k], id: k, desc: D.OBJ[k].desc, c: D.OBJ[k].clave ? "y" : null }; }), x: 100, y: 6, w: 214, h: 140, hl: 1, desc: function (it) { descBar(it.desc); },
       onOk: function (i) {
-        var id = ids[i], o = D.OBJ[id]; if (o.clave || o.uso === "rec" || o.uso === "E") { toastMsg(o.clave ? "Objeto clave." : "Solo se usa en combate."); return; }
+        var id = ids[i], o = D.OBJ[id];
+        if (o.uso === "retorno") { usaRetorno(w); return; }
+        if (o.clave || o.uso === "rec" || o.uso === "E") { toastMsg(o.clave ? "Objeto clave." : "Solo se usa en combate."); return; }
         selMiembro("¿A quién?", function (pj) { if (usarFuera(id, pj)) { S.inv[id]--; Au.sfx("cura"); quita(w); quitaTop(); menuObjetos(); } else { Au.sfx("error"); toastMsg("No tendría efecto."); } }, null, 100);
       }, onCancel: function () { quita(w); } });
   }
   function quitaTop() { ui.pop(); }
+  function usaRetorno(w) {
+    if (mapa.id === "brasa") { Au.sfx("error"); toastMsg("Ya estás en Villa Brasa."); return; }
+    if (mapa.id === "mina_jefe" || modoMapaBloqueo > 0) { Au.sfx("error"); toastMsg("No puedes usarlo aquí."); return; }
+    var wc = Lista({ items: [{ t: "Usar el pergamino" }, { t: "Cancelar" }], x: 100, y: 6, w: 150, h: 36, hl: 1, titulo: "Volver a Villa Brasa", onOk: function (i) {
+      if (i === 1) { quita(wc); return; }
+      S.inv.pergamino--; ui.length = 0; Au.sfx("cura"); Au.jingle("secreto"); cargaMapa("brasa", 17, 15, "up"); toastMsg("El pergamino te devuelve a Villa Brasa.");
+    }, onCancel: function () { quita(wc); } });
+  }
   function menuEquipo() {
     selMiembro("¿Quién?", function (pj, wm) { slotsEquipo(pj); }, null, 100);
   }
@@ -709,7 +718,7 @@
   function actorActual() { return C.st.a.filter(function (c) { return c.id === C.vivosA[C.qi]; })[0]; }
   function abreComandos() {
     var a = actorActual(), pj = a.pj, gun = a.st.cap > 0, hayHab = Mo.habilidades(pj).some(function (h) { return D.HAB[h].tipo !== "buff" || true ? Mo.puedeUsar(C.st, a, h) : false; });
-    var hayObj = Object.keys(S.inv).some(function (k) { var o = D.OBJ[k]; return o && S.inv[k] > 0 && !o.clave && o.uso !== "rec"; });
+    var hayObj = Object.keys(S.inv).some(function (k) { var o = D.OBJ[k]; return o && S.inv[k] > 0 && !o.clave && o.uso !== "rec" && o.uso !== "retorno"; });
     var items = [{ t: gun && pj.balas <= 0 ? "Culata" : "Atacar" }, { t: "Habilidad", off: !hayHab }, { t: "Objeto", off: !hayObj }, { t: "Defender" }, { t: "Recargar" + (gun ? " (" + (S.inv.cartucho || 0) + ")" : ""), off: !Mo.puedeRecargar(C.st, a) }, { t: "Huir", off: !!C.st.sinHuir }];
     C.cmd = Lista({ items: items, cols: 3, x: 4, y: 150, w: 312, h: 30, hl: 1, sel: C.cmdSel[a.id] || 0,
       onMove: function (s) { C.cmdSel[a.id] = s; },
@@ -746,7 +755,7 @@
           else if (hb.obj === "a") elige("a", function (t) { confirmaPlan({ t: "hab", hab: id, obj: t }); });
           else confirmaPlan({ t: "hab", hab: id }); } });
     } else if (i === 2) {
-      var ids = Object.keys(S.inv).filter(function (k) { var o = D.OBJ[k]; return o && S.inv[k] > 0 && !o.clave && o.uso !== "rec"; });
+      var ids = Object.keys(S.inv).filter(function (k) { var o = D.OBJ[k]; return o && S.inv[k] > 0 && !o.clave && o.uso !== "rec" && o.uso !== "retorno"; });
       var it2 = ids.map(function (k) { return { t: D.OBJ[k].nombre, der: "x" + S.inv[k], id: k, desc: D.OBJ[k].desc }; });
       var w2 = Lista({ items: it2, x: 6, y: 24, w: 308, h: Math.min(it2.length, 6) * 11 + 10, hl: 1, desc: function (it) { descBar(it.desc); }, onCancel: function () { quita(w2); },
         onOk: function (k) { var id = ids[k], o = D.OBJ[id];

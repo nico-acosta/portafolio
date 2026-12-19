@@ -48,7 +48,7 @@
     /* habilidades enemigas */
     e_mordisco: { nombre: "Mordisco Neón", tipo: "fis", p: 1.15, obj: "e", anim: "tajo" },
     e_aullido: { nombre: "Aullido", tipo: "buff", obj: "y", est: ["atkup", 1], dur: 3, anim: "escudo" },
-    e_chupa: { nombre: "Chupa Éter", tipo: "drena", p: .9, obj: "e", anim: "rayo", ep: 0, drenaEp: 6 },
+    e_chupa: { nombre: "Chupa Éter", tipo: "drena", p: .9, obj: "e", anim: "rayo", ep: 0, drenaEp: 3 },
     e_veneno: { nombre: "Baba Corrosiva", tipo: "fis", p: .9, obj: "e", est: ["veneno", .6], anim: "tajo" },
     e_disparo: { nombre: "Tiro de Chispa", tipo: "fis", p: 1.2, obj: "e", anim: "disparo" },
     e_golpe: { nombre: "Culatazo", tipo: "fis", p: 1.0, obj: "e", est: ["aturdido", .12], anim: "tajo" },
@@ -82,6 +82,7 @@
     pocion_g: { nombre: "Poción Grande", desc: "Restaura 110 PV.", hp: 110, precio: 45, uso: "a" },
     tonico: { nombre: "Tónico de Éter", desc: "Restaura 22 PE.", ep: 22, precio: 28, uso: "a" },
     antidoto: { nombre: "Antídoto", desc: "Cura veneno y quemaduras.", cura: ["veneno", "quemadura"], precio: 10, uso: "a" },
+    pergamino: { nombre: "Pergamino de Retorno", desc: "Te lleva de vuelta a Villa Brasa. Solo fuera de combate.", precio: 60, uso: "retorno" },
     cartucho: { nombre: "Cartucho", desc: "Recarga un arma de fuego.", precio: 12, uso: "rec" },
     granada: { nombre: "Granada", desc: "Daña a todos los enemigos (35).", dano: 35, elem: "fuego", precio: 32, uso: "E" },
     sal_eter: { nombre: "Sal de Éter", desc: "Revive a un aliado con la mitad de PV.", revive: 1, precio: 70, uso: "k" },
@@ -128,10 +129,10 @@
     limo: { nombre: "Limo de Cristal", sprite: "limo", hp: 62, atk: 9, def: 5, mag: 4, spd: 5, lck: 2, xp: 9, oro: 6, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 2]], drops: [["antidoto", .2]] },
     bandido: { nombre: "Bandido", sprite: "bandido", foco: "herido", hp: 56, atk: 13, def: 3, mag: 2, spd: 8, lck: 5, xp: 11, oro: 14, acc: [["e_disparo", 3], [null, 2], ["e_golpe", 1]], drops: [["cartucho", .25], ["pocion", .1]] },
     saqueador: { nombre: "Saqueador", sprite: "saqueador", hp: 82, atk: 16, def: 5, mag: 2, spd: 7, lck: 4, xp: 14, oro: 18, acc: [["e_sucia", 2], ["e_disparo", 2], [null, 1], ["e_llamar", 2]], drops: [["cartucho", .3], ["antidoto", .15]] },
-    cosechador: { nombre: "Cosechador", sprite: "cosechador", hp: 89, atk: 14, def: 5, mag: 14, spd: 9, lck: 4, xp: 18, oro: 22, deb: ["rayo"], acc: [["e_magia", 3], [null, 1], ["e_chupa", 2], ["e_cura_eter", 2]], drops: [["tonico", .25], ["esquirla", .15]] },
-    automata: { nombre: "Autómata Minero", sprite: "autómata", hp: 141, atk: 18, def: 9, mag: 4, spd: 6, lck: 1, xp: 26, oro: 30, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_pisotón", 2]], patron: ["e_brazo", "e_pisotón", "e_postura", "e_pesado"], drops: [["pocion_g", .15], ["cartucho", .3], ["esquirla", .4]] },
-    murcielago_f: { nombre: "Murciélago Fulgurante", sprite: "murcielago", hp: 56, atk: 12, def: 3, mag: 12, spd: 15, lck: 5, xp: 14, oro: 12, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 2], ["e_magia", 1]], drops: [["tonico", .15]] },
-    limo_c: { nombre: "Limo Corrupto", sprite: "limo", hp: 106, atk: 13, def: 7, mag: 4, spd: 6, lck: 2, xp: 17, oro: 14, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 3]], drops: [["antidoto", .25], ["pocion", .15], ["esquirla", .1]] },
+    cosechador: { nombre: "Cosechador", sprite: "cosechador", hp: 89, atk: 14, def: 5, mag: 14, spd: 9, lck: 4, xp: 18, oro: 22, deb: ["rayo"], acc: [["e_magia", 3], [null, 1], ["e_chupa", 2], ["e_cura_eter", 2]], drops: [["pocion", .3], ["tonico", .25], ["esquirla", .15]] },
+    automata: { nombre: "Autómata Minero", sprite: "autómata", hp: 141, atk: 18, def: 9, mag: 4, spd: 6, lck: 1, xp: 26, oro: 30, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_pisotón", 2]], patron: ["e_brazo", "e_pisotón", "e_postura", "e_pesado"], drops: [["pocion", .3], ["pocion_g", .15], ["cartucho", .3], ["esquirla", .4]] },
+    murcielago_f: { nombre: "Murciélago Fulgurante", sprite: "murcielago", hp: 56, atk: 12, def: 3, mag: 12, spd: 15, lck: 5, xp: 14, oro: 12, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 1], ["e_magia", 1]], drops: [["tonico", .15], ["pocion", .2]] },
+    limo_c: { nombre: "Limo Corrupto", sprite: "limo", hp: 106, atk: 13, def: 7, mag: 4, spd: 6, lck: 2, xp: 17, oro: 14, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 3]], drops: [["antidoto", .25], ["pocion", .3], ["esquirla", .1]] },
     bandido_h: { nombre: "Bandido herido", sprite: "bandido", hp: 30, atk: 9, def: 3, mag: 2, spd: 8, lck: 5, xp: 12, oro: 10, acc: [["e_disparo", 3], [null, 2]], drops: [] },
     /* jefes */
     garra: { nombre: "Garra Roja", sprite: "capitan", jefe: 1, hp: 400, atk: 21, def: 7, mag: 4, spd: 9, lck: 8, xp: 119, oro: 120, resEst: .4, patron: ["e_disparo", "e_tiro_doble", "e_grito", "e_sucia", "e_tiro_doble"], drops: [] },
@@ -145,7 +146,7 @@
     mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "limo_c", "murcielago_f"], 1]]
   };
   D.TIENDAS = {
-    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "cartucho", "granada", "sal_eter", "tomo_brasas", "tomo_cantos"] },
+    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "tomo_brasas", "tomo_cantos"] },
     forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "cartucho"] }
   };
   D.xpNecesaria = function (n) { return Math.round(20 * Math.pow(n, 1.6)); };

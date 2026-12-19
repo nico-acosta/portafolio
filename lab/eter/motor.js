@@ -108,7 +108,9 @@
 
   function aplicarDaño(ev, b, r, elem) {
     setHp(b, hpDe(b) - r.n); ev.push({ t: "dmg", id: b.id, n: r.n, hp: hpDe(b), crit: r.crit, deb: r.deb, res: r.res, elem: elem });
-    if (hpDe(b) <= 0) { b.est = {}; ev.push({ t: "muere", id: b.id }); }
+    if (hpDe(b) <= 0) { b.est = {}; ev.push({ t: "muere", id: b.id });
+      if (b.robos && !b.pj) { b.robos.forEach(function (x) { var n = Math.floor(x.q / 2), antes = x.c.pj ? x.c.pj.ep : 0; if (n > 0 && x.c.pj && hpDe(x.c) > 0) { setEp(x.c, antes + n); var g = x.c.pj.ep - antes; if (g > 0) ev.push({ t: "ep", id: x.c.id, ep: x.c.pj.ep, n: g }); } }); b.robos = null; }
+    }
   }
   function estado(ev, c, nom, dur, prob, esJefeRes) {
     if (hpDe(c) <= 0) return; var p = prob; if (c.d && c.d.resEst != null && nom !== "defup" && nom !== "atkup") p *= c.d.resEst;
@@ -147,7 +149,7 @@
         if (hpDe(b) <= 0) break;
         if (falla(a, b, h)) { ev.push({ t: "fallo", id: b.id }); continue; }
         var r = daño(a, b, h.tipo === "drena" ? "mag" : h.tipo, h.p, h.elem, { perfora: h.perfora }); aplicarDaño(ev, b, r, h.elem);
-        if (h.tipo === "drena" && b.pj) { var q = Math.min(h.drenaEp || 5, b.pj.ep); if (q > 0) { setEp(b, b.pj.ep - q); ev.push({ t: "ep", id: b.id, ep: b.pj.ep, n: -q }); } if (a.hp != null) { setHp(a, hpDe(a) + r.n); ev.push({ t: "cura", id: a.id, n: r.n, hp: hpDe(a) }); } }
+        if (h.tipo === "drena" && b.pj) { var q = Math.min(h.drenaEp || 5, b.pj.ep); if (q > 0) { setEp(b, b.pj.ep - q); ev.push({ t: "ep", id: b.id, ep: b.pj.ep, n: -q }); a.robos = a.robos || []; a.robos.push({ c: b, q: q }); } if (a.hp != null) { setHp(a, hpDe(a) + r.n); ev.push({ t: "cura", id: a.id, n: r.n, hp: hpDe(a) }); } }
         if (h.cura && a.hp != null) { var c2 = R(r.n * h.cura); setHp(a, hpDe(a) + c2); ev.push({ t: "cura", id: a.id, n: c2, hp: hpDe(a) }); }
         if (h.est && hpDe(b) > 0) estado(ev, b, h.est[0], h.est[0] === "aturdido" ? 1 : 3, h.est[1]);
       }

@@ -172,7 +172,8 @@
     b.rect(7, 19, 3, 1, "cueva").set(6, 19, "puerta_oxidada").inter(6, 19, "puerta_oxidada").cofre("mina1_s2", 10, 19, { amuleto_guardian: 1 });
     b.portal(3, 26, "bosque", 41, 3, "down");
     b.portal(20, 3, "mina2", 3, 25, "down");
-    b.zona(0, 0, 36, 28, "mina1", .08, 8);
+    b.zona(0, 0, 36, 28, "mina1", .04, 5);
+    b.evento(1, 22, 6, 6, "mina_pergamino", "!f:pergamino_dado");
     M.mina1 = b.fin("Mina Vieja (nivel 1)", { musica: "mina", oscuro: 64, spawn: { x: 3, y: 25, d: "up" } });
   })();
   (function () {
@@ -192,7 +193,7 @@
     b.rect(30, 21, 1, 1, "cueva");
     b.portal(30, 22, "mina_jefe", 10, 14, "up");
     b.portal(3, 26, "mina1", 20, 4, "up");
-    b.zona(0, 0, 36, 28, "mina2", .09, 8);
+    b.zona(0, 0, 36, 28, "mina2", .04, 5);
     b.evento(28, 14, 5, 2, "aviso_jefe", "!f:aviso_jefe");
     M.mina2 = b.fin("Mina Vieja (nivel 2)", { musica: "mina2", oscuro: 66, spawn: { x: 3, y: 25, d: "up" } });
   })();
