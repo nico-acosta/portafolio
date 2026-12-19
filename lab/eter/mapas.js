@@ -46,6 +46,7 @@
     nino: { pelo: "9", ropa: "y", ropa2: "o", piel: "s", botas: "6" }, guardia: { pelo: "k", ropa: "e", ropa2: "E", armadura: 1, piel: "s", botas: "E", sombrero: "E", arma: 1 },
     herrero: { pelo: "k", ropa: "6", ropa2: "0", delantal: 1, barba: 1, piel: "S", botas: "6" }, posadero: { pelo: "5", ropa: "G", ropa2: "g", delantal: 1, piel: "s", botas: "6" },
     alcalde: { pelo: "5", ropa: "P", ropa2: "p", sombrero: "P", barba: 1, piel: "s", botas: "6", capa: "M" }, tendero: { pelo: "8", ropa: "b", ropa2: "B", delantal: 1, piel: "s", gafas: 1, botas: "6" },
+    ardan: { pelo: "5", ropa: "M", ropa2: "P", gafas: 1, barba: 1, capa: "m", sombrero: "M", botas: "n", piel: "S" }, varek: { pelo: "5", ropa: "y", ropa2: "R", armadura: 1, sombrero: "y", capa: "M", botas: "n", barba: 1, piel: "s" }, capitanD: { pelo: "k", ropa: "B", ropa2: "P", armadura: 1, sombrero: "r", botas: "n", capa: "r", arma: 1, piel: "s", barba: 1 },
     ysolde: { pelo: "R", ropa: "e", ropa2: "E", armadura: 1, capa: "R", piel: "s", botas: "E" }, madre: { pelo: "6", ropa: "c", ropa2: "C", piel: "s", botas: "6" },
     capitan: { pelo: "R", ropa: "R", ropa2: "6", sombrero: "r", botas: "n", capa: "r", arma: 1, piel: "S", barba: 1 }, bandido: { pelo: "k", ropa: "r", ropa2: "n", mascara: "n", botas: "n", arma: 1, piel: "S" },
     cosechador: { capucha: "M", neon: "m", ropa: "2", ropa2: "n", botas: "n", capa: "P" },
@@ -235,7 +236,7 @@
     b.npc("mercader_camino", 41, 17, SP.tendero, "mercader_camino", "down");
     b.npc("tizon", 18, 6, null, "tizon", "down", { si: "f:q_perro&!f:perro_hallado", enemigo: "perro_caza" });
     b.zona(2, 2, 50, 20, "camino_alba", 0, 10);
-    M.camino_alba = b.fin("Camino de Alba", { musica: "bosque", spawn: { x: 50, y: 11, d: "left" } });
+    M.camino_alba = b.fin("Camino de Alba", { musica: "camino", spawn: { x: 50, y: 11, d: "left" } });
   })();
   /* ===== CIUDAD DE ALBA 44x34 ===== */
   (function () {
@@ -257,7 +258,7 @@
     b.portal(pTab[0], pTab[1], "taberna_alba", 7, 8, "up").portal(pEmp[0], pEmp[1], "emporio_alba", 5, 7, "up").portal(pTob[0], pTob[1], "casa_tobias", 4, 6, "up").portal(pKael[0], pKael[1], "taller_kael", 6, 7, "up");
     /* reja de las cloacas */
     b.set(21, 31, "reja_cloaca").inter(21, 31, "reja_cloaca");
-    b.inter(20, 24, "cartel_alba"); b.set(20, 24, "cartel");
+    b.npc("kael_reja", 20, 30, SP.kael, "kael_reja", "right", { si: "f:kael_acido&!f:cloacas_entrada" }); b.inter(20, 24, "cartel_alba"); b.set(20, 24, "cartel");
     b.cofre("alba_c1", 4, 7, { oro: 70, pocion: 2 }).cofre("alba_c2", 40, 5, { tonico: 2, cartucho: 2 });
     b.portal(43, 16, "camino_alba", 1, 11, "right").portal(43, 17, "camino_alba", 1, 12, "right");
     b.npc("guardia_alba1", 38, 16, SP.guardiaD, "guardia_puerta_alba", "right", { si: "!f:alba_entrada" }).npc("guardia_alba2", 38, 17, SP.guardiaD, "guardia_puerta_alba", "right", { si: "!f:alba_entrada" });
@@ -265,11 +266,11 @@
     b.npc("guardia_ronda", 26, 18, SP.guardiaD, "guardia_ronda", "left", { vaga: 1 }).npc("noble_alba", 24, 20, SP.noble, "noble_alba", "left").npc("cronista", 16, 20, SP.anciano, "cronista_alba", "right").npc("vendedora", 30, 20, SP.aldeana, "vendedora_alba", "down", { vaga: 1 });
     b.npc("pip", 9, 21, SP.nino, "pip", "right");
     b.evento(37, 16, 2, 2, "alba_llegada", "f:alba_entrada&!f:alba_visto");
-    M.alba = b.fin("Ciudad de Alba", { musica: "pueblo", spawn: { x: 42, y: 16, d: "left" } });
+    M.alba = b.fin("Ciudad de Alba", { musica: "alba", spawn: { x: 42, y: 16, d: "left" } });
     /* interiores */
     b = interior("taberna_alba", 14, 10, "madera", 7);
     b.rect(1, 2, 2, 1, "cama").rect(10, 2, 3, 1, "estante").rect(4, 2, 4, 1, "estante").set(12, 4, "barril").set(12, 5, "barril").rect(4, 5, 6, 1, "mostrador").rect(10, 7, 2, 1, "mesa").rect(2, 7, 2, 1, "mesa").rect(5, 7, 3, 2, "alfombra");
-    b.npc("tabernera", 6, 4, SP.tabernera, "tabernera_alba", "down").npc("bardo", 3, 8, SP.bardo, "bardo_alba", "right").npc("parroquiano", 11, 8, SP.aldeano, "parroquiano_alba", "left"); b.portal(7, 9, "alba", 7, 19, "down");
+    b.npc("tabernera", 6, 4, SP.tabernera, "tabernera_alba", "down").npc("bardo", 3, 8, SP.bardo, "bardo_alba", "right").npc("parroquiano", 11, 8, SP.aldeano, "parroquiano_alba", "left").npc("ysolde_taberna", 9, 7, SP.ysolde, "ysolde_taberna", "left", { si: "f:alba_entrada&!f:cloacas_entrada" }); b.portal(7, 9, "alba", 7, 19, "down");
     M.taberna_alba = b.fin("Taberna El Alambique", { musica: "posada", interior: true, spawn: { x: 7, y: 8, d: "up" } });
     b = interior("emporio_alba", 12, 9, "madera", 5);
     b.rect(1, 2, 3, 1, "estante").rect(8, 2, 3, 1, "estante").rect(3, 4, 6, 1, "mostrador").rect(3, 6, 6, 2, "alfombra").set(10, 5, "barril");
@@ -282,9 +283,104 @@
     M.casa_tobias = b.fin("Casa de Tobías", { musica: "casa", interior: true, spawn: { x: 4, y: 6, d: "up" } });
     b = interior("taller_kael", 12, 9, "piedra", 6);
     b.rect(1, 2, 4, 1, "estante").rect(8, 2, 3, 1, "estante").set(10, 4, "hogar").rect(3, 4, 5, 1, "mesa").set(1, 5, "barril").set(1, 6, "barril").rect(4, 6, 4, 2, "alfombra");
-    b.npc("kael", 6, 3, SP.kael, "kael", "down", { si: "!f:kael_unido" }); b.portal(6, 8, "alba", 36, 29, "down");
-    b.cofre("taller_c1", 10, 7, { esquirla: 2, tonico: 1 });
+    b.npc("kael", 6, 3, SP.kael, "kael", "down", { si: "!f:kael_acido" }); b.portal(6, 8, "alba", 36, 29, "down");
+    b.cofre("taller_c1", 10, 7, { pocion: 1, cartucho: 2 });
     M.taller_kael = b.fin("Taller de Kael", { musica: "forja", interior: true, spawn: { x: 6, y: 7, d: "up" } });
+  })();
+
+  /* ===== CAPÍTULO 2: cloacas, calabozo, castillo y cámara ===== */
+  function cueva2(b, suelo) {
+    return {
+      sala: function (x, y, w, h) { b.rect(x, y, w, h, suelo); },
+      pas: function (x0, y0, x1, y1, a) { a = a || 2; var xa = Math.min(x0, x1), xb = Math.max(x0, x1), ya = Math.min(y0, y1), yb = Math.max(y0, y1); b.rect(xa, ya, xb - xa + a, yb - ya + a, suelo); }
+    };
+  }
+  (function () {
+    var b = new B("cloacas1", 40, 28, "muro_cloaca"), c = cueva2(b, "cloaca"), sala = c.sala, pas = c.pas;
+    sala(2, 20, 7, 6); pas(8, 22, 16, 22); sala(16, 18, 8, 8); pas(19, 9, 19, 18); sala(12, 4, 16, 6); pas(9, 5, 12, 5); sala(2, 2, 7, 7); pas(27, 5, 30, 5); sala(30, 2, 7, 7);
+    pas(24, 22, 28, 22); sala(28, 15, 10, 10);
+    b.rect(3, 4, 2, 2, "cloaca");
+    b.rect(16, 24, 3, 2, "agua_cloaca").rect(21, 24, 3, 2, "agua_cloaca").rect(13, 7, 2, 2, "agua_cloaca").rect(25, 7, 2, 2, "agua_cloaca").rect(6, 25, 2, 1, "agua_cloaca");
+    b.scatter("tuberia", 16, ["muro_cloaca"], 23);
+    b.set(3, 20, "antorcha").set(17, 18, "antorcha").set(22, 18, "antorcha").set(13, 4, "antorcha").set(34, 2, "antorcha").set(30, 15, "antorcha").set(36, 15, "antorcha");
+    b.set(26, 22, "reja").set(26, 23, "reja");
+    b.set(33, 4, "rele_off").set(6, 3, "rele_off");
+    b.inter(33, 4, "valvula_1").inter(6, 3, "valvula_2");
+    b.cofre("clo1_c1", 4, 8, { pocion: 2, antidoto: 1 }).cofre("clo1_c2", 36, 7, { tonico: 1, cartucho: 3 }).cofre("clo1_c3", 22, 5, { esquirla: 1, granada: 1 });
+    b.portal(4, 25, "alba", 21, 30, "up"); b.set(4, 25, "esc_arriba");
+    b.evento(28, 17, 4, 6, "rey_rata_inicio", "!f:rey_rata_vencido");
+    b.npc("rey_rata", 34, 19, null, "rey_rata_inicio", "left", { si: "!f:rey_rata_vencido", enemigo: "rey_rata" });
+    b.set(36, 16, "esc_abajo"); b.portal(36, 16, "cloacas2", 4, 25, "down");
+    b.zona(0, 0, 40, 28, "cloacas1", 0, 7);
+    M.cloacas1 = b.fin("Cloacas de Alba (1)", { musica: "cloacas", oscuro: 120, spawn: { x: 4, y: 24, d: "up" } });
+  })();
+  (function () {
+    var b = new B("cloacas2", 40, 28, "muro_cloaca"), c = cueva2(b, "cloaca"), sala = c.sala, pas = c.pas;
+    sala(2, 21, 6, 5); pas(7, 23, 14, 23); sala(14, 19, 9, 8); pas(22, 21, 28, 21); sala(28, 17, 9, 9); pas(32, 10, 32, 17); sala(27, 3, 11, 8);
+    pas(18, 19, 18, 10); sala(8, 4, 11, 7); pas(3, 7, 8, 7); sala(2, 2, 3, 12); pas(3, 13, 3, 21);
+    b.rect(16, 25, 3, 1, "agua_cloaca").rect(10, 7, 2, 2, "agua_cloaca").rect(35, 22, 2, 2, "agua_cloaca").rect(30, 5, 2, 2, "agua_cloaca");
+    b.scatter("tuberia", 16, ["muro_cloaca"], 37);
+    b.set(3, 21, "antorcha").set(15, 19, "antorcha").set(21, 19, "antorcha").set(29, 17, "antorcha").set(35, 17, "antorcha").set(28, 3, "antorcha").set(9, 4, "antorcha");
+    b.set(32, 12, "reja").set(33, 12, "reja");
+    b.set(4, 3, "rele_off").set(37, 24, "rele_off").set(36, 4, "rele_off");
+    b.inter(4, 3, "valvula_3").inter(37, 24, "valvula_4").inter(36, 4, "valvula_5");
+    b.cofre("clo2_c1", 16, 21, { pocion_g: 1, tonico: 2 }).cofre("clo2_c2", 9, 9, { esquirla: 2, cartucho: 3 }).cofre("clo2_c3", 28, 8, { oro: 140, antidoto: 2 }).cofre("clo2_c4", 36, 18, { tomo_cantos: 1 });
+    b.set(32, 3, "esc_arriba"); b.portal(32, 3, "calabozo", 3, 17, "down");
+    b.portal(4, 25, "cloacas1", 36, 17, "down"); b.set(4, 25, "esc_arriba");
+    b.evento(1, 21, 6, 5, "cloacas_kael", "!f:kael_se_queda&f:rey_rata_vencido");
+    b.zona(0, 0, 40, 28, "cloacas2", 0, 8);
+    M.cloacas2 = b.fin("Cloacas de Alba (2)", { musica: "cloacas", oscuro: 110, spawn: { x: 4, y: 24, d: "up" } });
+  })();
+  (function () {
+    var b = new B("calabozo", 34, 22, "muro_cloaca"), c = cueva2(b, "baldosa"), sala = c.sala, pas = c.pas;
+    sala(2, 15, 6, 5); pas(7, 17, 14, 17); sala(14, 12, 8, 8); pas(21, 15, 26, 15); sala(26, 9, 6, 10); pas(14, 6, 14, 12); sala(6, 3, 18, 4);
+    pas(23, 4, 28, 4); sala(26, 2, 6, 4);
+    for (var i = 0; i < 3; i++) { b.set(8 + i * 5, 3, "jaula"); }
+    b.set(11, 4, "jaula").set(16, 4, "jaula");
+    b.set(21, 3, "jaula").inter(21, 3, "celda_ysolde");
+    b.npc("ysolde_celda", 21, 4, SP.ysolde, "celda_ysolde", "up", { si: "!f:ysolde_libre" });
+    b.set(3, 15, "antorcha").set(14, 12, "antorcha").set(21, 12, "antorcha").set(26, 9, "antorcha").set(10, 6, "antorcha").set(18, 6, "antorcha");
+    b.cofre("cal_c1", 29, 11, { pocion: 2, cartucho: 3 }).cofre("cal_c2", 8, 5, { llave_calabozo: 1 }).cofre("cal_c3", 30, 3, { esquirla: 1, tonico: 1 });
+    b.portal(3, 17, "cloacas2", 32, 4, "down"); b.set(3, 17, "esc_abajo");
+    b.set(29, 2, "esc_arriba"); b.portal(29, 2, "castillo_salon", 17, 27, "up");
+    b.zona(0, 0, 34, 22, "castillo", 0, 6);
+    M.calabozo = b.fin("Calabozo del Castillo", { musica: "castillo", oscuro: 90, spawn: { x: 3, y: 18, d: "right" } });
+  })();
+  (function () {
+    var b = new B("castillo_salon", 36, 30, "muro_cloaca"), c = cueva2(b, "baldosa");
+    b.rect(2, 4, 32, 24, "baldosa"); b.rect(15, 4, 6, 24, "alfombra_roja");
+    for (var y = 6; y < 26; y += 4) { b.set(5, y, "columna").set(30, y, "columna"); b.set(12, y, "columna").set(23, y, "columna"); }
+    b.rect(2, 4, 32, 1, "muralla"); b.set(8, 4, "estandarte").set(27, 4, "estandarte").set(17, 4, "estandarte").set(18, 4, "estandarte");
+    b.rect(16, 4, 4, 1, "puerta");
+    b.set(11, 27, "antorcha").set(24, 27, "antorcha");
+    b.cofre("sal_c1", 3, 8, { pocion_g: 2, tonico: 2 }).cofre("sal_c2", 32, 14, { esquirla: 2, cartucho: 4 }).cofre("sal_c3", 3, 22, { oro: 180, granada: 2 });
+    b.set(17, 28, "esc_abajo").set(18, 28, "esc_abajo"); b.portal(17, 28, "calabozo", 29, 3, "down"); b.portal(18, 28, "calabozo", 29, 3, "down");
+    b.npc("capitan_roldan", 17, 7, SP.capitanD, "capitan_roldan", "down", { si: "!f:roldan_vencido" });
+    b.evento(14, 8, 8, 3, "capitan_roldan", "!f:roldan_vencido");
+    b.rect(17, 3, 2, 1, "baldosa"); b.set(17, 3, "esc_arriba"); b.portal(17, 3, "camara_eter", 14, 21, "up");
+    b.set(18, 3, "esc_arriba"); b.portal(18, 3, "camara_eter", 15, 21, "up");
+    b.set(16, 3, "muralla").set(19, 3, "muralla");
+    b.zona(2, 5, 32, 22, "castillo", 0, 9);
+    M.castillo_salon = b.fin("Salón del Castillo", { musica: "castillo", oscuro: 40, spawn: { x: 17, y: 27, d: "up" } });
+  })();
+  (function () {
+    var b = new B("camara_eter", 30, 24, "muro_cloaca");
+    b.rect(3, 3, 24, 18, "baldosa"); b.rect(13, 20, 4, 3, "baldosa");
+    b.rect(11, 7, 8, 8, "piedra"); b.set(14, 10, "nucleo").set(15, 10, "nucleo"); b.set(14, 11, "nucleo").set(15, 11, "nucleo");
+    b.set(11, 7, "runa").set(18, 7, "runa").set(11, 14, "runa").set(18, 14, "runa");
+    b.set(5, 5, "cristal").set(24, 5, "cristal").set(5, 18, "cristal").set(24, 18, "cristal");
+    b.set(3, 10, "columna").set(26, 10, "columna").set(3, 14, "columna").set(26, 14, "columna");
+    b.set(13, 3, "antorcha").set(16, 3, "antorcha");
+    b.set(14, 22, "esc_abajo"); b.set(15, 22, "esc_abajo"); b.rect(13, 20, 4, 2, "baldosa");
+    b.portal(14, 22, "castillo_salon", 17, 4, "down"); b.portal(15, 22, "castillo_salon", 18, 4, "down");
+    b.cofre("cam_c1", 5, 7, { pocion_g: 3, tonico: 2 }).cofre("cam_c2", 24, 7, { pocion_g: 1, esquirla: 3 });
+    b.evento(8, 14, 14, 3, "ardan_inicio", "!f:ardan_vencido");
+    b.npc("ardan", 15, 6, SP.ardan, "ardan_inicio", "down", { si: "!f:ardan_vencido" });
+    b.npc("varek", 15, 4, SP.varek, "varek_inicio", "down", { si: "f:varek_llega&!f:varek_vencido" });
+    b.npc("kael_c", 12, 18, SP.kael, "mudo", "up", { si: "f:kael_llega&!f:kael_unido2" });
+    b.npc("ysolde_c", 18, 18, SP.ysolde, "mudo", "up", { si: "f:ysolde_llega&!f:ysolde_unida2" });
+    b.zona(3, 3, 24, 18, "camara", 0, 4);
+    M.camara_eter = b.fin("Cámara del Éter", { musica: "camara", oscuro: 60, spawn: { x: 14, y: 21, d: "up" } });
   })();
   /* aplica cambios de tiles por banderas (cofres abiertos, reja, relés) */
   E.Mapas = { M: M, SP: SP, B: B, azar: azar };

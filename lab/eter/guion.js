@@ -331,25 +331,29 @@
     { t: "titulo", s: "Capítulo 2|El Castillo de Alba" },
     d(MAREN, "El sello del Duque Varek. Y ahora su camino lleva directo a su castillo."),
     d(YSO, "Alba es la ciudad más grande de la región. Si el éter de la mina se fue para allá, ahí habrá pruebas."),
-    d(YSO, "Pero ojo: la guardia de Alba responde a Varek, no al Reino. No confíes en un uniforme solo porque se parezca al mío."),
+    d(YSO, "Pero la guardia de Alba responde a Varek, no al Reino. Si entro contigo con este uniforme, no pasaremos ni la puerta."),
+    d(YSO, "Hagamos esto: tú entras como viajera y yo voy por el cuartel de la Guardia Real, a hablar con quien aún me deba un favor."),
+    d(YSO, "Nos vemos en la taberna El Alambique, en Alba. Y Maren... no confíes en un uniforme solo porque se parezca al mío."),
+    d(MAREN, "Cuídate, Ysolde. Yo me encargo del camino."),
+    { t: "salir", pj: "ysolde" }, n("Ysolde se separa del grupo. A partir de aquí, Maren avanza sola."),
     f("cap2_inicio"), { t: "obj", s: "Sigue el camino al oeste, cruza el río y llega a la ciudad de Alba." }
   ];
   G.mercader_camino = [d("Mercader", "Voy y vengo entre Alba y Villa Brasa. Desde hace unas semanas el camino está lleno de perros de caza del Duque."), { t: "tienda", id: "general" }];
   var DUQ = "Guardia del Duque";
   G.peaje = [
     d(DUQ, "¡Alto! Puente cerrado por orden del Duque. Tasa de éter: 150 de oro por cabeza, o un salvoconducto."),
-    d(YSO, "Eso no existe. La Guardia jamás cobró por cruzar un puente."),
+    d(MAREN, "Eso no existe. La Guardia Real jamás cobró por cruzar un puente."),
     d(DUQ, "Ahora sí. Paguen, o den media vuelta."),
     op(["Pagar 150 de oro.", [si("o:150", [
         { t: "oro", n: -150 }, d(DUQ, "Cruzan bajo su responsabilidad. Y esto, para la puerta de Alba."), { t: "dar", i: "salvoconducto", n: 1 }, n("Obtienes el Salvoconducto del Duque."),
         f("peaje_vencido"), { t: "ocultar", id: "guardia_peaje1" }, { t: "ocultar", id: "guardia_peaje2" }
       ], [d(MAREN, "No me alcanza el oro para esto.")])]],
-      ["Abrirnos paso.", [d(YSO, "Ya hemos pagado demasiado en Villa Brasa. Apártense."), { t: "pelea", enem: ["guardia_duque", "guardia_duque"], fondo: "bosque", ganar: [
+      ["Abrirnos paso.", [d(MAREN, "Ya pagué demasiado en Villa Brasa. Apártense."), { t: "pelea", enem: ["guardia_duque", "perro_caza"], fondo: "bosque", ganar: [
         n("Los guardias caen. En el bolsillo de uno encuentras un Salvoconducto sellado."), { t: "dar", i: "salvoconducto", n: 1 }, n("Obtienes el Salvoconducto del Duque."), f("peaje_vencido"),
         { t: "ocultar", id: "guardia_peaje1" }, { t: "ocultar", id: "guardia_peaje2" }, { t: "jingle", s: "mision" },
-        d(YSO, "Y yo que juré servir a la ley... Ahora la ley la dicta quien cobra por pasar.")
+        d(MAREN, "Ysolde juró servir a la ley. Aquí la ley la dicta quien cobra por pasar.")
       ] }]],
-      ["Todavía no.", [d(MAREN, "Volvamos. Aún no estamos listas.")]])
+      ["Todavía no.", [d(MAREN, "Mejor reviso mis cosas antes.")]])
   ];
   G.tizon = [
     d(MAREN, "Un perro de caza flaco, con el collar roto. Debe ser el de Pip."),
@@ -361,12 +365,12 @@
       d(DUQ, "Salvoconducto sellado y en regla. Adelante. Y nada de armas desenfundadas dentro de las murallas."),
       { t: "quitar", i: "salvoconducto" }, f("alba_entrada"), { t: "ocultar", id: "guardia_alba1" }, { t: "ocultar", id: "guardia_alba2" },
       { t: "obj", s: "Averigua en Alba qué se hizo con el éter robado. Empieza por la taberna y el taller del alquimista." }
-    ], [d(DUQ, "Alba solo admite a quien trae salvoconducto. Pídanlo en el puente, como todos."), d(YSO, "Lo del puente fue un abuso...")])
+    ], [d(DUQ, "Alba solo admite a quien trae salvoconducto. Pídanlo en el puente, como todos."), d(MAREN, "(Lo del puente fue un abuso, pero no hay otra entrada.)")])
   ];
   G.alba_llegada = [
     d(MAREN, "Alba... Brilla toda la ciudad. Los faroles, los estandartes, hasta las fuentes."),
-    d(YSO, "Todo ese éter que no llegó a Villa Brasa. Mira cuánto sobra aquí."),
-    d(MAREN, "Hay que preguntar. La gente de la taberna sabe más que cualquier guardia."),
+    d(MAREN, "Todo ese éter que no llegó a Villa Brasa. Mira cuánto sobra aquí."),
+    d(MAREN, "Hay que preguntar. Ysolde dijo que nos veríamos en la taberna. La gente de allí sabe más que cualquier guardia."),
     f("alba_visto")
   ];
   G.guardia_castillo = [
@@ -374,7 +378,7 @@
       d(DUQ, "El castillo no recibe visitas. El Duque Varek solo concede audiencia con cita previa."),
       d(MAREN, "Tenemos un sello suyo. Salió de la mina de Villa Brasa."),
       d(DUQ, "¿Un sello? Entonces tendrán que explicarlo ante el Capitán, no ante mí. Mañana. Hoy no."),
-      d(YSO, "Entrar por la puerta principal no va a funcionar. Busquemos otra forma.")
+      d(MAREN, "(Entrar por la puerta principal no va a funcionar. Tiene que haber otra forma.)")
     ])
   ];
   G.guardia_ronda = [d(DUQ, "Circulen. El Duque se preocupa de que Alba esté siempre tranquila y bien iluminada.")];
@@ -392,9 +396,13 @@
   G.vendedora_alba = [d("Vendedora", "¡Flores del jardín del Duque! Bueno... flores que crecieron cerca del jardín del Duque."), d("Vendedora", "Eso sí: desde que subieron la tasa de éter, hasta las velas cuestan el doble.")];
   G.cartel_alba = [n("ALBA. \"Bajo la luz del Duque, nadie camina a oscuras.\""), si("f:alba_visto", [n("Alguien rayó debajo: \"Pregunta quién paga la luz\".")])];
   G.reja_cloaca = [
-    si("f:kael_unido", [
-      d("Kael", "La reja de las cloacas. Está sellada con un candado de éter: se abre con ácido de alquimista, no con llaves."),
-      d("Kael", "Necesito preparar el ácido. Dame un poco de tiempo y algunos materiales, y mañana abrimos paso.")
+    si("f:kael_acido", [
+      d("Kael", "Aquí es. Un candado de éter: se abre con ácido de alquimista, no con llaves."),
+      n("Kael vierte el ácido sobre el candado. El hierro silba, humea y cede."),
+      d("Kael", "Abajo huele a rata muerta y a éter viejo. Pegada a mí, Maren."),
+      { t: "unir", pj: "kael" }, f("cloacas_entrada"), { t: "jingle", s: "mision" }, n("Kael se une al grupo."),
+      { t: "obj", s: "Baja con Kael por las cloacas. Busca las válvulas para abrir la compuerta y llega hasta el castillo." },
+      { t: "tp", m: "cloacas1", x: 4, y: 24, d: "up" }
     ], [n("Una reja de hierro cubre una entrada a las cloacas. Está sellada con un candado de éter.")])
   ];
   G.pip = [
@@ -454,19 +462,191 @@
   ];
   function si_viajero() { return "Maren, ¿cierto? El viajero de Villa Brasa me habló de ti: dice que le curaste la frente. Gracias a ti ya estoy de pie de nuevo."; }
   G.kael = [
-    si("f:sello", [
-      d("Kael", "¿Visitas? Pasen, pero sin tocar nada: casi todo explota."),
-      d(MAREN, "Buscamos información sobre la Cámara del Éter. Me dijeron que usted trabajó ahí abajo."),
-      d("Kael", "Trabajé. Fui aprendiz del Maestro Ardan, alquimista de la corte. Me echaron cuando pregunté a dónde iba tanto éter."),
-      d(MAREN, "A Villa Brasa le quitaron el suyo. Salió de la mina. Había una máquina... con este sello."),
-      d("Kael", "...El sello personal de Varek. Entonces es cierto. Se lo llevaba todo: la ciudad no es luz, es un saqueo a quien no puede quejarse."),
-      d("Kael", "Conozco la ruta hasta la Cámara: pasa por las cloacas. Necesitaré ir con ustedes: yo sé abrir lo que está cerrado."),
-      d(YSO, "No esperaba un tercer aliado. Pero te prefiero a ti que a la guardia."),
-      { t: "unir", pj: "kael" }, f("kael_unido"), { t: "ocultar", id: "kael" }, { t: "jingle", s: "mision" },
-      n("Kael se une al grupo."),
-      d("Kael", "Primero hay que preparar el ácido para la reja de las cloacas. Descansen, equípense en el Emporio, y vuelvan a hablarme cuando estén listas."),
-      { t: "obj", s: "Kael se une al grupo. Equípate en Alba y termina las misiones de la ciudad; luego se abrirá el camino por las cloacas." }
-    ], [d("Kael", "No hay visitas hoy. Salvo que traigas algo que me interese... un sello, una carta. Algo del Duque.")])
+    si("f:kael_acido", [d("Kael", "Nos vemos en la reja de las cloacas, al sur de la plaza. Yo llevo el ácido; tú, la cabeza fría.")], [
+      si("f:kael_hablado", [
+        si("i:esquirla:1&i:antidoto:1&i:tonico:1", [
+          d(MAREN, "Aquí tienes: una esquirla, un antídoto y un tónico."),
+          { t: "quitar", i: "esquirla", n: 1 }, { t: "quitar", i: "antidoto", n: 1 }, { t: "quitar", i: "tonico", n: 1 },
+          n("Kael mezcla los frascos con manos rápidas. El líquido hierve y se vuelve verde."),
+          d("Kael", "Ácido de alquimista, fresco. Dura una hora antes de comerse el frasco. Vamos a la reja ahora."),
+          f("kael_acido"), { t: "jingle", s: "mision" }, { t: "ocultar", id: "kael" },
+          { t: "obj", s: "Kael te espera en la reja de las cloacas, al sur de la plaza de Alba." }
+        ], [d("Kael", "Aún me faltan ingredientes: una Esquirla de Éter, un Antídoto y un Tónico. Los dos últimos, en el Emporio; la esquirla, la sueltan bichos de las minas.")])
+      ], [
+        d("Kael", "¿Visitas? Pasa, pero sin tocar nada: casi todo explota."),
+        d(MAREN, "Busco información sobre la Cámara del Éter. Me dijeron que usted trabajó ahí abajo."),
+        d("Kael", "Trabajé. Fui aprendiz del Maestro Ardan, alquimista de la corte. Me echaron cuando pregunté a dónde iba tanto éter."),
+        d(MAREN, "A Villa Brasa le quitaron el suyo. Salió de la mina. Había una máquina... con este sello."),
+        d("Kael", "...El sello personal de Varek. Entonces es cierto. La ciudad no es luz: es un saqueo a quien no puede quejarse."),
+        d("Kael", "La ruta hasta la Cámara pasa por las cloacas, y la reja está sellada con un candado de éter. Se abre con ácido de alquimista."),
+        d(MAREN, "¿Puede prepararlo?"),
+        d("Kael", "Sí, pero me faltan ingredientes. Una Esquirla de Éter, un Antídoto y un Tónico. Tráemelos y yo me encargo de la reja."),
+        f("kael_hablado"), { t: "obj", s: "Consigue para Kael una Esquirla de Éter, un Antídoto y un Tónico (Emporio de Alba y bichos de las minas) y llévaselos al taller." }
+      ])
+    ])
+  ];
+  G.kael_reja = [d("Kael", "Mejor hablemos en la reja. Aquí hay demasiados oídos.")];
+  G.ysolde_taberna = [
+    si("f:ysolde_hablo", [d(YSO, "Voy al cuartel de la Guardia Real. Si algo sale mal, no vengas a buscarme por la puerta principal.")], [
+      d(YSO, "Maren. Llegaste entera. ¿Y el puente?"),
+      d(MAREN, "Me costó 150 de oro. O un par de perros menos."),
+      d(YSO, "El Capitán Roldán manda el castillo desde hace diez años. Era un buen soldado... ahora firma las órdenes del Duque."),
+      d(YSO, "Voy a entrar al cuartel por el lado de la Guardia. Tú busca por tu cuenta lo que sepa la gente. Y desconfía de todo lo que brille demasiado."),
+      f("ysolde_hablo"), { t: "obj", s: "Busca al alquimista Kael en su taller, al sureste de la plaza de Alba. Ysolde se encarga del cuartel." }
+    ])
+  ];
+  /* cloacas */
+  function valvula(k, m, x, y, todas, tiles, msgFin) {
+    return [si("f:" + k, [n("La válvula ya está abierta.")], [
+      n("Giras la rueda oxidada. Algo grande gime dentro de las tuberías."), f(k), { t: "tile", m: m, x: x, y: y, tile: "rele_on" },
+      si(todas.map(function (z) { return "f:" + z; }).join("&"), [n(msgFin)].concat(tiles.map(function (t) { return { t: "tile", m: m, x: t[0], y: t[1], tile: "reja_abierta" }; })), [n("El agua suena más baja, pero aún falta otra válvula.")])
+    ])];
+  }
+  G.valvula_1 = valvula("v1", "cloacas1", 33, 4, ["v1", "v2"], [[26, 22], [26, 23]], "Un chirrido metálico retumba al este. ¡La compuerta se abrió!");
+  G.valvula_2 = valvula("v2", "cloacas1", 6, 3, ["v1", "v2"], [[26, 22], [26, 23]], "Un chirrido metálico retumba al este. ¡La compuerta se abrió!");
+  G.valvula_3 = valvula("v3", "cloacas2", 4, 3, ["v3", "v4", "v5"], [[32, 12], [33, 12]], "El agua baja de golpe. La reja del norte se abre con un quejido.");
+  G.valvula_4 = valvula("v4", "cloacas2", 37, 24, ["v3", "v4", "v5"], [[32, 12], [33, 12]], "El agua baja de golpe. La reja del norte se abre con un quejido.");
+  G.valvula_5 = valvula("v5", "cloacas2", 36, 4, ["v3", "v4", "v5"], [[32, 12], [33, 12]], "El agua baja de golpe. La reja del norte se abre con un quejido.");
+  G.rey_rata_inicio = [
+    n("En el centro de la sala, entre montones de basura y huesos, algo enorme se levanta. Una rata gigante con una corona de latón oxidado."),
+    d("Kael", "El Rey de las Cloacas... Los de la corte la criaron con sobras de éter. Creció demasiado."),
+    d(MAREN, "Ni un paso atrás. Yo apunto, tú la mantienes envenenada."),
+    { t: "pelea", enem: ["rey_rata"], jefe: true, musica: "ardan", fondo: "cloaca", ganar: [
+      n("El Rey de las Cloacas cae con un chillido largo. Su corona de latón rueda por el suelo."),
+      f("rey_rata_vencido"), { t: "ocultar", id: "rey_rata" }, { t: "dar", i: "esquirla", n: 1 }, { t: "jingle", s: "mision" },
+      n("Entre los huesos encuentras una Esquirla de Éter."),
+      d("Kael", "Esa escalera sube a otro tramo de las cloacas. Seguimos."),
+      { t: "obj", s: "Baja por las escaleras del fondo de la sala de la rata y sigue hacia el castillo." }
+    ] }
+  ];
+  G.cloacas_kael = [
+    { t: "si", c: "!f:kael_se_queda", y: [
+      n("El agua del túnel sube con un rugido bajo. Al fondo, una compuerta de bronce se estremece."),
+      d("Kael", "Maren, esto no aguanta. Si no mantengo esa compuerta abierta, el agua se acumula y revienta las cloacas de Alba entera."),
+      d(MAREN, "Entonces voy contigo."),
+      d("Kael", "No. Alguien tiene que subir a la Cámara, y yo sería un estorbo con esta rodilla. Sigue por la escalera al fondo."),
+      d("Kael", "Cuando la compuerta se estabilice, te alcanzo. Y Maren... no creas todo lo que diga el Maestro Ardan."),
+      { t: "salir", pj: "kael" }, f("kael_se_queda"), n("Kael se queda atrás. Maren sigue sola."),
+      { t: "obj", s: "Recorre las cloacas hasta la reja del norte: abre las tres válvulas y sube al castillo." }
+    ] }
+  ];
+  /* calabozo */
+  G.celda_ysolde = [
+    si("i:llave_calabozo:1", [
+      n("La llave gira con un chasquido oxidado. La puerta de la celda se abre."),
+      { t: "quitar", i: "llave_calabozo" }, f("ysolde_libre"), { t: "ocultar", id: "ysolde_celda" },
+      d(YSO, "¡Maren! Me atraparon al pie del cuartel. Roldán ordenó que me encerraran 'por insubordinación'."),
+      d(MAREN, "Salgamos. Hay una escalera al fondo."),
+      d(YSO, "Escúchame: Roldán está arriba, en el salón. No es mal tipo, pero obedece. Si lo derrotas, la Guardia dudará."),
+      d(YSO, "Yo voy a reunir a quien aún le sea fiel al Reino. Nos veremos en la Cámara del Éter. No te mueras antes."),
+      { t: "jingle", s: "mision" }, { t: "obj", s: "Sube por la escalera al norte del calabozo. El Capitán Roldán guarda el salón del castillo." }
+    ], [
+      d(YSO, "Maren... qué alivio verte. La celda está cerrada con llave. Debe estar en algún cofre del calabozo; los carceleros dejan todo a mano."),
+      { t: "obj", s: "Encuentra la llave del calabozo para liberar a Ysolde. Registra los cofres." }
+    ])
+  ];
+  G.capitan_roldan = [
+    d("Roldán", "Quieta. Hay órdenes de no dejar subir a nadie del calabozo."),
+    d(MAREN, "Ysolde me contó de ti. Dice que eras un buen soldado."),
+    d("Roldán", "Lo fui. Hoy cumplo órdenes, porque mi paga y mi casa dependen del Duque. Y porque he visto lo que hay en la Cámara."),
+    d("Roldán", "No es codicia, niña. No es lo que parece. Pero no puedo dejar que lo veas."),
+    { t: "pelea", enem: ["capitan_duque"], jefe: true, musica: "camara", fondo: "castillo", ganar: [
+      f("roldan_vencido"), { t: "ocultar", id: "capitan_roldan" },
+      d("Roldán", "Ya... ya está. Mi espada no aguantaba otro golpe."),
+      d(MAREN, "Dime qué hay abajo."),
+      d("Roldán", "La esposa del Duque. Lady Elara. Treinta años dormida dentro del núcleo. El éter la mantiene viva."),
+      d("Roldán", "Varek no roba por dinero. Roba para que ella no se apague. Pero ya no puede parar: la ciudad es el combustible."),
+      d(MAREN, "Eso no le da derecho a apagar a otros."),
+      d("Roldán", "No. Y lo sé. Sube. La escalera de atrás lleva a la Cámara. Yo me quedo. No volveré a levantar la espada contra el Reino."),
+      { t: "dar", i: "pocion_g", n: 1 }, { t: "jingle", s: "mision" }, { t: "obj", s: "Sube por la escalera del fondo del salón hasta la Cámara del Éter." }
+    ] }
+  ];
+  /* cámara */
+  G.ardan_inicio = [
+    n("En el centro de la Cámara, un núcleo magenta late dentro de un cilindro de cristal. Dentro, apenas visible, hay una figura humana inmóvil."),
+    d("Ardan", "Otra visita. Qué poca gente se pierde por las cloacas. Debes de ser la que rompió el Recolector de Villa Brasa."),
+    d(MAREN, "Maestro Ardan. Kael me habló de usted."),
+    d("Ardan", "Kael. Mi mejor aprendiz y mi peor decepción: se fue cuando lo vio. Pero tú sigues aquí, y eso significa que quieres ver."),
+    d(MAREN, "¿Quién está dentro del núcleo?"),
+    d("Ardan", "Lady Elara, esposa del Duque. Enfermó de apagón cuando el éter se debilitó, hace treinta años. Varek construyó la Cámara para sostenerla."),
+    d("Ardan", "Yo diseñé el circuito. Cada lámpara de Alba brilla con lo que sobra de su respiración. Si lo cortas, ella muere. ¿Y por qué crees que sería justo?"),
+    d(MAREN, "Porque Villa Brasa se está apagando por ella. No es justo para quienes no la conocen."),
+    d("Ardan", "Entonces tendrás que pasar por mí. Veamos qué dura más: tu pólvora o mi alquimia."),
+    { t: "pelea", enem: ["ardan"], jefe: true, musica: "ardan", fondo: "jefe", ganar: [
+      f("ardan_vencido"), { t: "ocultar", id: "ardan" },
+      d("Ardan", "Eres... más terca que Kael. Y más peligrosa."),
+      d("Ardan", "Escucha: no hay forma de apagar el núcleo sin matarla. Solo el Duque tiene la llave del circuito principal."),
+      d(MAREN, "Entonces habrá que hablar con él."),
+      d("Ardan", "Ya viene. Lo oigo en la escalera."),
+      f("varek_llega"), f("kael_llega"), f("ysolde_llega"), { t: "musica", s: "camara" },
+      n("Pasos metálicos retumban. Por la escalera sube un hombre alto con corona de latón y armadura dorada."),
+      d("Varek", "Maestro Ardan. Dijiste que nadie llegaría hasta aquí."),
+      d("Ardan", "Subestimé a la chica, mi señor."),
+      { t: "obj", s: "El Duque Varek llega a la Cámara. Habla con él." }
+    ] }
+  ];
+  G.varek_inicio = [
+    d("Varek", "Maren, ¿cierto? Mis hombres me hablaron de la muchacha de Villa Brasa. Roldán tenía razón: eres peor que una plaga."),
+    d(MAREN, "Villa Brasa se apaga. Su mina quedó vacía. Por esta máquina."),
+    d("Varek", "¿Y crees que no lo sé? Cada noche cuento las lámparas que dejo morir en los pueblos. Una por una. Pero ella respira, ¿entiendes? Respira."),
+    d(MAREN, "Hay otras formas. Kael lo sabe: se puede cortar el flujo grande y dejar un circuito mínimo que la mantenga viva."),
+    d("Varek", "Ya lo intentamos. Se quedó fría tres días. Tres. No lo repetiré."),
+    d(MAREN, "Entonces te pido que vuelvas a intentarlo. Con ayuda."),
+    n("Detrás de ti, dos siluetas suben por la escalera. Kael, sosteniéndose la rodilla. Ysolde, con la espada en alto y media docena de guardias reales."),
+    d("Kael", "Mantuve la compuerta hasta que Ysolde me encontró. ¿Llegamos tarde?"),
+    d(YSO, "Justo a tiempo. Duque Varek, en nombre del Reino: cese el flujo."),
+    d("Varek", "¿Del Reino? El Reino no vino a ver a mi esposa. Nadie vino. Solo yo."),
+    d("Varek", "Entonces peleen. Pero ella no se apagará."),
+    { t: "unir", pj: "kael" }, { t: "unir", pj: "ysolde" }, f("kael_unido2"), f("ysolde_unida2"), { t: "ocultar", id: "kael_c" }, { t: "ocultar", id: "ysolde_c" },
+    n("Kael y Ysolde se unen al grupo para el combate final."),
+    { t: "pelea", enem: ["varek"], jefe: true, musica: "varek", fondo: "jefe", ganar: [
+      f("varek_vencido"), { t: "ocultar", id: "varek" }, { t: "jingle", s: "mision" },
+      n("El Duque cae de rodillas. La corona de latón rueda por las baldosas. El núcleo parpadea, asustado."),
+      d("Varek", "Se acabó... Perdóname, Elara."),
+      d("Kael", "Todavía no, Duque. Dame la llave del circuito. Puedo reducirlo."),
+      d("Varek", "...Si la dejas morir, yo te mato."),
+      d("Kael", "No la dejaré morir. Pero tampoco dejaré morir a Villa Brasa."),
+      op(["Reducir el flujo a un circuito mínimo.", [
+          d(MAREN, "Hazlo, Kael. Un circuito pequeño, solo para ella."),
+          n("Kael gira las llaves del núcleo con cuidado. El zumbido baja de tono; las lámparas lejanas parpadean y se estabilizan en un brillo más suave."),
+          d("Kael", "Está viva. Respira sola. Alba ya no se alumbrará con éter ajeno."), f("final_circuito")
+        ]],
+        ["Destruir el núcleo.", [
+          d(MAREN, "Perdóname, Duque. Esto no puede seguir."),
+          n("Una detonación controlada rompe el cristal. El núcleo se apaga. Las lámparas de toda Alba se apagan una a una."),
+          d("Kael", "...Maren, hay otra cosa: ella no sobrevivió. Lo siento."), f("final_destruccion")
+        ]]),
+      si("f:final_circuito", [d("Varek", "No esperaba que alguien me diera la razón y me la quitara a la vez. Gracias.")], [d("Varek", "Lo hiciste. Ya no tengo nada que defender.")]),
+      f("cap2_fin"), { t: "ir", s: "epilogo2" }
+    ] }
+  ];
+  G.epilogo2 = [
+    { t: "musica", s: "amanecer" },
+    n("Pasan los días. El amanecer entra por los ventanales de la Cámara, por primera vez sin el brillo magenta."),
+    si("f:final_circuito", [
+      d("Kael", "Elara respira por su cuenta. El circuito que dejamos es del tamaño de una lámpara de mesa. Alcanza para ella; no para la ciudad."),
+      d("Varek", "Alba tendrá que aprender a vivir con velas. Me lo merezco. Que las lleven los que quedaron a oscuras."),
+      d(YSO, "El Reino te juzgará, Duque. Pero declararé que cooperaste al final."),
+      { t: "oro", n: 500 }, { t: "dar", i: "esquirla", n: 3 }, n("Villa Brasa recibirá éter otra vez. Recibes 500 de oro y 3 Esquirlas de Éter como compensación."),
+      { t: "xp", n: 200 }
+    ], [
+      d("Kael", "Las lámparas de Alba se apagaron. Pero Villa Brasa también va a poder volver a encender las suyas."),
+      d("Varek", "No me queda nada que defender. Hazme lo que quieras."),
+      d(YSO, "El Reino te juzgará, Duque."),
+      { t: "oro", n: 300 }, { t: "dar", i: "esquirla", n: 2 }, n("Recibes 300 de oro y 2 Esquirlas de Éter por tu trabajo."), { t: "xp", n: 200 }
+    ]),
+    d(YSO, "Maren, gracias. Sin ti nadie habría subido por las cloacas."),
+    d("Kael", "Cuando Alba despierte, abriré un taller aquí. Si necesitas ácido... o consejos, ven."),
+    { t: "salir", pj: "kael" }, { t: "salir", pj: "ysolde" },
+    { t: "tp", m: "camara_eter", x: 15, y: 19, d: "up" },
+    n("Kael e Ysolde se quedan en Alba. Maren vuelve a caminar sola."),
+    { t: "jingle", s: "mision" },
+    { t: "titulo", s: "Fin del Capítulo 2|La Luz de Alba" },
+    d("Ardan", "Antes de irte, Maren. El éter que alimentaba el núcleo no nacía de Villa Brasa. Venía de más lejos."),
+    d("Ardan", "Hay una vena que corre al norte, hacia la costa. Allí el Duque envió un último cargamento hace dos meses. Nunca regresó."),
+    d(MAREN, "¿Y ahora?"),
+    d("Ardan", "Ahora alguien más lo está bebiendo. Y no sé quién."),
+    { t: "obj", s: "Ardan habla de una vena de éter al norte, junto a la costa. Algo se la está llevando. (Capítulo 3: próximamente)" }
   ];
   E.Guion = G;
   if (typeof module !== "undefined") module.exports = G;

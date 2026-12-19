@@ -431,6 +431,174 @@
   };
 
   /* catálogo para el reproductor: orden, nombre, escena y tonalidad */
+
+  /* ===== CAPÍTULO 2: generador de pistas funk (secciones de compases) ===== */
+  var CHR = ["c", "c#", "d", "eb", "e", "f", "f#", "g", "ab", "a", "bb", "b"];
+  var GR = { "1": 0, "b2": 1, "2": 2, "b3": 3, "3": 4, "4": 5, "b5": 6, "5": 7, "b6": 8, "6": 9, "b7": 10, "7": 11, "8": 12, "9": 14, "b9": 13, "10": 15, "11": 17, "12": 19 };
+  var cromaDe = function (r) { var m = /^([A-Ga-g])([#b]?)/.exec(r), b = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[m[1].toLowerCase()]; return (b + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + 12) % 12; };
+  var nom = function (abs) { return CHR[((abs % 12) + 12) % 12] + Math.floor(abs / 12); };
+  var bajoDe = function (tpl, croma, oct) { return tpl.split(" ").map(function (t) { var m = /^(b?\d+)([!,]?)$/.exec(t); return m && GR[m[1]] !== undefined ? nom(12 * oct + croma + GR[m[1]]) + m[2] : t; }).join(" "); };
+  var lineaDe = function (fr, croma, oct) { return fr.split(" ").map(function (t) { var m = /^s(-?\d+)([!,]?)$/.exec(t); return m ? nom(12 * oct + croma + (+m[1])) + m[2] : t; }).join(" "); };
+  var DK = {
+    funk: ["khhh sHhg hgkh sHho", "khhh sHhg hhkh sgHh", "khhh sHhg hgkh sHho", "khhh sHhg hhkh sHhg"],
+    drive: ["KHhk sHhg kHhk sHkh", "khhk sHhg khhk sHgh", "KHhk sHhg kHhk sHkh", "khhk sHhg kHhk sHgu"],
+    lento: ["k..h s..h k.hk s..h", "k..h s.gh k.hk s..h"],
+    ocho: ["k.h. s.h. k.hk s.h.", "k.h. s.hk k.h. s.h."],
+    tambor: [KA, KB, KA, KB], seco: ["k...s...k.k.s..."]
+  };
+  var FILLS = { funk: "khhh sHhg kHhu tuts", drive: "kHhk sHkh ktuk stts", lento: "k..h s..h ktkt ssss", ocho: "k.h. s.h. k.ht stst", tambor: KF, seco: "k...s...k.k.stts" };
+  var STAB = { a: ". . X . . X . . . X . . X . . .", b: ". . X . . X . . . X . X . X . .", c: "X . . X . . X . . X . . X . X .", d: "X . . X . . X . X . . X . . X .", e: ". . . . . . X . . . . . . . X .", f: "X . . . . . . . . . X . . . . ." };
+  var BRH = { a: ". . . . X . . . . . . . X . . .", b: "X . . . . . X . . . . . X . X .", c: ". . X . . . . . . . X . . . . ." };
+  var BT = {
+    a: ["1! . . 1, . . 5 . . 1 . . b3 . 5 .", "1! . 1, . . 5 . 8 . . b7 . 5 . b3 ."],
+    b: ["1! 1, . 8 . 5, . b7 . 1! . b3 5 . b7 8!", "1! 1, . 8 . 5, . b7 . 1! . 5 b7 . 8 b7"],
+    c: ["1! . . . . . 1, . . . b3 . . . 5 .", "1! . . . . . 1, . . . 1, . . b7 . 5"],
+    d: ["1! . 3 . 5 . 6 . 8 . 6 . 5 . 3 .", "1! . 5 . 8 . 6 . 5 . 3 . 2 . 5 ."],
+    e: ["1! . . 1, . 1, . . 8 . 1, . b7 . 5 .", "1! . . 1, . 1, . . 8 . 5, . b3 . 5 b7"],
+    f: ["1! . . . 1, . . . 1! . . . 5 . b7 ."]
+  };
+  var pista = function (c) {
+    var L = { dr: [], pc: [], pb: [], pe: [], bs: [], st: [], ky: [], br: [], ld: [] }, tc = cromaDe(c.tonica), n = 0;
+    c.sec.forEach(function (s) {
+      for (var i = 0; i < s.n; i++, n++) {
+        var ch = s.prog[i % s.prog.length], rc = cromaDe(/^[A-G][#b]?/.exec(ch)[0]), ult = i === s.n - 1, par = i % 2;
+        L.dr.push(s.dr ? (ult && s.fill ? FILLS[s.dr] : DK[s.dr][i % DK[s.dr].length]) : Z);
+        L.pc.push(s.pc ? [T1, T2, T1, T3][i % 4] : Z); L.pb.push(s.pb ? CL.split(" | ")[par] : Z); L.pe.push(s.pe === "sh" ? SH : s.pe === "cow" ? COW : Z);
+        L.bs.push(s.bs ? bajoDe(BT[s.bs][i % BT[s.bs].length], rc, c.octB || 2) : calla);
+        L.st.push(s.st ? ritmo(ch, STAB[s.st]) : calla); L.ky.push(s.ky ? piano(ch) : calla);
+        L.br.push(s.br ? ritmo(ch, BRH[s.br]) : calla);
+        L.ld.push(s.ld && c.leads[s.ld] ? lineaDe(c.leads[s.ld][i % c.leads[s.ld].length], tc, c.octL || 4) : calla);
+      }
+    });
+    var o = { bpm: c.bpm, sw: c.sw, gain: c.gain || .85 };
+    if (c.leadTipo) o.leadTipo = c.leadTipo; if (c.brassOct !== undefined) o.brassOct = c.brassOct;
+    Object.keys(L).forEach(function (k) { o[k] = L[k].join(" | "); });
+    return o;
+  };
+  var P4 = function (a, b, c2, d2) { return [a, b, c2, d2]; };
+
+  /* camino de Alba: viaje, sol mixolidio */
+  T.camino = pista({
+    bpm: 112, sw: .16, gain: .85, tonica: "g", leadTipo: "suave", brassOct: 0,
+    leads: {
+      a: ["s7 . . s9 - - s12 . s9 . s7 . . . . .", "s4 . . s7 - - s9 . . s7 - - . . . .", "s9 . . s12 - - s14 . s12 . s9 . s7 . s4 .", "s7 - - - - - . . . . . . . . . ."],
+      b: ["s12 . . s14 - - s16 . s14 . s12 . s9 . . .", "s9 . . s12 - - s14 . . s12 - - . . . .", "s7 . s9 . s12 - - . s14 . s12 . s9 . s7 .", "s9 - - - - - . . . . . . . . . ."]
+    },
+    sec: [
+      { n: 4, prog: ["G9"], dr: null, pc: 1, pb: 1, pe: "sh", bs: "c" },
+      { n: 8, prog: ["G9", "G9", "C9", "G9", "G9", "C9", "D7", "D7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "a", st: "a", ky: 1 },
+      { n: 8, prog: ["C9", "C9", "G9", "G9", "Bb9", "C9", "D7", "D7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "b", ky: 1, br: "a", ld: "a" },
+      { n: 4, prog: ["G9"], dr: null, pc: 1, pb: 1, pe: "cow", bs: "c" },
+      { n: 8, prog: ["G9", "G9", "C9", "G9", "G9", "C9", "D7", "D7"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "c", ky: 1, br: "b", ld: "b" },
+      { n: 4, prog: ["C9", "D7", "G9", "G9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1, br: "a" }
+    ]
+  });
+
+  /* Alba: ciudad luminosa y ceremonial, la dórico */
+  T.alba = pista({
+    bpm: 106, sw: .2, gain: .85, tonica: "a", leadTipo: "suave", brassOct: 0,
+    leads: {
+      a: ["s12 . . s15 - - s19 . s17 . s15 . s12 . . .", "s10 . . s12 - - s15 . . s12 - - . . . .", "s14 . . s17 - - s19 . s17 . s14 . s12 . s10 .", "s12 - - - - - . . . . . . . . . ."],
+      b: ["s19 . . s17 - - s15 . s17 . s19 . s22 - - .", "s17 . . s15 - - s12 . . s15 - - . . . .", "s14 . s15 . s17 - - . s19 . s17 . s15 . s12 .", "s14 - - - - - . . . . . . . . . ."]
+    },
+    sec: [
+      { n: 4, prog: ["Am9", "Am9", "D13", "D13"], dr: null, pc: 1, pb: 1, bs: "c", ky: 1 },
+      { n: 8, prog: ["Am9", "Am9", "D13", "D13", "Fmaj9", "Em7", "Dm9", "E7b9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "a", st: "b", ky: 1 },
+      { n: 8, prog: ["Fmaj9", "Em7", "Am9", "Am9", "Dm9", "E7b9", "Am9", "E7b9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Am9", "Dm9"], dr: "ocho", pc: 0, pb: 1, pe: "cow", bs: "c", ky: 1 },
+      { n: 8, prog: ["Am9", "Am9", "D13", "D13", "Fmaj9", "Em7", "Dm9", "E7b9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "c", ky: 1, br: "b", ld: "b" },
+      { n: 4, prog: ["Dm9", "E7b9", "Am9", "Am9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1, br: "a" }
+    ]
+  });
+
+  /* cloacas: agua oscura, mi menor, bajo hondo */
+  T.cloacas = pista({
+    bpm: 92, sw: .12, gain: .85, tonica: "e", octB: 1, leadTipo: "suave", brassOct: 0,
+    leads: { a: ["s12 . . . . . s15 - - . . . s14 . . .", ". . . . s10 - - . . . . . . . . .", "s12 . . . . . s15 - - . . s17 - - - .", ". . . . s14 - - - . . . . . . . ."] },
+    sec: [
+      { n: 4, prog: ["Em9"], dr: null, pc: 0, pb: 1, pe: null, bs: "c", ky: 1 },
+      { n: 8, prog: ["Em9", "Em9", "Cmaj7", "Bm7", "Em9", "Em9", "Am9", "Bm7"], dr: "lento", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "c", st: "e", ky: 1 },
+      { n: 8, prog: ["Em9", "Em9", "Cmaj7", "Bm7", "Am9", "Bm7", "Em9", "B7b9"], dr: "lento", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "a", st: "e", ky: 1, ld: "a" },
+      { n: 4, prog: ["Em9", "Cmaj7"], dr: null, pc: 1, pb: 1, bs: "f", ky: 1 },
+      { n: 8, prog: ["Em9", "Em9", "Cmaj7", "Bm7", "Em9", "Em9", "Am9", "B7b9"], dr: "ocho", fill: 1, pc: 1, pb: 1, pe: "cow", bs: "e", st: "d", ky: 1, br: "c", ld: "a" },
+      { n: 4, prog: ["Em9"], dr: "lento", fill: 1, pc: 0, pb: 1, bs: "c", ky: 1 }
+    ]
+  });
+
+  /* castillo: sigilo elegante y tenso, do# menor */
+  T.castillo = pista({
+    bpm: 100, sw: .08, gain: .85, tonica: "c#", octB: 1, leadTipo: "suave", brassOct: 0,
+    leads: { a: [". . . . s12 - - . . . . . s11 . s12 .", ". . . . s15 - - . . . . . . . . .", "s12 . . . . . s11 - - . . . s9 . . .", "s11 - - - - - . . . . . . . . . ."] },
+    sec: [
+      { n: 4, prog: ["C#m9"], dr: "ocho", pc: 0, pb: 1, bs: "c", ky: 1 },
+      { n: 8, prog: ["C#m9", "C#m9", "Amaj7", "G#7b9", "C#m9", "C#m9", "F#m9", "G#7b9"], dr: "ocho", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "e", ky: 1 },
+      { n: 8, prog: ["C#m9", "Amaj7", "Bmaj7", "G#7b9", "C#m9", "F#m9", "G#7b9", "G#7b9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "a", st: "d", ky: 1, ld: "a" },
+      { n: 4, prog: ["C#m9", "F#m9"], dr: null, pc: 1, pb: 1, bs: "f", ky: 1 },
+      { n: 8, prog: ["C#m9", "C#m9", "Amaj7", "G#7b9", "C#m9", "C#m9", "F#m9", "G#7b9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "cow", bs: "b", st: "c", ky: 1, br: "c", ld: "a" },
+      { n: 4, prog: ["C#m9"], dr: "ocho", fill: 1, pc: 0, pb: 1, bs: "c", ky: 1 }
+    ]
+  });
+
+  /* Cámara del Éter: pulso rápido, si menor */
+  T.camara = pista({
+    bpm: 120, sw: .06, gain: .85, tonica: "b", octB: 1, brassOct: 0, leadTipo: "suave",
+    leads: { a: ["s12 . s12 . s15 - - . s14 . s12 . s10 . . .", "s12 . s12 . s17 - - . s15 . s14 . s12 . . .", "s19 . . s17 - - s15 . s14 . s12 - - . . .", "s10 - - - s12 - - - s14 - - - . . . ."] },
+    sec: [
+      { n: 4, prog: ["Bm9"], dr: "drive", pc: 1, pb: 1, pe: "sh", bs: "e" },
+      { n: 8, prog: ["Bm9", "Bm9", "Gmaj7", "F#7b9", "Bm9", "Bm9", "Em9", "F#7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "d", ky: 1 },
+      { n: 8, prog: ["Bm9", "Gmaj7", "Em9", "F#7b9", "Bm9", "Gmaj7", "F#7b9", "F#7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "b", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Bm9", "Gmaj7"], dr: null, pc: 1, pb: 1, pe: "cow", bs: "f" },
+      { n: 8, prog: ["Bm9", "Bm9", "Gmaj7", "F#7b9", "Bm9", "Bm9", "Em9", "F#7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "c", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Bm9", "Em9", "F#7b9", "F#7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "d", br: "a" }
+    ]
+  });
+
+  /* Ardan, el alquimista: tenso y brillante, re menor */
+  T.ardan = pista({
+    bpm: 124, sw: .08, gain: .85, tonica: "d", octB: 1, brassOct: 0,
+    leads: { a: ["s12 . s12 s15 - - s17 . s15 . s12 . s10 . . .", "s14 . s14 s17 - - s19 . s17 . s14 . s12 . . .", "s17 . . s15 - - s14 . s12 . s10 - - . . .", "s12 - - s14 - - s15 - - s17 - - . . . ."] },
+    sec: [
+      { n: 4, prog: ["Dm9"], dr: "tambor", pc: 1, pb: 1, pe: "sh", bs: "b" },
+      { n: 8, prog: ["Dm9", "Dm9", "Bb13", "A7b9", "Dm9", "Dm9", "Gm9", "A7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "d", ky: 1, br: "b" },
+      { n: 8, prog: ["Dm9", "Bb13", "Gm9", "A7b9", "Dm9", "Bb13", "A7b9", "A7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "b", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Dm9", "Gm9"], dr: null, pc: 1, pb: 1, pe: "cow", bs: "f" },
+      { n: 8, prog: ["Dm9", "Dm9", "Bb13", "A7b9", "Dm9", "Dm9", "Gm9", "A7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "c", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Dm9", "Bb13", "A7b9", "A7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "d", br: "a" }
+    ]
+  });
+
+  /* Varek, el Duque: épico, mi menor, percusión y bajo a fondo */
+  T.varek = pista({
+    bpm: 128, sw: .04, gain: .85, tonica: "e", octB: 1, brassOct: 0,
+    leads: {
+      a: ["s12 . s12 s15 - - s19 . s17 . s15 . s12 . s10 .", "s14 . s14 s17 - - s21 . s19 . s17 . s14 . s12 .", "s19 . . s22 - - s19 . s17 . s15 - - . . .", "s12 - - s15 - - s17 - - s19 - - . . . ."],
+      b: ["s24 . . s22 - - s19 . s22 . s24 - - . . .", "s26 . . s24 - - s22 . s19 . s17 - - . . .", "s19 . s22 . s24 - - . s26 . s24 . s22 . s19 .", "s24 - - - - - . . . . . . . . . ."]
+    },
+    sec: [
+      { n: 4, prog: ["Em9"], dr: "tambor", pc: 1, pb: 1, pe: "sh", bs: "b" },
+      { n: 8, prog: ["Em9", "Em9", "Cmaj9", "B7b9", "Em9", "Em9", "Am9", "B7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "d", ky: 1, br: "b" },
+      { n: 8, prog: ["Em9", "Cmaj9", "Am9", "B7b9", "Em9", "Cmaj9", "B7b9", "B7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "b", ky: 1, br: "b", ld: "a" },
+      { n: 4, prog: ["Em9", "Am9"], dr: null, pc: 1, pb: 1, pe: "cow", bs: "f" },
+      { n: 8, prog: ["Em9", "Em9", "Cmaj9", "B7b9", "Em9", "Em9", "Am9", "B7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "c", ky: 1, br: "b", ld: "b" },
+      { n: 8, prog: ["Em9", "Cmaj9", "Am9", "B7b9", "Em9", "Cmaj9", "B7b9", "B7b9"], dr: "drive", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "e", st: "d", ky: 1, br: "b", ld: "b" },
+      { n: 4, prog: ["Em9", "Am9", "B7b9", "Em9"], dr: "tambor", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "b", st: "d", br: "a" }
+    ]
+  });
+
+  /* amanecer: epílogo, fa mayor, cálido */
+  T.amanecer = pista({
+    bpm: 98, sw: .2, gain: .85, tonica: "f", leadTipo: "suave", brassOct: 0,
+    leads: {
+      a: ["s12 . . s16 - - s19 . s17 . s16 . s12 . . .", "s14 . . s17 - - s21 . . s19 - - . . . .", "s16 . . s19 - - s21 . s19 . s17 . s14 . s12 .", "s12 - - - - - . . . . . . . . . ."]
+    },
+    sec: [
+      { n: 4, prog: ["Fmaj9", "Fmaj9", "Bbmaj9", "C13"], dr: null, pc: 0, pb: 1, bs: "c", ky: 1 },
+      { n: 8, prog: ["Fmaj9", "Dm9", "Gm9", "C13", "Fmaj9", "Am9", "Bbmaj9", "C13"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "a", ky: 1, ld: "a" },
+      { n: 8, prog: ["Bbmaj9", "C13", "Am9", "Dm9", "Gm9", "C13", "Fmaj9", "Fmaj9"], dr: "funk", fill: 1, pc: 1, pb: 1, pe: "sh", bs: "d", st: "b", ky: 1, br: "a", ld: "a" },
+      { n: 4, prog: ["Fmaj9", "C13"], dr: null, pc: 0, pb: 1, bs: "c", ky: 1 }
+    ]
+  });
+
   E.TemasInfo = [
     ["titulo", "Tambores en Brasa", "Pantalla de título", "Re menor", "Percusión afrolatina y bajo protagonista, con sección de ruptura y casi sin melodía."],
     ["pueblo", "Brasa al Sol", "Villa Brasa", "Fa mayor", "Soleado y relajado, bajo caminante."],
@@ -451,7 +619,15 @@
     ["mision", "Misión cumplida", "Misión completada", "Sol mayor", "Fanfarria alegre."],
     ["secreto", "Pasaje oculto", "Secreto descubierto", "Do, escala de tonos enteros", "Misterioso y brillante."],
     ["victoria", "¡Victoria!", "Fin de combate", "Fa mayor", "Jingle de victoria."],
-    ["derrota", "El éter se apaga", "Derrota", "La menor", "Jingle lento y triste."]
+    ["derrota", "El éter se apaga", "Derrota", "La menor", "Jingle lento y triste."],
+    ["camino", "Rumbo al Oeste", "Camino de Alba", "Sol mixolidio", "Groove de viaje con bajo caminante, percusión y metales."],
+    ["alba", "Luces de Alba", "Ciudad de Alba", "La dórico", "Funk ceremonial y brillante, con piano eléctrico y metales."],
+    ["cloacas", "Aguas Negras", "Cloacas de Alba", "Mi menor", "Bajo hondo y percusión seca, ambiente húmedo y tenso."],
+    ["castillo", "Pasos en el Mármol", "Castillo de Alba", "Do sostenido menor", "Sigilo elegante: hi-hat nervioso y acordes de piano."],
+    ["camara", "Núcleo Latiente", "Cámara del Éter", "Si menor", "Pulso rápido, bajo de semicorcheas y metales cortantes."],
+    ["ardan", "Alquimia Roja", "Jefe: Maestro Ardan", "Re menor", "Tenso y brillante, con melodía de pulso y metales."],
+    ["varek", "Corona de Éter", "Jefe final: Duque Varek", "Mi menor", "Épico: percusión afrolatina y bajo a fondo."],
+    ["amanecer", "Amanecer en Alba", "Epílogo del capítulo 2", "Fa mayor", "Cálido y relajado, cierre del capítulo."]
   ];
 
   E.Temas = T;

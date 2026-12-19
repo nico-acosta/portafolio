@@ -198,6 +198,7 @@
       case "musica": Au.musica(c.s || (mapa ? mapa.def.musica : "pueblo")); sig(); break;
       case "jingle": Au.jingle(c.s); sig(); break;
       case "titulo": tarjeta(c.s, sig); break;
+      case "ir": correr(G[c.s] || [], sig, cx); break;
       case "capitulo": guardar("auto"); Au.musica("creditos"); tarjeta(c.s, function () { Au.musica(mapa ? mapa.def.musica : "pueblo"); sig(); }); break;
       case "pelea": combate(c.enem, { jefe: c.jefe, fondo: c.fondo, musica: c.musica, sinHuir: c.sinHuir || c.jefe }, function (r) { if (r === "victoria") correr(c.ganar, sig, cx); else if (r === "huida") sig(); else gameOver(); }); break;
       default: sig();
@@ -271,7 +272,7 @@
     modoMapaBloqueo++; Au.sfx("puerta");
     transicion(function () { cargaMapa(p.a, p.ax, p.ay, p.d); guardar("auto"); }, function () { modoMapaBloqueo--; });
   }
-  function fondoDe() { var m = mapa.def.musica || ""; return /mina/.test(m) ? "mina" : /jefe/.test(m) ? "jefe" : "bosque"; }
+  function fondoDe() { var m = mapa.def.musica || ""; return /cloacas/.test(m) ? "cloaca" : /castillo/.test(m) ? "castillo" : /mina/.test(m) ? "mina" : /jefe|camara|ardan|varek/.test(m) ? "jefe" : "bosque"; }
   /* ---------- exploración y minimapa ---------- */
   function marcaVisto() {
     var def = mapa.def, w = def.w, a = S.vistos[mapa.id], i, x, y;
@@ -629,7 +630,14 @@
   }
   function pistaActual() {
     var f = S.f;
-    if (f.kael_unido) return "Kael ya está en el grupo. Equípate en el Emporio de Alba, ayuda a los vecinos (Pip, Rosalba, Tobías) y prepárate: las cloacas serán el siguiente paso.";
+    if (f.cap2_fin) return "El capítulo 2 terminó. Visita a los vecinos de Alba, equípate y espera el siguiente capítulo.";
+    if (f.varek_llega) return "El Duque Varek llega a la Cámara del Éter. Habla con él para el combate final.";
+    if (f.roldan_vencido) return "Sube por la escalera del fondo del salón hasta la Cámara del Éter. Prepara pociones y guarda antes del jefe.";
+    if (f.ysolde_libre) return "Sube al salón del castillo. El Capitán Roldán te cierra el paso: lleva pociones y usa Disparo Certero.";
+    if (f.rey_rata_vencido) return "Recorre las cloacas hasta la reja del norte: abre las tres válvulas y sube al calabozo.";
+    if (f.cloacas_entrada) return "En las cloacas, busca las dos válvulas (norte y oeste) para abrir la compuerta del este. Hay una sala con un jefe más allá.";
+    if (f.kael_acido) return "Kael te espera en la reja de las cloacas, al sur de la plaza de Alba.";
+    if (f.kael_hablado) return "Kael necesita una Esquirla de Éter, un Antídoto y un Tónico. Compra los dos últimos en el Emporio; la esquirla cae de bichos de las minas.";
     if (f.alba_entrada) return "Estás en Alba. Pregunta en la taberna y en la plaza; el taller de Kael (sureste) tiene lo que buscas.";
     if (f.cap2_inicio) return "Sigue el camino al oeste. En el puente te pedirán un salvoconducto: puedes pagar 150 de oro o abrirte paso peleando. En la puerta de Alba se lo entregas al guardia.";
     if (f.cap1_fin) return "Sal por el oeste de Villa Brasa hacia Alba. Antes, busca secretos (grietas con Granada, una puerta oxidada, bolsillos ocultos del bosque), termina misiones y mejora tu equipo con Brann.";

@@ -72,6 +72,14 @@
     e_llamar: { nombre: "Silbato de Auxilio", tipo: "invoca", invoca: "bandido", req: "pocos", max: 1, obj: "y", anim: "escudo" },
     e_postura: { nombre: "Postura Pesada", tipo: "postura", obj: "y", anim: "escudo" },
     e_pesado: { nombre: "Golpe Demoledor", tipo: "fis", p: 2.4, obj: "e", est: ["aturdido", .3], anim: "tajo" },
+    e_acido: { nombre: "Frasco de Ácido", tipo: "mag", p: 1.25, obj: "e", est: ["veneno", .6], anim: "explosion" },
+    e_bruma: { nombre: "Bruma Tóxica", tipo: "mag", p: .85, obj: "E", est: ["veneno", .7], anim: "explosion" },
+    e_orden: { nombre: "Orden del Duque", tipo: "buff", obj: "y", est: ["atkup", 1], dur: 3, anim: "escudo" },
+    e_estoque: { nombre: "Estocada Real", tipo: "fis", p: 1.5, obj: "e", est: ["aturdido", .2], anim: "tajo" },
+    e_decreto: { nombre: "Decreto de Éter", tipo: "mag", p: 1.9, obj: "E", elem: "eter", anim: "explosion" },
+    e_onda: { nombre: "Onda Dorada", tipo: "mag", p: 1.15, obj: "E", elem: "eter", anim: "rayo" },
+    e_absorbe: { nombre: "Absorber Flujo", tipo: "mag", p: .9, obj: "e", elem: "eter", anim: "rayo", cura: .6 },
+    e_vigia: { nombre: "Haz Vigilante", tipo: "mag", p: 1.1, obj: "e", elem: "eter", anim: "rayo" },
     e_pisotón: { nombre: "Pisotón", tipo: "fis", p: 1.3, obj: "e", est: ["aturdido", .25], anim: "tajo" }
   };
   /* maestría: cada acción con esa clase suma puntos; rangos dan bono y habilidades */
@@ -91,6 +99,7 @@
     tonico: { nombre: "Tónico de Éter", desc: "Restaura 22 PE.", ep: 22, precio: 28, uso: "a" },
     antidoto: { nombre: "Antídoto", desc: "Cura veneno y quemaduras.", cura: ["veneno", "quemadura"], precio: 10, uso: "a" },
     pergamino: { nombre: "Pergamino de Retorno", desc: "Te lleva de vuelta a Villa Brasa. Solo fuera de combate.", precio: 60, uso: "retorno" },
+    llave_calabozo: { nombre: "Llave del Calabozo", desc: "Abre las celdas del castillo.", clave: 1, uso: "k" },
     salvoconducto: { nombre: "Salvoconducto del Duque", desc: "Documento sellado que permite entrar a Alba.", clave: 1, uso: "k" },
     cartucho: { nombre: "Cartucho", desc: "Recarga un arma de fuego.", precio: 12, uso: "rec" },
     granada: { nombre: "Granada", desc: "Daña a todos los enemigos (35).", dano: 35, elem: "fuego", precio: 32, uso: "E" },
@@ -142,8 +151,8 @@
     lobo: { nombre: "Lobo Neón", sprite: "lobo", hp: 38, atk: 10, def: 2, mag: 4, spd: 10, lck: 3, xp: 8, oro: 5, deb: ["fuego"], acc: [[null, 3], ["e_mordisco", 2], ["e_aullido", 1]], drops: [["pocion", .12], ["colmillo", .4]] },
     murcielago: { nombre: "Murciélago de Éter", sprite: "murcielago", hp: 26, atk: 8, def: 1, mag: 8, spd: 14, lck: 4, xp: 7, oro: 4, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 2]], drops: [["tonico", .12]] },
     limo: { nombre: "Limo de Cristal", sprite: "limo", hp: 62, atk: 9, def: 5, mag: 4, spd: 5, lck: 2, xp: 9, oro: 6, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 2]], drops: [["antidoto", .2]] },
-    guardia_duque: { nombre: "Guardia del Duque", sprite: "guardia_duque", hp: 320, atk: 30, def: 14, mag: 3, spd: 7, lck: 3, xp: 46, oro: 28, deb: ["rayo"], acc: [[null, 2], ["e_embiste", 2], ["e_disparo", 2]], drops: [["pocion", .3], ["cartucho", .25], ["esquirla", .1]] },
-    perro_caza: { nombre: "Perro de Caza", sprite: "perro", hp: 150, atk: 24, def: 5, mag: 3, spd: 13, lck: 4, xp: 22, oro: 9, deb: ["fuego"], acc: [[null, 2], ["e_mordisco", 3], ["e_aullido", 1]], drops: [["pocion", .2]] },
+    guardia_duque: { nombre: "Guardia del Duque", sprite: "guardia_duque", hp: 100, atk: 16, def: 7, mag: 3, spd: 7, lck: 3, xp: 46, oro: 28, deb: ["rayo"], acc: [[null, 2], ["e_embiste", 2], ["e_disparo", 2]], drops: [["pocion", .3], ["cartucho", .25], ["esquirla", .1]] },
+    perro_caza: { nombre: "Perro de Caza", sprite: "perro", hp: 66, atk: 15, def: 3, mag: 3, spd: 13, lck: 4, xp: 22, oro: 9, deb: ["fuego"], acc: [[null, 2], ["e_mordisco", 3], ["e_aullido", 1]], drops: [["pocion", .2]] },
     bandido: { nombre: "Bandido", sprite: "bandido", foco: "herido", hp: 56, atk: 13, def: 3, mag: 2, spd: 8, lck: 5, xp: 11, oro: 14, acc: [["e_disparo", 3], [null, 2], ["e_golpe", 1]], drops: [["cartucho", .25], ["pocion", .1]] },
     saqueador: { nombre: "Saqueador", sprite: "saqueador", hp: 82, atk: 16, def: 5, mag: 2, spd: 7, lck: 4, xp: 14, oro: 18, acc: [["e_sucia", 2], ["e_disparo", 2], [null, 1], ["e_llamar", 2]], drops: [["cartucho", .3], ["antidoto", .15]] },
     cosechador: { nombre: "Cosechador", sprite: "cosechador", hp: 89, atk: 14, def: 5, mag: 14, spd: 9, lck: 4, xp: 18, oro: 22, deb: ["rayo"], acc: [["e_magia", 3], [null, 1], ["e_chupa", 2], ["e_cura_eter", 2]], drops: [["pocion", .3], ["tonico", .25], ["esquirla", .15]] },
@@ -153,13 +162,24 @@
     bandido_h: { nombre: "Bandido herido", sprite: "bandido", hp: 30, atk: 9, def: 3, mag: 2, spd: 8, lck: 5, xp: 12, oro: 10, acc: [["e_disparo", 3], [null, 2]], drops: [] },
     /* jefes */
     garra: { nombre: "Garra Roja", sprite: "capitan", jefe: 1, hp: 400, atk: 21, def: 7, mag: 4, spd: 9, lck: 8, xp: 119, oro: 120, resEst: .4, patron: ["e_disparo", "e_tiro_doble", "e_grito", "e_sucia", "e_tiro_doble"], drops: [] },
+    rata_cloaca: { nombre: "Rata de Cloaca", sprite: "rata", hp: 60, atk: 15, def: 3, mag: 2, spd: 12, lck: 4, xp: 22, oro: 8, deb: ["fuego"], acc: [[null, 2], ["e_mordisco", 2], ["e_veneno", 1]], drops: [["pocion", .15], ["antidoto", .15]] },
+    aprendiz: { nombre: "Aprendiz Renegado", sprite: "aprendiz", hp: 64, atk: 9, def: 4, mag: 15, spd: 9, lck: 3, xp: 36, oro: 22, deb: ["rayo"], acc: [["e_acido", 3], [null, 1], ["e_magia", 1]], drops: [["tonico", .2], ["pocion", .2], ["esquirla", .15]] },
+    centinela: { nombre: "Centinela de Éter", sprite: "autómata", hp: 150, atk: 21, def: 11, mag: 5, spd: 6, lck: 1, xp: 54, oro: 34, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_vigia", 2], ["e_pisotón", 1]], drops: [["pocion", .3], ["esquirla", .3], ["cartucho", .3]] },
+    capitan_duque: { nombre: "Capitán Roldán", sprite: "capitan_duque", jefe: 1, hp: 230, atk: 17, def: 10, mag: 4, spd: 8, lck: 4, xp: 190, oro: 150, deb: ["rayo"], patron: ["e_orden", "e_estoque", "e_embiste", "e_disparo", "e_estoque", "e_pesado"], drops: [] },
+    rey_rata: { nombre: "Rey de las Cloacas", sprite: "rey_rata", jefe: 1, hp: 520, atk: 22, def: 7, mag: 3, spd: 9, lck: 3, xp: 170, oro: 120, deb: ["fuego"], patron: ["e_mordisco", "e_veneno", "e_aullido", "e_pesado", "e_mordisco", "e_veneno"], drops: [] },
+    ardan: { nombre: "Maestro Ardan", sprite: "ardan", jefe: 1, hp: 400, atk: 12, def: 8, mag: 16, spd: 10, lck: 4, xp: 420, oro: 260, deb: ["rayo"], patron: ["e_acido", "e_magia", "e_bruma", "e_carga", "e_descarga", "e_acido"], drops: [] },
+    varek: { nombre: "Duque Varek", sprite: "varek", jefe: 1, hp: 1900, atk: 34, def: 14, mag: 30, spd: 10, lck: 5, xp: 900, oro: 600, patron: ["e_estoque", "e_onda", "e_orden", "e_absorbe", "e_carga", "e_decreto", "e_estoque", "e_onda"], drops: [] },
     recolector: { nombre: "Recolector-7", sprite: "recolector", jefe: 1, hp: 581, atk: 25, def: 11, mag: 21, spd: 7, lck: 2, xp: 357, oro: 300, deb: ["rayo"], resEst: .25, patron: ["e_brazo", "e_drenar", "e_pisotón", "e_carga", "e_descarga"], drops: [] }
   };
   /* grupos de encuentros: [lista de enemigos] */
   D.ENCUENTROS = {
     bosque: [[["lobo"], 3], [["lobo", "lobo"], 3], [["murcielago", "lobo"], 2], [["limo"], 2], [["bandido"], 1], [["bandido", "lobo"], 1]],
     bosque_hondo: [[["lobo", "lobo"], 2], [["bandido", "bandido"], 3], [["bandido", "saqueador"], 2], [["limo", "limo"], 2], [["murcielago", "murcielago", "lobo"], 2]],
-    camino_alba: [[["perro_caza"], 3], [["perro_caza", "perro_caza"], 2], [["guardia_duque"], 2], [["bandido", "perro_caza"], 1], [["guardia_duque", "perro_caza"], 2]],
+    cloacas1: [[["rata_cloaca"], 3], [["rata_cloaca", "rata_cloaca"], 2], [["limo_c"], 2], [["rata_cloaca", "limo_c"], 1]],
+    cloacas2: [[["rata_cloaca", "rata_cloaca"], 2], [["aprendiz"], 3], [["aprendiz", "rata_cloaca"], 2], [["limo_c", "aprendiz"], 1]],
+    castillo: [[["guardia_duque"], 3], [["centinela"], 2], [["guardia_duque", "perro_caza"], 1], [["aprendiz", "guardia_duque"], 1]],
+    camara: [[["centinela"], 2], [["aprendiz", "aprendiz"], 2], [["centinela", "aprendiz"], 1]],
+    camino_alba: [[["perro_caza"], 3], [["perro_caza", "perro_caza"], 2], [["guardia_duque"], 3], [["bandido", "perro_caza"], 1], [["guardia_duque", "perro_caza"], 1]],
     mina1: [[["murcielago_f", "murcielago_f"], 3], [["limo_c"], 3], [["limo_c", "murcielago_f"], 2], [["cosechador"], 2], [["murcielago_f", "cosechador"], 1]],
     mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "limo_c", "murcielago_f"], 1]]
   };

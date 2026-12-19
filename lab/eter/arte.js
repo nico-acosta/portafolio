@@ -112,6 +112,15 @@
   def("columna", { sol: 1 }, function () { return proc("e", [["f", .12], ["3", .1]], 41, function (p) { p.R(5, 1, 6, 2, "f"); p.R(6, 3, 4, 10, "f"); p.R(7, 3, 1, 10, "5"); p.R(9, 3, 1, 10, "E"); p.R(4, 13, 8, 2, "f"); p.R(4, 14, 8, 1, "E"); }); });
   def("alfombra_roja", {}, function () { return proc("r", [["R", .1]], 43, function (p) { p.R(0, 0, 1, 16, "y"); p.R(15, 0, 1, 16, "y"); }); });
   def("reja_cloaca", { sol: 1 }, function () { return proc("e", [["f", .12], ["3", .1]], 41, function (p) { p.R(2, 2, 12, 12, "n"); for (var x = 3; x < 14; x += 3) p.R(x, 2, 1, 12, "e"); p.R(2, 7, 12, 1, "e"); p.P(5, 11, "l"); p.P(10, 12, "L"); }); });
+  /* capítulo 2: cloacas, castillo y cámara */
+  def("cloaca", {}, function () { return proc("2", [["1", .14], ["3", .08], ["G", .03]], 71, function (p) { for (var y = 0; y < 16; y += 4) p.R(0, y, 16, 1, "1"); for (var j = 0; j < 4; j++) for (var x = (j % 2 ? 4 : 0); x < 16; x += 8) p.R(x, j * 4, 1, 4, "1"); }); });
+  def("muro_cloaca", { sol: 1 }, function () { return pared("1", "0", "2", 72); });
+  def("agua_cloaca", { sol: 1, anim: 2 }, function (f) { return proc("G", [["g", .12]], 75 + f, function (p) { for (var i = 0; i < 4; i++) { var x = (i * 5 + f * 3) % 14; p.R(x, 3 + i * 4, 3, 1, "h"); } }); });
+  def("tuberia", { sol: 1 }, function () { return proc("1", [["0", .1]], 77, function (p) { p.R(0, 5, 16, 6, "e"); p.R(0, 5, 16, 1, "f"); p.R(0, 10, 16, 1, "E"); p.R(7, 3, 3, 10, "E"); p.R(7, 3, 1, 10, "e"); p.P(3, 8, "L"); }); });
+  def("baldosa", {}, function () { return proc("f", [["e", .08]], 82, function (p) { for (var y = 0; y < 16; y += 8) for (var x = 0; x < 16; x += 8) { p.R(x + (y ? 0 : 0), y, 8, 8, ((x + y) / 8) % 2 ? "e" : "f"); } p.R(0, 0, 16, 1, "E"); p.R(0, 0, 1, 16, "E"); }); });
+  def("trono", { sol: 1 }, function () { return proc("r", [["R", .1]], 83, function (p) { p.R(3, 0, 10, 12, "y"); p.R(4, 1, 8, 10, "r"); p.R(3, 12, 10, 3, "o"); p.R(2, 5, 2, 8, "y"); p.R(12, 5, 2, 8, "y"); p.P(8, 3, "w"); }); });
+  def("nucleo", { sol: 1, anim: 3, glow: "#ff2fd0", glowR: 46 }, function (f) { return proc("1", [["2", .1]], 84, function (p) { p.R(2, 12, 12, 3, "E"); p.O(8, 7, 5, 6, f % 2 ? "M" : "m"); p.O(8, 7, 3, 4, "w"); p.R(7, 0, 2, 3, "c"); p.P(3, 8, "c"); p.P(12, 6, "c"); }); });
+  def("jaula", { sol: 1 }, function () { return proc("1", [["2", .1]], 85, function (p) { for (var x = 2; x < 15; x += 3) p.R(x, 0, 1, 16, "e"); p.R(0, 3, 16, 1, "f"); p.R(0, 12, 16, 1, "f"); }); });
   def("valla", { sol: 1 }, function () { return proc("G", [["g", .1], ["h", .05]], 11, function (p) { p.R(1, 6, 3, 8, "7"); p.R(12, 6, 3, 8, "7"); p.R(0, 8, 16, 2, "8"); p.R(0, 11, 16, 2, "8"); p.R(1, 6, 3, 1, "9"); p.R(12, 6, 3, 1, "9"); }); });
   def("cartel", { sol: 1 }, function () { return proc("G", [["g", .1]], 11, function (p) { p.R(7, 8, 2, 7, "7"); p.R(2, 2, 12, 7, "8"); p.R(2, 2, 12, 1, "9"); p.R(2, 8, 12, 1, "6"); p.R(4, 4, 8, 1, "6"); p.R(4, 6, 6, 1, "6"); }); });
   def("pozo", { sol: 1 }, function () { return proc("G", [["g", .1]], 11, function (p) { p.O(8, 9, 7, 5, "E"); p.O(8, 9, 6, 4, "e"); p.O(8, 9, 4, 3, "B"); p.R(5, 8, 6, 1, "c"); p.R(2, 1, 1, 9, "7"); p.R(13, 1, 1, 9, "7"); p.R(2, 1, 12, 2, "8"); }); });
@@ -236,6 +245,20 @@
     p.R(0, 12, 6, 14, "E"); p.R(34, 12, 6, 14, "E"); p.R(1, 13, 4, 12, "e"); p.R(35, 13, 4, 12, "e"); p.R(0, 26, 6, 4, "n"); p.R(34, 26, 6, 4, "n"); p.R(8, 28, 8, 8, "E"); p.R(24, 28, 8, 8, "E"); p.R(9, 29, 6, 6, "e"); p.R(25, 29, 6, 6, "e");
     for (var i = 0; i < 4; i++) { p.R(7 + i * 8, 13, 1, 13, "C"); }
   });
+  enemigo("aprendiz", 16, 16, 3, humano({ pelo: "9", ropa: "L", ropa2: "g", gafas: 1, delantal: 1, capucha: "g", botas: "n", arma: 1, piel: "s" }));
+  enemigo("capitan_duque", 16, 16, 4, humano({ pelo: "k", ropa: "B", ropa2: "P", armadura: 1, sombrero: "r", botas: "n", capa: "r", arma: 1, piel: "s", barba: 1 }));
+  enemigo("ardan", 16, 16, 4, humano({ pelo: "5", ropa: "M", ropa2: "P", gafas: 1, barba: 1, capa: "m", sombrero: "M", botas: "n", arma: 1, piel: "S" }));
+  enemigo("varek", 16, 16, 5, humano({ pelo: "5", ropa: "y", ropa2: "R", armadura: 1, sombrero: "y", capa: "M", botas: "n", arma: 1, barba: 1, piel: "s" }));
+  enemigo("rata", 28, 18, 2, function (p) {
+    p.O(11, 11, 9, 5, "6"); p.O(11, 12, 6, 3, "7"); p.O(22, 9, 5, 4, "6"); p.R(24, 10, 4, 3, "7"); p.P(27, 10, "n"); p.R(21, 4, 2, 3, "7"); p.R(24, 4, 2, 3, "7"); p.P(25, 8, "R"); p.P(23, 8, "w");
+    p.R(5, 15, 3, 3, "6"); p.R(10, 16, 3, 2, "6"); p.R(15, 16, 3, 2, "6"); p.R(18, 15, 3, 3, "7"); p.R(0, 12, 3, 1, "7"); p.R(2, 13, 3, 1, "7"); p.R(4, 13, 3, 1, "7");
+  });
+  enemigo("rey_rata", 44, 32, 2, function (p) {
+    p.O(20, 20, 16, 9, "6"); p.O(20, 22, 11, 5, "7"); p.O(37, 15, 8, 7, "6"); p.R(40, 17, 4, 5, "7"); p.P(43, 18, "n"); p.R(34, 6, 3, 5, "7"); p.R(39, 6, 3, 5, "7"); p.P(40, 14, "R"); p.P(38, 14, "w");
+    p.R(33, 4, 9, 2, "y"); p.R(34, 2, 2, 3, "y"); p.R(37, 1, 2, 4, "y"); p.R(40, 2, 2, 3, "y");
+    p.R(8, 26, 4, 6, "6"); p.R(16, 28, 4, 4, "6"); p.R(26, 28, 4, 4, "6"); p.R(31, 26, 4, 6, "7"); p.R(0, 20, 6, 2, "7"); p.R(0, 22, 4, 2, "7"); p.R(3, 24, 6, 2, "7");
+    p.R(13, 14, 14, 1, "m"); p.R(15, 16, 3, 3, "G"); p.R(21, 18, 3, 3, "G");
+  });
   var cacheE = {};
   function enemigoCanvas(nombre) {
     if (cacheE[nombre]) return cacheE[nombre]; var d = ENE[nombre], b = mk(d.w, d.h), g = b.getContext("2d"); d.fn(pincel(g), g);
@@ -245,13 +268,20 @@
   function fondo(nombre) {
     var k = "f_" + nombre; if (cacheE[k]) return cacheE[k]; var c = mk(320, 118), g = c.getContext("2d"), p = pincel(g), r = azar(77), i;
     var grad = g.createLinearGradient(0, 0, 0, 118);
-    if (nombre === "mina") { grad.addColorStop(0, "#05060f"); grad.addColorStop(1, "#1c2038"); } else if (nombre === "jefe") { grad.addColorStop(0, "#14051f"); grad.addColorStop(1, "#2a0f3a"); } else { grad.addColorStop(0, "#0c1230"); grad.addColorStop(1, "#1f4d2b"); }
+    if (nombre === "mina") { grad.addColorStop(0, "#05060f"); grad.addColorStop(1, "#1c2038"); } else if (nombre === "jefe") { grad.addColorStop(0, "#14051f"); grad.addColorStop(1, "#2a0f3a"); } else if (nombre === "cloaca") { grad.addColorStop(0, "#04100c"); grad.addColorStop(1, "#143228"); } else if (nombre === "castillo") { grad.addColorStop(0, "#0a0a1e"); grad.addColorStop(1, "#2a1a3c"); } else { grad.addColorStop(0, "#0c1230"); grad.addColorStop(1, "#1f4d2b"); }
     g.fillStyle = grad; g.fillRect(0, 0, 320, 118);
     if (nombre === "bosque" || nombre === "camino") {
       for (i = 0; i < 40; i++) p.P(Math.floor(r() * 320), Math.floor(r() * 50), i % 5 ? "4" : "w");
       for (i = 0; i < 9; i++) { var x = Math.floor(i * 40 + r() * 20); p.R(x, 40, 10, 78, "1"); p.O(x + 5, 36, 24, 20, "0"); p.O(x + 5, 34, 20, 15, "g"); p.O(x + 2, 30, 10, 7, "G"); }
       for (i = 0; i < 14; i++) p.P(Math.floor(r() * 320), 50 + Math.floor(r() * 50), "l");
       p.R(0, 98, 320, 20, "g"); for (i = 0; i < 60; i++) p.P(Math.floor(r() * 320), 98 + Math.floor(r() * 20), i % 2 ? "G" : "0");
+    } else if (nombre === "cloaca") {
+      for (i = 0; i < 24; i++) { var by = i * 5; for (var bx = (i % 2 ? 0 : 16); bx < 320; bx += 32) p.R(bx, by, 30, 4, i % 3 ? "2" : "1"); }
+      p.R(0, 28, 320, 6, "e"); p.R(0, 29, 320, 1, "f"); for (i = 0; i < 6; i++) p.R(20 + i * 56, 28, 8, 40, "E");
+      p.R(0, 92, 320, 26, "G"); for (i = 0; i < 70; i++) p.R(Math.floor(r() * 320), 92 + Math.floor(r() * 26), 4, 1, i % 2 ? "g" : "h");
+    } else if (nombre === "castillo") {
+      for (i = 0; i < 5; i++) { var ax = 10 + i * 64; p.R(ax, 20, 8, 80, "e"); p.R(ax + 1, 20, 2, 80, "f"); p.R(ax + 30, 40, 4, 60, "E"); p.O(ax + 32, 40, 26, 22, "1"); p.R(ax + 12, 0, 30, 3, "r"); }
+      p.R(0, 96, 320, 22, "n"); p.R(100, 96, 120, 22, "r"); for (i = 0; i < 40; i++) p.P(Math.floor(r() * 320), 96 + Math.floor(r() * 22), "y");
     } else {
       for (i = 0; i < 90; i++) { p.R(Math.floor(r() * 320), Math.floor(r() * 70), 2 + Math.floor(r() * 5), 1, "1"); }
       for (i = 0; i < 7; i++) { var cx = Math.floor(10 + i * 46 + r() * 20), a = 14 + Math.floor(r() * 20); p.R(cx, 70 - a, 5, a + 30, nombre === "jefe" ? "M" : "C"); p.R(cx + 1, 70 - a - 3, 3, 4, nombre === "jefe" ? "m" : "c"); p.R(cx + 1, 70 - a, 1, a + 20, "w"); }
