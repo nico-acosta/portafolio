@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Directorio de anexos · Lab · Nicolás Acosta</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow, noarchive">
+<meta name="description" content="Buscador de anexos telefónicos internos de un centro de salud.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="anexos.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <h2>Directorio de anexos</h2>
+    <p class="lab-intro">Busca un anexo por nombre, cargo, área o número. No importan las tildes ni las mayúsculas. Toca un número para copiarlo.</p>
+
+    <div class="ax-ctl">
+      <label class="ax-busca">
+        <span class="vh">Buscar</span>
+        <input id="ax-q" type="search" placeholder="Ej.: farmacia, urgencia, 5416…" autocomplete="off" autofocus>
+      </label>
+      <label class="ax-area">
+        <span class="vh">Área</span>
+        <select id="ax-area"><option value="">Todas las áreas</option></select>
+      </label>
+    </div>
+    <p class="ax-n" id="ax-n" aria-live="polite"></p>
+
+    <div id="ax-lista"></div>
+    <p class="lab-vacio" id="ax-vacio" hidden>No encontré nada con esa búsqueda. Prueba con otra palabra o con el número.</p>
+
+    <details class="ax-sobre">
+      <summary>Sobre este proyecto</summary>
+      <p>En mi trabajo hay cientos de anexos repartidos en una guía impresa de varias páginas y en hojas pegadas en la pared. Encontrar uno significaba hojear papeles. Hice este buscador para resolverlo: filtra mientras escribes, ignora tildes y mayúsculas, agrupa por área y copia el número con un toque.</p>
+      <p>Los datos están en un archivo JSON aparte del código, así que actualizar un anexo no obliga a tocar la página. Funciona en el teléfono y no envía nada a ningún servidor: la búsqueda ocurre en tu dispositivo.</p>
+      <p>Las entradas marcadas como <span class="ax-tag">pared</span> vienen de las hojas pegadas en la pared y conviene confirmarlas.</p>
+    </details>
+    <p class="hr-fuentes" id="ax-act"></p>
+  </section>
+</main>
+<div class="ax-toast" id="ax-toast" role="status" aria-live="polite"></div>
+<script src="anexos.js"></script>
+</body>
+</html>
