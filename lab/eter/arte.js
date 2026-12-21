@@ -228,7 +228,7 @@
     p.O(15, 14, 14, 8, "C"); p.O(15, 13, 13, 7, "b"); p.O(12, 9, 5, 3, "c"); p.R(7, 7, 3, 2, "w"); p.O(15, 15, 5, 4, "c"); p.O(15, 15, 3, 2, "w");
     p.R(10, 12, 2, 2, "n"); p.R(19, 12, 2, 2, "n"); p.R(2, 19, 26, 1, "B"); p.P(5, 17, "c"); p.P(25, 16, "c");
   });
-  var humano = function (sp) { return function (p, g) { var s = pj(sp, "down", 0); g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0); }; };
+  var humano = function (sp) { var f = function (p, g) { var s = pj(sp, "down", 0); g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0); }; f.sp = sp; return f; };
   enemigo("bandido", 16, 16, 3, humano({ pelo: "k", ropa: "r", ropa2: "n", mascara: "n", botas: "n", arma: 1, piel: "S" }));
   enemigo("saqueador", 16, 16, 3, humano({ pelo: "7", ropa: "E", ropa2: "n", sombrero: "n", botas: "n", arma: 1, piel: "s", barba: 1 }));
   enemigo("cosechador", 16, 16, 3, humano({ capucha: "M", neon: "m", ropa: "2", ropa2: "n", botas: "n", capa: "P", arma: 1 }));
