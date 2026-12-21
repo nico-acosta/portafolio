@@ -101,7 +101,7 @@
     pocion_g: { nombre: "Poción Grande", desc: "Restaura 110 PV.", hp: 110, precio: 45, uso: "a" },
     tonico: { nombre: "Tónico de Éter", desc: "Restaura 22 PE.", ep: 22, precio: 28, uso: "a" },
     antidoto: { nombre: "Antídoto", desc: "Cura veneno y quemaduras.", cura: ["veneno", "quemadura"], precio: 10, uso: "a" },
-    pergamino: { nombre: "Pergamino de Retorno", desc: "Te lleva de vuelta a Villa Brasa. Solo fuera de combate.", precio: 60, uso: "retorno" },
+    pergamino: { nombre: "Pergamino de Retorno", desc: "Vuelve a Villa Brasa. Solo fuera de combate.", precio: 60, uso: "retorno" },
     llave_faro: { nombre: "Llave del Faro", desc: "Abre el portón del Faro Hueco.", clave: 1, uso: "k" },
     llave_calabozo: { nombre: "Llave del Calabozo", desc: "Abre las celdas del castillo.", clave: 1, uso: "k" },
     salvoconducto: { nombre: "Salvoconducto del Duque", desc: "Documento sellado que permite entrar a Alba.", clave: 1, uso: "k" },

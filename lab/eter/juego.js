@@ -683,14 +683,16 @@
   /* ---------- tienda ---------- */
   function tienda(id, cb) {
     var T = D.TIENDAS[id], base = ui.length;
-    panelFondo(function () { ventana(80, 6, 100, 16, 0); txt("Oro " + S.oro, 88, 9, "y"); });
+    var lcomp = null;
+    panelFondo(function () { ventana(84, 6, 150, 16, 0); txt("Oro " + S.oro, 92, 9, "y"); if (lcomp && lcomp.items[lcomp.sel]) txt("Tienes " + (S.inv[lcomp.items[lcomp.sel].id] || 0), 166, 9, "c"); });
     var raiz = Lista({ items: [{ t: "Comprar" }, { t: "Vender" }, { t: "Salir" }], x: 6, y: 6, w: 70, h: 44, hl: 1, titulo: null,
       onOk: function (i) { if (i === 0) comprar(); else if (i === 1) vender(0); else salir(); }, onCancel: salir });
     function salir() { ui.length = base; if (cb) cb(); }
     function comprar() {
       var items = T.items.map(function (k) { var o = D.OBJ[k] || D.EQ[k]; return { t: o.nombre, der: o.precio + "o", id: k, desc: o.desc }; });
-      var w = Lista({ items: items, x: 6, y: 52, w: 308, h: 7 * 11 + 8, hl: 1, desc: function (it) { descBar(it.desc + "  (Tienes " + (S.inv[it.id] || 0) + ")"); },
-        onOk: function (i) { var o = D.OBJ[items[i].id] || D.EQ[items[i].id]; if (S.oro >= o.precio) { S.oro -= o.precio; dar(items[i].id, 1); Au.sfx("comprar"); } else { Au.sfx("error"); toastMsg("Oro insuficiente"); } }, onCancel: function () { quita(w); } });
+      var w = Lista({ items: items, x: 6, y: 52, w: 308, h: 7 * 11 + 8, hl: 1, desc: function (it) { descBar(it.desc); },
+        onOk: function (i) { var o = D.OBJ[items[i].id] || D.EQ[items[i].id]; if (S.oro >= o.precio) { S.oro -= o.precio; dar(items[i].id, 1); Au.sfx("comprar"); } else { Au.sfx("error"); toastMsg("Oro insuficiente"); } }, onCancel: function () { lcomp = null; quita(w); } });
+      lcomp = w;
     }
     function vender(sel) {
       var ids = Object.keys(S.inv).filter(function (k) { var o = D.OBJ[k] || D.EQ[k]; return S.inv[k] > 0 && o && !o.clave && o.precio > 0; });
