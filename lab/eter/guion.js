@@ -327,6 +327,7 @@
 
   /* ============ CAPÍTULO 2 ============ */
   G.guardia_oeste = [d("Guardia", "El camino al oeste está cerrado hasta que se arregle lo de la mina. Órdenes del alcalde.")];
+  G.ysolde_camino = [d(YSO, "Sigamos, Maren. Alba queda al oeste.")];
   G.cap2_inicio = [
     { t: "titulo", s: "Capítulo 2|El Castillo de Alba" },
     d(MAREN, "El sello del Duque Varek. Y ahora su camino lleva directo a su castillo."),
@@ -335,7 +336,7 @@
     d(YSO, "Hagamos esto: tú entras como viajera y yo voy por el cuartel de la Guardia Real, a hablar con quien aún me deba un favor."),
     d(YSO, "Nos vemos en la taberna El Alambique, en Alba. Y Maren... no confíes en un uniforme solo porque se parezca al mío."),
     d(MAREN, "Cuídate, Ysolde. Yo me encargo del camino."),
-    { t: "salir", pj: "ysolde" }, n("Ysolde se separa del grupo. A partir de aquí, Maren avanza sola."),
+    { t: "ocultar", id: "ysolde_camino" }, { t: "salir", pj: "ysolde" }, n("Ysolde toma otro camino y se pierde entre los árboles. A partir de aquí, Maren avanza sola."),
     f("cap2_inicio"), { t: "obj", s: "Sigue el camino al oeste, cruza el río y llega a la ciudad de Alba." }
   ];
   G.mercader_camino = [d("Mercader", "Voy y vengo entre Alba y Villa Brasa. Desde hace unas semanas el camino está lleno de perros de caza del Duque."), { t: "tienda", id: "general" }];

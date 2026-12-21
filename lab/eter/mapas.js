@@ -234,6 +234,7 @@
     b.portal(0, 11, "alba", 42, 16, "left").portal(0, 12, "alba", 42, 17, "left");
     b.portal(34, 0, "costa_norte", 28, 24, "up").portal(35, 0, "costa_norte", 29, 24, "up");
     b.evento(46, 9, 6, 6, "cap2_inicio", "!f:cap2_inicio");
+    b.npc("ysolde_camino", 51, 12, SP.ysolde, "ysolde_camino", "left", { si: "!f:cap2_inicio" });
     b.evento(26, 10, 2, 4, "peaje", "!f:peaje_vencido");
     b.npc("guardia_peaje1", 24, 11, SP.guardiaD, "mudo", "right", { si: "!f:peaje_vencido" }).npc("guardia_peaje2", 24, 12, SP.guardiaD, "mudo", "right", { si: "!f:peaje_vencido" });
     b.npc("mercader_camino", 41, 17, SP.tendero, "mercader_camino", "down");
