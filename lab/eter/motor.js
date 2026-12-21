@@ -290,6 +290,8 @@
     revisaFin(st, ev); return ev;
   };
   /* recompensas tras victoria */
+  /* un solo actor ejecuta una acción, sin IA, sin turnos y sin cierre del combate (lo usa el Taller de Éter) */
+  M.ejecutarSolo = function (st, c, plan) { var ev = []; ejecutar(st, ev, c, plan); return ev; };
   M.recompensa = function (st) {
     var xp = 0, oro = 0, drops = {}; st.e.forEach(function (e) { xp += e.d.xp; oro += e.d.oro; (e.d.drops || []).forEach(function (d) { if (rnd() < d[1]) drops[d[0]] = (drops[d[0]] || 0) + 1; }); });
     return { xp: xp, oro: oro, drops: drops };

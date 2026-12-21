@@ -122,7 +122,7 @@
   pos0.addEventListener("pointerdown", function () { arrastrando = true; });
   pos0.addEventListener("change", function () { arrastrando = false; arranca(est.i, Math.min(base(est.i).bars - 1, Math.floor(this.value / 100))); });
   document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return; var cu = document.getElementById("tl-cuerpo"); if (cu && cu.dataset.activa !== "musica") return; var t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName)) return;
     if (e.key === " ") { e.preventDefault(); alternar(); } else if (e.key === "n" || e.key === "N") siguiente(); else if (e.key === "p" || e.key === "P") anterior();
   });
   try { if ("mediaSession" in navigator) { navigator.mediaSession.setActionHandler("play", alternar); navigator.mediaSession.setActionHandler("pause", alternar); navigator.mediaSession.setActionHandler("nexttrack", siguiente); navigator.mediaSession.setActionHandler("previoustrack", anterior); } } catch (e) {}

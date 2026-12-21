@@ -19,7 +19,7 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 
 | Proyecto | Tipo |
 | --- | --- |
-| [Éter FM](https://nicolasacosta.cl/lab/eter-fm/) | Audio |
+| [Taller de Éter](https://nicolasacosta.cl/lab/eter-taller/) | Herramienta |
 | [Directorio de anexos](https://nicolasacosta.cl/lab/anexos/) | Herramienta |
 | [Sudoku](https://nicolasacosta.cl/lab/sudoku/) | Juego |
 | [Éter — Crónicas de las Minas](https://nicolasacosta.cl/lab/eter/) | Juego |

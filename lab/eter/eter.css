@@ -26,3 +26,11 @@
 .eter-wrap:fullscreen .eter-btns .m { width: auto; height: auto; padding: .35rem 1.1rem; font-size: .85rem; }
 .eter-pista { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin: 0 0 .8rem; color: var(--suave); font-size: .95rem; }
 .eter-pista .eter-fs { margin: 0; min-height: 2.4rem; padding: .35rem .9rem; }
+
+/* modo incrustado (Taller de Éter): solo la pantalla del juego */
+html.taller body { background: #05060f; min-height: 0; }
+html.taller .barra, html.taller footer, html.taller main > section > *:not(.eter-wrap), html.taller main > section ~ * { display: none !important; }
+html.taller main, html.taller main > section { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+html.taller .eter-wrap { max-width: none; margin: 0; }
+html.taller #ec { border: 0; border-radius: 0; box-shadow: none; }
+@media (hover: none), (max-width: 760px) { html.taller .eter-ctl { display: none; } }

@@ -1,0 +1,63 @@
+/* Taller de Éter: banco de pruebas del juego */
+.tl-main > section { max-width: 78rem; margin: 0 auto; }
+.tl-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; border-bottom: 2px solid var(--linea); padding-bottom: .6rem; }
+.tl-tabs button { font: inherit; cursor: pointer; color: var(--tinta); background: var(--panel); border: 2px solid var(--linea); border-radius: 10px; min-height: 2.6rem; padding: 0 1rem; }
+.tl-tabs button:hover { border-color: var(--tinta); }
+.tl-tabs button[aria-selected="true"] { background: var(--senal); border-color: var(--senal); color: #fff; font-weight: 700; }
+.tl-tabs button:focus-visible, .tl-btn:focus-visible, .tl-presets button:focus-visible, .tl-subtabs button:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
+.tl-cuerpo { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.tl-cuerpo[data-activa="musica"] { grid-template-columns: minmax(0, 1fr); }
+.tl-cuerpo[data-activa="musica"] .tl-juego, .tl-cuerpo[data-activa="musica"] .tl-escena { display: none; }
+.tl-cuerpo[data-activa="bestia"] { grid-template-columns: minmax(0, 1fr); }
+.tl-cuerpo[data-activa="bestia"] .tl-juego { display: none; }
+.tl-cuerpo[data-activa="bestia"] .tl-escena { display: none; }
+.tl-paneles { min-width: 0; }
+.tl-panel h3 { font-family: "Bricolage Grotesque", sans-serif; margin: .2rem 0 .4rem; font-size: 1.25rem; }
+.tl-panel h4 { margin: 1rem 0 .4rem; font-size: 1rem; }
+.tl-ayuda { color: var(--suave); font-size: .93rem; margin: 0 0 .8rem; }
+.tl-escena { border: 2px solid var(--linea); border-radius: 10px; background: var(--panel); padding: .5rem .9rem .8rem; margin-bottom: 1rem; }
+.tl-escena summary { cursor: pointer; font-weight: 700; padding: .3rem 0; }
+.tl-fila { display: flex; flex-wrap: wrap; gap: .6rem .9rem; align-items: center; margin: .55rem 0; }
+.tl-fila label { display: inline-flex; gap: .4rem; align-items: center; color: var(--suave); font-size: .92rem; }
+.tl-et { color: var(--suave); font-size: .92rem; min-width: 4.6rem; }
+.tl-cuerpo select, .tl-cuerpo input[type="number"], .tl-cuerpo input[type="text"], .tl-cuerpo input[type="search"] { font: inherit; color: var(--tinta); background: var(--fondo, #fff); border: 2px solid var(--linea); border-radius: 8px; min-height: 2.4rem; padding: 0 .5rem; max-width: 100%; }
+.tl-cuerpo input[type="number"] { width: 4.5rem; }
+.tl-cuerpo select:focus-visible, .tl-cuerpo input:focus-visible { outline: 3px solid var(--senal); outline-offset: 1px; }
+.tl-btn { font: inherit; cursor: pointer; color: var(--tinta); background: var(--panel); border: 2px solid var(--linea); border-radius: 10px; min-height: 2.5rem; padding: 0 .9rem; }
+.tl-btn:hover { border-color: var(--tinta); }
+.tl-btn[aria-pressed="true"] { border-color: var(--senal); color: var(--senal-texto); font-weight: 700; }
+.tl-prim { background: var(--senal); border-color: var(--senal); color: #fff; font-weight: 700; }
+.tl-chk { gap: .45rem; }
+.tl-chk input { width: 1.1rem; height: 1.1rem; accent-color: var(--senal); }
+.tl-estado { color: var(--suave); font-size: .9rem; min-height: 1.3em; }
+.tl-juego { position: sticky; top: .8rem; min-width: 0; }
+#tl-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 3px solid #1c2038; border-radius: 6px; background: #05060f; box-shadow: 0 0 0 1px #00e5ff44, 0 0 24px #00e5ff1f; }
+.tl-barra { display: flex; flex-wrap: wrap; gap: .5rem .9rem; align-items: center; margin-top: .6rem; }
+.tl-barra label { display: inline-flex; gap: .4rem; align-items: center; color: var(--suave); font-size: .9rem; }
+.tl-barra input[type="range"] { width: 7rem; accent-color: var(--senal); }
+.tl-ficha { margin: .8rem 0; border: 2px solid var(--linea); border-radius: 10px; background: var(--panel); padding: .6rem .9rem; font-size: .92rem; }
+.tl-ficha dl { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; margin: 0; }
+.tl-ficha dt { color: var(--suave); }
+.tl-ficha dd { margin: 0; }
+.tl-reg { margin: 0; padding-left: 1.3rem; font-size: .92rem; max-height: 16rem; overflow: auto; }
+.tl-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tl-presets button { font: inherit; cursor: pointer; color: var(--tinta); background: var(--panel); border: 2px solid var(--linea); border-radius: 10px; min-height: 2.4rem; padding: 0 .8rem; }
+.tl-presets button:hover { border-color: var(--tinta); }
+.tl-subtabs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.tl-subtabs button { font: inherit; cursor: pointer; color: var(--tinta); background: var(--panel); border: 2px solid var(--linea); border-radius: 8px; min-height: 2.3rem; padding: 0 .8rem; }
+.tl-subtabs button[aria-selected="true"] { background: var(--tinta); color: var(--panel); border-color: var(--tinta); }
+.tl-tabla-caja { overflow: auto; max-height: 34rem; border: 2px solid var(--linea); border-radius: 10px; }
+.tl-tabla { border-collapse: collapse; width: 100%; font-size: .88rem; }
+.tl-tabla th, .tl-tabla td { padding: .35rem .6rem; text-align: left; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.tl-tabla th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.tl-tabla td button { font: inherit; font-size: .82rem; cursor: pointer; border: 2px solid var(--linea); background: var(--panel); color: var(--tinta); border-radius: 8px; padding: .15rem .55rem; }
+.tl-jefe { background: var(--senal); color: #fff; border-radius: 6px; padding: 0 .35rem; font-size: .75rem; margin-left: .3rem; }
+.tl-chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.tl-chips span { background: var(--panel); border: 1px solid var(--linea); border-radius: 999px; padding: .05rem .6rem; font-size: .82rem; }
+.tl-heroes label, #tl-heroes label, #mp-grupo label { margin-right: .4rem; }
+@media (max-width: 960px) { .tl-cuerpo { grid-template-columns: minmax(0, 1fr); } .tl-juego { position: static; order: -1; } }
+.tl-paneles { display: flex; flex-direction: column; }
+.tl-paneles > .tl-panel { order: 1; }
+.tl-paneles > .tl-escena { order: 2; margin-top: 1rem; margin-bottom: 0; }
+#tl-enem { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
+#tl-enem select { width: 11.5rem; }

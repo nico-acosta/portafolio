@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de Éter · Lab · Nicolás Acosta</title>
+<meta name="description" content="Banco de pruebas de Éter: reproductor de la música funk, visor de animaciones, habilidades, combates a medida, bestiario y saltos a cualquier mapa del juego.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taller de Éter · Lab · Nicolás Acosta">
+<meta property="og:description" content="Banco de pruebas de Éter: reproductor de la música funk, visor de animaciones, habilidades, combates a medida, bestiario y saltos a cualquier mapa del juego.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/eter-taller/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/eter-taller.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../herr.css">
+<link rel="stylesheet" href="fm.css">
+<link rel="stylesheet" href="taller.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../">Nicolás Acosta</a>
+  <nav aria-label="Principal">
+    <a href="../../">Portafolio</a>
+    <a href="../">Lab</a>
+  </nav>
+</header>
+<main class="tl-main">
+  <section>
+    <h2>Taller de Éter</h2>
+    <p class="lab-intro">El banco de pruebas de <a href="../eter/">Éter — Crónicas de las Minas</a>. Aquí se escucha la música, se ven las animaciones de cada personaje y enemigo, se prueban habilidades una por una, se arman combates a medida y se salta a cualquier mapa. Todo corre sobre el código real del juego, y nada toca tu partida guardada.</p>
+    <div class="tl" id="tl">
+      <div class="tl-tabs" role="tablist" aria-label="Herramientas del taller">
+        <button type="button" role="tab" data-tab="musica" aria-selected="true">Música</button>
+        <button type="button" role="tab" data-tab="anim" aria-selected="false">Animaciones</button>
+        <button type="button" role="tab" data-tab="hab" aria-selected="false">Habilidades</button>
+        <button type="button" role="tab" data-tab="comb" aria-selected="false">Combate</button>
+        <button type="button" role="tab" data-tab="bestia" aria-selected="false">Bestiario y objetos</button>
+        <button type="button" role="tab" data-tab="mapas" aria-selected="false">Mapas y escenas</button>
+      </div>
+      <div class="tl-cuerpo" id="tl-cuerpo" data-activa="musica">
+        <div class="tl-paneles">
+          <section class="tl-panel" data-panel="musica">
+    <div class="fm">
+              <div class="fm-vis">
+                <canvas id="fm-cv" aria-hidden="true"></canvas>
+                <div class="fm-ahora"><b id="fm-titulo">Éter FM</b><span id="fm-escena"></span></div>
+              </div>
+              <p class="fm-info" id="fm-desc"></p>
+              <div class="fm-prog"><span id="fm-tiempo">0:00</span><input type="range" id="fm-pos" min="0" max="100" value="0" step="1" aria-label="Posición dentro de la pista (compás)"><span id="fm-total">0:00</span></div>
+              <div class="fm-ctl">
+                <button type="button" id="fm-ant" aria-label="Pista anterior">⏮</button>
+                <button type="button" id="fm-play" class="fm-play">Play</button>
+                <button type="button" id="fm-sig" aria-label="Pista siguiente">⏭</button>
+                <button type="button" id="fm-azar" aria-pressed="false">Aleatorio</button>
+                <label>Al terminar
+                  <select id="fm-modo"><option value="pista">Repetir la pista</option><option value="lista">Pasar a la siguiente</option><option value="una">Detenerse</option></select>
+                </label>
+                <label>Volumen <input type="range" id="fm-vol" min="0" max="100" value="80" aria-label="Volumen"></label>
+                <label>Tempo <input type="range" id="fm-tempo" min="70" max="130" value="100" aria-label="Tempo"><output id="fm-tempo-v">100 %</output></label>
+              </div>
+              <h3>Mezclador por instrumento</h3>
+              <div class="fm-mix" id="fm-mix"></div>
+              <ul id="fm-lista" hidden></ul>
+              <div class="fm-pie">
+                <button type="button" id="fm-desc-wav">Descargar esta pista con la mezcla actual (WAV)</button>
+                <span class="fm-estado" id="fm-estado" role="status" aria-live="polite"></span>
+              </div>
+            </div>
+            <ul class="hr-notas">
+              <li>La música se genera en tu dispositivo y no se envía nada a ningún servidor. El audio empieza cuando tocas Play.</li>
+              <li>Teclado: <kbd>Espacio</kbd> play y pausa, <kbd>N</kbd> siguiente, <kbd>P</kbd> anterior.</li>
+              <li>Usa el mismo código de música que el juego: si cambia una pista allá, cambia aquí.</li>
+            </ul>
+          </section>
+
+          <details class="tl-escena" id="tl-escena" open>
+            <summary>Escena de pruebas</summary>
+            <div class="tl-fila"><span class="tl-et">Héroes</span><span id="tl-heroes"></span><label>Nivel <input type="number" id="tl-nivel" min="1" max="30" value="8"></label></div>
+            <div class="tl-fila"><span class="tl-et">Enemigos</span><span id="tl-enem"></span></div>
+            <div class="tl-fila"><label>Fondo <select id="tl-fondo"></select></label><button type="button" id="tl-montar" class="tl-btn">Montar escena</button><button type="button" id="tl-restaurar" class="tl-btn">Restaurar vida y recursos</button></div>
+          </details>
+
+          <section class="tl-panel" data-panel="anim" hidden>
+            <h3>Visor de animaciones</h3>
+            <p class="tl-ayuda">Elige quién actúa, qué hace y sobre quién. Se reproduce con el mismo sistema del combate: movimiento, proyectiles, efectos, golpe, caída y victoria.</p>
+            <div class="tl-fila"><label>Quién <select id="an-actor"></select></label><label>Acción <select id="an-accion"></select></label><label>Sobre <select id="an-obj"></select></label></div>
+            <div class="tl-fila"><button type="button" id="an-play" class="tl-btn tl-prim">Reproducir</button><label class="tl-chk"><input type="checkbox" id="an-bucle" checked> En bucle</label><span class="tl-estado" id="an-info" role="status"></span></div>
+          </section>
+
+          <section class="tl-panel" data-panel="hab" hidden>
+            <h3>Habilidades</h3>
+            <p class="tl-ayuda">Ejecuta una habilidad con las reglas reales del juego: daño, costo, estados y animación. Los datos y el resultado aparecen abajo.</p>
+            <div class="tl-fila"><label>Quién <select id="hb-actor"></select></label><label>Habilidad <select id="hb-hab"></select></label><label>Sobre <select id="hb-obj"></select></label></div>
+            <div class="tl-fila"><button type="button" id="hb-usar" class="tl-btn tl-prim">Usar habilidad</button><label class="tl-chk"><input type="checkbox" id="hb-inf" checked> Recursos infinitos</label></div>
+            <div class="tl-ficha" id="hb-ficha"></div>
+            <h4>Resultado</h4>
+            <ol class="tl-reg" id="hb-reg"><li>Aún no usaste ninguna habilidad.</li></ol>
+          </section>
+
+          <section class="tl-panel" data-panel="comb" hidden>
+            <h3>Combate a medida</h3>
+            <p class="tl-ayuda">Usa la escena de arriba (héroes, enemigos, nivel y fondo) y juega la pelea completa. Haz clic en la pantalla del juego para usar el teclado: flechas, <kbd>Enter</kbd> y <kbd>Esc</kbd>.</p>
+            <div class="tl-fila"><label class="tl-chk"><input type="checkbox" id="cb-inmortal"> Vida, PE y balas infinitos</label><label class="tl-chk"><input type="checkbox" id="cb-uno"> Enemigos con 1 PV</label><label class="tl-chk"><input type="checkbox" id="cb-jefe"> Combate de jefe (sin huida)</label></div>
+            <div class="tl-fila"><button type="button" id="cb-ir" class="tl-btn tl-prim">Iniciar combate</button><button type="button" id="cb-salir" class="tl-btn">Salir del combate</button></div>
+            <h4>Jefes del juego</h4>
+            <div class="tl-presets" id="cb-presets"></div>
+          </section>
+
+          <section class="tl-panel" data-panel="bestia" hidden>
+            <h3>Bestiario y objetos</h3>
+            <div class="tl-fila"><div class="tl-subtabs" id="bs-sub" role="tablist"><button type="button" data-s="enem" aria-selected="true">Enemigos</button><button type="button" data-s="hab" aria-selected="false">Habilidades</button><button type="button" data-s="obj" aria-selected="false">Objetos</button><button type="button" data-s="eq" aria-selected="false">Equipo</button></div><label>Buscar <input type="search" id="bs-q" placeholder="nombre…"></label></div>
+            <div class="tl-tabla-caja"><table class="tl-tabla" id="bs-tabla"></table></div>
+          </section>
+
+          <section class="tl-panel" data-panel="mapas" hidden>
+            <h3>Mapas y escenas</h3>
+            <p class="tl-ayuda">Saltos para probar sin repetir el juego. Trabajan sobre una partida de prueba temporal, no sobre tus guardados.</p>
+            <div class="tl-fila"><label>Mapa <select id="mp-mapa"></select></label><button type="button" id="mp-ir" class="tl-btn tl-prim">Ir al mapa</button></div>
+            <div class="tl-fila"><label>Escena del guion <select id="mp-script"></select></label><button type="button" id="mp-run" class="tl-btn">Ejecutar</button></div>
+            <div class="tl-fila"><label>Marca (flag) <input type="text" id="mp-flag" placeholder="p. ej. cap2_inicio" list="mp-flags"></label><datalist id="mp-flags"></datalist><button type="button" id="mp-on" class="tl-btn">Activar</button><button type="button" id="mp-off" class="tl-btn">Quitar</button></div>
+            <div class="tl-fila"><span class="tl-et">Marcas activas</span><span class="tl-chips" id="mp-chips"></span></div>
+            <div class="tl-fila"><button type="button" id="mp-obj" class="tl-btn">Dar 9 de cada objeto</button><button type="button" id="mp-oro" class="tl-btn">+1000 de oro</button><button type="button" id="mp-curar" class="tl-btn">Curar al grupo</button></div>
+            <div class="tl-fila"><span class="tl-et">Grupo</span><span id="mp-grupo"></span><label>Nivel <input type="number" id="mp-nivel" min="1" max="30" value="8"></label><button type="button" id="mp-aplicar" class="tl-btn">Aplicar grupo y nivel</button></div>
+            <p class="tl-estado" id="mp-info" role="status"></p>
+          </section>
+        </div>
+
+        <div class="tl-juego" id="tl-juego">
+          <iframe id="tl-frame" title="Juego Éter en modo taller" loading="lazy" allow="autoplay; fullscreen"></iframe>
+          <div class="tl-barra">
+            <label class="tl-chk"><input type="checkbox" id="tl-sonido"> Sonido del juego</label>
+            <label>Velocidad <input type="range" id="tl-vel" min="5" max="200" value="100" step="5" aria-label="Velocidad de la animación"><output id="tl-vel-v">100 %</output></label>
+            <button type="button" id="tl-pausa" class="tl-btn" aria-pressed="false">Pausa</button>
+            <button type="button" id="tl-paso" class="tl-btn">Paso</button>
+            <button type="button" id="tl-reiniciar" class="tl-btn">Reiniciar juego</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ul class="hr-notas">
+      <li>La música se genera en tu dispositivo y no se envía nada a ningún servidor. El audio empieza cuando tocas Play.</li>
+      <li>El juego del taller es el mismo de <a href="../eter/">/lab/eter</a>, en modo prueba: no guarda ni lee tus partidas.</li>
+      <li>Música: <kbd>Espacio</kbd> play y pausa, <kbd>N</kbd> siguiente, <kbd>P</kbd> anterior.</li>
+    </ul>
+  </section>
+</main>
+<script src="../eter/funk.js"></script>
+<script src="../eter/temas.js"></script>
+<script src="fm.js"></script>
+<script src="taller.js"></script>
+</body>
+</html>

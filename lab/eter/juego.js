@@ -56,6 +56,7 @@
   function resumenSlot(d) { if (!d) return "- vacío -"; var s = d.S, m = Mp[s.mapa]; return "Nv " + s.party[0].nivel + " · " + (m ? m.nombre : s.mapa) + " · " + fmtTiempo(s.tiempo); }
   function fmtTiempo(t) { t = Math.floor(t); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return h + ":" + (m < 10 ? "0" : "") + m; }
   function guardar(slot) {
+    if (MODO_LAB) return;
     try { localStorage.setItem("eter_" + slot, JSON.stringify({ v: 1, t: Date.now(), S: { v: 1, party: S.party, reserva: S.reserva, mej: S.mej, vistos: S.vistos, inv: S.inv, oro: S.oro, f: S.f, mapa: S.mapa, x: P.x, y: P.y, d: P.d, obj: S.obj, cambios: S.cambios, pasos: S.pasos, tiempo: S.tiempo } })); return true; } catch (e) { return false; }
   }
   function leerSlot(slot) { try { var d = JSON.parse(localStorage.getItem("eter_" + slot)); return d && d.v === 1 && d.S && d.S.party ? d : null; } catch (e) { return null; } }
@@ -722,6 +723,7 @@
       v.est = {}; Object.keys(c.est).forEach(function (k) { if (EST_LETRA[k]) v.est[k] = 1; });
     });
   }
+  var LABesc = 1, LABc = {}, MODO_LAB = /[?&]test/.test(location.search);
   var L = E.Lucha, HPOS = [[88, 106], [54, 98], [24, 108]];
   function tamEne(e) { var hm = L.HUM[e.sprite]; if (hm) return { w: 22 * hm[1], h: 38 * hm[1] }; var c = A.enemigo(e.sprite); return { w: c.width, h: c.height }; }
   function posEneXY(i) { var n = C.st.e.length, xs = n <= 1 ? [236] : n === 2 ? [206, 264] : n === 3 ? [180, 232, 286] : [172, 210, 250, 290]; return { x: xs[Math.min(i, xs.length - 1)], y: n <= 1 ? 104 : (i % 2 ? 107 : 99) }; }
@@ -732,9 +734,11 @@
     return null;
   }
   function centroTarget(id) { var f = figDe(id), v = C.vis[id]; if (!f) return { x: 160, y: 70 }; return { x: f.x + (v && v.ox || 0), y: f.y - f.h * .5 }; }
+  function quienLab(id) { return C.st.a.concat(C.st.e).filter(function (c) { return c.id === id; })[0]; }
   function popup(id, s, c) { var p = centroTarget(id); C.pop.push({ x: p.x, y: p.y - 8, s: s, c: c, t: 0 }); }
   function efecto(tipo, id) { var p = centroTarget(id); C.fx.push({ tipo: tipo || "tajo", x: p.x, y: p.y, t: 0, dur: tipo === "explosion" ? 0.5 : 0.35 }); }
   function nuevaRonda() {
+    if (LABc.inmortal) { C.st.a.forEach(function (a) { a.pj.hp = a.st.hp; a.pj.ep = a.st.ep; a.pj.balas = a.st.cap; }); snapVis(); }
     C.planes = {}; var lid = Mo.vivos(C.st.a).filter(function (c) { return c.id === C.st.lider; })[0] || Mo.vivos(C.st.a)[0]; C.vivosA = [lid.id]; C.qi = 0; C.fase = "menu"; C.msg = ""; abreComandos();
   }
   function actorActual() { return C.st.a.filter(function (c) { return c.id === C.vivosA[C.qi]; })[0]; }
@@ -792,7 +796,7 @@
     C.fase = "anim"; snapVis(); C.cola = Mo.resolverRonda(C.st, C.planes); C.espera = 0.15; C.anim = null;
   }
   function sigEvento() {
-    var e = C.cola.shift(); if (!e) { if (C.st.fin) terminar(C.st.fin); else nuevaRonda(); return; }
+    var e = C.cola.shift(); if (!e) { if (C.lab) { C.fase = "lab"; return; } if (C.st.fin) terminar(C.st.fin); else nuevaRonda(); return; }
     var v = C.vis[e.id];
     switch (e.t) {
       case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length ? C.act.imp : C.act.dur) : .7; break;
@@ -826,7 +830,7 @@
     if (!C) return;
     if (toks.indexOf("menu") >= 0 && C.fase !== "fin") { velRapida = !velRapida; guardaVel(); C.velAviso = 1.4; Au.sfx("ok"); }
     if (C.velAviso > 0) C.velAviso -= dt;
-    if (velRapida) dt *= 2;
+    if (velRapida) dt *= 2; dt *= LABesc;
     C.t += dt; if (C.shake > 0) C.shake -= dt;
     C.pop.forEach(function (p) { p.t += dt; p.y -= 14 * dt; }); C.pop = C.pop.filter(function (p) { return p.t < 0.9; });
     C.fx.forEach(function (f) { f.t += dt; }); C.fx = C.fx.filter(function (f) { return f.t < f.dur; });
@@ -1075,7 +1079,42 @@
   Au.activo = sonidoPref(); Au.musica("titulo"); volverTitulo(); try { Au.init(); } catch (e) {}
   requestAnimationFrame(frame);
   if (/[?&]test/.test(location.search)) {
-    window.EterTest = { get S() { return S; }, get P() { return P; }, get modo() { return modo; }, get C() { return C; }, get ui() { return ui; }, get mapa() { return mapa; }, get bloqueo() { return modoMapaBloqueo; }, Mo: Mo, D: D,
+    window.EterTest = { lab: {
+        montar: function (party, enem, o) {
+          o = o || {}; ui.length = 0; modoMapaBloqueo = 0; fade = null; if (!S || !mapa) { nuevaPartida(); empezar(false); ui.length = 0; }
+          S.party = party.map(function (id) { return Mo.nuevoPJ(id, o.nivel || 5); });
+          Object.keys(D.OBJ).forEach(function (k) { if (!D.OBJ[k].clave) S.inv[k] = 9; }); S.inv.cartucho = 99; LABesc = 1; LABc = o.cheats || {};
+          modoMapaBloqueo++;
+          combate(enem, { fondo: o.fondo || "bosque", jefe: !!o.jefe, musica: o.musica }, function (r) { modoMapaBloqueo = Math.max(0, modoMapaBloqueo - 1); if (r === "derrota") { modo = "mapa"; } });
+          if (o.unoPV) C.st.e.forEach(function (e) { e.hp = 1; });
+          if (!o.real) { C.fase = "lab"; C.lab = true; C.t = 3; }
+          return { a: C.st.a.map(function (c) { return c.id; }), e: C.st.e.map(function (c) { return c.id; }) };
+        },
+        activo: function () { return !!C && !!C.lab; },
+        estado: function () { return { fase: C ? C.fase : null, ocupado: !!C && (!!C.act || C.cola.length > 0 || C.fase === "anim"), t: C && C.act ? C.act.t : 0, dur: C && C.act ? C.act.dur : 0 }; },
+        figura: function (id) { var q = C && quienLab(id); return q ? { id: id, nombre: q.nombre, bando: q.bando, hp: Mo.hp(q), sprite: q.sprite || null } : null; },
+        accion: function (actor, anim, tgt, dmg) {
+          var q = quienLab(actor), ev = [{ t: "acc", id: actor, s: q.nombre + " usa " + anim + ".", anim: anim }], d = dmg || 12;
+          if (tgt) { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
+          C.lab = true; C.fase = "anim"; C.cola = ev; C.espera = .05; C.act = null;
+        },
+        habilidad: function (actor, hab, tgt, inf) {
+          var q = quienLab(actor); if (inf !== false && q.pj) { q.pj.ep = q.st.ep; q.pj.balas = q.st.cap; }
+          var pl = { t: "hab", hab: hab }; if (tgt) pl.obj = tgt; snapVis(); var ev = Mo.ejecutarSolo(C.st, q, pl);
+          C.lab = true; C.fase = "anim"; C.cola = ev.slice(); C.espera = .05; C.act = null; return JSON.parse(JSON.stringify(ev));
+        },
+        golpe: function (id) { var q = quienLab(id); C.anim = "tajo"; C.lab = true; C.fase = "anim"; C.cola = [{ t: "dmg", id: id, n: 6, hp: q.maxHp || q.st.hp }]; C.espera = .05; },
+        muerte: function (id) { var q = quienLab(id); C.lab = true; C.fase = "anim"; C.anim = "tajo"; C.cola = [{ t: "dmg", id: id, n: 99, hp: 0 }, { t: "muere", id: id }]; if (q.pj) q.pj.hp = 0; else q.hp = 0; C.espera = .05; },
+        restaurar: function () {
+          C.st.a.forEach(function (a) { a.pj.hp = a.st.hp; a.pj.ep = a.st.ep; a.pj.balas = a.st.cap; a.est = {}; }); C.st.e.forEach(function (e) { e.hp = e.maxHp; e.est = {}; });
+          C.act = null; C.cola = []; C.parts = []; C.proy = []; C.fx = []; C.pop = []; C.fase = "lab"; C.st.fin = null;
+          Object.keys(C.vis).forEach(function (k) { var v = C.vis[k]; v.muerto = false; v.alpha = 1; v.morir = 0; v.kop = 0; v.hit = 0; v.flash = 0; v.est = {}; v.ox = 0; }); snapVis();
+        },
+        victoria: function (on) { C.st.fin = on ? "victoria" : null; C.fase = on ? "fin" : "lab"; },
+        escala: function (k) { LABesc = k; },
+        paso: function (dt) { var s0 = LABesc; LABesc = 1; if (C) actualizaCombate(dt || 1 / 60, []); LABesc = s0; },
+        parar: function () { ui.length = 0; if (C) { C.fase = "fin"; } C = null; modo = "mapa"; modoMapaBloqueo = 0; }
+      }, get S() { return S; }, get P() { return P; }, get modo() { return modo; }, get C() { return C; }, get ui() { return ui; }, get mapa() { return mapa; }, get bloqueo() { return modoMapaBloqueo; }, Mo: Mo, D: D,
       mons: function (on) { monsOn = on; if (mapa) generaMons(); }, ir: function (id, x, y, d) { ui.length = 0; modoMapaBloqueo = 0; fade = null; cargaMapa(id, x, y, d || "down"); }, nueva: function () { nuevaPartida(); empezar(false); }, pulsa: pulsa, suelta: suelta, correr: function (id) { ejecutarGuion(id, {}); }, dar: dar, guardar: guardar, gameOver: gameOver, volverTitulo: volverTitulo, cargarDatos: cargarDatos, accion: function (id, anim, tg) { C.fase = "test"; C.cola = tg ? [{ t: "fallo", id: tg }] : []; C.act = creaAccion({ id: id, anim: anim }); }, encuentro: function (enc) { modoMapaBloqueo++; combate(Array.isArray(enc) ? enc : Mo.elegirEncuentro(enc), { fondo: fondoDe() }, function (r) { modoMapaBloqueo--; if (r === "derrota") gameOver(); }); } };
   }
 })();
