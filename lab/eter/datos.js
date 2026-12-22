@@ -176,7 +176,7 @@
     limo_c: { nombre: "Limo Corrupto", sprite: "limo", hp: 106, atk: 13, def: 7, mag: 4, spd: 6, lck: 2, xp: 17, oro: 14, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 3]], drops: [["antidoto", .25], ["pocion", .3], ["esquirla", .1]] },
     bandido_h: { nombre: "Bandido herido", sprite: "bandido", hp: 30, atk: 9, def: 3, mag: 2, spd: 8, lck: 5, xp: 12, oro: 10, acc: [["e_disparo", 3], [null, 2]], drops: [] },
     /* jefes */
-    garra: { nombre: "Garra Roja", sprite: "capitan", jefe: 1, hp: 400, atk: 21, def: 7, mag: 4, spd: 9, lck: 8, xp: 119, oro: 120, resEst: .4, patron: ["e_disparo", "e_tiro_doble", "e_grito", "e_sucia", "e_tiro_doble"], drops: [] },
+    garra: { nombre: "Garra Roja", sprite: "capitan", jefe: 1, hp: 650, atk: 21, def: 7, mag: 4, spd: 9, lck: 8, xp: 119, oro: 120, resEst: .4, patron: ["e_disparo", "e_tiro_doble", "e_grito", "e_sucia", "e_tiro_doble"], drops: [] },
     rata_cloaca: { nombre: "Rata de Cloaca", sprite: "rata", hp: 60, atk: 15, def: 3, mag: 2, spd: 12, lck: 4, xp: 22, oro: 8, deb: ["fuego"], acc: [[null, 2], ["e_mordisco", 2], ["e_veneno", 1]], drops: [["pocion", .15], ["antidoto", .15]] },
     aprendiz: { nombre: "Aprendiz Renegado", sprite: "aprendiz", hp: 64, atk: 9, def: 4, mag: 15, spd: 9, lck: 3, xp: 36, oro: 22, deb: ["rayo"], acc: [["e_acido", 3], [null, 1], ["e_magia", 1]], drops: [["tonico", .2], ["pocion", .2], ["esquirla", .15]] },
     centinela: { nombre: "Centinela de Éter", sprite: "autómata", hp: 150, atk: 21, def: 11, mag: 5, spd: 6, lck: 1, xp: 54, oro: 34, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_vigia", 2], ["e_pisotón", 1]], drops: [["pocion", .3], ["esquirla", .3], ["bala", .3, 5]] },
