@@ -5,7 +5,7 @@
   var cv = document.getElementById("ec"), g = cv.getContext("2d");
   var W = 320, H = 180, TS = 16;
   g.imageSmoothingEnabled = false;
-  var VERSION = "0.9.1"; // sube con cada tanda de cambios (ver CLAUDE.md)
+  var VERSION = "0.9.2"; // sube con cada tanda de cambios (ver CLAUDE.md)
   var S = null, modo = "titulo", ui = [], tiempo = 0, pausa = false;
   var rnd = Math.random, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
   var tmpC = A.mk(160, 140), tmpG = tmpC.getContext("2d");
@@ -738,7 +738,7 @@
   function figDe(id) {
     var i, a = C.st.a, e = C.st.e;
     if (id === "senuelo") return C.vis.senuelo ? { lado: "a", i: -1, x: 128, y: 106, w: 16, h: 38, c: C.st.sen || { id: id } } : null;
-    if (id === "torreta") return C.vis.torreta ? { lado: "a", i: -1, x: 132, y: 114, w: 16, h: 20, c: { id: id } } : null;
+    if (id === "torreta") return C.vis.torreta ? { lado: "a", i: -1, x: 36, y: 113, w: 16, h: 20, c: { id: id } } : null;
     for (i = 0; i < a.length; i++) if (a[i].id === id) { var hp = HPOS[Math.min(i, 2)]; return { lado: "a", i: i, x: hp[0], y: hp[1], w: 22, h: 38, c: a[i] }; }
     for (i = 0; i < e.length; i++) if (e[i].id === id) { var p = posEneXY(i), tm = tamEne(e[i]); return { lado: "e", i: i, x: p.x, y: p.y, w: tm.w, h: tm.h, c: e[i] }; }
     return null;

@@ -11,7 +11,7 @@ Sitio estático (HTML/CSS/JS, sin compilar) publicado en https://nicolasacosta.c
 - Termina contando en pocas líneas qué cambió y qué debe probar él.
 
 ## Reglas fijas
-- Éter muestra su versión en la pantalla de título (`VERSION` al inicio de `lab/eter/juego.js`). Súbela en cada tanda de cambios al juego (parche 0.9.1 para arreglos, menor 0.10.0 para novedades) y cítala en el commit. Actual: 0.9.1.
+- Éter muestra su versión en la pantalla de título (`VERSION` al inicio de `lab/eter/juego.js`). Súbela en cada tanda de cambios al juego (parche 0.9.1 para arreglos, menor 0.10.0 para novedades) y cítala en el commit. Actual: 0.9.2.
 - Los commits terminan con la línea `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - Un solo commit por tanda de cambios (Cloudflare gratis: 500 builds al mes, 20.000 archivos, 25 MiB por archivo).
 - Audio, cámara, contraseñas y documentos se procesan en el dispositivo; nada se sube a servidores.
