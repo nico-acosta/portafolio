@@ -1,0 +1,12 @@
+var assert=require('assert');var D=require(__dirname+'/../../lab/eter/datos.js');global.Eter={Datos:D};var M=require(__dirname+'/../../lab/eter/motor.js');
+M.semilla(3);
+var m=M.nuevoPJ('maren',5); assert(M.habilidades(m).indexOf('metralleta')>=0,'tiene metralleta');
+var st=M.nuevoCombate?M.nuevoCombate([m],['lobo','lobo'],{}):null;
+console.log(Object.keys(M).filter(k=>/combate|crear|nuevo|ejecutar|resolver/i.test(k)).join(','));
+var st=M.nuevoCombate([m],['lobo','lobo'],{}); var a=st.a[0]; a.pj.ep=14; a.pj.balas=5;
+assert(M.puedeUsar(st,a,'metralleta'),'puede'); a.pj.balas=1; assert(!M.puedeUsar(st,a,'metralleta'),'1 bala no'); a.pj.balas=5;
+var ev=M.ejecutarSolo(st,a,{hab:'metralleta',obj:st.e[0].id});
+var acc=ev.filter(e=>e.t==='acc')[0]; assert(acc.n===5,'n=5 '+acc.n); assert(a.pj.balas===0,'balas 0'); assert(a.pj.ep===9,'ep 9');
+var tiros=ev.filter(e=>e.t==='dmg'||e.t==='fallo').length; assert(tiros===5||st.e[0].hp<=0,'tiros '+tiros);
+var a2=st.a[0]; a2.pj.ep=14; a2.pj.balas=6; var ev2=M.ejecutarSolo(st,a2,{hab:'disparo_certero',obj:st.e[1].id}); assert(a2.pj.ep===11,'certero 3 PE');
+console.log('metralleta OK',tiros,'tiros');

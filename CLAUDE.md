@@ -1,0 +1,38 @@
+# Instrucciones para Claude: portafolio de Nicolás Acosta
+
+Sitio estático (HTML/CSS/JS, sin compilar) publicado en https://nicolasacosta.cl con Cloudflare Pages. Cada push a `main` se publica solo. Repo: `nico-acosta/portafolio`.
+**Responde siempre en español.** El usuario es Nicolás, ingeniero en automatización y robótica (Chile).
+
+## Cómo trabajar
+- Si el repo no está en la sesión: agrégalo con acceso de escritura (push) y trabaja directo ahí. No pidas que el usuario copie nada a mano.
+- Cada conversación suele ser un proyecto del Lab (`lab/<proyecto>/`), por ejemplo Éter (`lab/eter/`) y su Taller (`lab/eter-taller/`).
+- Cambio pequeño y concreto: hazlo directo. Proyecto nuevo o cambio grande: primero propón ideas y espera su "vamos" antes de tocar nada.
+- Verifica antes de publicar (pruebas abajo). Si hay algo visual, míralo con capturas (Playwright).
+- Termina contando en pocas líneas qué cambió y qué debe probar él.
+
+## Reglas fijas
+- Los commits terminan con la línea `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- Un solo commit por tanda de cambios (Cloudflare gratis: 500 builds al mes, 20.000 archivos, 25 MiB por archivo).
+- Audio, cámara, contraseñas y documentos se procesan en el dispositivo; nada se sube a servidores.
+- `lab/anexos/` lleva `noindex` (datos internos de su trabajo) y su imagen de tarjeta es genérica a propósito.
+- En mensajes o correos de postulación laboral que redactes, menciona siempre su web nicolasacosta.cl.
+- El proxy no deja a Claude poner topics ni homepage en GitHub: eso lo hace él a mano.
+
+## Publicar
+```
+cd <repo> && git pull --ff-only -q
+python3 tools/gen_indice.py          # regenera lab/index.html desde la lista P del script
+git add -A && git commit -q -m "Resumen del cambio
+
+Co-Authored-By: Claude <noreply@anthropic.com>"
+git push -q origin HEAD:main
+```
+Proyecto nuevo del Lab: agrégalo a la lista `P` y a `REL` (relevancia laboral) en `tools/gen_indice.py`, pon su captura en `lab/img/` y una fila en `README.md`.
+
+## Pruebas (`tools/pruebas/`, necesitan Node; las de Python necesitan Playwright)
+- `node tools/pruebas/unit_motor.js`, `unit_util.js`, `unit_tomos.js`, `unit_met.js`, `unit_dbl.js`: reglas de combate de Éter.
+- `node tools/pruebas/test_guion.js`, `test_mapas.js`, `t_guard.js`: guion, mapas y que los guardias bloqueen el paso.
+- Visuales: `python3 -m http.server 8765 --directory <repo>`, y desde una carpeta con `cap/` y `cap/l/` ejecutar `flujo_cap1.py`, `flujo_cap2_cap3.py` o `captura_animacion.py`. La URL `?test` de Éter expone `window.EterTest`.
+
+## Éter (RPG) en breve
+Archivos de `lab/eter/`: `datos.js` (personajes, habilidades, objetos, enemigos), `motor.js` (reglas), `lucha.js` (animación de combate), `juego.js` (combate y menús), `mapas.js`, `guion.js`, `arte.js`. Maren juega casi siempre sola; los compañeros solo por historia. Los números de balance los pone Claude y él los valida jugando.

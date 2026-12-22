@@ -1,0 +1,41 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1100,'height':800}); errs=[]
+        pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg.on('console',lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' else None)
+        await pg.goto('http://localhost:8765/lab/eter/?test'); await pg.wait_for_timeout(500)
+        E=lambda s,a=None: pg.evaluate(s,a)
+        ok=lambda c,msg: print(('OK  ' if c else 'FALLA ')+msg)
+        async def enter(n=14,w=230):
+            for _ in range(n): await pg.keyboard.press('Enter'); await pg.wait_for_timeout(w)
+        async def run(sc,n=16):
+            await E('(id)=>EterTest.correr(id)',sc); await pg.wait_for_timeout(300); await enter(n)
+        await E('EterTest.nueva()'); await pg.wait_for_timeout(900); await E('EterTest.ui.length=0')
+        await E('EterTest.S.party[0].nivel=8; Object.assign(EterTest.S.f,{cap1_fin:1,sello:1,ysolde_unida:1,cap2_inicio:1,alba_entrada:1}); EterTest.S.oro=500')
+        await E('EterTest.mons(false)')
+        await run('cap2_inicio',14)
+        print('party tras cap2_inicio', await E('EterTest.S.party.map(p=>p.id).join(",")'))
+        await E('EterTest.ui.length=0')
+        await E('EterTest.ir("taller_kael",6,7,"up")'); await pg.wait_for_timeout(500)
+        await run('kael',16); ok(await E('!!EterTest.S.f.kael_hablado'),'kael hablado')
+        await E('EterTest.ui.length=0; EterTest.S.inv.esquirla=1; EterTest.S.inv.antidoto=1; EterTest.S.inv.tonico=1')
+        await run('kael',16); ok(await E('!!EterTest.S.f.kael_acido'),'acido listo')
+        await E('EterTest.ui.length=0'); await E('EterTest.ir("alba",21,29,"down")'); await pg.wait_for_timeout(600)
+        await pg.screenshot(path='cap/t60_reja.png')
+        await run('reja_cloaca',16); await pg.wait_for_timeout(900)
+        print('mapa',await E('EterTest.mapa.id'),'party',await E('EterTest.S.party.map(p=>p.id).join(",")'))
+        await pg.screenshot(path='cap/t60_clo1.png')
+        await E('EterTest.ui.length=0')
+        for k in ['valvula_1','valvula_2']: await run(k,6)
+        await E('EterTest.ui.length=0'); print('compuerta', await E('EterTest.mapa.g[22][26]'))
+        await E('EterTest.ir("cloacas1",30,19,"right")'); await pg.wait_for_timeout(800)
+        await pg.screenshot(path='cap/t60_boss1.png')
+        await E('EterTest.ui.length=0')
+        await E('EterTest.correr("rey_rata_inicio")'); await pg.wait_for_timeout(300); await enter(6)
+        await pg.wait_for_timeout(1500); await pg.screenshot(path='cap/t60_pelea1.png')
+        print('modo',await E('EterTest.modo'))
+        print('ERR',errs[:5])
+        await b.close()
+asyncio.run(main())
