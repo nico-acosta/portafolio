@@ -46,6 +46,9 @@ P=[ # id, n, fecha, tipo, tags, disp, titulo, desc
 ]
 TIPOS=[("juego","Juego"),("simulador","Simulador"),("herramienta","Herramienta"),("curiosidad","Curiosidad"),("audio","Audio")]
 NOM=dict(TIPOS)
+# Proyectos que siguen en lab/<id>/ pero no muestran tarjeta en el índice (para volver a mostrarlos, quita el id de aquí).
+OCULTOS={"torre"}
+P=[x for x in P if x[0] not in OCULTOS]
 cards=[]
 assert all(p[0] in REL for p in P), [p[0] for p in P if p[0] not in REL]
 for id,n,f,t,tags,disp,tit,desc in sorted(P,key=lambda p:-REL[p[0]]):

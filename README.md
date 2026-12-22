@@ -56,7 +56,6 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 | [Simulador de Ladder](https://nicolasacosta.cl/lab/ladder/) | Simulador |
 | [Atractor de Lorenz](https://nicolasacosta.cl/lab/lorenz/) | Curiosidad |
 | [Explorador de fractales](https://nicolasacosta.cl/lab/mandelbrot/) | Curiosidad |
-| [Torre neón](https://nicolasacosta.cl/lab/torre/) | Juego |
 | [Simulador de PID](https://nicolasacosta.cl/lab/pid/) | Simulador |
 
 ## Ejecutar en local
