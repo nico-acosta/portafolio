@@ -74,6 +74,7 @@
     b.cofre("brasa_c2", 32, 9, { cartucho: 2, tonico: 1 });
     b.portal(pAlc[0], pAlc[1], "alcalde", 5, 8, "up").portal(pForja[0], pForja[1], "forja", 6, 8, "up").portal(pPos[0], pPos[1], "posada", 7, 8, "up").portal(pCasa[0], pCasa[1], "casa1", 4, 6, "up").portal(pAlm[0], pAlm[1], "almacen", 5, 7, "up");
     b.portal(35, 13, "bosque", 1, 15, "right").portal(35, 14, "bosque", 1, 16, "right");
+    b.set(2, 12, "arbol").set(2, 15, "arbol");
     b.rect(0, 13, 3, 2, "camino").portal(0, 13, "camino_alba", 52, 11, "left").portal(0, 14, "camino_alba", 52, 12, "left");
     b.npc("guardia_oeste1", 3, 13, SP.guardia, "guardia_oeste", "left", { si: "!f:cap1_fin" }).npc("guardia_oeste2", 3, 14, SP.guardia, "guardia_oeste", "left", { si: "!f:cap1_fin" });
     b.npc("guardia1", 33, 13, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" }).npc("guardia2", 33, 14, SP.guardia, "guardia_puerta", "right", { si: "!f:puerta" });
