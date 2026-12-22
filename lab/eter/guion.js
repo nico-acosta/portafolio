@@ -160,7 +160,7 @@
       si("f:q_viajero", [
         si("i:antidoto", [
           d("Viajero", "¡Un antídoto! Me llamo Tobías, y te debo una."),
-          { t: "quitar", i: "antidoto" }, { t: "dar", i: "cartucho", n: 3 }, { t: "oro", n: 25 }, { t: "xp", n: 22 }, f("viajero_curado"), { t: "jingle", s: "mision" },
+          { t: "quitar", i: "antidoto" }, { t: "dar", i: "bala", n: 15 }, { t: "oro", n: 25 }, { t: "xp", n: 22 }, f("viajero_curado"), { t: "jingle", s: "mision" },
           n("Misión completada: El viajero enfermo.")
         ], [d("Viajero", "El almacén debería vender antídotos... Esto no aguanta mucho más.")])
       ], [

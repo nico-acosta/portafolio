@@ -62,7 +62,7 @@ async def main():
         ok(await E('EterTest.S.party.length===1 && !!EterTest.S.f.ysolde_fuera && !!EterTest.S.reserva.ysolde'),'Ysolde se va: party='+str(await E('EterTest.S.party.map(p=>p.nombre)')))
         # 5 cofre y gato
         await ir('bosque',9,7,'up'); await k('Enter'); await adv()
-        ok(await E('!!EterTest.S.f.c_bosque_c1 && EterTest.S.inv.cartucho>=6'),'cofre del bosque')
+        ok(await E('!!EterTest.S.f.c_bosque_c1 && EterTest.S.inv.bala>=10'),'cofre del bosque')
         await ir('bosque',8,27,'down'); await k('Enter'); await adv()
         ok(await E('EterTest.S.inv.gato===1'),'Chispita encontrado')
         await ir('brasa',11,21,'down'); await k('Enter'); await adv()

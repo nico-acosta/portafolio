@@ -91,7 +91,7 @@
     if (h.minBalas && (!c.pj || c.pj.balas < h.minBalas)) return false;
     if (h.hpCosto && (!c.pj || c.pj.hp <= Math.round(c.st.hp * h.hpCosto))) return false; return true;
   };
-  M.puedeRecargar = function (st, c) { return !!(c.pj && c.st.cap > 0 && c.pj.balas < c.st.cap && (st.inv.cartucho || 0) > 0); };
+  M.puedeRecargar = function (st, c) { return !!(c.pj && c.st.cap > 0 && c.pj.balas < c.st.cap && (st.inv.bala || 0) > 0); };
   M.tieneArmaFuego = function (c) { return !!(c.pj && c.st.cap > 0); };
 
   function defensa(c, mag) { var d = c.st.def * (c.est.defup ? 1.5 : 1); return mag ? d * 0.5 : d; }
@@ -261,7 +261,7 @@
     if (plan.t === "obj") { usarObjeto(st, ev, a, plan); return; }
     if (plan.t === "rec") {
       if (!M.puedeRecargar(st, a)) { ev.push({ t: "txt", s: a.nombre + " no puede recargar." }); return; }
-      st.inv.cartucho--; a.pj.balas = a.st.cap; ev.push({ t: "acc", id: a.id, s: a.nombre + " recarga el arma.", anim: "recarga", balas: a.pj.balas }); return;
+      var nb = Math.min(a.st.cap - a.pj.balas, st.inv.bala); st.inv.bala -= nb; a.pj.balas += nb; ev.push({ t: "acc", id: a.id, s: a.nombre + " recarga el arma.", anim: "recarga", balas: a.pj.balas }); return;
     }
     if (plan.t === "huir") {
       if (st.sinHuir) { ev.push({ t: "txt", s: "¡No hay escapatoria!" }); return; }
@@ -318,7 +318,7 @@
   /* un solo actor ejecuta una acción, sin IA, sin turnos y sin cierre del combate (lo usa el Taller de Éter) */
   M.ejecutarSolo = function (st, c, plan) { var ev = []; ejecutar(st, ev, c, plan); if (st.torreta && st.torreta.dur === (D.HAB.torreta.dur)) tiroTorreta(st, ev); return ev; };
   M.recompensa = function (st) {
-    var xp = 0, oro = 0, drops = {}; st.e.forEach(function (e) { xp += e.d.xp; oro += e.d.oro; (e.d.drops || []).forEach(function (d) { if (rnd() < d[1]) drops[d[0]] = (drops[d[0]] || 0) + 1; }); });
+    var xp = 0, oro = 0, drops = {}; st.e.forEach(function (e) { xp += e.d.xp; oro += e.d.oro; (e.d.drops || []).forEach(function (d) { if (rnd() < d[1]) drops[d[0]] = (drops[d[0]] || 0) + (d[2] || 1); }); });
     return { xp: xp, oro: oro, drops: drops };
   };
   M.finCombate = function (st, party) {

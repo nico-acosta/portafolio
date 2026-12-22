@@ -50,7 +50,7 @@
 
   /* ---------- partida ---------- */
   function nuevaPartida() {
-    S = { v: 1, party: [Mo.nuevoPJ("maren", 1)], inv: { pocion: 3, cartucho: 4 }, oro: 30, f: {}, mapa: "brasa", x: 17, y: 15, d: "up", obj: "", cambios: [], pasos: 0, tiempo: 0, pe: 0, mej: {}, vistos: {} };
+    S = { v: 1, party: [Mo.nuevoPJ("maren", 1)], inv: { pocion: 3, bala: 24 }, oro: 30, f: {}, mapa: "brasa", x: 17, y: 15, d: "up", obj: "", cambios: [], pasos: 0, tiempo: 0, pe: 0, mej: {}, vistos: {} };
     Mo.setMej(S.mej);
   }
   function resumenSlot(d) { if (!d) return "- vacío -"; var s = d.S, m = Mp[s.mapa]; return "Nv " + s.party[0].nivel + " · " + (m ? m.nombre : s.mapa) + " · " + fmtTiempo(s.tiempo); }
@@ -63,7 +63,7 @@
   function ultimoSlot() { var mejor = null; ["auto", "rapido", "1", "2", "3", "4", "5"].forEach(function (k) { var d = leerSlot(k); if (d && (!mejor || d.t > mejor.t)) mejor = d; }); return mejor; }
   var TOMO_VIEJO = { tomo_brasas: "tomo_poder", tomo_cantos: "tomo_eter", tomo_tormenta: "tomo_cargador" };
   function migraTomos(o) { Object.keys(TOMO_VIEJO).forEach(function (k) { if (o && o[k] != null) { o[TOMO_VIEJO[k]] = (o[TOMO_VIEJO[k]] || 0) + o[k]; delete o[k]; } }); }
-  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); migraTomos(S.inv); migraTomos(S.mej); var pjs = S.party.concat(Object.keys(S.reserva || {}).map(function (k) { return S.reserva[k]; })); pjs.forEach(function (p) { if (p.eq && TOMO_VIEJO[p.eq.tomo]) p.eq.tomo = TOMO_VIEJO[p.eq.tomo]; if (p.mae) delete p.mae.magia; }); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
+  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); migraTomos(S.inv); if (S.inv.cartucho != null) { S.inv.bala = (S.inv.bala || 0) + S.inv.cartucho * 6; delete S.inv.cartucho; } migraTomos(S.mej); var pjs = S.party.concat(Object.keys(S.reserva || {}).map(function (k) { return S.reserva[k]; })); pjs.forEach(function (p) { if (p.eq && TOMO_VIEJO[p.eq.tomo]) p.eq.tomo = TOMO_VIEJO[p.eq.tomo]; if (p.mae) delete p.mae.magia; }); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
   var OPC = (function () { var o = { mus: 10, sfx: 10, vib: 1, cont: 0, red: 0 }; try { var d = JSON.parse(localStorage.getItem("eter_opc")); if (d) Object.keys(o).forEach(function (k) { if (typeof d[k] === "number") o[k] = d[k]; }); } catch (e) {} return o; })();
   function guardaOpc() { try { localStorage.setItem("eter_opc", JSON.stringify(OPC)); } catch (e) {} }
   function aplicaOpc() { Au.vol(OPC.mus / 10, OPC.sfx / 10); cv.style.filter = OPC.cont ? "contrast(1.3) saturate(1.25) brightness(1.06)" : ""; }
@@ -516,9 +516,9 @@
   function menuRecargaFuera() {
     var puede = function (p) { var c = Mo.stats(p).cap; return c > 0 && p.balas < c; };
     if (!S.party.some(function (p) { return Mo.stats(p).cap > 0; })) { toastMsg("Nadie lleva arma de fuego."); return; }
-    if (!(S.inv.cartucho > 0)) { Au.sfx("error"); toastMsg("No tienes Munición."); return; }
+    if (!(S.inv.bala > 0)) { Au.sfx("error"); toastMsg("No tienes balas."); return; }
     if (!S.party.some(puede)) { toastMsg("Las armas ya están cargadas."); return; }
-    selMiembro("¿Recargar a quién?  Munición x" + S.inv.cartucho, function (pj, wm) { if (!puede(pj) || !(S.inv.cartucho > 0)) { Au.sfx("error"); return; } S.inv.cartucho--; pj.balas = Mo.stats(pj).cap; Au.sfx("recarga"); toastMsg(pj.nombre + " recarga el arma."); quita(wm); menuRecargaFuera(); }, puede, 100, function (p) { var c = Mo.stats(p).cap; return c > 0 ? "Balas " + p.balas + "/" + c : "-"; });
+    selMiembro("¿Recargar a quién?  Balas x" + S.inv.bala, function (pj, wm) { if (!puede(pj) || !(S.inv.bala > 0)) { Au.sfx("error"); return; } var nb = Math.min(Mo.stats(pj).cap - pj.balas, S.inv.bala); S.inv.bala -= nb; pj.balas += nb; Au.sfx("recarga"); toastMsg(pj.nombre + " recarga el arma."); quita(wm); menuRecargaFuera(); }, puede, 100, function (p) { var c = Mo.stats(p).cap; return c > 0 ? "Balas " + p.balas + "/" + c : "-"; });
   }
   function menuObjetos() {
     var ids = Object.keys(S.inv).filter(function (k) { return S.inv[k] > 0 && D.OBJ[k]; }).sort(function (a, b) { return (D.OBJ[a].clave ? 1 : 0) - (D.OBJ[b].clave ? 1 : 0); });
@@ -662,7 +662,7 @@
         var k = items[i].k;
         if (k === "p") pagina(["Objetivo:"].concat(A.envuelve(S.obj || "Explora Villa Brasa.", 40), [""], ["Pista:"], A.envuelve(pistaActual(), 40)), null, "Pista");
         else if (k === "c") pagina(["Mover: flechas o WASD (o la cruz táctil)", "Aceptar / hablar: Enter, Z o Espacio (A)", "Volver: Esc, X o Retroceso (B)", "Menú: M", "Guardado rápido: F5   Carga rápida: F9", "En combate: M cambia la velocidad"], null, "Controles");
-        else pagina(["No hay combates al azar: los enemigos se ven en el mapa y solo te notan de frente.", "Atacarlos antes de que te vean da ventaja en combate.", "Las armas de fuego gastan balas: lleva munición.", "Tus aliados luchan solos; tú diriges a Maren.", "Cada tomo da una mejora o una habilidad; solo puedes llevar uno.", "Las grietas y rocas sospechosas esconden secretos."], null, "Consejos");
+        else pagina(["No hay combates al azar: los enemigos se ven en el mapa y solo te notan de frente.", "Atacarlos antes de que te vean da ventaja en combate.", "Las armas de fuego gastan balas: lleva balas de sobra.", "Tus aliados luchan solos; tú diriges a Maren.", "Cada tomo da una mejora o una habilidad; solo puedes llevar uno.", "Las grietas y rocas sospechosas esconden secretos."], null, "Consejos");
       } });
   }
   function abrirMenu() {
@@ -692,17 +692,17 @@
       onOk: function (i) { if (i === 0) comprar(); else if (i === 1) vender(0); else salir(); }, onCancel: salir });
     function salir() { ui.length = base; if (cb) cb(); }
     function comprar() {
-      var items = T.items.map(function (k) { var o = D.OBJ[k] || D.EQ[k]; return { t: o.nombre, der: o.precio + "o", id: k, desc: o.desc }; });
+      var items = T.items.map(function (k) { var o = D.OBJ[k] || D.EQ[k]; return { t: o.nombre + (o.paq ? " x" + o.paq : ""), der: o.precio + "o", id: k, desc: o.desc }; });
       var w = Lista({ items: items, x: 6, y: 52, w: 308, h: 7 * 11 + 8, hl: 1, desc: function (it) { descBar(it.desc); },
-        onOk: function (i) { var o = D.OBJ[items[i].id] || D.EQ[items[i].id]; if (S.oro >= o.precio) { S.oro -= o.precio; dar(items[i].id, 1); Au.sfx("comprar"); } else { Au.sfx("error"); toastMsg("Oro insuficiente"); } }, onCancel: function () { lcomp = null; quita(w); } });
+        onOk: function (i) { var o = D.OBJ[items[i].id] || D.EQ[items[i].id]; if (S.oro >= o.precio) { S.oro -= o.precio; dar(items[i].id, o.paq || 1); Au.sfx("comprar"); } else { Au.sfx("error"); toastMsg("Oro insuficiente"); } }, onCancel: function () { lcomp = null; quita(w); } });
       lcomp = w;
     }
     function vender(sel) {
       var ids = Object.keys(S.inv).filter(function (k) { var o = D.OBJ[k] || D.EQ[k]; return S.inv[k] > 0 && o && !o.clave && o.precio > 0; });
       if (!ids.length) { toastMsg("No tienes nada que vender."); return; }
-      var items = ids.map(function (k) { var o = D.OBJ[k] || D.EQ[k]; return { t: o.nombre + " x" + S.inv[k], der: Math.max(1, Math.floor(o.precio / 2)) + "o", id: k, desc: o.desc }; });
+      var items = ids.map(function (k) { var o = D.OBJ[k] || D.EQ[k]; return { t: o.nombre + " x" + S.inv[k], der: Math.max(1, Math.floor(o.precio / (o.paq || 1) / 2)) + "o", id: k, desc: o.desc }; });
       var w = Lista({ items: items, sel: Math.min(sel, items.length - 1), x: 6, y: 52, w: 308, h: 7 * 11 + 8, hl: 1, desc: function (it) { descBar(it.desc); },
-        onOk: function (i) { var k = ids[i], o = D.OBJ[k] || D.EQ[k]; S.inv[k]--; S.oro += Math.max(1, Math.floor(o.precio / 2)); Au.sfx("comprar"); var s = w.sel; quita(w); vender(s); }, onCancel: function () { quita(w); } });
+        onOk: function (i) { var k = ids[i], o = D.OBJ[k] || D.EQ[k]; S.inv[k]--; S.oro += Math.max(1, Math.floor(o.precio / (o.paq || 1) / 2)); Au.sfx("comprar"); var s = w.sel; quita(w); vender(s); }, onCancel: function () { quita(w); } });
     }
   }
 
@@ -751,7 +751,7 @@
   function abreComandos() {
     var a = actorActual(), pj = a.pj, gun = a.st.cap > 0, hayHab = Mo.habilidades(pj).some(function (h) { return D.HAB[h].tipo !== "buff" || true ? Mo.puedeUsar(C.st, a, h) : false; });
     var hayObj = Object.keys(S.inv).some(function (k) { var o = D.OBJ[k]; return o && S.inv[k] > 0 && !o.clave && o.uso !== "rec" && o.uso !== "retorno"; });
-    var items = [{ t: gun && pj.balas <= 0 ? "Culata" : "Atacar" }, { t: "Habilidad", off: !hayHab }, { t: "Objeto", off: !hayObj }, { t: "Defender" }, { t: "Recargar" + (gun ? " (" + (S.inv.cartucho || 0) + ")" : ""), off: !Mo.puedeRecargar(C.st, a) }, { t: "Huir", off: !!C.st.sinHuir }];
+    var items = [{ t: gun && pj.balas <= 0 ? "Culata" : "Atacar" }, { t: "Habilidad", off: !hayHab }, { t: "Objeto", off: !hayObj }, { t: "Defender" }, { t: "Recargar" + (gun ? " (" + (S.inv.bala || 0) + ")" : ""), off: !Mo.puedeRecargar(C.st, a) }, { t: "Huir", off: !!C.st.sinHuir }];
     C.cmd = Lista({ items: items, cols: 3, x: 4, y: 150, w: 312, h: 30, hl: 1, sel: C.cmdSel[a.id] || 0,
       onMove: function (s) { C.cmdSel[a.id] = s; },
       onOk: function (i) { C.cmdSel[a.id] = i; comando(i, a); },
@@ -1169,7 +1169,7 @@
         montar: function (party, enem, o) {
           o = o || {}; ui.length = 0; modoMapaBloqueo = 0; fade = null; if (!S || !mapa) { nuevaPartida(); empezar(false); ui.length = 0; }
           S.party = party.map(function (id) { return Mo.nuevoPJ(id, o.nivel || 5); });
-          Object.keys(D.OBJ).forEach(function (k) { if (!D.OBJ[k].clave) S.inv[k] = 9; }); S.inv.cartucho = 99; LABesc = 1; LABc = o.cheats || {};
+          Object.keys(D.OBJ).forEach(function (k) { if (!D.OBJ[k].clave) S.inv[k] = 9; }); S.inv.bala = 99; LABesc = 1; LABc = o.cheats || {};
           modoMapaBloqueo++;
           combate(enem, { fondo: o.fondo || "bosque", jefe: !!o.jefe, musica: o.musica }, function (r) { modoMapaBloqueo = Math.max(0, modoMapaBloqueo - 1); if (r === "derrota") { modo = "mapa"; } });
           if (o.unoPV) C.st.e.forEach(function (e) { e.hp = 1; });

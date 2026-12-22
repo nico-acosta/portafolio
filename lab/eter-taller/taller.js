@@ -194,7 +194,7 @@
   $("mp-run").addEventListener("click", function () { var id = $("mp-script").value; if (!id) return; if (T.lab.activo()) T.lab.parar(); T.correr(id); info("Escena «" + id + "» en marcha."); try { frame.contentWindow.focus(); } catch (e) {} setTimeout(renderChips, 800); });
   $("mp-on").addEventListener("click", function () { var k = $("mp-flag").value.trim(); if (k) { T.S.f[k] = 1; renderChips(); info("Marca «" + k + "» activada."); } });
   $("mp-off").addEventListener("click", function () { var k = $("mp-flag").value.trim(); if (k) { delete T.S.f[k]; renderChips(); info("Marca «" + k + "» quitada."); } });
-  $("mp-obj").addEventListener("click", function () { Object.keys(D.OBJ).forEach(function (k) { if (!D.OBJ[k].clave) T.S.inv[k] = 9; }); T.S.inv.cartucho = 30; info("Inventario lleno (9 de cada objeto)."); });
+  $("mp-obj").addEventListener("click", function () { Object.keys(D.OBJ).forEach(function (k) { if (!D.OBJ[k].clave) T.S.inv[k] = 9; }); T.S.inv.bala = 60; info("Inventario lleno (9 de cada objeto)."); });
   $("mp-oro").addEventListener("click", function () { T.S.oro += 1000; info("Oro: " + T.S.oro); });
   $("mp-curar").addEventListener("click", function () { T.S.party.forEach(function (p) { Mo.descanso(p); }); info("Grupo curado."); });
   $("mp-aplicar").addEventListener("click", function () {

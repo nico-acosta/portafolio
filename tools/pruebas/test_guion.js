@@ -33,4 +33,4 @@ Object.keys(G).forEach(function(k){(function w(l){(l||[]).forEach(function(c){if
 console.log(err?'ERRORES '+err:'guion OK');
 // Maren sola vs bandido herido (primer combate con Ysolde)
 var M=require(p+'motor.js');
-[2,3].forEach(function(lv){var w=0;for(var i=0;i<300;i++){var m=M.nuevoPJ('maren',lv);var st=M.nuevoCombate([m],['bandido_h'],{pocion:2,cartucho:3},{});var r=0;while(!st.fin&&r<60){var pl=m.hp<M.stats(m).hp*.35&&st.inv.pocion>0?{t:'obj',item:'pocion',obj:'maren'}:(m.balas===0&&M.puedeRecargar(st,st.a[0])?{t:'rec'}:{t:'atacar'});M.resolverRonda(st,{maren:pl});r++;}w+=st.fin==='victoria';}console.log('Maren lv'+lv+' vs bandido herido: victoria '+(w/3).toFixed(0)+'%');});
+[2,3].forEach(function(lv){var w=0;for(var i=0;i<300;i++){var m=M.nuevoPJ('maren',lv);var st=M.nuevoCombate([m],['bandido_h'],{pocion:2,bala:18},{});var r=0;while(!st.fin&&r<60){var pl=m.hp<M.stats(m).hp*.35&&st.inv.pocion>0?{t:'obj',item:'pocion',obj:'maren'}:(m.balas===0&&M.puedeRecargar(st,st.a[0])?{t:'rec'}:{t:'atacar'});M.resolverRonda(st,{maren:pl});r++;}w+=st.fin==='victoria';}console.log('Maren lv'+lv+' vs bandido herido: victoria '+(w/3).toFixed(0)+'%');});

@@ -97,7 +97,7 @@
     llave_faro: { nombre: "Llave del Faro", desc: "Abre el portón del Faro Hueco.", clave: 1, uso: "k" },
     llave_calabozo: { nombre: "Llave del Calabozo", desc: "Abre las celdas del castillo.", clave: 1, uso: "k" },
     salvoconducto: { nombre: "Salvoconducto del Duque", desc: "Documento sellado que permite entrar a Alba.", clave: 1, uso: "k" },
-    cartucho: { nombre: "Munición", desc: "Recarga un arma de fuego.", precio: 12, uso: "rec" },
+    bala: { nombre: "Balas", desc: "Cargan las armas de fuego. Se compran de a 5.", precio: 12, paq: 5, uso: "rec" },
     granada: { nombre: "Granada", desc: "Daña a todos los enemigos (35).", dano: 35, elem: "fuego", precio: 32, uso: "E" },
     sal_eter: { nombre: "Sal de Éter", desc: "Revive a un aliado con la mitad de PV.", revive: 1, precio: 70, uso: "k" },
     esquirla: { nombre: "Esquirla de Éter", desc: "Material. Brann mejora equipo con ella.", clave: 1 },
@@ -157,12 +157,12 @@
     lobo: { nombre: "Lobo Neón", sprite: "lobo", hp: 38, atk: 10, def: 2, mag: 4, spd: 10, lck: 3, xp: 8, oro: 5, deb: ["fuego"], acc: [[null, 3], ["e_mordisco", 2], ["e_aullido", 1]], drops: [["pocion", .12], ["colmillo", .4]] },
     murcielago: { nombre: "Murciélago de Éter", sprite: "murcielago", hp: 26, atk: 8, def: 1, mag: 8, spd: 14, lck: 4, xp: 7, oro: 4, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 2]], drops: [["tonico", .12]] },
     limo: { nombre: "Limo de Cristal", sprite: "limo", hp: 62, atk: 9, def: 5, mag: 4, spd: 5, lck: 2, xp: 9, oro: 6, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 2]], drops: [["antidoto", .2]] },
-    guardia_duque: { nombre: "Guardia del Duque", sprite: "guardia_duque", hp: 100, atk: 16, def: 7, mag: 3, spd: 7, lck: 3, xp: 46, oro: 28, deb: ["rayo"], acc: [[null, 2], ["e_embiste", 2], ["e_disparo", 2]], drops: [["pocion", .3], ["cartucho", .25], ["esquirla", .1]] },
+    guardia_duque: { nombre: "Guardia del Duque", sprite: "guardia_duque", hp: 100, atk: 16, def: 7, mag: 3, spd: 7, lck: 3, xp: 46, oro: 28, deb: ["rayo"], acc: [[null, 2], ["e_embiste", 2], ["e_disparo", 2]], drops: [["pocion", .3], ["bala", .25, 5], ["esquirla", .1]] },
     perro_caza: { nombre: "Perro de Caza", sprite: "perro", hp: 66, atk: 15, def: 3, mag: 3, spd: 13, lck: 4, xp: 22, oro: 9, deb: ["fuego"], acc: [[null, 2], ["e_mordisco", 3], ["e_aullido", 1]], drops: [["pocion", .2]] },
-    bandido: { nombre: "Bandido", sprite: "bandido", foco: "herido", hp: 56, atk: 13, def: 3, mag: 2, spd: 8, lck: 5, xp: 11, oro: 14, acc: [["e_disparo", 3], [null, 2], ["e_golpe", 1]], drops: [["cartucho", .25], ["pocion", .1]] },
-    saqueador: { nombre: "Saqueador", sprite: "saqueador", hp: 82, atk: 16, def: 5, mag: 2, spd: 7, lck: 4, xp: 14, oro: 18, acc: [["e_sucia", 2], ["e_disparo", 2], [null, 1], ["e_llamar", 2]], drops: [["cartucho", .3], ["antidoto", .15]] },
+    bandido: { nombre: "Bandido", sprite: "bandido", foco: "herido", hp: 56, atk: 13, def: 3, mag: 2, spd: 8, lck: 5, xp: 11, oro: 14, acc: [["e_disparo", 3], [null, 2], ["e_golpe", 1]], drops: [["bala", .25, 5], ["pocion", .1]] },
+    saqueador: { nombre: "Saqueador", sprite: "saqueador", hp: 82, atk: 16, def: 5, mag: 2, spd: 7, lck: 4, xp: 14, oro: 18, acc: [["e_sucia", 2], ["e_disparo", 2], [null, 1], ["e_llamar", 2]], drops: [["bala", .3, 5], ["antidoto", .15]] },
     cosechador: { nombre: "Cosechador", sprite: "cosechador", hp: 89, atk: 14, def: 5, mag: 14, spd: 9, lck: 4, xp: 18, oro: 22, deb: ["rayo"], acc: [["e_magia", 3], [null, 1], ["e_chupa", 2], ["e_cura_eter", 2]], drops: [["pocion", .3], ["tonico", .25], ["esquirla", .15]] },
-    automata: { nombre: "Autómata Minero", sprite: "autómata", hp: 141, atk: 18, def: 9, mag: 4, spd: 6, lck: 1, xp: 26, oro: 30, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_pisotón", 2]], patron: ["e_brazo", "e_pisotón", "e_postura", "e_pesado"], drops: [["pocion", .3], ["pocion_g", .15], ["cartucho", .3], ["esquirla", .4]] },
+    automata: { nombre: "Autómata Minero", sprite: "autómata", hp: 141, atk: 18, def: 9, mag: 4, spd: 6, lck: 1, xp: 26, oro: 30, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_pisotón", 2]], patron: ["e_brazo", "e_pisotón", "e_postura", "e_pesado"], drops: [["pocion", .3], ["pocion_g", .15], ["bala", .3, 5], ["esquirla", .4]] },
     murcielago_f: { nombre: "Murciélago Fulgurante", sprite: "murcielago", hp: 56, atk: 12, def: 3, mag: 12, spd: 15, lck: 5, xp: 14, oro: 12, deb: ["rayo"], acc: [[null, 2], ["e_chupa", 1], ["e_magia", 1]], drops: [["tonico", .15], ["pocion", .2]] },
     limo_c: { nombre: "Limo Corrupto", sprite: "limo", hp: 106, atk: 13, def: 7, mag: 4, spd: 6, lck: 2, xp: 17, oro: 14, deb: ["fuego"], res: ["rayo"], acc: [[null, 2], ["e_veneno", 3]], drops: [["antidoto", .25], ["pocion", .3], ["esquirla", .1]] },
     bandido_h: { nombre: "Bandido herido", sprite: "bandido", hp: 30, atk: 9, def: 3, mag: 2, spd: 8, lck: 5, xp: 12, oro: 10, acc: [["e_disparo", 3], [null, 2]], drops: [] },
@@ -170,14 +170,14 @@
     garra: { nombre: "Garra Roja", sprite: "capitan", jefe: 1, hp: 400, atk: 21, def: 7, mag: 4, spd: 9, lck: 8, xp: 119, oro: 120, resEst: .4, patron: ["e_disparo", "e_tiro_doble", "e_grito", "e_sucia", "e_tiro_doble"], drops: [] },
     rata_cloaca: { nombre: "Rata de Cloaca", sprite: "rata", hp: 60, atk: 15, def: 3, mag: 2, spd: 12, lck: 4, xp: 22, oro: 8, deb: ["fuego"], acc: [[null, 2], ["e_mordisco", 2], ["e_veneno", 1]], drops: [["pocion", .15], ["antidoto", .15]] },
     aprendiz: { nombre: "Aprendiz Renegado", sprite: "aprendiz", hp: 64, atk: 9, def: 4, mag: 15, spd: 9, lck: 3, xp: 36, oro: 22, deb: ["rayo"], acc: [["e_acido", 3], [null, 1], ["e_magia", 1]], drops: [["tonico", .2], ["pocion", .2], ["esquirla", .15]] },
-    centinela: { nombre: "Centinela de Éter", sprite: "autómata", hp: 150, atk: 21, def: 11, mag: 5, spd: 6, lck: 1, xp: 54, oro: 34, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_vigia", 2], ["e_pisotón", 1]], drops: [["pocion", .3], ["esquirla", .3], ["cartucho", .3]] },
+    centinela: { nombre: "Centinela de Éter", sprite: "autómata", hp: 150, atk: 21, def: 11, mag: 5, spd: 6, lck: 1, xp: 54, oro: 34, deb: ["rayo"], res: ["fuego"], acc: [["e_brazo", 3], ["e_vigia", 2], ["e_pisotón", 1]], drops: [["pocion", .3], ["esquirla", .3], ["bala", .3, 5]] },
     capitan_duque: { nombre: "Capitán Roldán", sprite: "capitan_duque", jefe: 1, hp: 230, atk: 17, def: 10, mag: 4, spd: 8, lck: 4, xp: 190, oro: 150, deb: ["rayo"], patron: ["e_orden", "e_estoque", "e_embiste", "e_disparo", "e_estoque", "e_pesado"], drops: [] },
     rey_rata: { nombre: "Rey de las Cloacas", sprite: "rey_rata", jefe: 1, hp: 520, atk: 22, def: 7, mag: 3, spd: 9, lck: 3, xp: 170, oro: 120, deb: ["fuego"], patron: ["e_mordisco", "e_veneno", "e_aullido", "e_pesado", "e_mordisco", "e_veneno"], drops: [] },
     ardan: { nombre: "Maestro Ardan", sprite: "ardan", jefe: 1, hp: 400, atk: 12, def: 8, mag: 16, spd: 10, lck: 4, xp: 420, oro: 260, deb: ["rayo"], patron: ["e_acido", "e_magia", "e_bruma", "e_carga", "e_descarga", "e_acido"], drops: [] },
     varek: { nombre: "Duque Varek", sprite: "varek", jefe: 1, hp: 1900, atk: 34, def: 14, mag: 30, spd: 10, lck: 5, xp: 900, oro: 600, patron: ["e_estoque", "e_onda", "e_orden", "e_absorbe", "e_carga", "e_decreto", "e_estoque", "e_onda"], drops: [] },
     cangrejo_neon: { nombre: "Cangrejo Neón", sprite: "cangrejo", hp: 120, atk: 19, def: 14, mag: 3, spd: 5, lck: 2, xp: 58, oro: 30, deb: ["rayo"], acc: [[null, 3], ["e_pinza", 2]], drops: [["pocion", .25], ["colmillo", .3]] },
     medusa_neon: { nombre: "Medusa Eléctrica", sprite: "medusa", hp: 85, atk: 8, def: 3, mag: 22, spd: 10, lck: 3, xp: 56, oro: 26, deb: ["fuego"], res: ["rayo"], acc: [["e_descarga_m", 3], [null, 1], ["e_bruma", 1]], drops: [["tonico", .25], ["antidoto", .2], ["esquirla", .15]] },
-    contrabandista: { nombre: "Contrabandista", sprite: "contrabandista", hp: 130, atk: 21, def: 9, mag: 4, spd: 9, lck: 4, xp: 64, oro: 40, acc: [["e_disparo", 3], [null, 1], ["e_tiro_doble", 2]], drops: [["cartucho", .35], ["pocion", .3], ["esquirla", .15]] },
+    contrabandista: { nombre: "Contrabandista", sprite: "contrabandista", hp: 130, atk: 21, def: 9, mag: 4, spd: 9, lck: 4, xp: 64, oro: 40, acc: [["e_disparo", 3], [null, 1], ["e_tiro_doble", 2]], drops: [["bala", .35, 5], ["pocion", .3], ["esquirla", .15]] },
     pirata: { nombre: "Pirata del Sifón", sprite: "pirata", hp: 150, atk: 21, def: 10, mag: 3, spd: 7, lck: 4, xp: 78, oro: 52, acc: [[null, 2], ["e_sable", 3], ["e_grito", 1]], drops: [["pocion", .3], ["pocion_g", .12]] },
     moraga: { nombre: "Capitana Moraga", sprite: "moraga", jefe: 1, hp: 380, atk: 20, def: 9, mag: 6, spd: 12, lck: 6, xp: 620, oro: 400, patron: ["e_tiro_doble", "e_disparo", "e_grito", "e_sable", "e_tiro_doble", "e_pesado"], drops: [] },
     sifon: { nombre: "El Sifón", sprite: "sifon", jefe: 1, hp: 640, atk: 20, def: 11, mag: 19, spd: 6, lck: 2, xp: 1100, oro: 700, res: ["fuego"], deb: ["rayo"], resEst: .25, patron: ["e_brazo", "e_absorbe", "e_pisotón", "e_carga", "e_descarga", "e_bruma"], drops: [] },
@@ -198,10 +198,10 @@
     mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "limo_c", "murcielago_f"], 1]]
   };
   D.TIENDAS = {
-    tienda_puerto: { nombre: "Aparejos Salobre", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "revolver_salobre", "sable_corsario", "baston_marea", "coraza_salobre", "chaleco_marino", "amuleto_marea"] },
-    emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "revolver_alba", "espada_alba", "baston_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
-    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "tomo_eter", "tomo_vida"] },
-    forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "cartucho"] }
+    tienda_puerto: { nombre: "Aparejos Salobre", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_salobre", "sable_corsario", "baston_marea", "coraza_salobre", "chaleco_marino", "amuleto_marea"] },
+    emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_alba", "espada_alba", "baston_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
+    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "tomo_eter", "tomo_vida"] },
+    forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "bala"] }
   };
   D.xpNecesaria = function (n) { return Math.round(20 * Math.pow(n, 1.6)); };
   E.Datos = D;
