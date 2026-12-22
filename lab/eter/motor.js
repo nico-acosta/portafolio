@@ -310,15 +310,24 @@
   function tiroTorreta(st, ev) {
     var T = st.torreta; if (!T) return; var due = st.a.filter(function (c) { return c.id === T.dueno; })[0], N = D.TORRETA[T.nivel], i;
     if (!due) { st.torreta = null; ev.push({ t: "tfin", id: "torreta" }); return; }
+    var fijo = null;
+    if (N.todos) {
+      /* artillería: primero salen los disparos y luego caen todos los impactos */
+      var r0 = vivos(st.e); if (!r0.length) return;
+      for (i = 0; i < N.tiros; i++) ev.push({ t: "ttiro", id: "torreta", nv: T.nivel, todos: r0.map(function (c) { return c.id; }), lanza: 1 });
+      for (i = 0; i < N.tiros; i++) {
+        var rv2 = vivos(st.e); if (!rv2.length) break;
+        ev.push({ t: "ttiro", id: "torreta", nv: T.nivel, todos: rv2.map(function (c) { return c.id; }), impacto: 1 });
+        rv2.forEach(function (b) { var r = daño(due, b, "fis", N.p, null, { perfora: N.perfora }); aplicarDaño(ev, b, r, null); });
+      }
+      return;
+    }
     for (i = 0; i < N.tiros; i++) {
       var rv = vivos(st.e); if (!rv.length) break;
-      if (N.todos) {
-        ev.push({ t: "ttiro", id: "torreta", nv: T.nivel, todos: rv.map(function (c) { return c.id; }) });
-        rv.forEach(function (b) { var r = daño(due, b, "fis", N.p, null, { perfora: N.perfora }); aplicarDaño(ev, b, r, null); });
-      } else {
-        var b = rv[Math.floor(rnd() * rv.length)]; ev.push({ t: "ttiro", id: "torreta", nv: T.nivel, a: b.id });
-        var r2 = daño(due, b, "fis", N.p, null, { perfora: N.perfora }); aplicarDaño(ev, b, r2, null);
-      }
+      /* niveles 1 a 3: ráfaga sobre un mismo enemigo mientras siga vivo */
+      var b = (T.nivel <= 3 && fijo && hpDe(fijo) > 0) ? fijo : rv[Math.floor(rnd() * rv.length)]; fijo = b;
+      ev.push({ t: "ttiro", id: "torreta", nv: T.nivel, a: b.id, rafaga: T.nivel >= 2 && T.nivel <= 3 ? 1 : 0 });
+      var r2 = daño(due, b, "fis", N.p, null, { perfora: N.perfora }); aplicarDaño(ev, b, r2, null);
     }
   }
   /* una ronda completa. planes: {id: plan} de los aliados vivos */
