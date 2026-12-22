@@ -134,7 +134,7 @@
     b.scatter("roca", 14, ["hierba_oscura"], 78);
     b.set(39, 5, "camino").set(40, 5, "camino").rect(40, 2, 2, 4, "camino");
     b.set(41, 2, "boca_mina").set(40, 2, "cueva_muro");
-    b.cofre("bosque_c1", 9, 6, { pocion: 2, cartucho: 2, tomo_brasas: 1 }).cofre("bosque_c2", 33, 26, { brazalete_hierro: 1, oro: 60 }).cofre("bosque_c3", 17, 29, { tonico: 2 }).cofre("bosque_c4", 36, 11, { cartucho: 3, oro: 30 });
+    b.cofre("bosque_c1", 9, 6, { pocion: 2, cartucho: 2, tomo_poder: 1 }).cofre("bosque_c2", 33, 26, { brazalete_hierro: 1, oro: 60 }).cofre("bosque_c3", 17, 29, { tonico: 2 }).cofre("bosque_c4", 36, 11, { cartucho: 3, oro: 30 });
     b.set(8, 28, "gato"); b.inter(8, 28, "gato_chispita");
     /* secretos del bosque: bolsillos rodeados de árboles */
     function bolsillo(x, y, w, h, ex, ey, tile, g, cid, loot) {
@@ -142,7 +142,7 @@
       b.cofre(cid, x + w - 1, y + h - 1, loot);
     }
     bolsillo(15, 19, 3, 2, 14, 19, "arbusto_raro", "arbusto_raro", "bosque_s1", { esquirla: 1, granada: 3, oro: 80 });
-    bolsillo(27, 21, 3, 2, 26, 21, "roca_grande", "roca_grande", "bosque_s2", { esquirla: 1, tomo_cantos: 1 });
+    bolsillo(27, 21, 3, 2, 26, 21, "roca_grande", "roca_grande", "bosque_s2", { esquirla: 1, tomo_cargador: 1 });
     b.set(7, 8, "tronco_hueco").inter(7, 8, "tronco_hueco");
     b.set(11, 13, "flor_neon").inter(11, 13, "flor_1").set(9, 23, "flor_neon").inter(9, 23, "flor_2").set(32, 17, "flor_neon").inter(32, 17, "flor_3");
     b.portal(0, 15, "brasa", 33, 15, "left").portal(0, 16, "brasa", 33, 15, "left");
@@ -193,7 +193,7 @@
     b.scatter("cristal", 10, ["cueva_muro"], 71);
     b.set(5, 8, "runa").set(19, 7, "runa").set(31, 5, "runa").set(14, 22, "runa");
     b.set(2, 10, "antorcha").set(16, 6, "antorcha").set(33, 20, "antorcha").set(15, 19, "antorcha");
-    b.cofre("mina2_c1", 9, 25, { pocion_g: 2, tonico: 2 }).cofre("mina2_c2", 33, 7, { sal_eter: 1, cartucho: 3 }).cofre("mina2_c3", 22, 6, { oro: 120, tomo_tormenta: 1 }).cofre("mina2_c4", 11, 20, { lente_neon: 1 });
+    b.cofre("mina2_c1", 9, 25, { pocion_g: 2, tonico: 2 }).cofre("mina2_c2", 33, 7, { sal_eter: 1, cartucho: 3 }).cofre("mina2_c3", 22, 6, { oro: 120, tomo_vampiro: 1 }).cofre("mina2_c4", 11, 20, { lente_neon: 1 });
     b.rect(11, 14, 2, 1, "cueva").set(10, 14, "grieta").inter(10, 14, "grieta_m2a").cofre("mina2_s1", 13, 14, { esquirla: 2, pocion_g: 1 });
     b.rect(24, 17, 1, 2, "cueva").set(24, 19, "grieta").inter(24, 19, "grieta_m2b").cofre("mina2_s2", 24, 16, { pistola_gemela: 1 });
     b.set(30, 22, "esc_abajo"); b.set(30, 5, "cueva");
@@ -328,7 +328,7 @@
     b.set(32, 12, "reja").set(33, 12, "reja");
     b.set(4, 3, "rele_off").set(37, 24, "rele_off").set(36, 4, "rele_off");
     b.inter(4, 3, "valvula_3").inter(37, 24, "valvula_4").inter(36, 4, "valvula_5");
-    b.cofre("clo2_c1", 16, 21, { pocion_g: 1, tonico: 2 }).cofre("clo2_c2", 9, 9, { esquirla: 2, cartucho: 3 }).cofre("clo2_c3", 28, 8, { oro: 140, antidoto: 2 }).cofre("clo2_c4", 36, 18, { tomo_cantos: 1 });
+    b.cofre("clo2_c1", 16, 21, { pocion_g: 1, tonico: 2 }).cofre("clo2_c2", 9, 9, { esquirla: 2, cartucho: 3 }).cofre("clo2_c3", 28, 8, { oro: 140, antidoto: 2 }).cofre("clo2_c4", 36, 18, { tomo_transmuta: 1 });
     b.set(32, 3, "esc_arriba"); b.portal(32, 3, "calabozo", 3, 17, "down");
     b.portal(4, 25, "cloacas1", 36, 17, "down"); b.set(4, 25, "esc_arriba");
     b.evento(1, 21, 6, 5, "cloacas_kael", "!f:kael_se_queda&f:rey_rata_vencido");

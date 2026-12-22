@@ -61,7 +61,9 @@
   }
   function leerSlot(slot) { try { var d = JSON.parse(localStorage.getItem("eter_" + slot)); return d && d.v === 1 && d.S && d.S.party ? d : null; } catch (e) { return null; } }
   function ultimoSlot() { var mejor = null; ["auto", "rapido", "1", "2", "3", "4", "5"].forEach(function (k) { var d = leerSlot(k); if (d && (!mejor || d.t > mejor.t)) mejor = d; }); return mejor; }
-  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
+  var TOMO_VIEJO = { tomo_brasas: "tomo_poder", tomo_cantos: "tomo_eter", tomo_tormenta: "tomo_cargador" };
+  function migraTomos(o) { Object.keys(TOMO_VIEJO).forEach(function (k) { if (o && o[k] != null) { o[TOMO_VIEJO[k]] = (o[TOMO_VIEJO[k]] || 0) + o[k]; delete o[k]; } }); }
+  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); migraTomos(S.inv); migraTomos(S.mej); var pjs = S.party.concat(Object.keys(S.reserva || {}).map(function (k) { return S.reserva[k]; })); pjs.forEach(function (p) { if (p.eq && TOMO_VIEJO[p.eq.tomo]) p.eq.tomo = TOMO_VIEJO[p.eq.tomo]; if (p.mae) delete p.mae.magia; }); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
   var OPC = (function () { var o = { mus: 10, sfx: 10, vib: 1, cont: 0, red: 0 }; try { var d = JSON.parse(localStorage.getItem("eter_opc")); if (d) Object.keys(o).forEach(function (k) { if (typeof d[k] === "number") o[k] = d[k]; }); } catch (e) {} return o; })();
   function guardaOpc() { try { localStorage.setItem("eter_opc", JSON.stringify(OPC)); } catch (e) {} }
   function aplicaOpc() { Au.vol(OPC.mus / 10, OPC.sfx / 10); cv.style.filter = OPC.cont ? "contrast(1.3) saturate(1.25) brightness(1.06)" : ""; }
@@ -481,8 +483,8 @@
       st.forEach(function (r, i) { txt(r[0], 66, 28 + i * 11, "4"); txt(String(r[1]), 98, 28 + i * 11, "5"); });
       txt("Equipo", 170, 28, "c"); ["arma", "tomo", "armadura", "acc"].forEach(function (sl, i) { txt((pj.eq[sl] ? nombreObj(pj.eq[sl]) : "-"), 170, 40 + i * 11, "5"); });
       if (s.cap) txt("Balas " + pj.balas + "/" + s.cap, 170, 86, "y");
-      txt("Habilidades", 14, 104, "c"); Mo.habilidades(pj).forEach(function (h, i) { var hb = D.HAB[h], cost = ((hb.ep ? hb.ep + "PE " : "") + (hb.balas ? hb.balas + "b" : "") + (hb.rafaga ? "todas" : "")).trim(), cx = 14 + (i % 2) * 156, cy = 115 + Math.floor(i / 2) * 11; txt(hb.nombre, cx, cy, "5"); txt(cost, cx + 146 - A.ancho(cost), cy, "4"); });
-      var ms = []; Object.keys(D.MAESTRIA).forEach(function (k) { var ar = pj.eq.arma && D.EQ[pj.eq.arma], pts = (pj.mae && pj.mae[k]) || 0, rg = Mo.rango(pj, k), tope = D.MAESTRIA[k].rangos; if ((ar && ar.clase === k) || (k === "magia" && pts > 0)) ms.push(D.MAESTRIA[k].nombre + " R" + rg + (rg < 3 ? " " + pts + "/" + tope[rg] : " MAX")); });
+      txt("Habilidades", 14, 104, "c"); Mo.habilidades(pj).forEach(function (h, i) { var hb = D.HAB[h], cost = ((hb.ep ? hb.ep + "PE " : "") + (hb.balas ? hb.balas + "b" : "") + (hb.rafaga ? "todas" : "") + (hb.hpCosto ? Math.round(hb.hpCosto * 100) + "%PV" : "")).trim(), cx = 14 + (i % 2) * 156, cy = 115 + Math.floor(i / 2) * 11; txt(hb.nombre, cx, cy, "5"); txt(cost, cx + 146 - A.ancho(cost), cy, "4"); });
+      var ms = []; Object.keys(D.MAESTRIA).forEach(function (k) { var ar = pj.eq.arma && D.EQ[pj.eq.arma], pts = (pj.mae && pj.mae[k]) || 0, rg = Mo.rango(pj, k), tope = D.MAESTRIA[k].rangos; if ((ar && ar.clase === k)) ms.push(D.MAESTRIA[k].nombre + " R" + rg + (rg < 3 ? " " + pts + "/" + tope[rg] : " MAX")); });
       if (ms.length) txt(ms.join("  "), 92, 104, "4");
       var prox = Mo.proximaHab(pj); if (prox) txt("Próxima: " + D.HAB[prox[0]].nombre + " (Nv " + prox[1] + ")", 14, H - 10, "3");
     };
@@ -552,7 +554,7 @@
     if (pj.eq[sl] === undefined) pj.eq[sl] = null;
     var diff = function (id) {
       var antes = Mo.stats(pj), eq = pj.eq[sl]; pj.eq[sl] = id; var desp = Mo.stats(pj); pj.eq[sl] = eq; var r = [];
-      [["atk", "ATQ"], ["def", "DEF"], ["hp", "PV"], ["ep", "PE"], ["spd", "VEL"], ["mag", "MAG"], ["lck", "SUE"]].forEach(function (k) { if (antes[k[0]] !== desp[k[0]]) r.push(k[1] + " " + antes[k[0]] + "→" + desp[k[0]]); });
+      [["atk", "ATQ"], ["def", "DEF"], ["hp", "PV"], ["ep", "PE"], ["spd", "VEL"], ["mag", "MAG"], ["lck", "SUE"], ["cap", "BALAS"]].forEach(function (k) { if (antes[k[0]] !== desp[k[0]]) r.push(k[1] + " " + antes[k[0]] + "→" + desp[k[0]]); });
       var e = id && D.EQ[id], h = e && e.hab && e.hab.length ? "  +" + e.hab.length + " habilidades" : "", t = (r.length ? r.join("  ") : "Sin cambios") + h;
       return t.length > 46 ? t.slice(0, 46) : t;
     };
@@ -570,11 +572,11 @@
       var ids = {}, dueños = S.party.concat(Object.keys(S.reserva || {}).map(function (k) { return S.reserva[k]; }));
       dueños.forEach(function (pj) { ["arma", "armadura", "tomo"].forEach(function (sl) { if (pj.eq[sl]) ids[pj.eq[sl]] = 1; }); });
       Object.keys(S.inv).forEach(function (k) { var e = D.EQ[k]; if (e && S.inv[k] > 0 && (e.slot === "arma" || e.slot === "armadura" || e.slot === "tomo")) ids[k] = 1; });
-      var ks = Object.keys(ids).filter(function (k) { return D.EQ[k]; });
-      var bono = { arma: "+2 ATQ", armadura: "+2 DEF", tomo: "+2 MAG" };
+      var ks = Object.keys(ids).filter(function (k) { return D.EQ[k] && (D.EQ[k].slot !== "tomo" || D.EQ[k].mej); });
+      var bono = { arma: "+2 ATQ", armadura: "+2 DEF" }, TM = { ep: "+3 PE", hp: "+8 PV", atk: "+1 ATQ", cap: "+1 bala cada 2 niveles" };
       var items = ks.map(function (k) {
         var lv = S.mej[k] || 0, c = D.MEJORAS[lv], e = D.EQ[k];
-        return { t: nombreObj(k), der: c ? c.oro + "o " + c.es + "E" : "Máx", id: k, desc: c ? "Siguiente: " + bono[e.slot] + "  (" + c.oro + " oro, " + c.es + " esq.)" : "Ya está al máximo." };
+        return { t: nombreObj(k), der: c ? c.oro + "o " + c.es + "E" : "Máx", id: k, desc: c ? "Siguiente: " + (e.slot === "tomo" ? TM[e.mej[0]] : bono[e.slot]) + "  (" + c.oro + " oro, " + c.es + " esq.)" : "Ya está al máximo." };
       });
       if (!items.length) { ui.length = base; toastMsg("No tienes equipo que mejorar."); if (cb) cb(); return; }
       var w = Lista({ items: items, sel: Math.min(sel, items.length - 1), x: 6, y: 22, w: 308, h: Math.min(items.length, 7) * 11 + 10, hl: 1, desc: function (it) { descBar(it.desc); },
@@ -778,7 +780,7 @@
     var pj = a.pj;
     if (i === 0) elige("e", function (id) { confirmaPlan({ t: "atacar", obj: id }); });
     else if (i === 1) {
-      var hs = Mo.habilidades(pj), items = hs.map(function (h) { var hb = D.HAB[h], c = []; if (hb.ep) c.push(hb.ep + " PE"); if (hb.balas) c.push(hb.balas + " bala" + (hb.balas > 1 ? "s" : "")); if (hb.rafaga) c.push("todas las balas"); return { t: hb.nombre, der: c.join(" + "), off: !Mo.puedeUsar(C.st, a, h), id: h, desc: hb.desc }; });
+      var hs = Mo.habilidades(pj), items = hs.map(function (h) { var hb = D.HAB[h], c = []; if (hb.ep) c.push(hb.ep + " PE"); if (hb.balas) c.push(hb.balas + " bala" + (hb.balas > 1 ? "s" : "")); if (hb.rafaga) c.push("todas las balas"); if (hb.hpCosto) c.push(Math.round(hb.hpCosto * 100) + "% PV"); return { t: hb.nombre, der: c.join(" + "), off: !Mo.puedeUsar(C.st, a, h), id: h, desc: hb.desc }; });
       var w = Lista({ items: items, cols: 1, x: 6, y: 24, w: 308, h: Math.min(items.length, 6) * 11 + 10, hl: 1, desc: function (it) { descBar(it.desc); }, onCancel: function () { quita(w); },
         onOk: function (k) { var hb = D.HAB[items[k].id], id = items[k].id;
           if (hb.obj === "e") elige("e", function (t) { confirmaPlan({ t: "hab", hab: id, obj: t }); });
@@ -804,10 +806,12 @@
     var m0 = C.msg, e = C.cola.shift(); if (!e) { if (C.lab) { C.fase = "lab"; return; } if (C.st.fin) terminar(C.st.fin); else nuevaRonda(); return; }
     var v = C.vis[e.id];
     switch (e.t) {
-      case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo" && e.anim !== "disparo2" && e.anim !== "apunta" && e.anim !== "rafaga" && e.anim !== "flash" && e.anim !== "senuelo" && e.anim !== "torreta") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" || e.anim === "sanar" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length || C.act.usaImp ? C.act.imp : C.act.dur) : .7; break;
+      case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo" && e.anim !== "vampiro" && e.anim !== "transmuta" && e.anim !== "disparo2" && e.anim !== "apunta" && e.anim !== "rafaga" && e.anim !== "flash" && e.anim !== "senuelo" && e.anim !== "torreta") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" || e.anim === "sanar" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length || C.act.usaImp ? C.act.imp : C.act.dur) : .7; break;
       case "txt": C.msg = e.s; C.espera = 0.8; break;
-      case "dmg": if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
-      case "cura": if (v) v.hp = e.hp; popup(e.id, "+" + e.n, "l"); if (e.revive && v) { v.muerto = false; v.alpha = 1; } efecto("cura", e.id); C.espera = 0.5; break;
+      case "dmg": if (C.anim === "vampiro" && !e.dot && e.id !== C.actor) C.chupa = centroTarget(e.id);
+        if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "vampiro" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
+      case "cura": if (C.anim === "vampiro" && C.chupa) { var cf = centroTarget(e.id); for (var kk = 0; kk < 10; kk++) { var px = C.chupa.x + (Math.random() - .5) * 14, py = C.chupa.y + (Math.random() - .5) * 18; C.parts.push({ x: px, y: py, vx: (cf.x - px) * 2.2, vy: (cf.y - py) * 2.2, g: 0, t: 0, life: .45, c: kk % 2 ? "#ff2a55" : "#ffffff", s: kk % 3 ? 1 : 2 }); } }
+        if (v) v.hp = e.hp; popup(e.id, "+" + e.n, "l"); if (e.revive && v) { v.muerto = false; v.alpha = 1; } efecto("cura", e.id); C.espera = 0.5; break;
       case "ep": if (v) v.ep = e.ep; popup(e.id, (e.n > 0 ? "+" : "") + e.n + " PE", "c"); C.espera = 0.4; break;
       case "fallo": popup(e.id, "Falla", "4"); if (v && !v.ally) v.esq = .3; if (C.act && C.act.anim === "rafaga") tiroRafaga(centroTarget(e.id), true); C.espera = espEntre(0.4); break;
       case "estado": if (v) { if (e.off) delete v.est[e.e]; else if (EST_LETRA[e.e]) v.est[e.e] = 1; } if (!e.off && D.ESTADOS[e.e]) { var q = C.st.a.concat(C.st.e).filter(function (c) { return c.id === e.id; })[0]; C.msg = (q ? q.nombre : "") + ": " + D.ESTADOS[e.e] + "!"; C.espera = 0.55; } else C.espera = 0.05; break;
@@ -865,7 +869,7 @@
     var f = figDe(e.id); if (!f) return null;
     var an = L.DUR[e.anim] ? e.anim : "magia", tg = objetivosDe(), ac = { id: e.id, anim: an, t: 0, lado: f.lado, dir: f.lado === "a" ? 1 : -1, tg: tg, dur: L.DUR[an], imp: L.IMP[an], dx: 0, dy: 0, nd: 0, aw: f.w };
     if (tg.length) { var sx = 0, sy = 0; tg.forEach(function (id) { var c = centroTarget(id); sx += c.x; sy += c.y; }); ac.T = { x: sx / tg.length, y: sy / tg.length }; var ft = figDe(tg[0]); ac.tw = ft ? ft.w : 20; ac.ty = ft ? ft.y : f.y; ac.propio = tg.length === 1 && tg[0] === e.id; }
-    if (an === "flash" || an === "senuelo" || an === "torreta") ac.usaImp = true;
+    if (an === "flash" || an === "senuelo" || an === "torreta" || an === "transmuta") ac.usaImp = true;
     if (an === "flash") { var sx2 = 0, sy2 = 0, n2 = 0; C.st.e.forEach(function (q) { var v2 = C.vis[q.id]; if (v2 && !v2.muerto) { var c2 = centroTarget(q.id); sx2 += c2.x; sy2 += c2.y; n2++; } }); if (n2) ac.T = { x: sx2 / n2, y: sy2 / n2 - 6 }; }
     if (an === "rafaga") { ac.n = e.n || 4; ac.fin = .9 + ac.n * .22; ac.dur = ac.fin + .35; }
     if (an === "tajo" && ac.T && !ac.propio) { ac.dx = L.cl(ac.T.x - ac.dir * (ac.tw * .5 + f.w * .5 + 2) - f.x, -230, 230); ac.dy = L.cl(ac.ty - f.y, -10, 10); }
@@ -906,9 +910,15 @@
   function avanzaAccion(ac, dt) {
     var t0 = ac.t, t1 = ac.t = t0 + dt, v = C.vis[ac.id], T = ac.T, mz = v && v.muz || centroTarget(ac.id), an = ac.anim, ally = ac.lado === "a", cc = ally ? "#00e5ff" : "#ff2fd0";
     function cruza(x) { return t0 < x && t1 >= x; }
-    if (an === "disparo" && cruza(.16)) {
-      Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mz.x, y: mz.y, dir: ac.dir, t: 0, dur: .1 }); chispas(mz.x - ac.dir * 4, mz.y + 3, 2, ["#f2c94c", "#a8763f"], 40, 300);
-      if (T) C.proy.push({ x0: mz.x, y0: mz.y, x1: T.x, y1: T.y, t: 0, dur: .11, tipo: "bala", c: "#fff3a0" });
+    if ((an === "disparo" || an === "vampiro") && cruza(.16)) {
+      Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mz.x, y: mz.y, dir: ac.dir, t: 0, dur: .1 }); chispas(mz.x - ac.dir * 4, mz.y + 3, 2, an === "vampiro" ? ["#ff2a55", "#ffffff"] : ["#f2c94c", "#a8763f"], 40, 300);
+      if (T) C.proy.push({ x0: mz.x, y0: mz.y, x1: T.x, y1: T.y, t: 0, dur: .11, tipo: "bala", c: an === "vampiro" ? "#ff5a7a" : "#fff3a0" });
+    }
+    if (an === "transmuta") {
+      var cb = centroTarget(ac.id);
+      if (t1 > .1 && t1 < .55 && Math.random() < .8) { var gx = cb.x + (Math.random() - .5) * 14, gy = cb.y + 4 + Math.random() * 10; C.parts.push({ x: gx, y: gy, vx: (mz.x - gx) * 2.4, vy: (mz.y - gy) * 2.4, g: 0, t: 0, life: .4, c: Math.random() < .5 ? "#ff2a55" : "#ffffff", s: Math.random() < .3 ? 2 : 1 }); }
+      if (t1 > .5 && t1 < .95 && Math.random() < .7) chispas(mz.x + (Math.random() - .5) * 20, mz.y + 4 + Math.random() * 10, 1, ["#00e5ff", "#ffffff"], 10, -90);
+      if (cruza(.35)) Au.sfx("escudo"); if (cruza(.8)) { Au.sfx("cura"); C.fx.push({ tipo: "escudo", x: cb.x, y: cb.y, t: 0, dur: .4 }); }
     }
     if (an === "disparo2" && (cruza(.16) || cruza(.36))) {
       Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mz.x, y: mz.y, dir: ac.dir, t: 0, dur: .1 }); chispas(mz.x - ac.dir * 4, mz.y + 3, 2, ["#f2c94c", "#a8763f"], 40, 300);
@@ -945,7 +955,7 @@
   }
   function dibProy(p) {
     var q = proyPos(p), u = p.t / p.dur;
-    if (p.tipo === "bala") { var dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = Math.sqrt(dx * dx + dy * dy) || 1; g.strokeStyle = "rgba(255,243,160,.55)"; g.lineWidth = 3; g.beginPath(); g.moveTo(q.x - dx / l * 16, q.y - dy / l * 16); g.lineTo(q.x, q.y); g.stroke(); g.strokeStyle = "#ffffff"; g.lineWidth = 1; g.beginPath(); g.moveTo(q.x - dx / l * 9, q.y - dy / l * 9); g.lineTo(q.x, q.y); g.stroke(); }
+    if (p.tipo === "bala") { var dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = Math.sqrt(dx * dx + dy * dy) || 1; g.strokeStyle = p.c === "#ff5a7a" ? "rgba(255,42,85,.6)" : "rgba(255,243,160,.55)"; g.lineWidth = 3; g.beginPath(); g.moveTo(q.x - dx / l * 16, q.y - dy / l * 16); g.lineTo(q.x, q.y); g.stroke(); g.strokeStyle = "#ffffff"; g.lineWidth = 1; g.beginPath(); g.moveTo(q.x - dx / l * 9, q.y - dy / l * 9); g.lineTo(q.x, q.y); g.stroke(); }
     else if (p.tipo === "orbe") { var r = 3 + Math.sin(u * 20); g.fillStyle = p.c; g.globalAlpha = .6; g.beginPath(); g.arc(q.x, q.y, r + 2, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = "#ffffff"; g.beginPath(); g.arc(q.x, q.y, r - 1, 0, 7); g.fill(); }
     else { g.fillStyle = "#14161f"; g.beginPath(); g.arc(q.x, q.y, 3, 0, 7); g.fill(); g.fillStyle = Math.floor(C.t * 20) % 2 ? "#ffe97a" : "#ff9d3a"; g.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 5, 2, 2); }
   }
@@ -1174,7 +1184,9 @@
           if (anim === "senuelo") ev.push({ t: "senuelo", id: "senuelo", hp: 60, max: 60 });
           if (anim === "torreta") { ev.push({ t: "torreta", id: "torreta" }); if (tgt) ev.push({ t: "ttiro", id: "torreta", a: tgt }); }
           if (anim === "flash") C.st.e.forEach(function (q) { ev.push({ t: "estado", id: q.id, e: "cegado" }); });
-          if (tgt && anim !== "flash" && anim !== "senuelo") { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "disparo2") { ev.push({ t: "dmg", id: tgt, n: d, hp: mx }, { t: "dmg", id: tgt, n: d, hp: mx }); } else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
+          if (tgt && anim !== "flash" && anim !== "senuelo" && anim !== "transmuta") { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "disparo2") { ev.push({ t: "dmg", id: tgt, n: d, hp: mx }, { t: "dmg", id: tgt, n: d, hp: mx }); } else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
+          if (anim === "vampiro" && tgt) ev.push({ t: "cura", id: actor, n: 6, hp: q.st ? q.st.hp : 40 });
+          if (anim === "transmuta") ev.push({ t: "dmg", id: actor, n: 20, hp: q.st.hp, dot: 1 }, { t: "ep", id: actor, ep: q.st.ep, n: 12 });
           C.lab = true; C.fase = "anim"; C.cola = ev; C.espera = .05; C.act = null;
         },
         habilidad: function (actor, hab, tgt, inf) {

@@ -29,12 +29,6 @@
     muro_escudo: { nombre: "Muro de Escudo", desc: "Sube la defensa del grupo.", tipo: "buff", ep: 6, obj: "A", est: ["defup", 1], dur: 3, anim: "escudo" },
     estocada_rayo: { nombre: "Estocada Rayo", desc: "Embestida eléctrica. Puede aturdir.", tipo: "fis", p: 2.4, ep: 8, obj: "e", elem: "rayo", est: ["aturdido", .5], anim: "rayo" },
     voz_mando: { nombre: "Voz de Mando", desc: "Sube el ataque del grupo.", tipo: "buff", ep: 9, obj: "A", est: ["atkup", 1], dur: 3, anim: "escudo" },
-    bola_fuego: { nombre: "Bola de Fuego", desc: "Esfera ardiente. Puede quemar.", tipo: "mag", p: 1.9, ep: 6, obj: "e", elem: "fuego", est: ["quemadura", .35], anim: "explosion" },
-    lluvia_ascuas: { nombre: "Lluvia de Ascuas", desc: "Ascuas sobre todos los enemigos.", tipo: "mag", p: 1.15, ep: 12, obj: "E", elem: "fuego", anim: "explosion" },
-    cantico: { nombre: "Cántico de Éter", desc: "Cura a todo el grupo.", tipo: "cura", p: 1.3, base: 12, ep: 13, obj: "A", anim: "cura" },
-    luz_eter: { nombre: "Luz de Éter", desc: "Haz de luz pura contra un enemigo.", tipo: "mag", p: 1.7, ep: 7, obj: "e", elem: "eter", anim: "rayo" },
-    rayo_arcano: { nombre: "Rayo Arcano", desc: "Rayo del tomo. Puede aturdir.", tipo: "mag", p: 1.8, ep: 7, obj: "e", elem: "rayo", est: ["aturdido", .35], anim: "rayo" },
-    tormenta_eter: { nombre: "Tormenta de Éter", desc: "Rayos sobre todos los enemigos.", tipo: "mag", p: 1.35, ep: 14, obj: "E", elem: "rayo", anim: "rayo" },
     frasco_acido: { nombre: "Frasco Ácido", desc: "Frasco corrosivo. Puede envenenar.", tipo: "mag", p: 1.6, ep: 5, obj: "e", elem: "eter", est: ["veneno", .5], anim: "explosion" },
     elixir_alba: { nombre: "Elixir de Alba", desc: "Cura a todo el grupo.", tipo: "cura", p: 1.0, base: 18, ep: 11, obj: "A", anim: "cura" },
     bruma_torpe: { nombre: "Bruma Torpe", desc: "Niebla que puede aturdir a todos.", tipo: "mag", p: .9, ep: 12, obj: "E", elem: "eter", est: ["aturdido", .3], anim: "explosion" },
@@ -42,6 +36,8 @@
     flashbang: { nombre: "Flashbang", desc: "Ciega a los enemigos: fallan mucho 3 turnos.", tipo: "buff", est: ["cegado", 1], dur: 4, ep: 6, obj: "E", anim: "flash" },
     senuelo: { nombre: "Señuelo", desc: "Un muñeco atrae todos los ataques 3 turnos.", tipo: "senuelo", base: 20, p: 3, dur: 3, ep: 6, obj: "y", anim: "senuelo" },
     torreta: { nombre: "Torreta", desc: "Una torreta dispara sola 3 turnos.", tipo: "torreta", p: 1.1, dur: 3, ep: 8, obj: "y", anim: "torreta" },
+    disparo_vampiro: { nombre: "Disparo Vampiro", desc: "Bala que roba vida: te cura la mitad del daño.", tipo: "fis", p: 1.4, balas: 1, ep: 4, obj: "e", cura: .5, anim: "vampiro" },
+    transmutar: { nombre: "Transmutar", desc: "Convierte el 25 % de tu vida en PE.", tipo: "transmuta", hpCosto: .25, epGana: .5, obj: "y", anim: "transmuta" },
     lluvia_plomo: { nombre: "Lluvia de Plomo", desc: "Balas sobre todos los enemigos.", tipo: "fis", p: 1.3, balas: 3, ep: 8, obj: "E", anim: "disparo" },
     corte_cruzado: { nombre: "Corte Cruzado", desc: "Dos tajos seguidos.", tipo: "fis", p: 1.1, golpes: 2, ep: 5, obj: "e", anim: "tajo" },
     embestida: { nombre: "Embestida", desc: "Golpe que casi siempre aturde.", tipo: "fis", p: 1.6, ep: 6, obj: "e", est: ["aturdido", .7], anim: "tajo" },
@@ -49,9 +45,6 @@
     descarga_eter: { nombre: "Descarga de Éter", desc: "Pulso de éter concentrado.", tipo: "mag", p: 2.0, ep: 5, obj: "e", elem: "eter", anim: "rayo" },
     barrera_eter: { nombre: "Barrera de Éter", desc: "Defensa+ al grupo (4 turnos).", tipo: "buff", ep: 7, obj: "A", est: ["defup", 1], dur: 4, anim: "escudo" },
     nova_eter: { nombre: "Nova de Éter", desc: "Explosión de éter a todos.", tipo: "mag", p: 1.8, ep: 14, obj: "E", elem: "eter", anim: "explosion" },
-    resonancia: { nombre: "Resonancia", desc: "Dos pulsos mágicos.", tipo: "mag", p: 1.0, golpes: 2, ep: 6, obj: "e", elem: "eter", anim: "rayo" },
-    meteoro: { nombre: "Meteoro", desc: "Lluvia de fuego a todos.", tipo: "mag", p: 1.7, ep: 16, obj: "E", elem: "fuego", anim: "explosion" },
-    cataclismo: { nombre: "Cataclismo", desc: "Devastación sobre un enemigo.", tipo: "mag", p: 3.6, ep: 20, obj: "e", elem: "eter", anim: "explosion" },
     /* habilidades enemigas */
     e_mordisco: { nombre: "Mordisco Neón", tipo: "fis", p: 1.15, obj: "e", anim: "tajo" },
     e_aullido: { nombre: "Aullido", tipo: "buff", obj: "y", est: ["atkup", 1], dur: 3, anim: "escudo" },
@@ -90,7 +83,6 @@
     pistola: { nombre: "Pistola", rangos: [20, 60, 120], bono: "atk", hab: ["flashbang", "torreta", "lluvia_plomo"] },
     espada: { nombre: "Espada", rangos: [20, 60, 120], bono: "atk", hab: ["corte_cruzado", "embestida", "torbellino"] },
     baston: { nombre: "Bastón", rangos: [20, 60, 120], bono: "mag", hab: ["descarga_eter", "barrera_eter", "nova_eter"] },
-    magia: { nombre: "Magia", rangos: [20, 60, 120], bono: "mag", hab: ["resonancia", "meteoro", "cataclismo"] }
   };
   /* mejoras de la forja: costo por nivel */
   D.MEJORAS = [{ oro: 60, es: 1 }, { oro: 120, es: 2 }, { oro: 240, es: 3 }];
@@ -128,9 +120,12 @@
     espada_guardia: { nombre: "Espada de la Guardia", slot: "arma", clase: "espada", atk: 7, precio: 90, desc: "Acero honesto.", hab: SW },
     espada_neon: { nombre: "Espada Neón", slot: "arma", clase: "espada", atk: 13, precio: 360, desc: "El filo brilla con éter.", hab: SW },
     baston_eter: { nombre: "Bastón de Éter", slot: "arma", clase: "baston", atk: 2, mag: 5, ep: 6, precio: 150, desc: "+5 MAG +6 PE. Para hechiceras." },
-    tomo_brasas: { nombre: "Tomo de Brasas", slot: "tomo", mag: 3, ep: 6, precio: 130, desc: "Bola de Fuego, Ascuas. +3 MAG", hab: [["bola_fuego", 1], ["lluvia_ascuas", 5]] },
-    tomo_cantos: { nombre: "Libro de Cantos", slot: "tomo", mag: 2, ep: 10, precio: 150, desc: "Cántico, Luz de Éter. +2 MAG", hab: [["cantico", 1], ["luz_eter", 4]] },
-    tomo_tormenta: { nombre: "Tomo de Tormenta", slot: "tomo", mag: 4, ep: 8, precio: 260, desc: "Rayo Arcano, Tormenta. +4 MAG", hab: [["rayo_arcano", 1], ["tormenta_eter", 6]] },
+    tomo_eter: { nombre: "Tomo de Éter", slot: "tomo", ep: 14, precio: 150, desc: "+14 PE", mej: ["ep", 3] },
+    tomo_vida: { nombre: "Tomo de Vida", slot: "tomo", hp: 30, precio: 150, desc: "+30 PV", mej: ["hp", 8] },
+    tomo_poder: { nombre: "Tomo de Poder", slot: "tomo", atk: 4, precio: 260, desc: "+4 ATQ", mej: ["atk", 1] },
+    tomo_cargador: { nombre: "Tomo de Cargador", slot: "tomo", capMas: 3, precio: 220, desc: "+3 balas", mej: ["cap", .5] },
+    tomo_vampiro: { nombre: "Tomo Vampírico", slot: "tomo", precio: 300, desc: "Disparo Vampiro", hab: [["disparo_vampiro", 1]] },
+    tomo_transmuta: { nombre: "Tomo de Transmutación", slot: "tomo", precio: 300, desc: "Transmutar", hab: [["transmutar", 1]] },
     pistola_gemela: { nombre: "Pistola de Doble Cañón", slot: "arma", clase: "pistola", atk: 9, cap: 8, doble: 1, precio: 0, desc: "Atacar dispara dos tiros. 8 balas.", hab: GUN },
     amuleto_guardian: { nombre: "Amuleto Guardián", slot: "acc", def: 1, guardian: 1, precio: 0, desc: "Empiezas cada combate con Defensa+." },
     anillo_colmillo: { nombre: "Anillo del Colmillo", slot: "acc", atk: 2, robo: .25, precio: 0, desc: "Atacar cura el 25% del daño." },
@@ -205,7 +200,7 @@
   D.TIENDAS = {
     tienda_puerto: { nombre: "Aparejos Salobre", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "revolver_salobre", "sable_corsario", "baston_marea", "coraza_salobre", "chaleco_marino", "amuleto_marea"] },
     emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "revolver_alba", "espada_alba", "baston_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
-    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "tomo_brasas", "tomo_cantos"] },
+    general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "cartucho", "granada", "sal_eter", "tomo_eter", "tomo_vida"] },
     forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "cartucho"] }
   };
   D.xpNecesaria = function (n) { return Math.round(20 * Math.pow(n, 1.6)); };

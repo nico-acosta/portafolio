@@ -21,12 +21,11 @@
     s.cap = 0;
     ["arma", "armadura", "acc", "tomo"].forEach(function (sl) {
       var e = pj.eq[sl] && D.EQ[pj.eq[sl]]; if (!e) return;
-      if (e.atk) s.atk += e.atk; if (e.def) s.def += e.def; if (e.hp) s.hp += e.hp; if (e.ep) s.ep += e.ep; if (e.spd) s.spd += e.spd; if (e.lck) s.lck += e.lck; if (e.mag) s.mag += e.mag; if (e.cap) s.cap = e.cap;
+      if (e.atk) s.atk += e.atk; if (e.def) s.def += e.def; if (e.hp) s.hp += e.hp; if (e.ep) s.ep += e.ep; if (e.spd) s.spd += e.spd; if (e.lck) s.lck += e.lck; if (e.mag) s.mag += e.mag; if (e.cap) s.cap = e.cap; if (e.capMas && s.cap > 0) s.cap += e.capMas;
       if (e.doble) s.doble = 1; if (e.guardian) s.guardian = 1; if (e.robo) s.robo = (s.robo || 0) + e.robo;
-      var lv = M.mej[pj.eq[sl]] || 0; if (lv) { if (sl === "arma") s.atk += lv * 2; else if (sl === "armadura") s.def += lv * 2; else if (sl === "tomo") s.mag += lv * 2; }
+      var lv = M.mej[pj.eq[sl]] || 0; if (lv) { if (sl === "arma") s.atk += lv * 2; else if (sl === "armadura") s.def += lv * 2; else if (sl === "tomo" && e.mej) { if (e.mej[0] === "cap") { if (s.cap > 0) s.cap += Math.floor(lv * e.mej[1]); } else s[e.mej[0]] += lv * e.mej[1]; } }
     });
     var ka = claveArma(pj); if (ka) { var ra = M.rango(pj, ka) * 2; if (D.MAESTRIA[ka].bono === "mag") s.mag += ra; else s.atk += ra; }
-    if (pj.mae && pj.mae.magia) s.mag += M.rango(pj, "magia") * 2;
     return s;
   };
   M.nuevoPJ = function (id, nivel) {
@@ -36,9 +35,8 @@
   /* habilidades: las del equipo (arma, tomo...) y las propias del personaje */
   function entradasHab(pj) {
     var r = []; ["arma", "tomo", "armadura", "acc"].forEach(function (sl) { var e = pj.eq && pj.eq[sl] && D.EQ[pj.eq[sl]]; if (e && e.hab) e.hab.forEach(function (h) { r.push(h); }); });
-    var ka = claveArma(pj), tieneMag = (pj.eq && pj.eq.tomo) || ka === "baston";
+    var ka = claveArma(pj);
     if (ka) { var ra = M.rango(pj, ka); for (var i = 0; i < ra; i++) r.push([D.MAESTRIA[ka].hab[i], 1]); }
-    if (tieneMag && pj.mae && pj.mae.magia) { var rm = M.rango(pj, "magia"); for (var j = 0; j < rm; j++) r.push([D.MAESTRIA.magia.hab[j], 1]); }
     return r.concat(D.PERSONAJES[pj.id].hab);
   }
   M.habilidades = function (pj) { var v = {}; return entradasHab(pj).filter(function (h) { return h[1] <= pj.nivel && !v[h[0]] && (v[h[0]] = 1); }).map(function (h) { return h[0]; }); };
@@ -90,7 +88,8 @@
     var h = D.HAB[hid]; if (!h) return false;
     if ((h.ep || 0) > epDe(c)) return false;
     if ((h.balas || 0) > 0 && (!c.pj || c.pj.balas < h.balas)) return false;
-    if (h.minBalas && (!c.pj || c.pj.balas < h.minBalas)) return false; return true;
+    if (h.minBalas && (!c.pj || c.pj.balas < h.minBalas)) return false;
+    if (h.hpCosto && (!c.pj || c.pj.hp <= Math.round(c.st.hp * h.hpCosto))) return false; return true;
   };
   M.puedeRecargar = function (st, c) { return !!(c.pj && c.st.cap > 0 && c.pj.balas < c.st.cap && (st.inv.cartucho || 0) > 0); };
   M.tieneArmaFuego = function (c) { return !!(c.pj && c.st.cap > 0); };
@@ -141,6 +140,10 @@
       var hs = R(h.base + a.st.mag * h.p); st.sen = { id: "senuelo", nombre: "Señuelo", bando: "a", sen: 1, hp: hs, maxHp: hs, st: { atk: 0, def: 0, mag: 0, spd: 0, lck: 0 }, est: {}, dur: h.dur };
       ev.push({ t: "senuelo", id: "senuelo", hp: hs, max: hs }); return;
     }
+    if (h.tipo === "transmuta") {
+      var pv = Math.round(a.st.hp * h.hpCosto), pe = Math.round(a.st.ep * h.epGana), antes = a.pj.ep; setHp(a, hpDe(a) - pv); setEp(a, a.pj.ep + pe);
+      ev.push({ t: "dmg", id: a.id, n: pv, hp: hpDe(a), dot: 1 }); ev.push({ t: "ep", id: a.id, ep: a.pj.ep, n: a.pj.ep - antes }); return;
+    }
     if (h.tipo === "torreta") { st.torreta = { dur: h.dur, p: h.p, dueno: a.id }; ev.push({ t: "torreta", id: "torreta" }); return; }
     if (h.tipo === "nada") { ev.push({ t: "txt", s: h.msg || "..." }); return; }
     if (h.tipo === "postura") { a.est.defiende = 1; ev.push({ t: "txt", s: a.nombre + " carga un golpe pesado!" }); return; }
@@ -161,7 +164,7 @@
         if (falla(a, b, h)) { ev.push({ t: "fallo", id: b.id }); continue; }
         var r = daño(a, b, h.tipo === "drena" ? "mag" : h.tipo, h.p, h.elem, { perfora: h.perfora }); aplicarDaño(ev, b, r, h.elem);
         if (h.tipo === "drena" && b.pj) { var q = Math.min(h.drenaEp || 5, b.pj.ep); if (q > 0) { setEp(b, b.pj.ep - q); ev.push({ t: "ep", id: b.id, ep: b.pj.ep, n: -q }); a.robos = a.robos || []; a.robos.push({ c: b, q: q }); } if (a.hp != null) { setHp(a, hpDe(a) + r.n); ev.push({ t: "cura", id: a.id, n: r.n, hp: hpDe(a) }); } }
-        if (h.cura && a.hp != null) { var c2 = R(r.n * h.cura); setHp(a, hpDe(a) + c2); ev.push({ t: "cura", id: a.id, n: c2, hp: hpDe(a) }); }
+        if (h.cura && hpDe(a) > 0) { var c2 = R(r.n * h.cura); setHp(a, hpDe(a) + c2); ev.push({ t: "cura", id: a.id, n: c2, hp: hpDe(a) }); }
         if (h.est && hpDe(b) > 0) estado(ev, b, h.est[0], h.est[0] === "aturdido" ? 1 : 3, h.est[1]);
       }
     });

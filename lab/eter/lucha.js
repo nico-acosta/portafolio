@@ -110,9 +110,12 @@
       if (an === "tajo") {
         P.a1 = K(t, [[0, .55], [.2, -2.5], [.34, -2.5], [.44, 1.15], [.62, 1.0], [.95, .55]]); P.a2 = K(t, [[0, .75], [.2, -1.9], [.34, -1.9], [.44, .7], [.95, .75]]);
         P.lean = K(t, [[0, 0], [.2, -2.5], [.34, -2.5], [.44, 3.5], [.62, 2], [.95, 0]]); P.crouch = K(t, [[0, 0], [.2, .5], [.34, .25], [.44, 0]]); P.cap = o.mov ? 3 : 0; P.grita = t > .3 && t < .6 ? 1 : 0;
-      } else if (an === "disparo") {
+      } else if (an === "disparo" || an === "vampiro") {
         P.a1 = K(t, [[0, .55], [.15, -.05], [.17, -.42], [.27, -.07], [.42, -.05], [.62, .55]]); P.a2 = K(t, [[0, .75], [.15, .02], [.17, -.35], [.27, 0], [.42, 0], [.62, .75]]);
         P.lean = K(t, [[0, 0], [.15, 2], [.17, 0], [.27, 2], [.62, 0]]); P.bx = K(t, [[0, 0], [.15, 2], [.17, -1], [.27, 1], [.62, 0]]);
+      } else if (an === "transmuta") {
+        P.a1 = K(t, [[0, .55], [.3, -1.2], [.8, -1.2], [1.1, .55]]); P.a2 = K(t, [[0, .75], [.3, -1.0], [.8, -1.0], [1.1, .75]]); P.lean = K(t, [[0, 0], [.3, -1.5], [.8, -1.5], [1.1, 0]]);
+        P.by = Math.round(K(t, [[0, 0], [.3, -1], [.8, -1], [1.1, 0]])); P.glow = K(t, [[0, 0], [.2, .8], [.55, 1.3], [.8, 1], [1.05, 0]]); P.glowC = t < .5 ? "R" : "c"; P.ojos = t > .2 && t < .85 ? 1 : 0;
       } else if (an === "disparo2") {
         P.a1 = K(t, [[0, .55], [.15, -.05], [.17, -.42], [.27, -.07], [.34, -.05], [.36, -.42], [.46, -.07], [.55, -.05], [.8, .55]]); P.a2 = K(t, [[0, .75], [.15, .02], [.17, -.35], [.27, 0], [.34, 0], [.36, -.35], [.46, 0], [.55, 0], [.8, .75]]);
         P.lean = K(t, [[0, 0], [.15, 2], [.17, 0], [.27, 2], [.36, 0], [.46, 2], [.8, 0]]); P.bx = K(t, [[0, 0], [.15, 2], [.17, -1], [.27, 1], [.36, -1], [.46, 1], [.8, 0]]);
@@ -213,7 +216,7 @@
   /* ---------- tiempos y datos ---------- */
   var HUM = { bandido: ["cuchillo", 1], saqueador: ["garrote", 1], cosechador: ["baston", 1.1], capitan: ["sable", 1.3], guardia_duque: ["espada", 1.05], aprendiz: ["baston", 1], capitan_duque: ["espada", 1.3], ardan: ["baston", 1.3], varek: ["espada", 1.5], contrabandista: ["pistola", 1], pirata: ["sable", 1.05], moraga: ["pistola", 1.3] };
   var HERO_EXTRA = { maren: { mochila: 1 }, ysolde: { larga: 1 } };
-  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, apunta: 1.3, rafaga: 2, sanar: 1.6, disparo2: .8, flash: 1.05, senuelo: 1.1, torreta: 1.2, escudo: .6, recarga: .82, huir: .6 };
-  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, apunta: .96, rafaga: .9, sanar: 1.22, disparo2: .28, flash: .7, senuelo: .62, torreta: .78, escudo: .6, recarga: .82, huir: .6 };
+  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, apunta: 1.3, rafaga: 2, sanar: 1.6, disparo2: .8, vampiro: .62, transmuta: 1.1, flash: 1.05, senuelo: 1.1, torreta: 1.2, escudo: .6, recarga: .82, huir: .6 };
+  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, apunta: .96, rafaga: .9, sanar: 1.22, disparo2: .28, vampiro: .28, transmuta: .8, flash: .7, senuelo: .62, torreta: .78, escudo: .6, recarga: .82, huir: .6 };
   E.Lucha = { titere: titere, blit: blit, poseHumano: poseHumano, monstruo: monstruo, RIG: RIG, HUM: HUM, HERO_EXTRA: HERO_EXTRA, DUR: DUR, IMP: IMP, K: K, ramp: ramp, sm: sm, cl: cl, FX: FX, FY: FY };
 })(typeof window !== "undefined" ? window : globalThis);
