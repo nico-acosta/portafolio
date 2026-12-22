@@ -7,13 +7,15 @@
   var cuenta = document.getElementById("lab-n"), vacio = document.getElementById("lab-vacio"), limpia = document.getElementById("lab-limpia");
   var chips = [].slice.call(ctl.querySelectorAll(".lab-filtros button"));
   var items = [].slice.call(lista.children);
+  // Al filtrar por un tipo, estos van primero (en este orden): son los que más se usan.
+  var FIJOS = { herramienta: ["anexos", "pdf"] };
   var ORDEN_TIPOS = ["juego", "simulador", "herramienta", "curiosidad", "audio"];
 
   function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
   var datos = items.map(function (li) {
     var tipoTxt = li.querySelector(".tipo").textContent;
     return {
-      li: li, tipo: li.dataset.tipo, fecha: li.dataset.fecha, n: +li.dataset.n, rel: +li.dataset.rel || 0, disp: li.dataset.disp,
+      li: li, id: li.dataset.id, tipo: li.dataset.tipo, fecha: li.dataset.fecha, n: +li.dataset.n, rel: +li.dataset.rel || 0, disp: li.dataset.disp,
       titulo: li.querySelector("h3").textContent,
       texto: norm(li.querySelector("h3").textContent + " " + li.querySelector("p").textContent + " " + li.dataset.tags.replace(/_/g, " ") + " " + tipoTxt)
     };
@@ -51,6 +53,11 @@
     if (estado.orden === "tipo") {
       var ta = ORDEN_TIPOS.indexOf(a.tipo), tb = ORDEN_TIPOS.indexOf(b.tipo);
       if (ta !== tb) return ta - tb;
+    }
+    if (estado.orden === "relevancia" && estado.tipo && FIJOS[estado.tipo]) {
+      var fa = FIJOS[estado.tipo].indexOf(a.id), fb = FIJOS[estado.tipo].indexOf(b.id);
+      if (fa < 0) fa = 99; if (fb < 0) fb = 99;
+      if (fa !== fb) return fa - fb;
     }
     if (estado.orden === "relevancia" && a.rel !== b.rel) return b.rel - a.rel;
     if (a.fecha !== b.fecha) return a.fecha < b.fecha ? 1 : -1;
