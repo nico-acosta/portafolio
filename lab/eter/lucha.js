@@ -113,6 +113,20 @@
       } else if (an === "disparo") {
         P.a1 = K(t, [[0, .55], [.15, -.05], [.17, -.42], [.27, -.07], [.42, -.05], [.62, .55]]); P.a2 = K(t, [[0, .75], [.15, .02], [.17, -.35], [.27, 0], [.42, 0], [.62, .75]]);
         P.lean = K(t, [[0, 0], [.15, 2], [.17, 0], [.27, 2], [.62, 0]]); P.bx = K(t, [[0, 0], [.15, 2], [.17, -1], [.27, 1], [.62, 0]]);
+      } else if (an === "apunta") {
+        var sw = Math.sin(t * 13) * .05 * (1 - ramp(t, .25, .8));
+        P.a1 = K(t, [[0, .55], [.24, -.05], [.84, -.05], [.9, -.42], [1.0, -.07], [1.3, .55]]) + sw; P.a2 = K(t, [[0, .75], [.24, .02], [.84, .02], [.9, -.35], [1.0, 0], [1.3, .75]]) + sw;
+        P.lean = K(t, [[0, 0], [.24, 2.5], [.84, 2.5], [.9, 0], [1.0, 1.5], [1.3, 0]]); P.crouch = K(t, [[0, 0], [.24, .35], [.84, .35], [1.0, 0]]); P.bx = K(t, [[0, 0], [.84, 0], [.9, -1.5], [1.0, 0]]);
+        P.ojos = t > .3 && t < .88 ? 1 : 0;
+      } else if (an === "rafaga") {
+        var fin = o.fin || 1.3, rr = ramp(t, fin, fin + .3);
+        P.a1 = K(t, [[0, .55], [.12, 1.2], [.48, 1.2], [.64, -.03]]); P.a2 = K(t, [[0, .75], [.12, 1.0], [.22, 1.5], [.3, .9], [.4, 1.5], [.5, 1.0], [.64, .03]]);
+        P.lean = K(t, [[0, 0], [.12, 1], [.64, 2.5]]); P.crouch = K(t, [[0, 0], [.64, .4]]); if (t < .56) P.w = P.a1 + .15; P.ojos = t > .62 && t < fin ? 1 : 0;
+        if (t > .9 && t < fin) { P.a1 += Math.sin(t * 95) > 0 ? -.07 : .03; P.bx = Math.sin(t * 80) > 0 ? -1 : 0; P.grita = 1; }
+        if (t >= fin) { P.a1 += (.55 - P.a1) * rr; P.a2 += (.75 - P.a2) * rr; P.lean *= 1 - rr; P.crouch *= 1 - rr; }
+      } else if (an === "sanar") {
+        P.a1 = K(t, [[0, .55], [.35, -1.55], [.95, -1.55], [1.1, -.15], [1.25, -.1], [1.6, .55]]); P.a2 = K(t, [[0, .75], [.35, -1.4], [.95, -1.4], [1.1, -.2], [1.6, .75]]);
+        P.by = Math.round(K(t, [[0, 0], [.35, -2], [.95, -2], [1.1, 0]])); P.glow = K(t, [[0, 0], [.35, .6], [.95, 1.4], [1.1, 1], [1.25, 0]]); P.glowC = "l"; P.lean = K(t, [[0, 0], [.35, -1], [.95, -1.5], [1.1, 2], [1.6, 0]]);
       } else if (an === "rayo" || an === "magia") {
         P.a1 = K(t, [[0, .55], [.35, -1.4], [.4, -1.4], [.47, -.1], [.58, -.1], [.88, .55]]); P.a2 = K(t, [[0, .75], [.35, -1.1], [.47, -.2], [.88, .75]]);
         P.lean = K(t, [[0, 0], [.35, -2], [.47, 2.5], [.88, 0]]); P.glow = K(t, [[0, 0], [.1, .3], [.38, 1], [.42, 1], [.48, 0]]); P.glowC = an === "rayo" ? "c" : o.glowC || "m"; P.cap = 2;
@@ -190,7 +204,7 @@
   /* ---------- tiempos y datos ---------- */
   var HUM = { bandido: ["cuchillo", 1], saqueador: ["garrote", 1], cosechador: ["baston", 1.1], capitan: ["sable", 1.3], guardia_duque: ["espada", 1.05], aprendiz: ["baston", 1], capitan_duque: ["espada", 1.3], ardan: ["baston", 1.3], varek: ["espada", 1.5], contrabandista: ["pistola", 1], pirata: ["sable", 1.05], moraga: ["pistola", 1.3] };
   var HERO_EXTRA = { maren: { mochila: 1 }, ysolde: { larga: 1 } };
-  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, escudo: .6, recarga: .82, huir: .6 };
-  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, escudo: .6, recarga: .82, huir: .6 };
+  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, apunta: 1.3, rafaga: 2, sanar: 1.6, escudo: .6, recarga: .82, huir: .6 };
+  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, apunta: .96, rafaga: .9, sanar: 1.22, escudo: .6, recarga: .82, huir: .6 };
   E.Lucha = { titere: titere, blit: blit, poseHumano: poseHumano, monstruo: monstruo, RIG: RIG, HUM: HUM, HERO_EXTRA: HERO_EXTRA, DUR: DUR, IMP: IMP, K: K, ramp: ramp, sm: sm, cl: cl, FX: FX, FY: FY };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -8,7 +8,7 @@
   D.PERSONAJES = {
     maren: { id: "maren", nombre: "Maren", clase: "Artífice", sprite: { pelo: "7", ropa: "b", ropa2: "B", gafas: 1, arma: 1, piel: "s", botas: "6" }, armas: ["pistola"],
       base: { hp: 40, ep: 14, atk: 6, def: 3, mag: 7, spd: 9, lck: 6 }, crece: { hp: 7, ep: 3.5, atk: 1.3, def: 1, mag: 1.5, spd: .8, lck: .4 },
-      hab: [["trampa_chispa", 2], ["parche", 3], ["granada_eter", 7]],
+      hab: [["metralleta", 2], ["sanar", 3], ["granada_eter", 7]],
       eq: { arma: "pistola_chispa", armadura: "chaleco_cuero", acc: null } },
     ysolde: { id: "ysolde", nombre: "Ysolde", clase: "Caballera", sprite: { pelo: "R", ropa: "e", ropa2: "E", armadura: 1, capa: "R", piel: "s", botas: "E" }, armas: ["espada"],
       base: { hp: 56, ep: 10, atk: 9, def: 6, mag: 3, spd: 7, lck: 4 }, crece: { hp: 9.5, ep: 2.6, atk: 1.8, def: 1.4, mag: .8, spd: .6, lck: .3 },
@@ -21,9 +21,9 @@
   };
   /* habilidades: tipo fis|mag, p = multiplicador, obj: e (un enemigo) | E (todos) | a (un aliado) | A (todos aliados) | y (uno mismo) */
   D.HAB = {
-    disparo_certero: { nombre: "Disparo Certero", desc: "Tiro preciso. Nunca falla. Cuesta 2 PE.", tipo: "fis", p: 1.9, balas: 1, ep: 2, obj: "e", sinFallo: 1, anim: "disparo" },
-    trampa_chispa: { nombre: "Trampa de Chispa", desc: "Descarga eléctrica. Puede aturdir.", tipo: "mag", p: 1.5, ep: 5, obj: "e", elem: "rayo", est: ["aturdido", .45], anim: "rayo" },
-    parche: { nombre: "Parche", desc: "Cura a un aliado.", tipo: "cura", p: 2.2, base: 14, ep: 6, obj: "a", anim: "cura" },
+    disparo_certero: { nombre: "Disparo Certero", desc: "Apunta con calma y no falla. Cuesta 3 PE.", tipo: "fis", p: 1.9, balas: 1, ep: 3, obj: "e", sinFallo: 1, anim: "apunta" },
+    metralleta: { nombre: "Metralleta", desc: "Vacía el cargador: un tiro por bala. Pide 2 balas.", tipo: "fis", p: .7, ep: 5, obj: "e", rafaga: 1, minBalas: 2, anim: "rafaga" },
+    sanar: { nombre: "Sanar", desc: "Cura a un aliado.", tipo: "cura", p: 2.2, base: 14, ep: 6, obj: "a", anim: "sanar" },
     sobrecarga: { nombre: "Sobrecarga Neón", desc: "Dispara todo el cargador de éter.", tipo: "fis", p: 3.2, balas: 2, ep: 8, obj: "e", elem: "eter", anim: "disparo" },
     granada_eter: { nombre: "Granada de Éter", desc: "Explosión a todos los enemigos.", tipo: "mag", p: 1.7, ep: 14, obj: "E", elem: "eter", anim: "explosion" },
     tajo_neon: { nombre: "Tajo Neón", desc: "Corte cargado de éter.", tipo: "fis", p: 1.8, ep: 4, obj: "e", elem: "eter", anim: "tajo" },

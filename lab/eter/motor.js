@@ -89,7 +89,8 @@
   M.puedeUsar = function (st, c, hid) {
     var h = D.HAB[hid]; if (!h) return false;
     if ((h.ep || 0) > epDe(c)) return false;
-    if ((h.balas || 0) > 0 && (!c.pj || c.pj.balas < h.balas)) return false; return true;
+    if ((h.balas || 0) > 0 && (!c.pj || c.pj.balas < h.balas)) return false;
+    if (h.minBalas && (!c.pj || c.pj.balas < h.minBalas)) return false; return true;
   };
   M.puedeRecargar = function (st, c) { return !!(c.pj && c.st.cap > 0 && c.pj.balas < c.st.cap && (st.inv.cartucho || 0) > 0); };
   M.tieneArmaFuego = function (c) { return !!(c.pj && c.st.cap > 0); };
@@ -128,9 +129,10 @@
     var ahora = M.rango(a.pj, k); if (ahora > antes) { a.st = M.stats(a.pj); ev.push({ t: "maestria", id: a.id, k: k, r: ahora, nom: D.MAESTRIA[k].nombre, nuevas: M.habilidades(a.pj).filter(function (x) { return antesH.indexOf(x) < 0; }).map(function (x) { return D.HAB[x].nombre; }) }); }
   }
   function usarHab(st, ev, a, hid, plan) {
-    var h = D.HAB[hid], ts, i, k;
+    var h = D.HAB[hid], ts, i, k, nr = 0;
+    if (h.rafaga && a.pj) { nr = a.pj.balas; a.pj.balas = 0; }
     if (a.pj) { if ((h.ep || 0) > 0) { setEp(a, a.pj.ep - h.ep); } if (h.balas) a.pj.balas = Math.max(0, a.pj.balas - h.balas); }
-    ev.push({ t: "acc", id: a.id, s: a.nombre + " usa " + h.nombre + "!", anim: h.anim, ep: a.pj ? a.pj.ep : null, balas: a.pj ? a.pj.balas : null });
+    ev.push({ t: "acc", id: a.id, s: a.nombre + " usa " + h.nombre + "!", anim: h.anim, n: nr || undefined, ep: a.pj ? a.pj.ep : null, balas: a.pj ? a.pj.balas : null });
     if (h.tipo === "nada") { ev.push({ t: "txt", s: h.msg || "..." }); return; }
     if (h.tipo === "postura") { a.est.defiende = 1; ev.push({ t: "txt", s: a.nombre + " carga un golpe pesado!" }); return; }
     if (h.tipo === "invoca") {
@@ -144,7 +146,7 @@
       if (h.tipo === "cura") { if (!a.pj) a.curas = (a.curas || 0) + 1; var n = R(a.st.mag * h.p + (h.base || 0)); setHp(b, hpDe(b) + n); ev.push({ t: "cura", id: b.id, n: n, hp: hpDe(b) }); return; }
       if (h.tipo === "buff") { if (h.est) { b.est[h.est[0]] = h.dur || 3; ev.push({ t: "estado", id: b.id, e: h.est[0] }); } return; }
       if (hpDe(b) <= 0) return;
-      var golpes = h.golpes || 1;
+      var golpes = nr || h.golpes || 1;
       for (k = 0; k < golpes; k++) {
         if (hpDe(b) <= 0) break;
         if (falla(a, b, h)) { ev.push({ t: "fallo", id: b.id }); continue; }
