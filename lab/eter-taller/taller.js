@@ -49,6 +49,7 @@
     $("tl-enem").innerHTML = [0, 1, 2, 3].map(function (i) { return '<select data-e="' + i + '" aria-label="Enemigo ' + (i + 1) + '"></select>'; }).join(" ");
     Array.prototype.forEach.call($("tl-enem").querySelectorAll("select"), function (s, i) { opts(s, le, enemSel[i]); });
     opts($("tl-fondo"), FONDOS, "bosque");
+    opts($("tl-arma"), Object.keys(D.EQ).filter(function (k) { return D.EQ[k].slot === "arma" && D.EQ[k].clase === "pistola"; }).map(function (k) { return [k, D.EQ[k].nombre]; }), "pistola_chispa");
     opts($("an-accion"), ANIMS, "tajo");
     /* presets de jefes */
     var pr = $("cb-presets"); pr.innerHTML = "";
@@ -70,7 +71,7 @@
     leeEscena(); var en = enemSel.filter(Boolean);
     if (!heroesSel.length || !en.length) { $("an-info").textContent = "Elige al menos un héroe y un enemigo."; return null; }
     var jefe = $("cb-jefe").checked || en.some(function (k) { return D.ENEMIGOS[k].jefe; });
-    var r = T.lab.montar(heroesSel, en, { nivel: +$("tl-nivel").value || 8, fondo: $("tl-fondo").value, real: !!real, jefe: real && jefe, unoPV: real && $("cb-uno").checked, cheats: { inmortal: $("cb-inmortal").checked } });
+    var r = T.lab.montar(heroesSel, en, { nivel: +$("tl-nivel").value || 8, arma: $("tl-arma").value, fondo: $("tl-fondo").value, real: !!real, jefe: real && jefe, unoPV: real && $("cb-uno").checked, cheats: { inmortal: $("cb-inmortal").checked } });
     estado.montada = r; refrescaActores(); aplicaEscala(); return r;
   }
   function nombreDe(id) { var f = T.lab.figura(id); return f ? f.nombre : id; }
@@ -87,7 +88,7 @@
   $("an-actor").addEventListener("change", actualizaObj); $("an-accion").addEventListener("change", actualizaObj);
   $("tl-montar").addEventListener("click", function () { montar(false); });
   $("tl-restaurar").addEventListener("click", function () { if (T.lab.activo()) T.lab.restaurar(); });
-  ["tl-nivel", "tl-fondo"].forEach(function (id) { $(id).addEventListener("change", function () { if (estado.tab !== "comb") montar(false); }); });
+  ["tl-nivel", "tl-fondo", "tl-arma"].forEach(function (id) { $(id).addEventListener("change", function () { if (estado.tab !== "comb") montar(false); }); });
   $("tl-heroes").addEventListener("change", function () { if (estado.tab !== "comb") montar(false); });
   $("tl-enem").addEventListener("change", function () { if (estado.tab !== "comb") montar(false); });
 

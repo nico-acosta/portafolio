@@ -19,6 +19,41 @@
     if (tipo === "pistola") {
       lin(g, x, y, x - s * 4, y + c * 4, 2, col("E")); lin(g, x, y, x + c * 7, y + s * 7, 2, col("e")); lin(g, x + c * 2, y + s * 2, x + c * 3, y + s * 3 - 1, 3, col("E")); lin(g, x + c * 5, y + s * 5, x + c * 8, y + s * 8, 1, col("f"));
       tx = x + c * 9; ty = y + s * 9;
+    } else if (tipo === "revolver" || tipo === "salobre" || tipo === "abordaje" || tipo === "arcabuz" || tipo === "doble") {
+      var nx = -s, ny = c, pt2 = function (d, o) { return [x + c * d + nx * o, y + s * d + ny * o]; }, q0, q1;
+      function seg(d0, o0, d1, o1, w, k) { q0 = pt2(d0, o0); q1 = pt2(d1, o1); lin(g, q0[0], q0[1], q1[0], q1[1], w, col(k)); }
+      var Lb = tipo === "salobre" ? 12 : tipo === "abordaje" ? 6 : tipo === "arcabuz" ? 10 : tipo === "doble" ? 9 : 8;
+      seg(0, 0, -4, 4, tipo === "abordaje" ? 3 : 2, tipo === "salobre" || tipo === "abordaje" ? "7" : "E");
+      if (tipo === "doble") {
+        seg(0, -2, Lb, -2, 1, "f"); seg(0, 2, Lb, 2, 1, "f"); seg(0, 0, Lb - 1, 0, 1, "n"); seg(0, 0, 4, 0, 5, "E"); seg(3, -2, 3, 2, 1, "f"); seg(Lb - 1, -2, Lb - 1, 2, 1, "y");
+      } else if (tipo === "revolver") {
+        seg(0, 0, Lb, 0, 2, "e"); seg(1, 0, 4, 0, 4, "f"); seg(2, 0, 3, 0, 2, "n"); seg(Lb - 1, -1, Lb, -1, 1, "w");
+      } else if (tipo === "salobre") {
+        seg(0, 0, Lb, 0, 2, "e"); seg(1, 0, 5, 0, 4, "y"); seg(2, 0, 4, 0, 2, "8"); seg(Lb - 2, -1, Lb - 2, 2, 1, "y"); seg(Lb - 1, 0, Lb, 0, 2, "f");
+      } else if (tipo === "arcabuz") {
+        seg(0, 0, Lb, 0, 3, "E"); seg(1, -1, Lb - 1, -1, 1, "c"); seg(3, 0, 6, 0, 5, "e"); seg(Lb - 2, 0, Lb, 0, 4, "f"); seg(7, 1, 8, 1, 1, "c");
+      } else {
+        seg(0, 0, 3, 0, 5, "8"); seg(3, 0, Lb, 0, 4, "e"); seg(Lb - 1, -1, Lb, -1, 4, "f"); seg(1, 0, 3, 0, 2, "6");
+      }
+      tx = x + c * (Lb + 1); ty = y + s * (Lb + 1);
+    } else if (tipo === "rifle") {
+      lin(g, x - c * 5, y - s * 5, x + c * 1, y + s * 1, 3, col("7")); lin(g, x, y, x + c * 14, y + s * 14, 2, col("E")); lin(g, x + c * 2, y + s * 2, x + c * 9, y + s * 9, 3, col("e"));
+      lin(g, x + c * 4 - s * 2, y + s * 4 + c * 2, x + c * 6 - s * 5, y + s * 6 + c * 5, 2, col("n")); lin(g, x + c * 12, y + s * 12, x + c * 14, y + s * 14, 1, col("f"));
+      tx = x + c * 15; ty = y + s * 15;
+    } else if (tipo === "francotirador") {
+      lin(g, x - c * 6, y - s * 6, x + c * 1, y + s * 1, 3, col("6")); lin(g, x - c * 1, y - s * 1, x + c * 17, y + s * 17, 2, col("E")); lin(g, x + c * 1, y + s * 1, x + c * 8, y + s * 8, 3, col("e"));
+      lin(g, x + c * 3 + s * 3, y + s * 3 - c * 3, x + c * 11 + s * 3, y + s * 11 - c * 3, 3, col("n")); lin(g, x + c * 4 + s * 2, y + s * 4 - c * 2, x + c * 4 + s * 3, y + s * 4 - c * 3, 1, col("n"));
+      lin(g, x + c * 11 + s * 3, y + s * 11 - c * 3, x + c * 12 + s * 3, y + s * 12 - c * 3, 3, col("c")); lin(g, x + c * 16, y + s * 16, x + c * 18, y + s * 18, 1, col("f"));
+      tx = x + c * 19; ty = y + s * 19;
+    } else if (tipo === "gatling") {
+      var sp = P.spin || 0, nxg = -s, nyg = c, ox = [0, 2.1, 4.2];
+      lin(g, x - c * 5, y - s * 5, x + c * 1, y + s * 1, 3, col("7"));
+      lin(g, x + c * 1, y + s * 1, x + c * 6, y + s * 6, 7, col("E")); lin(g, x + c * 2, y + s * 2, x + c * 5, y + s * 5, 3, col("e"));
+      for (var ib = 0; ib < 3; ib++) { var ang = sp + ox[ib], off = Math.sin(ang) * 3, fr = Math.cos(ang) > 0; lin(g, x + c * 6 + nxg * off, y + s * 6 + nyg * off, x + c * 16 + nxg * off, y + s * 16 + nyg * off, fr ? 2 : 1, col(fr ? "f" : "e")); }
+      lin(g, x + c * 9 + nxg * -4, y + s * 9 + nyg * -4, x + c * 9 + nxg * 4, y + s * 9 + nyg * 4, 1, col("y")); lin(g, x + c * 15 + nxg * -4, y + s * 15 + nyg * -4, x + c * 15 + nxg * 4, y + s * 15 + nyg * 4, 1, col("y"));
+      lin(g, x + c * 3 + nxg * 4, y + s * 3 + nyg * 4, x + c * 5 + nxg * 8, y + s * 5 + nyg * 8, 5, col("6")); lin(g, x + c * 4 + nxg * 6, y + s * 4 + nyg * 6, x + c * 5 + nxg * 6, y + s * 5 + nyg * 6, 2, col("y"));
+      lin(g, x - c * 1 + nxg * -3, y - s * 1 + nyg * -3, x - c * 1 + nxg * -6, y - s * 1 + nyg * -6, 1, col("e"));
+      tx = x + c * 17; ty = y + s * 17;
     } else if (tipo === "espada" || tipo === "cuchillo" || tipo === "sable") {
       var L = tipo === "cuchillo" ? 7 : tipo === "sable" ? 13 : 16;
       lin(g, x - c * 3, y - s * 3, x + c * 1, y + s * 1, 2, col("6")); lin(g, x - s * 3 + c, y + c * 3 + s, x + s * 3 + c, y - c * 3 + s, 1, col("y"));
@@ -128,7 +163,8 @@
         var fin = o.fin || 1.3, rr = ramp(t, fin, fin + .3);
         P.a1 = K(t, [[0, .55], [.12, 1.2], [.48, 1.2], [.64, -.03]]); P.a2 = K(t, [[0, .75], [.12, 1.0], [.22, 1.5], [.3, .9], [.4, 1.5], [.5, 1.0], [.64, .03]]);
         P.lean = K(t, [[0, 0], [.12, 1], [.64, 2.5]]); P.crouch = K(t, [[0, 0], [.64, .4]]); if (t < .56) P.w = P.a1 + .15; P.ojos = t > .62 && t < fin ? 1 : 0;
-        if (t > .9 && t < fin) { var kp = ((t - .9) / .22) % 1; P.a1 += kp < .3 ? -.1 * (1 - kp / .3) : .02; P.bx = kp < .3 ? -1 : 0; P.grita = kp < .4 ? 1 : 0; }
+        var cd = o.cad || .22; P.spin = t > .3 && t < fin + .25 ? t * 26 : 0;
+        if (t > .9 && t < fin) { var kp = ((t - .9) / cd) % 1; P.a1 += kp < .3 ? -.1 * (1 - kp / .3) : .02; P.bx = kp < .3 ? -1 : 0; P.grita = kp < .4 ? 1 : 0; }
         if (t >= fin) { P.a1 += (.55 - P.a1) * rr; P.a2 += (.75 - P.a2) * rr; P.lean *= 1 - rr; P.crouch *= 1 - rr; }
       } else if (an === "sanar") {
         P.a1 = K(t, [[0, .55], [.35, -1.55], [.95, -1.55], [1.1, -.15], [1.25, -.1], [1.6, .55]]); P.a2 = K(t, [[0, .75], [.35, -1.4], [.95, -1.4], [1.1, -.2], [1.6, .75]]);

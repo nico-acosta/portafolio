@@ -21,6 +21,7 @@
   };
   /* habilidades: tipo fis|mag, p = multiplicador, obj: e (un enemigo) | E (todos) | a (un aliado) | A (todos aliados) | y (uno mismo) */
   D.HAB = {
+    tiro_recarga: { nombre: "Tiro y Recarga", desc: "Un tiro certero que no falla y recarga al instante con 1 bala de tu reserva. Cuesta 2 PE.", tipo: "fis", p: 2.2, balas: 1, ep: 2, obj: "e", sinFallo: 1, recarga: 1, anim: "apunta" },
     disparo_certero: { nombre: "Disparo Certero", desc: "Apunta con calma y no falla. Cuesta 3 PE.", tipo: "fis", p: 1.9, balas: 1, ep: 3, obj: "e", sinFallo: 1, anim: "apunta" },
     metralleta: { nombre: "Metralleta", desc: "Vacía el cargador: un tiro por bala. Pide 2 balas.", tipo: "fis", p: .7, ep: 5, obj: "e", rafaga: 1, minBalas: 2, anim: "rafaga" },
     sanar: { nombre: "Sanar", desc: "Cura a un aliado.", tipo: "cura", p: 2.2, base: 14, ep: 6, obj: "a", anim: "sanar" },
@@ -114,9 +115,11 @@
   /* equipo */
   var GUN = [["disparo_certero", 1]], SW = [["tajo_neon", 1], ["estocada_rayo", 4]];
   D.EQ = {
-    pistola_chispa: { nombre: "Pistola de Chispa", slot: "arma", clase: "pistola", atk: 5, cap: 6, precio: 0, desc: "Tu fiel pistola. 6 balas.", hab: GUN },
-    pistola_hierro: { nombre: "Pistola de Hierro", slot: "arma", clase: "pistola", atk: 9, cap: 6, precio: 140, desc: "Cañón reforzado. 6 balas.", hab: GUN },
-    arcabuz_neon: { nombre: "Arcabuz Neón", slot: "arma", clase: "pistola", atk: 14, cap: 8, precio: 420, desc: "Forjado por Brann. 8 balas.", hab: GUN },
+    pistola_chispa: { nombre: "Pistola de Chispa", slot: "arma", clase: "pistola", modelo: "pistola", atk: 5, cap: 6, precio: 0, desc: "Tu fiel pistola. 6 balas.", hab: GUN },
+    rifle_auto: { nombre: "Rifle Automático", slot: "arma", clase: "pistola", modelo: "rifle", atk: 4, cap: 15, precio: 190, rafaga: { n: 3, p: .75 }, sobre: [8, .5], desc: "Atacar: ráfaga de 3 tiros. 15 balas.", hab: GUN },
+    rifle_franco: { nombre: "Rifle de Francotirador", slot: "arma", clase: "pistola", modelo: "francotirador", atk: 6, cap: 1, precio: 200, tiro: { p: 2.2 }, desc: "1 bala y un tiro enorme que no falla.", hab: [["tiro_recarga", 1]] },
+    gatling: { nombre: "Gatling", slot: "arma", clase: "pistola", modelo: "gatling", atk: 3, cap: 50, spd: -3, perfora: 1, precio: 500, rafaga: { n: 10, p: .35 }, sobre: [15, .4], desc: "Ridícula: ataca con 10 balas. 50 balas. VEL -3.", hab: GUN },
+    arcabuz_neon: { nombre: "Arcabuz Neón", slot: "arma", clase: "pistola", modelo: "arcabuz", atk: 14, cap: 8, precio: 420, desc: "Forjado por Brann. 8 balas.", hab: GUN },
     espada_guardia: { nombre: "Espada de la Guardia", slot: "arma", clase: "espada", atk: 7, precio: 90, desc: "Acero honesto.", hab: SW },
     espada_neon: { nombre: "Espada Neón", slot: "arma", clase: "espada", atk: 13, precio: 360, desc: "El filo brilla con éter.", hab: SW },
     baston_eter: { nombre: "Bastón de Éter", slot: "arma", clase: "baston", atk: 2, mag: 5, ep: 6, precio: 150, desc: "+5 MAG +6 PE. Para hechiceras." },
@@ -126,7 +129,7 @@
     tomo_cargador: { nombre: "Tomo de Cargador", slot: "tomo", capMas: 3, precio: 220, desc: "+3 balas", mej: ["cap", .5] },
     tomo_vampiro: { nombre: "Tomo Vampírico", slot: "tomo", precio: 300, desc: "Disparo Vampiro", hab: [["disparo_vampiro", 1]] },
     tomo_transmuta: { nombre: "Tomo de Transmutación", slot: "tomo", precio: 300, desc: "Transmutar", hab: [["transmutar", 1]] },
-    pistola_gemela: { nombre: "Pistola de Doble Cañón", slot: "arma", clase: "pistola", atk: 9, cap: 8, doble: 1, precio: 0, desc: "Atacar dispara dos tiros. 8 balas.", hab: GUN },
+    pistola_gemela: { nombre: "Pistola de Doble Cañón", slot: "arma", clase: "pistola", modelo: "doble", atk: 9, cap: 8, doble: 1, precio: 0, desc: "Atacar dispara dos tiros. 8 balas.", hab: GUN },
     amuleto_guardian: { nombre: "Amuleto Guardián", slot: "acc", def: 1, guardian: 1, precio: 0, desc: "Empiezas cada combate con Defensa+." },
     anillo_colmillo: { nombre: "Anillo del Colmillo", slot: "acc", atk: 2, robo: .25, precio: 0, desc: "Atacar cura el 25% del daño." },
     chaleco_cuero: { nombre: "Chaleco de Cuero", slot: "armadura", def: 3, precio: 60, desc: "Ligero y barato." },
@@ -137,19 +140,19 @@
     brazalete_hierro: { nombre: "Brazalete de Hierro", slot: "acc", def: 2, hp: 10, precio: 120, desc: "+2 DEF, +10 PV." },
     insignia_guardia: { nombre: "Insignia de la Guardia", slot: "acc", def: 3, hp: 12, clave: 0, precio: 0, desc: "+3 DEF, +12 PV. Regalo de Ysolde." },
     panuelo_rojo: { nombre: "Pañuelo Rojo", slot: "acc", atk: 3, spd: 2, precio: 0, desc: "+3 ATQ, +2 velocidad. Regalo de Garra Roja." },
-    revolver_alba: { nombre: "Revólver de Alba", slot: "arma", clase: "pistola", atk: 19, cap: 8, precio: 620, desc: "Acabado de la guardia de Alba. 8 balas.", hab: GUN },
+    revolver_alba: { nombre: "Revólver de Alba", slot: "arma", clase: "pistola", modelo: "revolver", atk: 19, cap: 8, precio: 620, desc: "Acabado de la guardia de Alba. 8 balas.", hab: GUN },
     espada_alba: { nombre: "Espada de Alba", slot: "arma", clase: "espada", atk: 18, precio: 560, desc: "Hoja templada con éter refinado.", hab: SW },
     baston_alba: { nombre: "Bastón de Alba", slot: "arma", clase: "baston", atk: 3, mag: 9, ep: 10, precio: 520, desc: "+9 MAG +10 PE." },
     coraza_alba: { nombre: "Coraza de Alba", slot: "armadura", def: 14, precio: 720, desc: "Placas con filo neón." },
     jubon_alquimista: { nombre: "Jubón de Alquimista", slot: "armadura", def: 8, mag: 4, ep: 8, precio: 480, desc: "+8 DEF, +4 MAG, +8 PE." },
     talisman_alba: { nombre: "Talismán de Alba", slot: "acc", hp: 20, def: 2, precio: 360, desc: "+20 PV, +2 DEF." },
-    revolver_salobre: { nombre: "Revólver Salobre", slot: "arma", clase: "pistola", atk: 24, cap: 8, precio: 900, desc: "Pistola de corsario. 8 balas.", hab: GUN },
+    revolver_salobre: { nombre: "Revólver Salobre", slot: "arma", clase: "pistola", modelo: "salobre", atk: 24, cap: 8, precio: 900, desc: "Pistola de corsario. 8 balas.", hab: GUN },
     sable_corsario: { nombre: "Sable Corsario", slot: "arma", clase: "espada", atk: 23, precio: 840, desc: "Filo curvo, hecho para abordajes.", hab: SW },
     baston_marea: { nombre: "Bastón de Marea", slot: "arma", clase: "baston", atk: 4, mag: 12, ep: 12, precio: 800, desc: "+12 MAG +12 PE." },
     coraza_salobre: { nombre: "Coraza Salobre", slot: "armadura", def: 18, precio: 1000, desc: "Escamas de metal pulido por la sal." },
     chaleco_marino: { nombre: "Chaleco Marino", slot: "armadura", def: 11, mag: 5, ep: 10, precio: 760, desc: "+11 DEF, +5 MAG, +10 PE." },
     amuleto_marea: { nombre: "Amuleto de Marea", slot: "acc", hp: 30, mag: 3, precio: 520, desc: "+30 PV, +3 MAG." },
-    pistola_abordaje: { nombre: "Pistola de Abordaje", slot: "arma", clase: "pistola", atk: 27, cap: 6, desc: "Premio de la Capitana Moraga. 6 balas, golpea fuerte.", hab: GUN },
+    pistola_abordaje: { nombre: "Pistola de Abordaje", slot: "arma", clase: "pistola", modelo: "abordaje", atk: 27, cap: 6, desc: "Premio de la Capitana Moraga. 6 balas, golpea fuerte.", hab: GUN },
     lente_neon: { nombre: "Lente Neón", slot: "acc", lck: 5, mag: 2, precio: 130, desc: "+5 suerte, +2 MAG." }
   };
   /* enemigos: hp, atk, def, mag, spd, lck; xp, oro; deb/res: elementos; acc: [[hab, peso]] o patron para jefes */
@@ -201,7 +204,7 @@
     tienda_puerto: { nombre: "Aparejos Salobre", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_salobre", "sable_corsario", "baston_marea", "coraza_salobre", "chaleco_marino", "amuleto_marea"] },
     emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_alba", "espada_alba", "baston_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
     general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "tomo_eter", "tomo_vida"] },
-    forja: { nombre: "Forja de Brann", items: ["pistola_hierro", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "bala"] }
+    forja: { nombre: "Forja de Brann", items: ["rifle_auto", "rifle_franco", "gatling", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "bala"] }
   };
   D.xpNecesaria = function (n) { return Math.round(20 * Math.pow(n, 1.6)); };
   E.Datos = D;

@@ -61,9 +61,9 @@
   }
   function leerSlot(slot) { try { var d = JSON.parse(localStorage.getItem("eter_" + slot)); return d && d.v === 1 && d.S && d.S.party ? d : null; } catch (e) { return null; } }
   function ultimoSlot() { var mejor = null; ["auto", "rapido", "1", "2", "3", "4", "5"].forEach(function (k) { var d = leerSlot(k); if (d && (!mejor || d.t > mejor.t)) mejor = d; }); return mejor; }
-  var TOMO_VIEJO = { tomo_brasas: "tomo_poder", tomo_cantos: "tomo_eter", tomo_tormenta: "tomo_cargador" };
+  var TOMO_VIEJO = { tomo_brasas: "tomo_poder", tomo_cantos: "tomo_eter", tomo_tormenta: "tomo_cargador", pistola_hierro: "rifle_auto" };
   function migraTomos(o) { Object.keys(TOMO_VIEJO).forEach(function (k) { if (o && o[k] != null) { o[TOMO_VIEJO[k]] = (o[TOMO_VIEJO[k]] || 0) + o[k]; delete o[k]; } }); }
-  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); migraTomos(S.inv); if (S.inv.cartucho != null) { S.inv.bala = (S.inv.bala || 0) + S.inv.cartucho * 6; delete S.inv.cartucho; } migraTomos(S.mej); var pjs = S.party.concat(Object.keys(S.reserva || {}).map(function (k) { return S.reserva[k]; })); pjs.forEach(function (p) { if (p.eq && TOMO_VIEJO[p.eq.tomo]) p.eq.tomo = TOMO_VIEJO[p.eq.tomo]; if (p.mae) delete p.mae.magia; }); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
+  function cargarDatos(d) { S = JSON.parse(JSON.stringify(d.S)); migraTomos(S.inv); if (S.inv.cartucho != null) { S.inv.bala = (S.inv.bala || 0) + S.inv.cartucho * 6; delete S.inv.cartucho; } migraTomos(S.mej); var pjs = S.party.concat(Object.keys(S.reserva || {}).map(function (k) { return S.reserva[k]; })); pjs.forEach(function (p) { if (p.eq && TOMO_VIEJO[p.eq.tomo]) p.eq.tomo = TOMO_VIEJO[p.eq.tomo]; if (p.eq && TOMO_VIEJO[p.eq.arma]) p.eq.arma = TOMO_VIEJO[p.eq.arma]; if (p.mae) delete p.mae.magia; }); S.party.forEach(function (p) { p.estados = {}; }); S.mej = S.mej || {}; S.vistos = S.vistos || {}; Mo.setMej(S.mej); }
   var OPC = (function () { var o = { mus: 10, sfx: 10, vib: 1, cont: 0, red: 0 }; try { var d = JSON.parse(localStorage.getItem("eter_opc")); if (d) Object.keys(o).forEach(function (k) { if (typeof d[k] === "number") o[k] = d[k]; }); } catch (e) {} return o; })();
   function guardaOpc() { try { localStorage.setItem("eter_opc", JSON.stringify(OPC)); } catch (e) {} }
   function aplicaOpc() { Au.vol(OPC.mus / 10, OPC.sfx / 10); cv.style.filter = OPC.cont ? "contrast(1.3) saturate(1.25) brightness(1.06)" : ""; }
@@ -741,7 +741,7 @@
   function quienLab(id) { return C.st.a.concat(C.st.e).filter(function (c) { return c.id === id; })[0]; }
   function popup(id, s, c) { var p = centroTarget(id), r = C.act && (C.act.anim === "rafaga" || C.act.anim === "disparo2") && C.act.id !== id, k = r ? (C.act.pk = (C.act.pk || 0) + 1) : 0; C.pop.push({ x: p.x + (r ? ((k % 3) - 1) * 15 : 0), y: p.y - 8 - (r ? (k % 2) * 7 : 0), s: s, c: c, t: 0 }); }
   var espFija = false;
-  function espEntre(def) { var q = C.cola[0], a = C.act; if (a && q && (q.t === "dmg" || q.t === "fallo") && !q.dot && (a.anim === "rafaga" || a.anim === "disparo2")) { espFija = true; return a.anim === "rafaga" ? .22 : .19; } return def; }
+  function espEntre(def) { var q = C.cola[0], a = C.act; if (a && q && (q.t === "dmg" || q.t === "fallo") && !q.dot && (a.anim === "rafaga" || a.anim === "disparo2")) { espFija = true; return a.anim === "rafaga" ? a.cad || .22 : .19; } return def; }
   function efecto(tipo, id) { var p = centroTarget(id); C.fx.push({ tipo: tipo || "tajo", x: p.x, y: p.y, t: 0, dur: tipo === "explosion" ? 0.5 : 0.35 }); }
   function nuevaRonda() {
     if (LABc.inmortal) { C.st.a.forEach(function (a) { a.pj.hp = a.st.hp; a.pj.ep = a.st.ep; a.pj.balas = a.st.cap; }); snapVis(); }
@@ -808,6 +808,7 @@
     switch (e.t) {
       case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo" && e.anim !== "vampiro" && e.anim !== "transmuta" && e.anim !== "disparo2" && e.anim !== "apunta" && e.anim !== "rafaga" && e.anim !== "flash" && e.anim !== "senuelo" && e.anim !== "torreta") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" || e.anim === "sanar" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length || C.act.usaImp ? C.act.imp : C.act.dur) : .7; break;
       case "txt": C.msg = e.s; C.espera = 0.8; break;
+      case "balas": if (v) v.balas = e.balas; C.msg = e.s || C.msg; Au.sfx("recarga"); C.espera = 0.7; break;
       case "dmg": if (C.anim === "vampiro" && !e.dot && e.id !== C.actor) C.chupa = centroTarget(e.id);
         if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "vampiro" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
       case "cura": if (C.anim === "vampiro" && C.chupa) { var cf = centroTarget(e.id); for (var kk = 0; kk < 10; kk++) { var px = C.chupa.x + (Math.random() - .5) * 14, py = C.chupa.y + (Math.random() - .5) * 18; C.parts.push({ x: px, y: py, vx: (cf.x - px) * 2.2, vy: (cf.y - py) * 2.2, g: 0, t: 0, life: .45, c: kk % 2 ? "#ff2a55" : "#ffffff", s: kk % 3 ? 1 : 2 }); } }
@@ -871,7 +872,7 @@
     if (tg.length) { var sx = 0, sy = 0; tg.forEach(function (id) { var c = centroTarget(id); sx += c.x; sy += c.y; }); ac.T = { x: sx / tg.length, y: sy / tg.length }; var ft = figDe(tg[0]); ac.tw = ft ? ft.w : 20; ac.ty = ft ? ft.y : f.y; ac.propio = tg.length === 1 && tg[0] === e.id; }
     if (an === "flash" || an === "senuelo" || an === "torreta" || an === "transmuta") ac.usaImp = true;
     if (an === "flash") { var sx2 = 0, sy2 = 0, n2 = 0; C.st.e.forEach(function (q) { var v2 = C.vis[q.id]; if (v2 && !v2.muerto) { var c2 = centroTarget(q.id); sx2 += c2.x; sy2 += c2.y; n2++; } }); if (n2) ac.T = { x: sx2 / n2, y: sy2 / n2 - 6 }; }
-    if (an === "rafaga") { ac.n = e.n || 4; ac.fin = .9 + ac.n * .22; ac.dur = ac.fin + .35; }
+    if (an === "rafaga") { ac.n = e.n || 4; ac.cad = e.cad || (ac.n <= 8 ? .22 : Math.max(.055, 1.8 / ac.n)); ac.fin = .9 + ac.n * ac.cad; ac.dur = ac.fin + .35; }
     if (an === "tajo" && ac.T && !ac.propio) { ac.dx = L.cl(ac.T.x - ac.dir * (ac.tw * .5 + f.w * .5 + 2) - f.x, -230, 230); ac.dy = L.cl(ac.ty - f.y, -10, 10); }
     return ac;
   }
@@ -983,7 +984,7 @@
     var activo = ally && C.fase === "menu" && C.vivosA && C.vivosA[C.qi] === c.id && !v.muerto;
     var hurt = v.hit > 0 ? v.hit / .35 : 0, x = f.x + o.x + (v.stepx || 0) * dir + io - dir * 7 * hurt + (v.esq > 0 ? dir * 5 * (v.esq / .3) : 0), y = f.y + o.y;
     var vic = ally && C.fase === "fin" && C.st.fin === "victoria" && !v.muerto, bajo = ally && !v.muerto && v.hp / c.st.hp < .25;
-    var pose = L.poseHumano({ anim: act ? act.anim : null, t: act ? act.t : 0, idle: C.t + i * 1.3, mov: o.mov || io !== 0 && C.t < .85, activo: activo && !act, bajo: bajo, ko: ally && v.muerto, vic: vic, golpe: hurt, glowC: ally ? "c" : "m", fin: act ? act.fin : null });
+    var pose = L.poseHumano({ anim: act ? act.anim : null, t: act ? act.t : 0, idle: C.t + i * 1.3, mov: o.mov || io !== 0 && C.t < .85, activo: activo && !act, bajo: bajo, ko: ally && v.muerto, vic: vic, golpe: hurt, glowC: ally ? "c" : "m", fin: act ? act.fin : null, cad: act ? act.cad : null });
     var rot = 0, al = ally ? 1 : (v.alpha == null ? 1 : v.alpha);
     if (ally && v.kop > .01) { rot = -Math.PI / 2 * L.sm(Math.min(1, v.kop)); y -= 3 * v.kop; }
     if (!ally && v.muerto) { var pm = 1 - Math.max(0, v.morir || 0) / .7; rot = Math.PI / 2 * L.sm(Math.min(1, pm * 2.2)); al = 1 - L.ramp(pm, .45, 1); }
@@ -1000,7 +1001,7 @@
   }
   function dibHeroe(a, i) {
     var v = C.vis[a.id], f = figDe(a.id), pj = a.pj; if (!v || !f) return;
-    dibHumano(a, i, f, v, spHeroe(pj.id), TIPO_ARMA[D.PERSONAJES[pj.id].armas[0]] || "pistola", 1, false);
+    dibHumano(a, i, f, v, spHeroe(pj.id), (pj.eq.arma && D.EQ[pj.eq.arma] && D.EQ[pj.eq.arma].modelo) || TIPO_ARMA[D.PERSONAJES[pj.id].armas[0]] || "pistola", 1, false);
     if (C.cursor === a) dibCursorFig(v.bb);
   }
   function dibEnemigo(e, i) {
@@ -1168,7 +1169,7 @@
     window.EterTest = { lab: {
         montar: function (party, enem, o) {
           o = o || {}; ui.length = 0; modoMapaBloqueo = 0; fade = null; if (!S || !mapa) { nuevaPartida(); empezar(false); ui.length = 0; }
-          S.party = party.map(function (id) { return Mo.nuevoPJ(id, o.nivel || 5); });
+          S.party = party.map(function (id) { var pj = Mo.nuevoPJ(id, o.nivel || 5); if (o.arma && id === "maren" && D.EQ[o.arma]) { pj.eq.arma = o.arma; pj.balas = Mo.stats(pj).cap; } return pj; });
           Object.keys(D.OBJ).forEach(function (k) { if (!D.OBJ[k].clave) S.inv[k] = 9; }); S.inv.bala = 99; LABesc = 1; LABc = o.cheats || {};
           modoMapaBloqueo++;
           combate(enem, { fondo: o.fondo || "bosque", jefe: !!o.jefe, musica: o.musica }, function (r) { modoMapaBloqueo = Math.max(0, modoMapaBloqueo - 1); if (r === "derrota") { modo = "mapa"; } });
@@ -1180,7 +1181,7 @@
         estado: function () { return { fase: C ? C.fase : null, ocupado: !!C && (!!C.act || C.cola.length > 0 || C.fase === "anim"), t: C && C.act ? C.act.t : 0, dur: C && C.act ? C.act.dur : 0 }; },
         figura: function (id) { var q = C && quienLab(id); return q ? { id: id, nombre: q.nombre, bando: q.bando, hp: Mo.hp(q), sprite: q.sprite || null } : null; },
         accion: function (actor, anim, tgt, dmg) {
-          var q = quienLab(actor), ev = [{ t: "acc", id: actor, s: q.nombre + " usa " + anim + ".", anim: anim, n: anim === "rafaga" ? 6 : undefined }], d = dmg || 12;
+          var q = quienLab(actor), ev = [{ t: "acc", id: actor, s: q.nombre + " usa " + anim + ".", anim: anim, n: anim === "rafaga" ? Math.max(6, Math.min(50, q.pj && q.pj.balas || 6)) : undefined }], d = dmg || 12;
           if (anim === "senuelo") ev.push({ t: "senuelo", id: "senuelo", hp: 60, max: 60 });
           if (anim === "torreta") { ev.push({ t: "torreta", id: "torreta" }); if (tgt) ev.push({ t: "ttiro", id: "torreta", a: tgt }); }
           if (anim === "flash") C.st.e.forEach(function (q) { ev.push({ t: "estado", id: q.id, e: "cegado" }); });
