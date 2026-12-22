@@ -166,11 +166,11 @@
     function S(sx, sy, sw, sh, dx, dy, k) { sw = Math.round(sw); sh = Math.round(sh); if (sw < 1 || sh < 1) return; var dh = Math.round(sh * (k || 1)); gM.drawImage(c, sx, sy, sw, sh, MX + sx + Math.round(dx), MY + sy + Math.round(dy) + (sh - dh), sw, dh); }
     var recoil = -hit * 4;
     if (tp === "cuad") {
-      var hxx = Math.round(w * .64), ly = Math.round(h * .7), bob = 0, cd = Math.round(car * 3), br = 1 + Math.sin(t * 5) * .035;
+      var hxx = Math.round(w * .64), ly = Math.round(h * .7), bob = Math.sin(t * 3.2) > .3 ? -1 : 0, cd = Math.round(car * 3);
       var hdx = Math.round(-5 * car + 11 * gol + recoil), hdy = Math.round(2 * car - 2 * gol), bdx = Math.round(-2 * car + 4 * gol + recoil * .5), amp = mv ? 3 : 0;
-      S(0, 0, hxx, ly, bdx, bob + cd, br);
-      S(hxx - 3, 0, w - hxx + 3, ly, hdx, hdy + bob + cd, br);
-      for (i = 0; i < 4; i++) { var sx0 = Math.round(i * w / 4), sx1 = Math.round((i + 1) * w / 4), lift = Math.round(Math.max(0, Math.sin(ph + i * Math.PI / 2)) * amp); S(sx0, ly, sx1 - sx0, h - ly, bdx * .5, -lift); }
+      for (i = 0; i < 4; i++) { var sx0 = Math.round(i * w / 4), sx1 = Math.round((i + 1) * w / 4), lift = Math.round(Math.max(0, Math.sin(ph + i * Math.PI / 2)) * amp); S(sx0, ly - 1, sx1 - sx0, h - ly + 1, bdx * .5, -lift); }
+      S(0, 0, hxx, ly, bdx, bob + cd);
+      S(hxx - 3, 0, w - hxx + 3, ly, hdx, hdy + bob + cd);
     } else if (tp === "blob") {
       var q = 1 + .07 * Math.sin(t * 3) + .3 * gol - .22 * car - .1 * hit, sy = 1 - .07 * Math.sin(t * 3) - .22 * gol + .3 * car + .1 * hit, dw = Math.round(w * q), dh = Math.round(h * sy);
       gM.drawImage(c, MX + Math.round((w - dw) / 2 + gol * 9 - car * 3), MY + h - dh, dw, dh);
