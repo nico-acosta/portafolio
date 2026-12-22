@@ -766,7 +766,7 @@
     var lista = (tipo === "e" ? C.st.e : C.st.a).filter(function (c) { return filtro ? filtro(c) : Mo.hp(c) > 0; });
     if (!lista.length) { Au.sfx("error"); return; }
     if (tipo === "e" && lista.length === 1) { cb(lista[0].id); return; }
-    var w = { i: 0 };
+    var w = { i: 0, solo: true };
     C.cursor = lista[0];
     w.entrada = function (k) {
       if (k === "left" || k === "up") w.i = (w.i + lista.length - 1) % lista.length; else if (k === "right" || k === "down") w.i = (w.i + 1) % lista.length;
@@ -1149,7 +1149,7 @@
     else if (modo === "combate" && C) actualizaCombate(dt, toks);
     if (modo === "titulo") dibTitulo(); else if (modo === "mapa" && mapa) dibMapa(); else if (modo === "combate" && C) dibCombate(); else if (modo === "gameover") { g.fillStyle = "#05060f"; g.fillRect(0, 0, W, H); txtC("Maren y su grupo han caído...", 60, "R", 1); txtC("El éter se apaga un poco más.", 76, "4"); }
     else { g.fillStyle = "#05060f"; g.fillRect(0, 0, W, H); }
-    ui.forEach(function (w) { if (w.dib) w.dib(); });
+    var topUi = ui[ui.length - 1]; if (topUi && topUi.solo) { if (topUi.dib) topUi.dib(); } else ui.forEach(function (w) { if (w.dib) w.dib(); });
     if (toast && toast.t > 0 && modo !== "mapa" && modo !== "combate") { var wd = A.ancho(toast.s) + 14; ventana(Math.round((W - wd) / 2), 6, wd, 16, 1); txt(toast.s, Math.round((W - wd) / 2) + 7, 9, "5"); }
     dibFade();
   }
