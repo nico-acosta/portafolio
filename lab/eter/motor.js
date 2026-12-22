@@ -44,9 +44,9 @@
   /* la clase depende de lo que lleva equipado */
   M.clase = function (pj) {
     var a = pj.eq && pj.eq.arma && D.EQ[pj.eq.arma], t = pj.eq && pj.eq.tomo && D.EQ[pj.eq.tomo], c = a ? a.clase : null;
-    if (c === "pistola") return t ? "Artífice Arcana" : "Artífice";
-    if (c === "espada") return t ? "Hoja Arcana" : "Caballera";
-    if (c === "baston" || t) return "Hechicera";
+    if (c === "pistola") return "Artífice";
+    if (c === "espada") return "Caballera";
+    if (c === "baston") return "Hechicera";
     return "Aprendiz";
   };
   /* suma xp; devuelve lista de mensajes de subida */

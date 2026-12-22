@@ -212,7 +212,7 @@
     d("Bandido", "Aquí no hay duque que valga. ¡Suelta la espada!"),
     d(MAREN, "(Si tiro ahora, tendrán que mirar para otro lado.)"),
     { t: "pelea", enem: ["bandido_h"], fondo: "bosque", sinHuir: true, ganar: [
-      { t: "musica", s: "ysolde" }, d("Ysolde", "Buen disparo. Pensé que me tocaba pelear hasta el último cartucho."),
+      { t: "musica", s: "ysolde" }, d("Ysolde", "Buen disparo. Pensé que me tocaba pelear hasta la última bala."),
       d("Ysolde", "Soy Ysolde, caballera de la Guardia. Seguía el rastro de la banda de Garra Roja: roban éter de las caravanas."),
       d(MAREN, "Yo voy a la Mina Vieja. El éter se apaga y alguien tiene que ver por qué."),
       d("Ysolde", "Entonces vamos juntas hasta el campamento de Garra Roja, al este, pasando el puente. Ahí está la llave de la mina."),

@@ -97,7 +97,7 @@
     llave_faro: { nombre: "Llave del Faro", desc: "Abre el portón del Faro Hueco.", clave: 1, uso: "k" },
     llave_calabozo: { nombre: "Llave del Calabozo", desc: "Abre las celdas del castillo.", clave: 1, uso: "k" },
     salvoconducto: { nombre: "Salvoconducto del Duque", desc: "Documento sellado que permite entrar a Alba.", clave: 1, uso: "k" },
-    cartucho: { nombre: "Cartucho", desc: "Recarga un arma de fuego.", precio: 12, uso: "rec" },
+    cartucho: { nombre: "Munición", desc: "Recarga un arma de fuego.", precio: 12, uso: "rec" },
     granada: { nombre: "Granada", desc: "Daña a todos los enemigos (35).", dano: 35, elem: "fuego", precio: 32, uso: "E" },
     sal_eter: { nombre: "Sal de Éter", desc: "Revive a un aliado con la mitad de PV.", revive: 1, precio: 70, uso: "k" },
     esquirla: { nombre: "Esquirla de Éter", desc: "Material. Brann mejora equipo con ella.", clave: 1 },

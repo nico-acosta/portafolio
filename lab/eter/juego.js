@@ -468,8 +468,8 @@
 
   /* ---------- menús ---------- */
   function panelFondo(fn) { var w = { dib: fn, entrada: function () {} }; ui.push(w); return w; }
-  function selMiembro(titulo, cb, filtro, x) {
-    var items = S.party.map(function (p) { var s = Mo.stats(p); return { t: p.nombre, der: p.hp + "/" + s.hp, off: filtro && !filtro(p) }; });
+  function selMiembro(titulo, cb, filtro, x, der) {
+    var items = S.party.map(function (p) { var s = Mo.stats(p); return { t: p.nombre, der: der ? der(p) : p.hp + "/" + s.hp, off: filtro && !filtro(p) }; });
     var w = Lista({ items: items, titulo: titulo, x: x || 100, y: 6, w: 214, hl: 1, h: items.length * 11 + 20, onOk: function (i) { cb(S.party[i], w); }, onCancel: function () { quita(w); } });
     return w;
   }
@@ -516,9 +516,9 @@
   function menuRecargaFuera() {
     var puede = function (p) { var c = Mo.stats(p).cap; return c > 0 && p.balas < c; };
     if (!S.party.some(function (p) { return Mo.stats(p).cap > 0; })) { toastMsg("Nadie lleva arma de fuego."); return; }
-    if (!(S.inv.cartucho > 0)) { Au.sfx("error"); toastMsg("No tienes Cartuchos."); return; }
+    if (!(S.inv.cartucho > 0)) { Au.sfx("error"); toastMsg("No tienes Munición."); return; }
     if (!S.party.some(puede)) { toastMsg("Las armas ya están cargadas."); return; }
-    selMiembro("¿Recargar a quién?  Cartuchos x" + S.inv.cartucho, function (pj, wm) { if (!puede(pj) || !(S.inv.cartucho > 0)) { Au.sfx("error"); return; } S.inv.cartucho--; pj.balas = Mo.stats(pj).cap; Au.sfx("recarga"); toastMsg(pj.nombre + " recarga el arma."); quita(wm); menuRecargaFuera(); }, puede, 100);
+    selMiembro("¿Recargar a quién?  Munición x" + S.inv.cartucho, function (pj, wm) { if (!puede(pj) || !(S.inv.cartucho > 0)) { Au.sfx("error"); return; } S.inv.cartucho--; pj.balas = Mo.stats(pj).cap; Au.sfx("recarga"); toastMsg(pj.nombre + " recarga el arma."); quita(wm); menuRecargaFuera(); }, puede, 100, function (p) { var c = Mo.stats(p).cap; return c > 0 ? "Balas " + p.balas + "/" + c : "-"; });
   }
   function menuObjetos() {
     var ids = Object.keys(S.inv).filter(function (k) { return S.inv[k] > 0 && D.OBJ[k]; }).sort(function (a, b) { return (D.OBJ[a].clave ? 1 : 0) - (D.OBJ[b].clave ? 1 : 0); });
@@ -662,7 +662,7 @@
         var k = items[i].k;
         if (k === "p") pagina(["Objetivo:"].concat(A.envuelve(S.obj || "Explora Villa Brasa.", 40), [""], ["Pista:"], A.envuelve(pistaActual(), 40)), null, "Pista");
         else if (k === "c") pagina(["Mover: flechas o WASD (o la cruz táctil)", "Aceptar / hablar: Enter, Z o Espacio (A)", "Volver: Esc, X o Retroceso (B)", "Menú: M", "Guardado rápido: F5   Carga rápida: F9", "En combate: M cambia la velocidad"], null, "Controles");
-        else pagina(["No hay combates al azar: los enemigos se ven en el mapa y solo te notan de frente.", "Atacarlos antes de que te vean da ventaja en combate.", "Las armas de fuego gastan balas: lleva cartuchos.", "Tus aliados luchan solos; tú diriges a Maren.", "Equipa tomos o bastones para cambiar de clase.", "Las grietas y rocas sospechosas esconden secretos."], null, "Consejos");
+        else pagina(["No hay combates al azar: los enemigos se ven en el mapa y solo te notan de frente.", "Atacarlos antes de que te vean da ventaja en combate.", "Las armas de fuego gastan balas: lleva munición.", "Tus aliados luchan solos; tú diriges a Maren.", "Cada tomo da una mejora o una habilidad; solo puedes llevar uno.", "Las grietas y rocas sospechosas esconden secretos."], null, "Consejos");
       } });
   }
   function abrirMenu() {
