@@ -136,7 +136,7 @@
     var h = D.HAB[hid], ts, i, k, nr = 0;
     if (h.rafaga && a.pj) { nr = a.pj.balas; a.pj.balas = 0; }
     if (a.pj) { if ((h.ep || 0) > 0) { setEp(a, a.pj.ep - h.ep); } if (h.balas) a.pj.balas = Math.max(0, a.pj.balas - h.balas); }
-    ev.push({ t: "acc", id: a.id, s: a.nombre + " usa " + h.nombre + "!", anim: h.anim, n: nr || undefined, ep: a.pj ? a.pj.ep : null, balas: a.pj ? a.pj.balas : null });
+    ev.push({ t: "acc", id: a.id, s: a.nombre + " usa " + h.nombre + "!", anim: h.anim === "disparo" && (h.golpes || 1) > 1 ? "disparo2" : h.anim, n: nr || undefined, ep: a.pj ? a.pj.ep : null, balas: a.pj ? a.pj.balas : null });
     if (h.tipo === "senuelo") {
       var hs = R(h.base + a.st.mag * h.p); st.sen = { id: "senuelo", nombre: "Señuelo", bando: "a", sen: 1, hp: hs, maxHp: hs, st: { atk: 0, def: 0, mag: 0, spd: 0, lck: 0 }, est: {}, dur: h.dur };
       ev.push({ t: "senuelo", id: "senuelo", hp: hs, max: hs }); return;
@@ -172,7 +172,7 @@
     if (gun) { if (a.pj.balas > 0) a.pj.balas--; else { culata = true; p = 0.5; } }
     if (gun && !culata && a.st.doble && a.pj.balas > 0) { a.pj.balas--; tiros = 2; p = 0.75; }
     var txt = gun ? (culata ? a.nombre + " golpea con la culata." : tiros === 2 ? a.nombre + " dispara dos veces!" : a.nombre + " dispara!") : a.nombre + " ataca!";
-    ev.push({ t: "acc", id: a.id, s: txt, anim: gun && !culata ? "disparo" : "tajo", balas: a.pj ? a.pj.balas : null });
+    ev.push({ t: "acc", id: a.id, s: txt, anim: gun && !culata ? (tiros === 2 ? "disparo2" : "disparo") : "tajo", balas: a.pj ? a.pj.balas : null });
     if (a.pj) sumaMae(ev, a, claveArma(a.pj));
     for (var i = 0; i < tiros; i++) {
       if (hpDe(b) <= 0) break;

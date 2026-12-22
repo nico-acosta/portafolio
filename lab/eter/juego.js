@@ -737,8 +737,9 @@
   }
   function centroTarget(id) { var f = figDe(id), v = C.vis[id]; if (!f) return { x: 160, y: 70 }; return { x: f.x + (v && v.ox || 0), y: f.y - f.h * .5 }; }
   function quienLab(id) { return C.st.a.concat(C.st.e).filter(function (c) { return c.id === id; })[0]; }
-  function popup(id, s, c) { var p = centroTarget(id), r = C.act && C.act.anim === "rafaga"; C.pop.push({ x: p.x + (r ? (Math.random() - .5) * 26 : 0), y: p.y - 8 - (r ? Math.random() * 10 : 0), s: s, c: c, t: 0 }); }
-  function enRafaga() { var q = C.cola[0]; return !!(C.act && C.act.anim === "rafaga" && q && (q.t === "dmg" || q.t === "fallo") && !q.dot); }
+  function popup(id, s, c) { var p = centroTarget(id), r = C.act && (C.act.anim === "rafaga" || C.act.anim === "disparo2") && C.act.id !== id, k = r ? (C.act.pk = (C.act.pk || 0) + 1) : 0; C.pop.push({ x: p.x + (r ? ((k % 3) - 1) * 15 : 0), y: p.y - 8 - (r ? (k % 2) * 7 : 0), s: s, c: c, t: 0 }); }
+  var espFija = false;
+  function espEntre(def) { var q = C.cola[0], a = C.act; if (a && q && (q.t === "dmg" || q.t === "fallo") && !q.dot && (a.anim === "rafaga" || a.anim === "disparo2")) { espFija = true; return a.anim === "rafaga" ? .22 : .19; } return def; }
   function efecto(tipo, id) { var p = centroTarget(id); C.fx.push({ tipo: tipo || "tajo", x: p.x, y: p.y, t: 0, dur: tipo === "explosion" ? 0.5 : 0.35 }); }
   function nuevaRonda() {
     if (LABc.inmortal) { C.st.a.forEach(function (a) { a.pj.hp = a.st.hp; a.pj.ep = a.st.ep; a.pj.balas = a.st.cap; }); snapVis(); }
@@ -799,15 +800,16 @@
     C.fase = "anim"; snapVis(); C.cola = Mo.resolverRonda(C.st, C.planes); C.espera = 0.15; C.anim = null;
   }
   function sigEvento() {
-    var e = C.cola.shift(); if (!e) { if (C.lab) { C.fase = "lab"; return; } if (C.st.fin) terminar(C.st.fin); else nuevaRonda(); return; }
+    if (!C.lab && C.cola[0] && C.cola[0].t === "acc" && C.msgT != null && C.t - C.msgT < 1.2) { C.espera = 1.2 - (C.t - C.msgT); return; }
+    var m0 = C.msg, e = C.cola.shift(); if (!e) { if (C.lab) { C.fase = "lab"; return; } if (C.st.fin) terminar(C.st.fin); else nuevaRonda(); return; }
     var v = C.vis[e.id];
     switch (e.t) {
-      case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo" && e.anim !== "apunta" && e.anim !== "rafaga" && e.anim !== "flash" && e.anim !== "senuelo" && e.anim !== "torreta") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" || e.anim === "sanar" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length || C.act.usaImp ? C.act.imp : C.act.dur) : .7; break;
+      case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo" && e.anim !== "disparo2" && e.anim !== "apunta" && e.anim !== "rafaga" && e.anim !== "flash" && e.anim !== "senuelo" && e.anim !== "torreta") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" || e.anim === "sanar" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length || C.act.usaImp ? C.act.imp : C.act.dur) : .7; break;
       case "txt": C.msg = e.s; C.espera = 0.8; break;
-      case "dmg": if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = enRafaga() ? 0.085 : 0.55; break;
+      case "dmg": if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
       case "cura": if (v) v.hp = e.hp; popup(e.id, "+" + e.n, "l"); if (e.revive && v) { v.muerto = false; v.alpha = 1; } efecto("cura", e.id); C.espera = 0.5; break;
       case "ep": if (v) v.ep = e.ep; popup(e.id, (e.n > 0 ? "+" : "") + e.n + " PE", "c"); C.espera = 0.4; break;
-      case "fallo": popup(e.id, "Falla", "4"); if (v && !v.ally) v.esq = .3; if (C.act && C.act.anim === "rafaga") tiroRafaga(centroTarget(e.id), true); C.espera = enRafaga() ? 0.085 : 0.4; break;
+      case "fallo": popup(e.id, "Falla", "4"); if (v && !v.ally) v.esq = .3; if (C.act && C.act.anim === "rafaga") tiroRafaga(centroTarget(e.id), true); C.espera = espEntre(0.4); break;
       case "estado": if (v) { if (e.off) delete v.est[e.e]; else if (EST_LETRA[e.e]) v.est[e.e] = 1; } if (!e.off && D.ESTADOS[e.e]) { var q = C.st.a.concat(C.st.e).filter(function (c) { return c.id === e.id; })[0]; C.msg = (q ? q.nombre : "") + ": " + D.ESTADOS[e.e] + "!"; C.espera = 0.55; } else C.espera = 0.05; break;
       case "muere": if (e.id === "senuelo" && v) { v.muerto = true; v.morir = .6; chispas(128, 94, 14, ["#a8763f", "#d8b46a", "#ffffff", "#00e5ff"], 90, 260); C.msg = "El señuelo se rompe."; Au.sfx("golpe"); C.espera = .5; break; } if (v) { v.muerto = true; if (!v.ally) { v.morir = 0.7; var cm = centroTarget(e.id); chispas(cm.x, cm.y, 18, ["#ff2fd0", "#00e5ff", "#ffffff"], 110, 80); } } Au.sfx("muerte"); C.espera = 0.6; break;
       case "maestria": C.msg = "¡Maestría de " + e.nom + ": rango " + e.r + "!"; if (e.nuevas.length) C.cola.unshift({ t: "txt", s: "Aprende: " + e.nuevas.join(", ") }); Au.sfx("nivel"); C.espera = 1.2; break;
@@ -820,6 +822,8 @@
       case "fin": C.espera = 0.3; break;
       default: C.espera = 0.05;
     }
+    if (C.msg !== m0) C.msgT = C.t;
+    if (e.t !== "acc" && e.t !== "fin" && !espFija) C.espera *= 1.4; espFija = false;
   }
   function terminar(r) {
     C.fase = "fin";
@@ -863,7 +867,7 @@
     if (tg.length) { var sx = 0, sy = 0; tg.forEach(function (id) { var c = centroTarget(id); sx += c.x; sy += c.y; }); ac.T = { x: sx / tg.length, y: sy / tg.length }; var ft = figDe(tg[0]); ac.tw = ft ? ft.w : 20; ac.ty = ft ? ft.y : f.y; ac.propio = tg.length === 1 && tg[0] === e.id; }
     if (an === "flash" || an === "senuelo" || an === "torreta") ac.usaImp = true;
     if (an === "flash") { var sx2 = 0, sy2 = 0, n2 = 0; C.st.e.forEach(function (q) { var v2 = C.vis[q.id]; if (v2 && !v2.muerto) { var c2 = centroTarget(q.id); sx2 += c2.x; sy2 += c2.y; n2++; } }); if (n2) ac.T = { x: sx2 / n2, y: sy2 / n2 - 6 }; }
-    if (an === "rafaga") { ac.n = e.n || 4; ac.fin = .9 + ac.n * .085; ac.dur = ac.fin + .35; }
+    if (an === "rafaga") { ac.n = e.n || 4; ac.fin = .9 + ac.n * .22; ac.dur = ac.fin + .35; }
     if (an === "tajo" && ac.T && !ac.propio) { ac.dx = L.cl(ac.T.x - ac.dir * (ac.tw * .5 + f.w * .5 + 2) - f.x, -230, 230); ac.dy = L.cl(ac.ty - f.y, -10, 10); }
     return ac;
   }
@@ -877,7 +881,7 @@
     if (!ac) return { car: 0, gol: 0, mv: false };
     var t = ac.t, r = L.ramp;
     if (ac.anim === "tajo") return { car: r(t, 0, .2) * (t < .34 ? 1 : 1 - r(t, .34, .4)), gol: t < .38 ? 0 : t < .5 ? r(t, .38, .44) : 1 - r(t, .5, .9), mv: (t > .2 && t < .4) || (t > .52 && t < .95) };
-    if (ac.anim === "disparo") return { car: r(t, 0, .16) * (1 - r(t, .3, .5)), gol: t > .16 && t < .3 ? 1 - Math.abs(t - .2) * 8 : 0, mv: false };
+    if (ac.anim === "disparo" || ac.anim === "disparo2") return { car: r(t, 0, .16) * (1 - r(t, .3, .5)), gol: t > .16 && t < .3 ? 1 - Math.abs(t - .2) * 8 : 0, mv: false };
     if (ac.anim === "recarga" || ac.anim === "escudo") return { car: r(t, 0, .2) * (1 - r(t, .5, .7)), gol: 0, mv: false };
     return { car: r(t, 0, .38) * (t < .42 ? 1 : 1 - r(t, .42, .5)), gol: r(t, .42, .5) * (1 - r(t, .5, .8)), mv: false };
   }
@@ -890,7 +894,7 @@
   function golpeVisual(e) {
     var c = centroTarget(e.id), v = C.vis[e.id], ally = v && v.ally;
     chispas(c.x, c.y, e.crit ? 16 : 9, ally ? ["#ff9d3a", "#ffffff", "#ff2f2f"] : ["#ffffff", "#ffe97a", "#00e5ff"], e.crit ? 130 : 90);
-    var ar = C.act && C.act.anim === "rafaga" && C.act.id !== e.id; if (ar) tiroRafaga(c, false);
+    var ar = C.act && (C.act.anim === "rafaga" || C.act.anim === "disparo2") && C.act.id !== e.id; if (ar && C.act.anim === "rafaga") tiroRafaga(c, false);
     if (!OPC.red && !ar) { C.hold = e.crit ? .11 : .06; if (!ally && e.crit) C.shake = Math.max(C.shake, .15); }
     var ac = C.act; if (ac && ac.anim === "disparo" && ac.id !== e.id) { if (ac.nd++ > 0) { ac.T = c; ac.t = .12; } }
   }
@@ -903,6 +907,10 @@
     var t0 = ac.t, t1 = ac.t = t0 + dt, v = C.vis[ac.id], T = ac.T, mz = v && v.muz || centroTarget(ac.id), an = ac.anim, ally = ac.lado === "a", cc = ally ? "#00e5ff" : "#ff2fd0";
     function cruza(x) { return t0 < x && t1 >= x; }
     if (an === "disparo" && cruza(.16)) {
+      Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mz.x, y: mz.y, dir: ac.dir, t: 0, dur: .1 }); chispas(mz.x - ac.dir * 4, mz.y + 3, 2, ["#f2c94c", "#a8763f"], 40, 300);
+      if (T) C.proy.push({ x0: mz.x, y0: mz.y, x1: T.x, y1: T.y, t: 0, dur: .11, tipo: "bala", c: "#fff3a0" });
+    }
+    if (an === "disparo2" && (cruza(.16) || cruza(.36))) {
       Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mz.x, y: mz.y, dir: ac.dir, t: 0, dur: .1 }); chispas(mz.x - ac.dir * 4, mz.y + 3, 2, ["#f2c94c", "#a8763f"], 40, 300);
       if (T) C.proy.push({ x0: mz.x, y0: mz.y, x1: T.x, y1: T.y, t: 0, dur: .11, tipo: "bala", c: "#fff3a0" });
     }
@@ -1166,7 +1174,7 @@
           if (anim === "senuelo") ev.push({ t: "senuelo", id: "senuelo", hp: 60, max: 60 });
           if (anim === "torreta") { ev.push({ t: "torreta", id: "torreta" }); if (tgt) ev.push({ t: "ttiro", id: "torreta", a: tgt }); }
           if (anim === "flash") C.st.e.forEach(function (q) { ev.push({ t: "estado", id: q.id, e: "cegado" }); });
-          if (tgt && anim !== "flash" && anim !== "senuelo") { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
+          if (tgt && anim !== "flash" && anim !== "senuelo") { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "disparo2") { ev.push({ t: "dmg", id: tgt, n: d, hp: mx }, { t: "dmg", id: tgt, n: d, hp: mx }); } else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
           C.lab = true; C.fase = "anim"; C.cola = ev; C.espera = .05; C.act = null;
         },
         habilidad: function (actor, hab, tgt, inf) {

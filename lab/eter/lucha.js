@@ -113,6 +113,9 @@
       } else if (an === "disparo") {
         P.a1 = K(t, [[0, .55], [.15, -.05], [.17, -.42], [.27, -.07], [.42, -.05], [.62, .55]]); P.a2 = K(t, [[0, .75], [.15, .02], [.17, -.35], [.27, 0], [.42, 0], [.62, .75]]);
         P.lean = K(t, [[0, 0], [.15, 2], [.17, 0], [.27, 2], [.62, 0]]); P.bx = K(t, [[0, 0], [.15, 2], [.17, -1], [.27, 1], [.62, 0]]);
+      } else if (an === "disparo2") {
+        P.a1 = K(t, [[0, .55], [.15, -.05], [.17, -.42], [.27, -.07], [.34, -.05], [.36, -.42], [.46, -.07], [.55, -.05], [.8, .55]]); P.a2 = K(t, [[0, .75], [.15, .02], [.17, -.35], [.27, 0], [.34, 0], [.36, -.35], [.46, 0], [.55, 0], [.8, .75]]);
+        P.lean = K(t, [[0, 0], [.15, 2], [.17, 0], [.27, 2], [.36, 0], [.46, 2], [.8, 0]]); P.bx = K(t, [[0, 0], [.15, 2], [.17, -1], [.27, 1], [.36, -1], [.46, 1], [.8, 0]]);
       } else if (an === "apunta") {
         var sw = Math.sin(t * 13) * .05 * (1 - ramp(t, .25, .8));
         P.a1 = K(t, [[0, .55], [.24, -.05], [.84, -.05], [.9, -.42], [1.0, -.07], [1.3, .55]]) + sw; P.a2 = K(t, [[0, .75], [.24, .02], [.84, .02], [.9, -.35], [1.0, 0], [1.3, .75]]) + sw;
@@ -122,7 +125,7 @@
         var fin = o.fin || 1.3, rr = ramp(t, fin, fin + .3);
         P.a1 = K(t, [[0, .55], [.12, 1.2], [.48, 1.2], [.64, -.03]]); P.a2 = K(t, [[0, .75], [.12, 1.0], [.22, 1.5], [.3, .9], [.4, 1.5], [.5, 1.0], [.64, .03]]);
         P.lean = K(t, [[0, 0], [.12, 1], [.64, 2.5]]); P.crouch = K(t, [[0, 0], [.64, .4]]); if (t < .56) P.w = P.a1 + .15; P.ojos = t > .62 && t < fin ? 1 : 0;
-        if (t > .9 && t < fin) { P.a1 += Math.sin(t * 95) > 0 ? -.07 : .03; P.bx = Math.sin(t * 80) > 0 ? -1 : 0; P.grita = 1; }
+        if (t > .9 && t < fin) { var kp = ((t - .9) / .22) % 1; P.a1 += kp < .3 ? -.1 * (1 - kp / .3) : .02; P.bx = kp < .3 ? -1 : 0; P.grita = kp < .4 ? 1 : 0; }
         if (t >= fin) { P.a1 += (.55 - P.a1) * rr; P.a2 += (.75 - P.a2) * rr; P.lean *= 1 - rr; P.crouch *= 1 - rr; }
       } else if (an === "sanar") {
         P.a1 = K(t, [[0, .55], [.35, -1.55], [.95, -1.55], [1.1, -.15], [1.25, -.1], [1.6, .55]]); P.a2 = K(t, [[0, .75], [.35, -1.4], [.95, -1.4], [1.1, -.2], [1.6, .75]]);
@@ -163,10 +166,10 @@
     function S(sx, sy, sw, sh, dx, dy, k) { sw = Math.round(sw); sh = Math.round(sh); if (sw < 1 || sh < 1) return; var dh = Math.round(sh * (k || 1)); gM.drawImage(c, sx, sy, sw, sh, MX + sx + Math.round(dx), MY + sy + Math.round(dy) + (sh - dh), sw, dh); }
     var recoil = -hit * 4;
     if (tp === "cuad") {
-      var hxx = Math.round(w * .64), ly = Math.round(h * .7), bob = Math.round(Math.sin(t * 5) * 1), cd = Math.round(car * 3);
-      var hdx = Math.round(-5 * car + 11 * gol + recoil), hdy = Math.round(2 * car - 2 * gol + Math.sin(t * 5 + 1)), bdx = Math.round(-2 * car + 4 * gol + recoil * .5), amp = mv ? 3 : 0;
-      S(0, 0, hxx, ly, bdx, bob + cd);
-      S(hxx - 3, 0, w - hxx + 3, ly, hdx, hdy + bob + cd);
+      var hxx = Math.round(w * .64), ly = Math.round(h * .7), bob = 0, cd = Math.round(car * 3), br = 1 + Math.sin(t * 5) * .035;
+      var hdx = Math.round(-5 * car + 11 * gol + recoil), hdy = Math.round(2 * car - 2 * gol), bdx = Math.round(-2 * car + 4 * gol + recoil * .5), amp = mv ? 3 : 0;
+      S(0, 0, hxx, ly, bdx, bob + cd, br);
+      S(hxx - 3, 0, w - hxx + 3, ly, hdx, hdy + bob + cd, br);
       for (i = 0; i < 4; i++) { var sx0 = Math.round(i * w / 4), sx1 = Math.round((i + 1) * w / 4), lift = Math.round(Math.max(0, Math.sin(ph + i * Math.PI / 2)) * amp); S(sx0, ly, sx1 - sx0, h - ly, bdx * .5, -lift); }
     } else if (tp === "blob") {
       var q = 1 + .07 * Math.sin(t * 3) + .3 * gol - .22 * car - .1 * hit, sy = 1 - .07 * Math.sin(t * 3) - .22 * gol + .3 * car + .1 * hit, dw = Math.round(w * q), dh = Math.round(h * sy);
@@ -210,7 +213,7 @@
   /* ---------- tiempos y datos ---------- */
   var HUM = { bandido: ["cuchillo", 1], saqueador: ["garrote", 1], cosechador: ["baston", 1.1], capitan: ["sable", 1.3], guardia_duque: ["espada", 1.05], aprendiz: ["baston", 1], capitan_duque: ["espada", 1.3], ardan: ["baston", 1.3], varek: ["espada", 1.5], contrabandista: ["pistola", 1], pirata: ["sable", 1.05], moraga: ["pistola", 1.3] };
   var HERO_EXTRA = { maren: { mochila: 1 }, ysolde: { larga: 1 } };
-  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, apunta: 1.3, rafaga: 2, sanar: 1.6, flash: 1.05, senuelo: 1.1, torreta: 1.2, escudo: .6, recarga: .82, huir: .6 };
-  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, apunta: .96, rafaga: .9, sanar: 1.22, flash: .7, senuelo: .62, torreta: .78, escudo: .6, recarga: .82, huir: .6 };
+  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, apunta: 1.3, rafaga: 2, sanar: 1.6, disparo2: .8, flash: 1.05, senuelo: 1.1, torreta: 1.2, escudo: .6, recarga: .82, huir: .6 };
+  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, apunta: .96, rafaga: .9, sanar: 1.22, disparo2: .28, flash: .7, senuelo: .62, torreta: .78, escudo: .6, recarga: .82, huir: .6 };
   E.Lucha = { titere: titere, blit: blit, poseHumano: poseHumano, monstruo: monstruo, RIG: RIG, HUM: HUM, HERO_EXTRA: HERO_EXTRA, DUR: DUR, IMP: IMP, K: K, ramp: ramp, sm: sm, cl: cl, FX: FX, FY: FY };
 })(typeof window !== "undefined" ? window : globalThis);

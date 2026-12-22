@@ -131,7 +131,7 @@
     tomo_brasas: { nombre: "Tomo de Brasas", slot: "tomo", mag: 3, ep: 6, precio: 130, desc: "Bola de Fuego, Ascuas. +3 MAG", hab: [["bola_fuego", 1], ["lluvia_ascuas", 5]] },
     tomo_cantos: { nombre: "Libro de Cantos", slot: "tomo", mag: 2, ep: 10, precio: 150, desc: "Cántico, Luz de Éter. +2 MAG", hab: [["cantico", 1], ["luz_eter", 4]] },
     tomo_tormenta: { nombre: "Tomo de Tormenta", slot: "tomo", mag: 4, ep: 8, precio: 260, desc: "Rayo Arcano, Tormenta. +4 MAG", hab: [["rayo_arcano", 1], ["tormenta_eter", 6]] },
-    pistola_gemela: { nombre: "Pistolas Gemelas", slot: "arma", clase: "pistola", atk: 9, cap: 8, doble: 1, precio: 0, desc: "Atacar dispara dos veces. 8 balas.", hab: GUN },
+    pistola_gemela: { nombre: "Pistola de Doble Cañón", slot: "arma", clase: "pistola", atk: 9, cap: 8, doble: 1, precio: 0, desc: "Atacar dispara dos tiros. 8 balas.", hab: GUN },
     amuleto_guardian: { nombre: "Amuleto Guardián", slot: "acc", def: 1, guardian: 1, precio: 0, desc: "Empiezas cada combate con Defensa+." },
     anillo_colmillo: { nombre: "Anillo del Colmillo", slot: "acc", atk: 2, robo: .25, precio: 0, desc: "Atacar cura el 25% del daño." },
     chaleco_cuero: { nombre: "Chaleco de Cuero", slot: "armadura", def: 3, precio: 60, desc: "Ligero y barato." },
