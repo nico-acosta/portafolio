@@ -130,7 +130,13 @@
       } else if (an === "rayo" || an === "magia") {
         P.a1 = K(t, [[0, .55], [.35, -1.4], [.4, -1.4], [.47, -.1], [.58, -.1], [.88, .55]]); P.a2 = K(t, [[0, .75], [.35, -1.1], [.47, -.2], [.88, .75]]);
         P.lean = K(t, [[0, 0], [.35, -2], [.47, 2.5], [.88, 0]]); P.glow = K(t, [[0, 0], [.1, .3], [.38, 1], [.42, 1], [.48, 0]]); P.glowC = an === "rayo" ? "c" : o.glowC || "m"; P.cap = 2;
-      } else if (an === "explosion") {
+      } else if (an === "senuelo") {
+        P.crouch = K(t, [[0, 0], [.25, .7], [.7, .7], [1.1, 0]]); P.a1 = K(t, [[0, .55], [.25, .9], [.5, 1.2], [.7, 1.2], [1.1, .55]]); P.a2 = K(t, [[0, .75], [.25, 1.0], [.5, 1.3], [.7, 1.3], [1.1, .75]]);
+        P.lean = K(t, [[0, 0], [.25, 2], [.7, 2.5], [1.1, 0]]); if (t < .55) P.objeto = 1;
+      } else if (an === "torreta") {
+        P.crouch = K(t, [[0, 0], [.2, .8], [.8, .8], [1.2, 0]]); P.a1 = K(t, [[0, .55], [.2, 1.05], [.85, 1.05], [1.2, .55]]) + (t > .2 && t < .8 ? Math.sin(t * 34) * .13 : 0); P.a2 = K(t, [[0, .75], [.2, 1.2], [.85, 1.2], [1.2, .75]]);
+        P.lean = K(t, [[0, 0], [.2, 2.5], [.85, 2.5], [1.2, 0]]); P.ojos = t > .2 && t < .85 ? 1 : 0;
+      } else if (an === "explosion" || an === "flash") {
         P.a1 = K(t, [[0, .55], [.26, -2.8], [.34, -2.8], [.42, .9], [.75, .55]]); P.a2 = K(t, [[0, .75], [.26, -2.2], [.42, .5], [.75, .75]]);
         P.lean = K(t, [[0, 0], [.26, -3], [.42, 3.5], [.75, 0]]); P.crouch = K(t, [[0, 0], [.26, .4], [.42, 0]]); if (t < .4) P.objeto = 1;
       } else if (an === "cura") {
@@ -204,7 +210,7 @@
   /* ---------- tiempos y datos ---------- */
   var HUM = { bandido: ["cuchillo", 1], saqueador: ["garrote", 1], cosechador: ["baston", 1.1], capitan: ["sable", 1.3], guardia_duque: ["espada", 1.05], aprendiz: ["baston", 1], capitan_duque: ["espada", 1.3], ardan: ["baston", 1.3], varek: ["espada", 1.5], contrabandista: ["pistola", 1], pirata: ["sable", 1.05], moraga: ["pistola", 1.3] };
   var HERO_EXTRA = { maren: { mochila: 1 }, ysolde: { larga: 1 } };
-  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, apunta: 1.3, rafaga: 2, sanar: 1.6, escudo: .6, recarga: .82, huir: .6 };
-  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, apunta: .96, rafaga: .9, sanar: 1.22, escudo: .6, recarga: .82, huir: .6 };
+  var DUR = { tajo: .95, disparo: .62, rayo: .88, magia: .88, explosion: .78, cura: .9, apunta: 1.3, rafaga: 2, sanar: 1.6, flash: 1.05, senuelo: 1.1, torreta: 1.2, escudo: .6, recarga: .82, huir: .6 };
+  var IMP = { tajo: .44, disparo: .28, rayo: .54, magia: .54, explosion: .7, cura: .4, apunta: .96, rafaga: .9, sanar: 1.22, flash: .7, senuelo: .62, torreta: .78, escudo: .6, recarga: .82, huir: .6 };
   E.Lucha = { titere: titere, blit: blit, poseHumano: poseHumano, monstruo: monstruo, RIG: RIG, HUM: HUM, HERO_EXTRA: HERO_EXTRA, DUR: DUR, IMP: IMP, K: K, ramp: ramp, sm: sm, cl: cl, FX: FX, FY: FY };
 })(typeof window !== "undefined" ? window : globalThis);

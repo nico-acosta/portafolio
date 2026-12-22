@@ -707,7 +707,7 @@
   /* ---------- combate ---------- */
   var velRapida = (function () { try { return localStorage.getItem("eter_vel") === "1"; } catch (e) { return false; } })();
   function guardaVel() { try { localStorage.setItem("eter_vel", velRapida ? "1" : "0"); } catch (e) {} }
-  var C = null, EST_LETRA = { aturdido: ["Z", "y"], veneno: ["V", "l"], quemadura: ["Q", "o"], defup: ["D", "c"], atkup: ["A", "R"] };
+  var C = null, EST_LETRA = { aturdido: ["Z", "y"], veneno: ["V", "l"], quemadura: ["Q", "o"], defup: ["D", "c"], atkup: ["A", "R"], cegado: ["C", "w"] };
   function combate(lista, o, fin) {
     var st = Mo.nuevoCombate(S.party, lista, S.inv, { jefe: o.jefe, sorpresa: o.sorpresa }); if (o.sinHuir || o.jefe) st.sinHuir = true;
     C = { st: st, fin: fin, o: o, fase: "intro", t: 0, msg: "", cola: [], vis: {}, fx: [], pop: [], planes: {}, qi: 0, shake: 0, fondo: o.fondo || "bosque", espera: 0, anim: null, cmd: null, cursor: null, cmdSel: {}, parts: [], proy: [], act: null, hold: 0, musicaPrev: mapa ? mapa.def.musica : "pueblo" };
@@ -729,6 +729,8 @@
   function posEneXY(i) { var n = C.st.e.length, xs = n <= 1 ? [236] : n === 2 ? [206, 264] : n === 3 ? [180, 232, 286] : [172, 210, 250, 290]; return { x: xs[Math.min(i, xs.length - 1)], y: n <= 1 ? 104 : (i % 2 ? 107 : 99) }; }
   function figDe(id) {
     var i, a = C.st.a, e = C.st.e;
+    if (id === "senuelo") return C.vis.senuelo ? { lado: "a", i: -1, x: 128, y: 106, w: 16, h: 38, c: C.st.sen || { id: id } } : null;
+    if (id === "torreta") return C.vis.torreta ? { lado: "a", i: -1, x: 108, y: 113, w: 16, h: 20, c: { id: id } } : null;
     for (i = 0; i < a.length; i++) if (a[i].id === id) { var hp = HPOS[Math.min(i, 2)]; return { lado: "a", i: i, x: hp[0], y: hp[1], w: 22, h: 38, c: a[i] }; }
     for (i = 0; i < e.length; i++) if (e[i].id === id) { var p = posEneXY(i), tm = tamEne(e[i]); return { lado: "e", i: i, x: p.x, y: p.y, w: tm.w, h: tm.h, c: e[i] }; }
     return null;
@@ -800,15 +802,20 @@
     var e = C.cola.shift(); if (!e) { if (C.lab) { C.fase = "lab"; return; } if (C.st.fin) terminar(C.st.fin); else nuevaRonda(); return; }
     var v = C.vis[e.id];
     switch (e.t) {
-      case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo" && e.anim !== "apunta" && e.anim !== "rafaga") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" || e.anim === "sanar" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length ? C.act.imp : C.act.dur) : .7; break;
+      case "acc": C.msg = e.s; C.anim = e.anim; C.actor = e.id; if (e.ep != null && v) v.ep = e.ep; if (e.balas != null && v) v.balas = e.balas; if (e.anim !== "disparo" && e.anim !== "apunta" && e.anim !== "rafaga" && e.anim !== "flash" && e.anim !== "senuelo" && e.anim !== "torreta") Au.sfx(e.anim === "tajo" ? "tajo" : e.anim === "rayo" ? "rayo" : e.anim === "explosion" ? "explosion" : e.anim === "cura" || e.anim === "sanar" ? "cura" : e.anim === "escudo" ? "escudo" : e.anim === "recarga" ? "recarga" : e.anim === "huir" ? "huir" : "magia"); C.act = creaAccion(e); C.espera = C.act ? (C.act.tg.length || C.act.usaImp ? C.act.imp : C.act.dur) : .7; break;
       case "txt": C.msg = e.s; C.espera = 0.8; break;
       case "dmg": if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = enRafaga() ? 0.085 : 0.55; break;
       case "cura": if (v) v.hp = e.hp; popup(e.id, "+" + e.n, "l"); if (e.revive && v) { v.muerto = false; v.alpha = 1; } efecto("cura", e.id); C.espera = 0.5; break;
       case "ep": if (v) v.ep = e.ep; popup(e.id, (e.n > 0 ? "+" : "") + e.n + " PE", "c"); C.espera = 0.4; break;
       case "fallo": popup(e.id, "Falla", "4"); if (v && !v.ally) v.esq = .3; if (C.act && C.act.anim === "rafaga") tiroRafaga(centroTarget(e.id), true); C.espera = enRafaga() ? 0.085 : 0.4; break;
       case "estado": if (v) { if (e.off) delete v.est[e.e]; else if (EST_LETRA[e.e]) v.est[e.e] = 1; } if (!e.off && D.ESTADOS[e.e]) { var q = C.st.a.concat(C.st.e).filter(function (c) { return c.id === e.id; })[0]; C.msg = (q ? q.nombre : "") + ": " + D.ESTADOS[e.e] + "!"; C.espera = 0.55; } else C.espera = 0.05; break;
-      case "muere": if (v) { v.muerto = true; if (!v.ally) { v.morir = 0.7; var cm = centroTarget(e.id); chispas(cm.x, cm.y, 18, ["#ff2fd0", "#00e5ff", "#ffffff"], 110, 80); } } Au.sfx("muerte"); C.espera = 0.6; break;
+      case "muere": if (e.id === "senuelo" && v) { v.muerto = true; v.morir = .6; chispas(128, 94, 14, ["#a8763f", "#d8b46a", "#ffffff", "#00e5ff"], 90, 260); C.msg = "El señuelo se rompe."; Au.sfx("golpe"); C.espera = .5; break; } if (v) { v.muerto = true; if (!v.ally) { v.morir = 0.7; var cm = centroTarget(e.id); chispas(cm.x, cm.y, 18, ["#ff2fd0", "#00e5ff", "#ffffff"], 110, 80); } } Au.sfx("muerte"); C.espera = 0.6; break;
       case "maestria": C.msg = "¡Maestría de " + e.nom + ": rango " + e.r + "!"; if (e.nuevas.length) C.cola.unshift({ t: "txt", s: "Aprende: " + e.nuevas.join(", ") }); Au.sfx("nivel"); C.espera = 1.2; break;
+      case "senuelo": C.vis.senuelo = { flash: 0, alpha: 0, entra: .45, muerto: false, est: {}, hp: e.hp, max: e.max, ally: true, kop: 0, hit: 0 }; C.msg = "¡El señuelo atrae a los enemigos!"; chispas(128, 106, 8, ["#a8763f", "#d8b46a", "#ffffff"], 50, 120); C.espera = .7; break;
+      case "torreta": C.vis.torreta = { flash: 0, alpha: 0, entra: .5, muerto: false, est: {}, hp: 1, ally: true, kop: 0, hit: 0, ang: 0, rc: 0 }; C.msg = "¡Torreta desplegada!"; Au.sfx("escudo"); C.espera = .7; break;
+      case "ttiro": { var vt = C.vis.torreta, mt = vt && vt.muz || { x: 76, y: 108 }, tt = centroTarget(e.a); if (vt) { vt.ang = Math.atan2(tt.y - mt.y, tt.x - mt.x); vt.rc = .15; } C.anim = "disparo"; C.msg = "La torreta dispara!"; Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mt.x, y: mt.y, dir: 1, t: 0, dur: .1 }); C.proy.push({ x0: mt.x, y0: mt.y, x1: tt.x, y1: tt.y, t: 0, dur: .1, tipo: "bala", c: "#fff3a0" }); chispas(mt.x - 2, mt.y + 3, 2, ["#f2c94c", "#a8763f"], 40, 300); C.espera = .3; break; }
+      case "tfin": if (C.vis.torreta) { C.vis.torreta.muerto = true; C.vis.torreta.morir = .5; } C.msg = "La torreta se apaga."; C.espera = .5; break;
+      case "sfin": if (C.vis.senuelo) { C.vis.senuelo.muerto = true; C.vis.senuelo.morir = .5; } C.msg = "El señuelo se deshace."; C.espera = .5; break;
       case "invoca": C.msg = e.s; C.vis[e.id] = { flash: 0, alpha: 0, entra: 0.5, muerto: false, est: {}, hp: C.st.e.filter(function (q) { return q.id === e.id; })[0].hp, ep: 0, balas: 0 }; Au.sfx("escudo"); C.espera = 0.9; break;
       case "fin": C.espera = 0.3; break;
       default: C.espera = 0.05;
@@ -836,7 +843,7 @@
     C.pop.forEach(function (p) { p.t += dt; p.y -= 14 * dt; }); C.pop = C.pop.filter(function (p) { return p.t < 0.9; });
     C.fx.forEach(function (f) { f.t += dt; }); C.fx = C.fx.filter(function (f) { return f.t < f.dur; });
     Object.keys(C.vis).forEach(function (k) { var v = C.vis[k]; if (v.entra > 0) { v.entra -= dt; v.alpha = 1 - Math.max(0, v.entra) / 0.5; } if (v.flash > 0) v.flash -= dt; if (v.muerto && v.morir > 0) { v.morir -= dt; v.alpha = Math.max(0, v.morir / 0.7); }
-      if (v.hit > 0) v.hit -= dt; if (v.esq > 0) v.esq -= dt; v.ox = v.ox || 0;
+      if (v.hit > 0) v.hit -= dt; if (v.esq > 0) v.esq -= dt; if (v.rc > 0) v.rc -= dt; v.ox = v.ox || 0;
       if (v.ally) { v.kop += ((v.muerto ? 1 : 0) - v.kop) * Math.min(1, dt * 6); var ac0 = C.fase === "menu" && C.vivosA && C.vivosA[C.qi] === k && !v.muerto; v.stepx = (v.stepx || 0) + ((ac0 ? 8 : 0) - (v.stepx || 0)) * Math.min(1, dt * 10); } });
     actualizaFx(dt, toks);
     if (C.fase === "intro") { if (C.t > 1.2) { nuevaRonda(); } return; }
@@ -854,6 +861,8 @@
     var f = figDe(e.id); if (!f) return null;
     var an = L.DUR[e.anim] ? e.anim : "magia", tg = objetivosDe(), ac = { id: e.id, anim: an, t: 0, lado: f.lado, dir: f.lado === "a" ? 1 : -1, tg: tg, dur: L.DUR[an], imp: L.IMP[an], dx: 0, dy: 0, nd: 0, aw: f.w };
     if (tg.length) { var sx = 0, sy = 0; tg.forEach(function (id) { var c = centroTarget(id); sx += c.x; sy += c.y; }); ac.T = { x: sx / tg.length, y: sy / tg.length }; var ft = figDe(tg[0]); ac.tw = ft ? ft.w : 20; ac.ty = ft ? ft.y : f.y; ac.propio = tg.length === 1 && tg[0] === e.id; }
+    if (an === "flash" || an === "senuelo" || an === "torreta") ac.usaImp = true;
+    if (an === "flash") { var sx2 = 0, sy2 = 0, n2 = 0; C.st.e.forEach(function (q) { var v2 = C.vis[q.id]; if (v2 && !v2.muerto) { var c2 = centroTarget(q.id); sx2 += c2.x; sy2 += c2.y; n2++; } }); if (n2) ac.T = { x: sx2 / n2, y: sy2 / n2 - 6 }; }
     if (an === "rafaga") { ac.n = e.n || 4; ac.fin = .9 + ac.n * .085; ac.dur = ac.fin + .35; }
     if (an === "tajo" && ac.T && !ac.propio) { ac.dx = L.cl(ac.T.x - ac.dir * (ac.tw * .5 + f.w * .5 + 2) - f.x, -230, 230); ac.dy = L.cl(ac.ty - f.y, -10, 10); }
     return ac;
@@ -901,6 +910,12 @@
       if (cruza(.8)) Au.sfx("ok");
       if (cruza(.84)) { Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mz.x, y: mz.y, dir: ac.dir, t: 0, dur: .12 }); chispas(mz.x - ac.dir * 4, mz.y + 3, 3, ["#f2c94c", "#a8763f"], 40, 300); if (T) C.proy.push({ x0: mz.x, y0: mz.y, x1: T.x, y1: T.y, t: 0, dur: .09, tipo: "bala", c: "#fff3a0" }); }
     }
+    if (an === "flash") {
+      if (cruza(.4) && T) C.proy.push({ x0: mz.x, y0: mz.y, x1: T.x, y1: T.y, t: 0, dur: .3, tipo: "granada", c: "#ffffff" });
+      if (cruza(.7)) { Au.sfx("explosion"); C.fx.push({ tipo: "flashscreen", x: 0, y: 0, t: 0, dur: .55 }); chispas(T ? T.x : 200, T ? T.y : 90, 14, ["#ffffff", "#fff3a0"], 120, 0); C.st.e.forEach(function (q) { var v2 = C.vis[q.id]; if (v2 && !v2.muerto) v2.flash = .5; }); }
+    }
+    if (an === "senuelo" && cruza(.5)) { Au.sfx("recarga"); chispas(128, 106, 6, ["#a8763f", "#d8b46a", "#ffffff"], 40, 120); }
+    if (an === "torreta") { if (cruza(.3) || cruza(.5) || cruza(.68)) { Au.sfx("recarga"); chispas(mz.x + 8, mz.y + 14, 3, ["#ffffff", "#00e5ff"], 40, 200); } }
     if (an === "rafaga") { if (cruza(.16) || cruza(.38)) Au.sfx("recarga"); if (cruza(.62)) Au.sfx("ok"); }
     if (an === "sanar") {
       if (t1 > .1 && t1 < .95 && Math.random() < .8) { var ang = Math.random() * 6.28, rd = 26 + Math.random() * 10, hx = mz.x, hy = mz.y - 2; C.parts.push({ x: hx + Math.cos(ang) * rd, y: hy + Math.sin(ang) * rd, vx: -Math.cos(ang) * rd * 2.4, vy: -Math.sin(ang) * rd * 2.4, g: 0, t: 0, life: .4, c: Math.random() < .5 ? "#9dff3a" : "#ffffff", s: Math.random() < .3 ? 2 : 1 }); }
@@ -988,10 +1003,35 @@
     g.globalAlpha = 1;
     if (!e.d.jefe && !v.muerto) { barra(Math.round(f.x - 16), Math.round(f.y) + 4, 32, 3, v.hp, e.maxHp, v.hp / e.maxHp > .5 ? "l" : v.hp / e.maxHp > .25 ? "y" : "R"); var lt = "", kk; for (kk in v.est) lt += EST_LETRA[kk][0]; if (lt) txt(lt, Math.round(f.x + 19), Math.round(f.y) + 3, "y"); }
   }
+  function dibSenuelo() {
+    var v = C.vis.senuelo; if (!v || (v.muerto && v.alpha <= 0)) return; var f = figDe("senuelo"), x = f.x, y = f.y, hurt = v.hit > 0 ? v.hit / .35 : 0, drop = v.entra > 0 ? -Math.round(v.entra / .45 * 30) : 0;
+    g.globalAlpha = v.alpha == null ? 1 : v.alpha; dibSombra(x, y, 9);
+    g.save(); g.translate(Math.round(x + Math.sin(C.t * 70) * hurt * 2.5), Math.round(y + drop)); var ble = Math.floor(C.t * 3) % 2;
+    g.fillStyle = "#5b3a1e"; g.fillRect(-7, -2, 15, 2); g.fillRect(-1, -31, 3, 29); g.fillStyle = "#7a4f2a"; g.fillRect(-1, -31, 1, 29);
+    g.fillStyle = "#a8763f"; g.fillRect(-11, -23, 23, 3); g.fillStyle = "#c79a5a"; g.fillRect(-11, -23, 23, 1);
+    g.fillStyle = "#d8b46a"; g.fillRect(-6, -27, 13, 14); g.fillStyle = "#b8934a"; g.fillRect(-6, -19, 13, 1); g.fillRect(3, -27, 1, 14);
+    g.fillStyle = "#c0392b"; g.fillRect(-3, -25, 7, 7); g.fillStyle = "#f5f0e0"; g.fillRect(-2, -24, 5, 5); g.fillStyle = "#c0392b"; g.fillRect(-1, -23, 3, 3); g.fillStyle = "#ffffff"; g.fillRect(0, -22, 1, 1);
+    g.fillStyle = "#e2c27a"; g.fillRect(-4, -36, 9, 9); g.fillStyle = "#b8934a"; g.fillRect(-4, -31, 9, 1); g.fillStyle = "#2b2b2b"; g.fillRect(0, -34, 2, 2); g.fillRect(3, -34, 2, 2);
+    g.fillStyle = ble ? "#00e5ff" : "#0a7f90"; g.fillRect(0, -41, 2, 4); g.fillStyle = "#ffffff"; if (ble) g.fillRect(0, -41, 1, 1);
+    if (v.flash > 0) { g.globalAlpha = Math.min(.8, v.flash * 4); g.fillStyle = "#ffffff"; g.fillRect(-6, -36, 13, 34); }
+    g.restore(); g.globalAlpha = 1;
+    if (!v.muerto) barra(Math.round(x - 12), Math.round(y) + 4, 24, 3, v.hp, v.max, v.hp / v.max > .5 ? "l" : v.hp / v.max > .25 ? "y" : "R");
+  }
+  function dibTorreta() {
+    var v = C.vis.torreta; if (!v || (v.muerto && v.alpha <= 0)) return; var f = figDe("torreta"), x = f.x, y = f.y, k = 1 - Math.max(0, v.entra || 0) / .5, ble = Math.floor(C.t * 5) % 2, off = v.rc > 0 ? -Math.round(v.rc / .15 * 3) : 0;
+    g.globalAlpha = v.alpha == null ? 1 : v.alpha; dibSombra(x, y, 9); g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(1, Math.max(.05, k));
+    g.strokeStyle = "#4a5280"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(-8, 0); g.moveTo(0, -9); g.lineTo(8, 0); g.moveTo(0, -9); g.lineTo(0, 0); g.stroke();
+    g.fillStyle = "#3b4470"; g.fillRect(-7, -19, 14, 10); g.fillStyle = "#00e5ff"; g.fillRect(-7, -19, 14, 1); g.fillStyle = "#2a3052"; g.fillRect(-7, -10, 14, 1);
+    g.fillStyle = ble ? "#ff2a2a" : "#7a1515"; g.fillRect(-5, -16, 2, 2);
+    g.save(); g.translate(0, -14); g.rotate(v.ang || 0); g.fillStyle = "#9aa3c7"; g.fillRect(2 + off, -2, 13, 4); g.fillStyle = "#d7ddf5"; g.fillRect(2 + off, -2, 13, 1); g.fillStyle = "#00e5ff"; g.fillRect(13 + off, -3, 2, 6); g.restore();
+    g.restore(); g.globalAlpha = 1; v.muz = { x: x + Math.cos(v.ang || 0) * 15, y: y - 14 * k + Math.sin(v.ang || 0) * 15 };
+  }
   function dibFiguras() {
     var lista = [];
     C.st.a.forEach(function (a, i) { var f = figDe(a.id); lista.push({ y: f ? f.y : 0, d: function () { dibHeroe(a, i); } }); });
     C.st.e.forEach(function (e, i) { var f = figDe(e.id); lista.push({ y: f ? f.y : 0, d: function () { dibEnemigo(e, i); } }); });
+    if (C.vis.senuelo) lista.push({ y: 106, d: dibSenuelo });
+    if (C.vis.torreta) lista.push({ y: 113, d: dibTorreta });
     lista.sort(function (p, q) { return p.y - q.y; }); lista.forEach(function (q) { q.d(); });
   }
   function dibFx(f) {
@@ -1003,6 +1043,7 @@
     else if (f.tipo === "rayo") { g.strokeStyle = "#9dffff"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 30); for (i = 1; i <= 6; i++) g.lineTo(x + ((i * 53 + Math.floor(f.t * 40) * 17) % 17) - 8, y - 30 + i * 10); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke(); }
     else if (f.tipo === "explosion") { var r = 6 + p * 30; g.globalAlpha = 1 - p; g.fillStyle = "#ff9d3a"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "#ff2fd0"; g.beginPath(); g.arc(x, y, r * .6, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, r * .25, 0, 7); g.fill(); g.globalAlpha = 1; }
     else if (f.tipo === "cura") { g.fillStyle = "#9dff3a"; for (i = 0; i < 3; i++) { var yy = y + 12 - p * 30 - i * 5, xx = x - 8 + i * 8; g.fillRect(xx - 1, yy - 3, 2, 6); g.fillRect(xx - 3, yy - 1, 6, 2); } }
+    else if (f.tipo === "flashscreen") { g.globalAlpha = Math.max(0, 1 - p) * (OPC.red ? .3 : .92); g.fillStyle = "#ffffff"; g.fillRect(-10, -10, W + 20, H + 20); g.globalAlpha = 1; }
     else if (f.tipo === "escudo") { g.strokeStyle = "#00e5ff"; g.lineWidth = 2; g.globalAlpha = 1 - p; g.beginPath(); g.arc(x, y, 6 + p * 22, 0, 7); g.stroke(); g.globalAlpha = 1; }
     else { g.fillStyle = "#fff"; g.fillRect(x - 6, y - 1, 12, 2); g.fillRect(x - 1, y - 6, 2, 12); }
   }
@@ -1122,7 +1163,10 @@
         figura: function (id) { var q = C && quienLab(id); return q ? { id: id, nombre: q.nombre, bando: q.bando, hp: Mo.hp(q), sprite: q.sprite || null } : null; },
         accion: function (actor, anim, tgt, dmg) {
           var q = quienLab(actor), ev = [{ t: "acc", id: actor, s: q.nombre + " usa " + anim + ".", anim: anim, n: anim === "rafaga" ? 6 : undefined }], d = dmg || 12;
-          if (tgt) { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
+          if (anim === "senuelo") ev.push({ t: "senuelo", id: "senuelo", hp: 60, max: 60 });
+          if (anim === "torreta") { ev.push({ t: "torreta", id: "torreta" }); if (tgt) ev.push({ t: "ttiro", id: "torreta", a: tgt }); }
+          if (anim === "flash") C.st.e.forEach(function (q) { ev.push({ t: "estado", id: q.id, e: "cegado" }); });
+          if (tgt && anim !== "flash" && anim !== "senuelo") { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
           C.lab = true; C.fase = "anim"; C.cola = ev; C.espera = .05; C.act = null;
         },
         habilidad: function (actor, hab, tgt, inf) {
@@ -1134,7 +1178,7 @@
         muerte: function (id) { var q = quienLab(id); C.lab = true; C.fase = "anim"; C.anim = "tajo"; C.cola = [{ t: "dmg", id: id, n: 99, hp: 0 }, { t: "muere", id: id }]; if (q.pj) q.pj.hp = 0; else q.hp = 0; C.espera = .05; },
         restaurar: function () {
           C.st.a.forEach(function (a) { a.pj.hp = a.st.hp; a.pj.ep = a.st.ep; a.pj.balas = a.st.cap; a.est = {}; }); C.st.e.forEach(function (e) { e.hp = e.maxHp; e.est = {}; });
-          C.act = null; C.cola = []; C.parts = []; C.proy = []; C.fx = []; C.pop = []; C.fase = "lab"; C.st.fin = null;
+          C.act = null; C.cola = []; C.parts = []; C.proy = []; C.fx = []; C.pop = []; C.fase = "lab"; C.st.fin = null; C.st.sen = null; C.st.torreta = null; delete C.vis.senuelo; delete C.vis.torreta;
           Object.keys(C.vis).forEach(function (k) { var v = C.vis[k]; v.muerto = false; v.alpha = 1; v.morir = 0; v.kop = 0; v.hit = 0; v.flash = 0; v.est = {}; v.ox = 0; }); snapVis();
         },
         victoria: function (on) { C.st.fin = on ? "victoria" : null; C.fase = on ? "fin" : "lab"; },

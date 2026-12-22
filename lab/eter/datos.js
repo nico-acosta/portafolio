@@ -8,7 +8,7 @@
   D.PERSONAJES = {
     maren: { id: "maren", nombre: "Maren", clase: "Artífice", sprite: { pelo: "7", ropa: "b", ropa2: "B", gafas: 1, arma: 1, piel: "s", botas: "6" }, armas: ["pistola"],
       base: { hp: 40, ep: 14, atk: 6, def: 3, mag: 7, spd: 9, lck: 6 }, crece: { hp: 7, ep: 3.5, atk: 1.3, def: 1, mag: 1.5, spd: .8, lck: .4 },
-      hab: [["metralleta", 2], ["sanar", 3], ["granada_eter", 7]],
+      hab: [["metralleta", 2], ["sanar", 3], ["senuelo", 5], ["granada_eter", 7]],
       eq: { arma: "pistola_chispa", armadura: "chaleco_cuero", acc: null } },
     ysolde: { id: "ysolde", nombre: "Ysolde", clase: "Caballera", sprite: { pelo: "R", ropa: "e", ropa2: "E", armadura: 1, capa: "R", piel: "s", botas: "E" }, armas: ["espada"],
       base: { hp: 56, ep: 10, atk: 9, def: 6, mag: 3, spd: 7, lck: 4 }, crece: { hp: 9.5, ep: 2.6, atk: 1.8, def: 1.4, mag: .8, spd: .6, lck: .3 },
@@ -24,7 +24,6 @@
     disparo_certero: { nombre: "Disparo Certero", desc: "Apunta con calma y no falla. Cuesta 3 PE.", tipo: "fis", p: 1.9, balas: 1, ep: 3, obj: "e", sinFallo: 1, anim: "apunta" },
     metralleta: { nombre: "Metralleta", desc: "Vacía el cargador: un tiro por bala. Pide 2 balas.", tipo: "fis", p: .7, ep: 5, obj: "e", rafaga: 1, minBalas: 2, anim: "rafaga" },
     sanar: { nombre: "Sanar", desc: "Cura a un aliado.", tipo: "cura", p: 2.2, base: 14, ep: 6, obj: "a", anim: "sanar" },
-    sobrecarga: { nombre: "Sobrecarga Neón", desc: "Dispara todo el cargador de éter.", tipo: "fis", p: 3.2, balas: 2, ep: 8, obj: "e", elem: "eter", anim: "disparo" },
     granada_eter: { nombre: "Granada de Éter", desc: "Explosión a todos los enemigos.", tipo: "mag", p: 1.7, ep: 14, obj: "E", elem: "eter", anim: "explosion" },
     tajo_neon: { nombre: "Tajo Neón", desc: "Corte cargado de éter.", tipo: "fis", p: 1.8, ep: 4, obj: "e", elem: "eter", anim: "tajo" },
     muro_escudo: { nombre: "Muro de Escudo", desc: "Sube la defensa del grupo.", tipo: "buff", ep: 6, obj: "A", est: ["defup", 1], dur: 3, anim: "escudo" },
@@ -40,8 +39,9 @@
     elixir_alba: { nombre: "Elixir de Alba", desc: "Cura a todo el grupo.", tipo: "cura", p: 1.0, base: 18, ep: 11, obj: "A", anim: "cura" },
     bruma_torpe: { nombre: "Bruma Torpe", desc: "Niebla que puede aturdir a todos.", tipo: "mag", p: .9, ep: 12, obj: "E", elem: "eter", est: ["aturdido", .3], anim: "explosion" },
     /* maestría de armas */
-    tiro_rapido: { nombre: "Tiro Rápido", desc: "Dos disparos veloces. Cuesta 2 PE.", tipo: "fis", p: 1.05, balas: 2, golpes: 2, ep: 2, obj: "e", anim: "disparo" },
-    bala_perforante: { nombre: "Bala Perforante", desc: "Ignora casi toda la defensa.", tipo: "fis", p: 2.3, balas: 1, ep: 4, obj: "e", perfora: 1, sinFallo: 1, anim: "disparo" },
+    flashbang: { nombre: "Flashbang", desc: "Ciega a los enemigos: fallan mucho 3 turnos.", tipo: "buff", est: ["cegado", 1], dur: 4, ep: 6, obj: "E", anim: "flash" },
+    senuelo: { nombre: "Señuelo", desc: "Un muñeco atrae todos los ataques 3 turnos.", tipo: "senuelo", base: 20, p: 3, dur: 3, ep: 6, obj: "y", anim: "senuelo" },
+    torreta: { nombre: "Torreta", desc: "Una torreta dispara sola 3 turnos.", tipo: "torreta", p: 1.1, dur: 3, ep: 8, obj: "y", anim: "torreta" },
     lluvia_plomo: { nombre: "Lluvia de Plomo", desc: "Balas sobre todos los enemigos.", tipo: "fis", p: 1.3, balas: 3, ep: 8, obj: "E", anim: "disparo" },
     corte_cruzado: { nombre: "Corte Cruzado", desc: "Dos tajos seguidos.", tipo: "fis", p: 1.1, golpes: 2, ep: 5, obj: "e", anim: "tajo" },
     embestida: { nombre: "Embestida", desc: "Golpe que casi siempre aturde.", tipo: "fis", p: 1.6, ep: 6, obj: "e", est: ["aturdido", .7], anim: "tajo" },
@@ -87,14 +87,14 @@
   };
   /* maestría: cada acción con esa clase suma puntos; rangos dan bono y habilidades */
   D.MAESTRIA = {
-    pistola: { nombre: "Pistola", rangos: [20, 60, 120], bono: "atk", hab: ["tiro_rapido", "bala_perforante", "lluvia_plomo"] },
+    pistola: { nombre: "Pistola", rangos: [20, 60, 120], bono: "atk", hab: ["flashbang", "torreta", "lluvia_plomo"] },
     espada: { nombre: "Espada", rangos: [20, 60, 120], bono: "atk", hab: ["corte_cruzado", "embestida", "torbellino"] },
     baston: { nombre: "Bastón", rangos: [20, 60, 120], bono: "mag", hab: ["descarga_eter", "barrera_eter", "nova_eter"] },
     magia: { nombre: "Magia", rangos: [20, 60, 120], bono: "mag", hab: ["resonancia", "meteoro", "cataclismo"] }
   };
   /* mejoras de la forja: costo por nivel */
   D.MEJORAS = [{ oro: 60, es: 1 }, { oro: 120, es: 2 }, { oro: 240, es: 3 }];
-  D.ESTADOS = { aturdido: "Aturdido", veneno: "Veneno", quemadura: "Quemadura", defup: "Defensa+", atkup: "Ataque+", defiende: "Guardia" };
+  D.ESTADOS = { aturdido: "Aturdido", veneno: "Veneno", quemadura: "Quemadura", defup: "Defensa+", atkup: "Ataque+", cegado: "Cegado", defiende: "Guardia" };
   /* objetos */
   D.OBJ = {
     pocion: { nombre: "Poción", desc: "Restaura 45 PV.", hp: 45, precio: 15, uso: "a" },
@@ -120,7 +120,7 @@
     cristal_rojo: { nombre: "Cristal Roto", desc: "Un cristal de éter casi apagado.", clave: 1 }
   };
   /* equipo */
-  var GUN = [["disparo_certero", 1], ["sobrecarga", 5]], SW = [["tajo_neon", 1], ["estocada_rayo", 4]];
+  var GUN = [["disparo_certero", 1]], SW = [["tajo_neon", 1], ["estocada_rayo", 4]];
   D.EQ = {
     pistola_chispa: { nombre: "Pistola de Chispa", slot: "arma", clase: "pistola", atk: 5, cap: 6, precio: 0, desc: "Tu fiel pistola. 6 balas.", hab: GUN },
     pistola_hierro: { nombre: "Pistola de Hierro", slot: "arma", clase: "pistola", atk: 9, cap: 6, precio: 140, desc: "Cañón reforzado. 6 balas.", hab: GUN },

@@ -105,7 +105,10 @@
     if (b.est.defiende) base *= 0.5;
     return { n: Math.max(1, R(base)), crit: crit, deb: deb, res: res };
   }
-  function falla(a, b, h) { if (h && h.sinFallo) return false; return rnd() < clamp(0.03 + (b.st.spd - a.st.spd) * 0.012, 0.02, 0.22); }
+  function falla(a, b, h) {
+    if (h && h.sinFallo) return false;
+    if (a.est && a.est.cegado) return rnd() < (a.d && a.d.jefe ? .35 : .5);
+    return rnd() < clamp(0.03 + (b.st.spd - a.st.spd) * 0.012, 0.02, 0.22); }
 
   function aplicarDaño(ev, b, r, elem) {
     setHp(b, hpDe(b) - r.n); ev.push({ t: "dmg", id: b.id, n: r.n, hp: hpDe(b), crit: r.crit, deb: r.deb, res: r.res, elem: elem });
@@ -119,6 +122,7 @@
   }
   function objetivos(st, a, h, plan) {
     var amigos = a.bando === "a" ? st.a : st.e, rivales = a.bando === "a" ? st.e : st.a, o = h.obj || "e";
+    if (a.bando === "e" && o === "e" && st.sen && st.sen.hp > 0) return [st.sen];
     if (o === "y") return [a]; if (o === "A") return vivos(amigos); if (o === "E") return vivos(rivales);
     var lista = o === "a" ? amigos : rivales, t = plan && plan.obj ? lista.filter(function (c) { return c.id === plan.obj; })[0] : null;
     if (t && (hpDe(t) > 0 || h.revive)) return [t]; var v = vivos(lista); return v.length ? [v[Math.floor(rnd() * v.length)]] : [];
@@ -133,6 +137,11 @@
     if (h.rafaga && a.pj) { nr = a.pj.balas; a.pj.balas = 0; }
     if (a.pj) { if ((h.ep || 0) > 0) { setEp(a, a.pj.ep - h.ep); } if (h.balas) a.pj.balas = Math.max(0, a.pj.balas - h.balas); }
     ev.push({ t: "acc", id: a.id, s: a.nombre + " usa " + h.nombre + "!", anim: h.anim, n: nr || undefined, ep: a.pj ? a.pj.ep : null, balas: a.pj ? a.pj.balas : null });
+    if (h.tipo === "senuelo") {
+      var hs = R(h.base + a.st.mag * h.p); st.sen = { id: "senuelo", nombre: "Señuelo", bando: "a", sen: 1, hp: hs, maxHp: hs, st: { atk: 0, def: 0, mag: 0, spd: 0, lck: 0 }, est: {}, dur: h.dur };
+      ev.push({ t: "senuelo", id: "senuelo", hp: hs, max: hs }); return;
+    }
+    if (h.tipo === "torreta") { st.torreta = { dur: h.dur, p: h.p, dueno: a.id }; ev.push({ t: "torreta", id: "torreta" }); return; }
     if (h.tipo === "nada") { ev.push({ t: "txt", s: h.msg || "..." }); return; }
     if (h.tipo === "postura") { a.est.defiende = 1; ev.push({ t: "txt", s: a.nombre + " carga un golpe pesado!" }); return; }
     if (h.tipo === "invoca") {
@@ -266,6 +275,15 @@
     if (!vivos(st.a).length || (L && hpDe(L) <= 0)) { st.fin = "derrota"; ev.push({ t: "fin", r: "derrota" }); return true; }
     return false;
   }
+  /* la torreta dispara sola: una vez por ronda mientras dure */
+  function tiroTorreta(st, ev) {
+    var T = st.torreta; if (!T) return; var due = st.a.filter(function (c) { return c.id === T.dueno; })[0], rv = vivos(st.e);
+    if (due && rv.length) {
+      var b = rv[Math.floor(rnd() * rv.length)]; ev.push({ t: "ttiro", id: "torreta", a: b.id });
+      var r = daño(due, b, "fis", T.p, null); aplicarDaño(ev, b, r, null);
+    }
+    T.dur--; if (T.dur <= 0 || !due) { st.torreta = null; ev.push({ t: "tfin", id: "torreta" }); }
+  }
   /* una ronda completa. planes: {id: plan} de los aliados vivos */
   M.resolverRonda = function (st, planes) {
     var ev = [], acts = [], i;
@@ -284,16 +302,18 @@
       ejecutar(st, ev, c, x.plan);
       if (revisaFin(st, ev)) return ev;
     }
-    /* fin de ronda: venenos y duración de estados */
+    /* fin de ronda: torreta, señuelo, venenos y duración de estados */
+    if (st.torreta) { tiroTorreta(st, ev); if (revisaFin(st, ev)) return ev; }
+    if (st.sen) { st.sen.dur--; if (st.sen.hp <= 0) st.sen = null; else if (st.sen.dur <= 0) { st.sen = null; ev.push({ t: "sfin", id: "senuelo" }); } }
     vivos(st.a).concat(vivos(st.e)).forEach(function (c) {
       ["veneno", "quemadura"].forEach(function (k) { if (c.est[k] && hpDe(c) > 0) { var n = Math.max(1, R(maxHpDe(c) * (k === "veneno" ? 0.06 : 0.05))); setHp(c, hpDe(c) - n); ev.push({ t: "dmg", id: c.id, n: n, hp: hpDe(c), elem: k, dot: 1 }); if (hpDe(c) <= 0) { c.est = {}; ev.push({ t: "muere", id: c.id }); } } });
-      ["veneno", "quemadura", "defup", "atkup"].forEach(function (k) { if (c.est[k]) { c.est[k]--; if (c.est[k] <= 0) { delete c.est[k]; ev.push({ t: "estado", id: c.id, e: k, off: 1 }); } } });
+      ["veneno", "quemadura", "defup", "atkup", "cegado"].forEach(function (k) { if (c.est[k]) { c.est[k]--; if (c.est[k] <= 0) { delete c.est[k]; ev.push({ t: "estado", id: c.id, e: k, off: 1 }); } } });
     });
     revisaFin(st, ev); return ev;
   };
   /* recompensas tras victoria */
   /* un solo actor ejecuta una acción, sin IA, sin turnos y sin cierre del combate (lo usa el Taller de Éter) */
-  M.ejecutarSolo = function (st, c, plan) { var ev = []; ejecutar(st, ev, c, plan); return ev; };
+  M.ejecutarSolo = function (st, c, plan) { var ev = []; ejecutar(st, ev, c, plan); if (st.torreta && st.torreta.dur === (D.HAB.torreta.dur)) tiroTorreta(st, ev); return ev; };
   M.recompensa = function (st) {
     var xp = 0, oro = 0, drops = {}; st.e.forEach(function (e) { xp += e.d.xp; oro += e.d.oro; (e.d.drops || []).forEach(function (d) { if (rnd() < d[1]) drops[d[0]] = (drops[d[0]] || 0) + 1; }); });
     return { xp: xp, oro: oro, drops: drops };
