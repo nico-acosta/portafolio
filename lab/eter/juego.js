@@ -691,10 +691,15 @@
     var raiz = Lista({ items: [{ t: "Comprar" }, { t: "Vender" }, { t: "Salir" }], x: 6, y: 6, w: 70, h: 44, hl: 1, titulo: null,
       onOk: function (i) { if (i === 0) comprar(); else if (i === 1) vender(0); else salir(); }, onCancel: salir });
     function salir() { ui.length = base; if (cb) cb(); }
+    /* el equipo se compra una sola vez: si ya lo tienes (en la mochila o puesto en alguien) no se vende de nuevo */
+    function yaTiene(k) {
+      if (!D.EQ[k]) return false; if (S.inv[k] > 0) return true;
+      return S.party.concat(Object.keys(S.reserva || {}).map(function (q) { return S.reserva[q]; })).some(function (p) { return p.eq && Object.keys(p.eq).some(function (sl) { return p.eq[sl] === k; }); });
+    }
     function comprar() {
-      var items = T.items.map(function (k) { var o = D.OBJ[k] || D.EQ[k]; return { t: o.nombre + (o.paq ? " x" + o.paq : ""), der: o.precio + "o", id: k, desc: o.desc }; });
+      var items = T.items.map(function (k) { var o = D.OBJ[k] || D.EQ[k], ya = yaTiene(k); return { t: o.nombre + (o.paq ? " x" + o.paq : ""), der: ya ? "Ya lo tienes" : o.precio + "o", id: k, desc: o.desc, off: ya }; });
       var w = Lista({ items: items, x: 6, y: 52, w: 308, h: 7 * 11 + 8, hl: 1, desc: function (it) { descBar(it.desc); },
-        onOk: function (i) { var o = D.OBJ[items[i].id] || D.EQ[items[i].id]; if (S.oro >= o.precio) { S.oro -= o.precio; dar(items[i].id, o.paq || 1); Au.sfx("comprar"); } else { Au.sfx("error"); toastMsg("Oro insuficiente"); } }, onCancel: function () { lcomp = null; quita(w); } });
+        onOk: function (i) { var o = D.OBJ[items[i].id] || D.EQ[items[i].id]; if (yaTiene(items[i].id)) { Au.sfx("error"); toastMsg("Ya lo tienes"); } else if (S.oro >= o.precio) { S.oro -= o.precio; dar(items[i].id, o.paq || 1); Au.sfx("comprar"); items[i].off = yaTiene(items[i].id); items[i].der = items[i].off ? "Ya lo tienes" : o.precio + "o"; } else { Au.sfx("error"); toastMsg("Oro insuficiente"); } }, onCancel: function () { lcomp = null; quita(w); } });
       lcomp = w;
     }
     function vender(sel) {

@@ -201,10 +201,10 @@
     mina2: [[["cosechador", "murcielago_f"], 3], [["cosechador", "limo_c"], 2], [["automata"], 3], [["cosechador", "cosechador"], 2], [["murcielago_f", "murcielago_f", "limo_c"], 2], [["cosechador", "limo_c", "murcielago_f"], 1]]
   };
   D.TIENDAS = {
-    tienda_puerto: { nombre: "Aparejos Salobre", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_salobre", "sable_corsario", "baston_marea", "coraza_salobre", "chaleco_marino", "amuleto_marea"] },
-    emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_alba", "espada_alba", "baston_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
+    tienda_puerto: { nombre: "Aparejos Salobre", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_salobre", "coraza_salobre", "chaleco_marino", "amuleto_marea"] },
+    emporio_alba: { nombre: "Emporio de Alba", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "revolver_alba", "coraza_alba", "jubon_alquimista", "talisman_alba"] },
     general: { nombre: "Almacén de Villa Brasa", items: ["pocion", "pocion_g", "tonico", "antidoto", "pergamino", "bala", "granada", "sal_eter", "tomo_eter", "tomo_vida"] },
-    forja: { nombre: "Forja de Brann", items: ["rifle_auto", "rifle_franco", "gatling", "espada_guardia", "espada_neon", "baston_eter", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "bala"] }
+    forja: { nombre: "Forja de Brann", items: ["rifle_auto", "rifle_franco", "gatling", "cota_malla", "chaleco_cuero", "brazalete_hierro", "anillo_chispa", "amuleto_eter", "lente_neon", "peto_acero", "bala"] }
   };
   D.xpNecesaria = function (n) { return Math.round(20 * Math.pow(n, 1.6)); };
   E.Datos = D;

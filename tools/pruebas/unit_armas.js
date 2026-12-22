@@ -58,6 +58,9 @@ var dp=dd('pistola_chispa'),df=dd('rifle_franco');assert(df>dp*2,'franco pega ma
  var q2=lucha('gatling',['limo']);q2.st.e[0].hp=1;ev=M.ejecutarSolo(q2.st,q2.a,{t:'atacar'});assert(ev.filter(e=>e.t==='dmg'||e.t==='fallo').length===10,'gatling muestra los 10 tiros');
  var q3=lucha('gatling',['limo']);q3.st.e[0].hp=1;ev=M.ejecutarSolo(q3.st,q3.a,{hab:'metralleta',obj:q3.st.e[0].id});assert(ev.filter(e=>e.t==='dmg'||e.t==='fallo').length===50&&ev.filter(e=>e.t==='muere').length===1,'metralleta muestra los 50 tiros');
 })();
+// las tiendas ya no venden espadas ni bastones
+Object.keys(D.TIENDAS).forEach(function(t){D.TIENDAS[t].items.forEach(function(i){assert(!(D.EQ[i]&&(D.EQ[i].clase==='espada'||D.EQ[i].clase==='baston')),'tienda '+t+' vende '+i);});});
+assert(D.PERSONAJES.ysolde.eq.arma==='espada_guardia'&&D.PERSONAJES.kael.eq.arma==='baston_eter','armas iniciales de Ysolde y Kael intactas');
 // tienda
 assert(D.TIENDAS.forja.items.indexOf('gatling')>=0&&D.TIENDAS.forja.items.indexOf('rifle_franco')>=0&&D.TIENDAS.forja.items.indexOf('rifle_auto')>=0&&D.TIENDAS.forja.items.indexOf('pistola_hierro')<0,'forja');
 assert(D.EQ.gatling.precio===500&&D.EQ.rifle_franco.precio===200&&D.EQ.rifle_auto.precio===190,'precios');
