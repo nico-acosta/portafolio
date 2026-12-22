@@ -47,6 +47,17 @@ var fs=lucha('rifle_franco',['automata'],{bala:0});fs.st.e[0].hp=fs.st.e[0].maxH
 // el tiro del francotirador pega mas que el de la pistola de chispa
 var dd=function(arma){var q=lucha(arma,['automata']);q.st.e[0].hp=q.st.e[0].maxHp=99999;var t=0,n=0;for(var i=0;i<60;i++){q.p.balas=q.p.balas||1;var h0=q.st.e[0].hp;M.resolverRonda(q.st,{maren:{t:'atacar'}});t+=h0-q.st.e[0].hp;n++;q.st.fin=null;}return t/n;};
 var dp=dd('pistola_chispa'),df=dd('rifle_franco');assert(df>dp*2,'franco pega mas del doble que la pistola '+df+' vs '+dp);
+// ráfaga contra un enemigo casi muerto: se muestran los 3 tiros y la muerte llega al final
+(function(){var q=lucha('rifle_auto',['limo']);q.st.e[0].hp=1;q.p.mae={pistola:19};
+ var ev=M.ejecutarSolo(q.st,q.a,{t:'atacar'});var tipos=ev.map(e=>e.t);
+ var dm=ev.filter(e=>e.t==='dmg'||e.t==='fallo');assert(dm.length===3,'los 3 tiros se muestran aunque muera con el primero: '+tipos.join(','));
+ var im=tipos.indexOf('muere'),ult=tipos.lastIndexOf('dmg')>tipos.lastIndexOf('fallo')?tipos.lastIndexOf('dmg'):tipos.lastIndexOf('fallo');
+ assert(im>ult,'muere despues del ultimo tiro: '+tipos.join(','));
+ var imae=tipos.indexOf('maestria');assert(imae>im&&imae===tipos.length-1,'la maestria sube al final: '+tipos.join(','));
+ assert(tipos.filter(t=>t==='muere').length===1,'una sola muerte');
+ var q2=lucha('gatling',['limo']);q2.st.e[0].hp=1;ev=M.ejecutarSolo(q2.st,q2.a,{t:'atacar'});assert(ev.filter(e=>e.t==='dmg'||e.t==='fallo').length===10,'gatling muestra los 10 tiros');
+ var q3=lucha('gatling',['limo']);q3.st.e[0].hp=1;ev=M.ejecutarSolo(q3.st,q3.a,{hab:'metralleta',obj:q3.st.e[0].id});assert(ev.filter(e=>e.t==='dmg'||e.t==='fallo').length===50&&ev.filter(e=>e.t==='muere').length===1,'metralleta muestra los 50 tiros');
+})();
 // tienda
 assert(D.TIENDAS.forja.items.indexOf('gatling')>=0&&D.TIENDAS.forja.items.indexOf('rifle_franco')>=0&&D.TIENDAS.forja.items.indexOf('rifle_auto')>=0&&D.TIENDAS.forja.items.indexOf('pistola_hierro')<0,'forja');
 assert(D.EQ.gatling.precio===500&&D.EQ.rifle_franco.precio===200&&D.EQ.rifle_auto.precio===190,'precios');

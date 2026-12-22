@@ -113,12 +113,19 @@
     if (a.est && a.est.cegado) return rnd() < (a.d && a.d.jefe ? .35 : .5);
     return rnd() < clamp(0.03 + (b.st.spd - a.st.spd) * 0.012, 0.02, 0.22); }
 
-  function aplicarDaño(ev, b, r, elem) {
-    setHp(b, hpDe(b) - r.n); ev.push({ t: "dmg", id: b.id, n: r.n, hp: hpDe(b), crit: r.crit, deb: r.deb, res: r.res, elem: elem });
-    if (hpDe(b) <= 0) { b.est = {}; ev.push({ t: "muere", id: b.id });
-      if (b.robos && !b.pj) { b.robos.forEach(function (x) { var n = Math.floor(x.q / 2), antes = x.c.pj ? x.c.pj.ep : 0; if (n > 0 && x.c.pj && hpDe(x.c) > 0) { setEp(x.c, antes + n); var g = x.c.pj.ep - antes; if (g > 0) ev.push({ t: "ep", id: x.c.id, ep: x.c.pj.ep, n: g }); } }); b.robos = null; }
-    }
+  /* muerte de un combatiente (el evento "muere" y lo que suelta al morir) */
+  function muerte(ev, b) {
+    b.est = {}; b.pend = 0; ev.push({ t: "muere", id: b.id });
+    if (b.robos && !b.pj) { b.robos.forEach(function (x) { var n = Math.floor(x.q / 2), antes = x.c.pj ? x.c.pj.ep : 0; if (n > 0 && x.c.pj && hpDe(x.c) > 0) { setEp(x.c, antes + n); var g = x.c.pj.ep - antes; if (g > 0) ev.push({ t: "ep", id: x.c.id, ep: x.c.pj.ep, n: g }); } }); b.robos = null; }
   }
+  /* dif: en ráfagas la muerte se anuncia al final, y los tiros que sobran igual muestran su daño */
+  function aplicarDaño(ev, b, r, elem, dif) {
+    var ya = hpDe(b) <= 0; if (!ya) setHp(b, hpDe(b) - r.n);
+    ev.push({ t: "dmg", id: b.id, n: r.n, hp: hpDe(b), crit: r.crit, deb: r.deb, res: r.res, elem: elem });
+    if (ya) return;
+    if (hpDe(b) <= 0) { if (dif) b.pend = 1; else muerte(ev, b); }
+  }
+  function cierraRafaga(ev, b) { if (b.pend) muerte(ev, b); }
   function estado(ev, c, nom, dur, prob, esJefeRes) {
     if (hpDe(c) <= 0) return; var p = prob; if (c.d && c.d.resEst != null && nom !== "defup" && nom !== "atkup") p *= c.d.resEst;
     if (rnd() >= p) return; if (c.est[nom] && c.est[nom] >= dur) return; c.est[nom] = dur; ev.push({ t: "estado", id: c.id, e: nom });
@@ -157,21 +164,22 @@
       ev.push({ t: "invoca", id: ne.id, s: ne.nombre + " acude al llamado!" }); return;
     }
     ts = objetivos(st, a, h, plan);
-    if (a.pj) { if (h.tipo === "fis") sumaMae(ev, a, claveArma(a.pj)); else if (h.tipo === "mag") sumaMae(ev, a, "magia"); }
     ts.forEach(function (b) {
       if (h.tipo === "cura") { if (!a.pj) a.curas = (a.curas || 0) + 1; var n = R(a.st.mag * h.p + (h.base || 0)); setHp(b, hpDe(b) + n); ev.push({ t: "cura", id: b.id, n: n, hp: hpDe(b) }); return; }
       if (h.tipo === "buff") { if (h.est) { b.est[h.est[0]] = h.dur || 3; ev.push({ t: "estado", id: b.id, e: h.est[0] }); } return; }
       if (hpDe(b) <= 0) return;
-      var golpes = nr || h.golpes || 1;
+      var golpes = nr || h.golpes || 1, multi = golpes > 1 && h.tipo === "fis" && (h.rafaga || h.anim === "disparo");
       for (k = 0; k < golpes; k++) {
-        if (hpDe(b) <= 0) break;
+        if (hpDe(b) <= 0 && !multi) break;
         if (falla(a, b, h)) { ev.push({ t: "fallo", id: b.id }); continue; }
-        var r = daño(a, b, h.tipo === "drena" ? "mag" : h.tipo, h.p * (h.rafaga ? castigo(a.st.sobre, k) : 1), h.elem, { perfora: h.perfora || (a.st.perfora && h.tipo === "fis") }); aplicarDaño(ev, b, r, h.elem);
+        var r = daño(a, b, h.tipo === "drena" ? "mag" : h.tipo, h.p * (h.rafaga ? castigo(a.st.sobre, k) : 1), h.elem, { perfora: h.perfora || (a.st.perfora && h.tipo === "fis") }); aplicarDaño(ev, b, r, h.elem, multi);
         if (h.tipo === "drena" && b.pj) { var q = Math.min(h.drenaEp || 5, b.pj.ep); if (q > 0) { setEp(b, b.pj.ep - q); ev.push({ t: "ep", id: b.id, ep: b.pj.ep, n: -q }); a.robos = a.robos || []; a.robos.push({ c: b, q: q }); } if (a.hp != null) { setHp(a, hpDe(a) + r.n); ev.push({ t: "cura", id: a.id, n: r.n, hp: hpDe(a) }); } }
         if (h.cura && hpDe(a) > 0) { var c2 = R(r.n * h.cura); setHp(a, hpDe(a) + c2); ev.push({ t: "cura", id: a.id, n: c2, hp: hpDe(a) }); }
         if (h.est && hpDe(b) > 0) estado(ev, b, h.est[0], h.est[0] === "aturdido" ? 1 : 3, h.est[1]);
       }
+      cierraRafaga(ev, b);
     });
+    if (a.pj) { if (h.tipo === "fis") sumaMae(ev, a, claveArma(a.pj)); else if (h.tipo === "mag") sumaMae(ev, a, "magia"); }
     if (h.recarga && a.pj && hpDe(a) > 0) { var nb = Math.min(a.st.cap - a.pj.balas, st.inv.bala || 0); if (nb > 0) { st.inv.bala -= nb; a.pj.balas += nb; ev.push({ t: "balas", id: a.id, balas: a.pj.balas, s: a.nombre + " recarga al instante." }); } }
   }
   function ataqueBasico(st, ev, a, plan) {
@@ -184,12 +192,12 @@
     var rafaga = raf && !culata && tiros > 1;
     var txt = gun ? (culata ? a.nombre + " golpea con la culata." : rafaga ? a.nombre + " abre fuego en ráfaga!" : tir ? a.nombre + " apunta y dispara!" : tiros === 2 ? a.nombre + " dispara dos veces!" : a.nombre + " dispara!") : a.nombre + " ataca!";
     ev.push({ t: "acc", id: a.id, s: txt, anim: gun && !culata ? (rafaga ? "rafaga" : tir ? "apunta" : tiros === 2 ? "disparo2" : "disparo") : "tajo", n: rafaga ? tiros : undefined, cad: rafaga ? .14 : undefined, balas: a.pj ? a.pj.balas : null });
-    if (a.pj) sumaMae(ev, a, claveArma(a.pj));
     for (var i = 0; i < tiros; i++) {
-      if (hpDe(b) <= 0) break;
       if (!sf && falla(a, b)) { ev.push({ t: "fallo", id: b.id }); continue; }
-      var r = daño(a, b, "fis", p * (rafaga ? castigo(a.st.sobre, i) : 1), null, { perfora: a.st.perfora }); aplicarDaño(ev, b, r, null); total += r.n;
+      var r = daño(a, b, "fis", p * (rafaga ? castigo(a.st.sobre, i) : 1), null, { perfora: a.st.perfora }); aplicarDaño(ev, b, r, null, tiros > 1); total += r.n;
     }
+    cierraRafaga(ev, b);
+    if (a.pj) sumaMae(ev, a, claveArma(a.pj));
     if (a.pj && a.st.robo && total > 0 && hpDe(a) > 0) { var cu = Math.max(1, R(total * a.st.robo)); setHp(a, hpDe(a) + cu); ev.push({ t: "cura", id: a.id, n: cu, hp: hpDe(a) }); }
   }
   function usarObjeto(st, ev, a, plan) {
