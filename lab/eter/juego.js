@@ -5,6 +5,7 @@
   var cv = document.getElementById("ec"), g = cv.getContext("2d");
   var W = 320, H = 180, TS = 16;
   g.imageSmoothingEnabled = false;
+  var VERSION = "0.9.0"; // sube con cada tanda de cambios (ver CLAUDE.md)
   var S = null, modo = "titulo", ui = [], tiempo = 0, pausa = false;
   var rnd = Math.random, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
   var tmpC = A.mk(160, 140), tmpG = tmpC.getContext("2d");
@@ -1184,6 +1185,7 @@
     var t = "ÉTER", w = A.ancho(t) * 5, x = Math.round((W - w) / 2);
     A.texto(g, t, x + 3, 25, "#ff2fd0", 5); A.texto(g, t, x - 2, 22, "#00e5ff", 5); A.texto(g, t, x, 22, "#ffffff", 5);
     txtC("Crónicas de las Minas", 82, "c"); txtC("Capítulo 1", 94, "m");
+    var vt = "v" + VERSION; txt(vt, W - A.ancho(vt) - 4, H - 9, "4");
     if (Au.activo && (!Au.ctx || Au.ctx.state !== "running") && Math.floor(tiempo * 1.5) % 2 === 0) { txtC("Toca la pantalla o pulsa una tecla", 4, "4"); txtC("para activar el sonido", 14, "4"); }
   }
   function volverTitulo() { modo = "titulo"; ui.length = 0; modoMapaBloqueo = 0; C = null; fade = null; mapa = null; Au.musica("titulo"); menuTitulo(); }
