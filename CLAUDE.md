@@ -30,7 +30,7 @@ git push -q origin HEAD:main
 Proyecto nuevo del Lab: agrégalo a la lista `P` y a `REL` (relevancia laboral) en `tools/gen_indice.py`, pon su captura en `lab/img/` y una fila en `README.md`.
 
 ## Pruebas (`tools/pruebas/`, necesitan Node; las de Python necesitan Playwright)
-- `node tools/pruebas/unit_motor.js`, `unit_util.js`, `unit_tomos.js`, `unit_met.js`, `unit_dbl.js`, `unit_armas.js`: reglas de combate de Éter.
+- `node tools/pruebas/unit_motor.js`, `unit_util.js`, `unit_tomos.js`, `unit_met.js`, `unit_dbl.js`, `unit_armas.js`, `unit_torreta.js`: reglas de combate de Éter.
 - `node tools/pruebas/test_guion.js`, `test_mapas.js`, `t_guard.js`: guion, mapas y que los guardias bloqueen el paso.
 - Visuales: `python3 -m http.server 8765 --directory <repo>`, y desde una carpeta con `cap/` y `cap/l/` ejecutar `flujo_cap1.py`, `flujo_cap2_cap3.py` o `captura_animacion.py`. La URL `?test` de Éter expone `window.EterTest`.
 

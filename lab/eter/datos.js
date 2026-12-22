@@ -36,7 +36,8 @@
     /* maestría de armas */
     flashbang: { nombre: "Flashbang", desc: "Ciega a los enemigos: fallan mucho 3 turnos.", tipo: "buff", est: ["cegado", 1], dur: 4, ep: 6, obj: "E", anim: "flash" },
     senuelo: { nombre: "Señuelo", desc: "Un muñeco atrae todos los ataques 3 turnos.", tipo: "senuelo", base: 20, p: 3, dur: 3, ep: 6, obj: "y", anim: "senuelo" },
-    torreta: { nombre: "Torreta", desc: "Una torreta dispara sola 3 turnos.", tipo: "torreta", p: 1.1, dur: 3, ep: 8, obj: "y", anim: "torreta" },
+    torreta: { nombre: "Torreta", desc: "Despliega una torreta que dispara sola hasta el fin del combate. Se puede mejorar.", tipo: "torreta", ep: 8, obj: "y", anim: "torreta" },
+    mejorar_torreta: { nombre: "Mejorar Torreta", desc: "Sube un nivel la torreta (hasta el Nv. 6). Cuesta 4, 5, 6, 7 y 10 PE según el nivel.", tipo: "mejora_torreta", ep: 4, obj: "y", anim: "torreta" },
     disparo_vampiro: { nombre: "Disparo Vampiro", desc: "Bala que roba vida: te cura la mitad del daño.", tipo: "fis", p: 1.4, balas: 1, ep: 4, obj: "e", cura: .5, anim: "vampiro" },
     transmutar: { nombre: "Transmutar", desc: "Convierte el 25 % de tu vida en PE.", tipo: "transmuta", hpCosto: .25, epGana: .5, obj: "y", anim: "transmuta" },
     lluvia_plomo: { nombre: "Lluvia de Plomo", desc: "Balas sobre todos los enemigos.", tipo: "fis", p: 1.3, balas: 3, ep: 8, obj: "E", anim: "disparo" },
@@ -86,6 +87,11 @@
     baston: { nombre: "Bastón", rangos: [20, 60, 120], bono: "mag", hab: ["descarga_eter", "barrera_eter", "nova_eter"] },
   };
   /* mejoras de la forja: costo por nivel */
+  /* niveles de la torreta: tiros por turno, daño de cada tiro (fracción del ataque del dueño); todos: cada tiro daña a todos los enemigos */
+  D.TORRETA = [null,
+    { tiros: 1, p: .35, perfora: 1 }, { tiros: 3, p: .25, perfora: 1 }, { tiros: 3, p: .4, perfora: 1 },
+    { tiros: 1, p: 1.6 }, { tiros: 2, p: 1.6 }, { tiros: 3, p: 1.2, todos: 1 }];
+  D.TORRETA_COSTO = [0, 4, 5, 6, 7, 10]; /* PE para pasar del nivel n al siguiente */
   D.MEJORAS = [{ oro: 60, es: 1 }, { oro: 120, es: 2 }, { oro: 240, es: 3 }];
   D.ESTADOS = { aturdido: "Aturdido", veneno: "Veneno", quemadura: "Quemadura", defup: "Defensa+", atkup: "Ataque+", cegado: "Cegado", defiende: "Guardia" };
   /* objetos */

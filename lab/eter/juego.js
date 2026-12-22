@@ -737,7 +737,7 @@
   function figDe(id) {
     var i, a = C.st.a, e = C.st.e;
     if (id === "senuelo") return C.vis.senuelo ? { lado: "a", i: -1, x: 128, y: 106, w: 16, h: 38, c: C.st.sen || { id: id } } : null;
-    if (id === "torreta") return C.vis.torreta ? { lado: "a", i: -1, x: 108, y: 113, w: 16, h: 20, c: { id: id } } : null;
+    if (id === "torreta") return C.vis.torreta ? { lado: "a", i: -1, x: 132, y: 114, w: 16, h: 20, c: { id: id } } : null;
     for (i = 0; i < a.length; i++) if (a[i].id === id) { var hp = HPOS[Math.min(i, 2)]; return { lado: "a", i: i, x: hp[0], y: hp[1], w: 22, h: 38, c: a[i] }; }
     for (i = 0; i < e.length; i++) if (e[i].id === id) { var p = posEneXY(i), tm = tamEne(e[i]); return { lado: "e", i: i, x: p.x, y: p.y, w: tm.w, h: tm.h, c: e[i] }; }
     return null;
@@ -746,7 +746,7 @@
   function quienLab(id) { return C.st.a.concat(C.st.e).filter(function (c) { return c.id === id; })[0]; }
   function popup(id, s, c) { var p = centroTarget(id), r = C.act && (C.act.anim === "rafaga" || C.act.anim === "disparo2") && C.act.id !== id, k = r ? (C.act.pk = (C.act.pk || 0) + 1) : 0; C.pop.push({ x: p.x + (r ? ((k % 3) - 1) * 15 : 0), y: p.y - 8 - (r ? (k % 2) * 7 : 0), s: s, c: c, t: 0 }); }
   var espFija = false;
-  function espEntre(def) { var q = C.cola[0], a = C.act; if (a && q && (q.t === "dmg" || q.t === "fallo") && !q.dot && (a.anim === "rafaga" || a.anim === "disparo2")) { espFija = true; return a.anim === "rafaga" ? a.cad || .22 : .19; } return def; }
+  function espEntre(def) { var q = C.cola[0], a = C.act; if (C.anim === "torre_art" && q && q.t === "dmg") return .08; if (a && q && (q.t === "dmg" || q.t === "fallo") && !q.dot && (a.anim === "rafaga" || a.anim === "disparo2")) { espFija = true; return a.anim === "rafaga" ? a.cad || .22 : .19; } return def; }
   function efecto(tipo, id) { var p = centroTarget(id); C.fx.push({ tipo: tipo || "tajo", x: p.x, y: p.y, t: 0, dur: tipo === "explosion" ? 0.5 : 0.35 }); }
   function nuevaRonda() {
     if (LABc.inmortal) { C.st.a.forEach(function (a) { a.pj.hp = a.st.hp; a.pj.ep = a.st.ep; a.pj.balas = a.st.cap; }); snapVis(); }
@@ -785,7 +785,7 @@
     var pj = a.pj;
     if (i === 0) elige("e", function (id) { confirmaPlan({ t: "atacar", obj: id }); });
     else if (i === 1) {
-      var hs = Mo.habilidades(pj), items = hs.map(function (h) { var hb = D.HAB[h], c = []; if (hb.ep) c.push(hb.ep + " PE"); if (hb.balas) c.push(hb.balas + " bala" + (hb.balas > 1 ? "s" : "")); if (hb.rafaga) c.push("todas las balas"); if (hb.hpCosto) c.push(Math.round(hb.hpCosto * 100) + "% PV"); return { t: hb.nombre, der: c.join(" + "), off: !Mo.puedeUsar(C.st, a, h), id: h, desc: hb.desc }; });
+      var hs = Mo.habilidades(pj), items = hs.map(function (h) { var hb = D.HAB[h], c = [], epc = Mo.epHab(C.st, hb); if (epc) c.push(epc + " PE"); if (hb.balas) c.push(hb.balas + " bala" + (hb.balas > 1 ? "s" : "")); if (hb.rafaga) c.push("todas las balas"); if (hb.hpCosto) c.push(Math.round(hb.hpCosto * 100) + "% PV"); return { t: hb.nombre, der: c.join(" + "), off: !Mo.puedeUsar(C.st, a, h), id: h, desc: hb.desc }; });
       var w = Lista({ items: items, cols: 1, x: 6, y: 24, w: 308, h: Math.min(items.length, 6) * 11 + 10, hl: 1, desc: function (it) { descBar(it.desc); }, onCancel: function () { quita(w); },
         onOk: function (k) { var hb = D.HAB[items[k].id], id = items[k].id;
           if (hb.obj === "e") elige("e", function (t) { confirmaPlan({ t: "hab", hab: id, obj: t }); });
@@ -815,7 +815,7 @@
       case "txt": C.msg = e.s; C.espera = 0.8; break;
       case "balas": if (v) v.balas = e.balas; C.msg = e.s || C.msg; Au.sfx("recarga"); C.espera = 0.7; break;
       case "dmg": if (C.anim === "vampiro" && !e.dot && e.id !== C.actor) C.chupa = centroTarget(e.id);
-        if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "vampiro" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
+        if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "vampiro" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "torre_art" ? "explosion" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
       case "cura": if (C.anim === "vampiro" && C.chupa) { var cf = centroTarget(e.id); for (var kk = 0; kk < 10; kk++) { var px = C.chupa.x + (Math.random() - .5) * 14, py = C.chupa.y + (Math.random() - .5) * 18; C.parts.push({ x: px, y: py, vx: (cf.x - px) * 2.2, vy: (cf.y - py) * 2.2, g: 0, t: 0, life: .45, c: kk % 2 ? "#ff2a55" : "#ffffff", s: kk % 3 ? 1 : 2 }); } }
         if (v) v.hp = e.hp; popup(e.id, "+" + e.n, "l"); if (e.revive && v) { v.muerto = false; v.alpha = 1; } efecto("cura", e.id); C.espera = 0.5; break;
       case "ep": if (v) v.ep = e.ep; popup(e.id, (e.n > 0 ? "+" : "") + e.n + " PE", "c"); C.espera = 0.4; break;
@@ -824,8 +824,20 @@
       case "muere": if (e.id === "senuelo" && v) { v.muerto = true; v.morir = .6; chispas(128, 94, 14, ["#a8763f", "#d8b46a", "#ffffff", "#00e5ff"], 90, 260); C.msg = "El señuelo se rompe."; Au.sfx("golpe"); C.espera = .5; break; } if (v) { v.muerto = true; if (!v.ally) { v.morir = 0.7; var cm = centroTarget(e.id); chispas(cm.x, cm.y, 18, ["#ff2fd0", "#00e5ff", "#ffffff"], 110, 80); } } Au.sfx("muerte"); C.espera = 0.6; break;
       case "maestria": C.msg = "¡Maestría de " + e.nom + ": rango " + e.r + "!"; if (e.nuevas.length) C.cola.unshift({ t: "txt", s: "Aprende: " + e.nuevas.join(", ") }); Au.sfx("nivel"); C.espera = 1.2; break;
       case "senuelo": C.vis.senuelo = { flash: 0, alpha: 0, entra: .45, muerto: false, est: {}, hp: e.hp, max: e.max, ally: true, kop: 0, hit: 0 }; C.msg = "¡El señuelo atrae a los enemigos!"; chispas(128, 106, 8, ["#a8763f", "#d8b46a", "#ffffff"], 50, 120); C.espera = .7; break;
-      case "torreta": C.vis.torreta = { flash: 0, alpha: 0, entra: .5, muerto: false, est: {}, hp: 1, ally: true, kop: 0, hit: 0, ang: 0, rc: 0 }; C.msg = "¡Torreta desplegada!"; Au.sfx("escudo"); C.espera = .7; break;
-      case "ttiro": { var vt = C.vis.torreta, mt = vt && vt.muz || { x: 76, y: 108 }, tt = centroTarget(e.a); if (vt) { vt.ang = Math.atan2(tt.y - mt.y, tt.x - mt.x); vt.rc = .15; } C.anim = "disparo"; C.msg = "La torreta dispara!"; Au.sfx("disparo"); C.fx.push({ tipo: "destello", x: mt.x, y: mt.y, dir: 1, t: 0, dur: .1 }); C.proy.push({ x0: mt.x, y0: mt.y, x1: tt.x, y1: tt.y, t: 0, dur: .1, tipo: "bala", c: "#fff3a0" }); chispas(mt.x - 2, mt.y + 3, 2, ["#f2c94c", "#a8763f"], 40, 300); C.espera = .3; break; }
+      case "torreta": C.vis.torreta = { flash: 0, alpha: 0, entra: .5, muerto: false, est: {}, hp: 1, ally: true, kop: 0, hit: 0, ang: 0, rc: 0, nv: e.nv || 1 }; C.msg = "¡Torreta desplegada!"; Au.sfx("escudo"); C.espera = .7; break;
+      case "tmejora": { var vm = C.vis.torreta; if (vm) { vm.nv = e.nv; vm.up = .6; } var fm = figDe("torreta"); if (fm) chispas(fm.x, fm.y - 14, 16, ["#ffffff", "#00e5ff", "#f2c94c"], 90, 0); C.msg = "¡Torreta mejorada! Nv. " + e.nv; Au.sfx("ok"); Au.sfx("comprar"); C.espera = .9; break; }
+      case "ttiro": {
+        var vt = C.vis.torreta, nv = e.nv || (vt && vt.nv) || 1, mt = vt && vt.muz || { x: 76, y: 108 };
+        if (e.todos) {
+          if (vt) { vt.rc = .35; vt.ang = -1.25; }
+          C.anim = "torre_art"; C.msg = "¡La artillería abre fuego!"; Au.sfx("explosion"); C.shake = Math.max(C.shake || 0, .18);
+          C.fx.push({ tipo: "destello", x: mt.x, y: mt.y, dir: 1, t: 0, dur: .22 }); chispas(mt.x, mt.y, 10, ["#e9ecf7", "#9aa3c7", "#ffffff"], 55, -50);
+          e.todos.forEach(function (id, k) { var ob = centroTarget(id); C.proy.push({ x0: mt.x, y0: mt.y, x1: mt.x + (k - e.todos.length / 2) * 10, y1: -26, t: 0, dur: .34, tipo: "obus", c: "#d9a566" }); C.proy.push({ x0: ob.x, y0: -26, x1: ob.x, y1: ob.y, t: -.42 - k * .06, dur: .34, tipo: "obus", c: "#d9a566" }); });
+          C.espera = 1.05; break;
+        }
+        var tt = centroTarget(e.a), can = nv >= 4; if (vt) { vt.ang = Math.atan2(tt.y - mt.y, tt.x - mt.x); vt.rc = can ? .25 : .15; }
+        C.anim = "disparo"; C.msg = can ? "¡El cañón de la torreta dispara!" : "La torreta dispara!"; Au.sfx(can ? "explosion" : "disparo"); if (can) C.shake = Math.max(C.shake || 0, .1);
+        C.fx.push({ tipo: "destello", x: mt.x, y: mt.y, dir: 1, t: 0, dur: can ? .16 : .1 }); C.proy.push({ x0: mt.x, y0: mt.y, x1: tt.x, y1: tt.y, t: 0, dur: can ? .14 : .1, tipo: "bala", c: can ? "#ffb347" : "#fff3a0", gr: can ? 6 : 3 }); chispas(mt.x - 2, mt.y + 3, can ? 5 : 2, ["#f2c94c", "#a8763f"], 40, 300); C.espera = can ? .5 : .3; break; }
       case "tfin": if (C.vis.torreta) { C.vis.torreta.muerto = true; C.vis.torreta.morir = .5; } C.msg = "La torreta se apaga."; C.espera = .5; break;
       case "sfin": if (C.vis.senuelo) { C.vis.senuelo.muerto = true; C.vis.senuelo.morir = .5; } C.msg = "El señuelo se deshace."; C.espera = .5; break;
       case "invoca": C.msg = e.s; C.vis[e.id] = { flash: 0, alpha: 0, entra: 0.5, muerto: false, est: {}, hp: C.st.e.filter(function (q) { return q.id === e.id; })[0].hp, ep: 0, balas: 0 }; Au.sfx("escudo"); C.espera = 0.9; break;
@@ -961,7 +973,8 @@
   }
   function dibProy(p) {
     var q = proyPos(p), u = p.t / p.dur;
-    if (p.tipo === "bala") { var dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = Math.sqrt(dx * dx + dy * dy) || 1; g.strokeStyle = p.c === "#ff5a7a" ? "rgba(255,42,85,.6)" : "rgba(255,243,160,.55)"; g.lineWidth = 3; g.beginPath(); g.moveTo(q.x - dx / l * 16, q.y - dy / l * 16); g.lineTo(q.x, q.y); g.stroke(); g.strokeStyle = "#ffffff"; g.lineWidth = 1; g.beginPath(); g.moveTo(q.x - dx / l * 9, q.y - dy / l * 9); g.lineTo(q.x, q.y); g.stroke(); }
+    if (p.tipo === "bala") { var dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = Math.sqrt(dx * dx + dy * dy) || 1; g.strokeStyle = p.c === "#ff5a7a" ? "rgba(255,42,85,.6)" : p.c === "#ffb347" ? "rgba(255,179,71,.6)" : "rgba(255,243,160,.55)"; g.lineWidth = p.gr || 3; g.beginPath(); g.moveTo(q.x - dx / l * 16, q.y - dy / l * 16); g.lineTo(q.x, q.y); g.stroke(); g.strokeStyle = "#ffffff"; g.lineWidth = 1; g.beginPath(); g.moveTo(q.x - dx / l * 9, q.y - dy / l * 9); g.lineTo(q.x, q.y); g.stroke(); }
+    else if (p.tipo === "obus") { if (p.t < 0) return; var sube = p.y1 < p.y0; g.fillStyle = "rgba(220,225,245,.35)"; for (var oi = 1; oi <= 4; oi++) g.fillRect(Math.round(q.x) - 1, Math.round(q.y) + (sube ? oi * 4 : -oi * 4), 2, 3); g.fillStyle = "#3b3f55"; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 4, 4, 8); g.fillStyle = "#d9a566"; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) + (sube ? -4 : 2), 4, 3); g.fillStyle = "#fff3a0"; g.fillRect(Math.round(q.x), Math.round(q.y) - 3, 1, 5); }
     else if (p.tipo === "orbe") { var r = 3 + Math.sin(u * 20); g.fillStyle = p.c; g.globalAlpha = .6; g.beginPath(); g.arc(q.x, q.y, r + 2, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = "#ffffff"; g.beginPath(); g.arc(q.x, q.y, r - 1, 0, 7); g.fill(); }
     else { g.fillStyle = "#14161f"; g.beginPath(); g.arc(q.x, q.y, 3, 0, 7); g.fill(); g.fillStyle = Math.floor(C.t * 20) % 2 ? "#ffe97a" : "#ff9d3a"; g.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 5, 2, 2); }
   }
@@ -1042,13 +1055,59 @@
     if (!v.muerto) barra(Math.round(x - 12), Math.round(y) + 4, 24, 3, v.hp, v.max, v.hp / v.max > .5 ? "l" : v.hp / v.max > .25 ? "y" : "R");
   }
   function dibTorreta() {
-    var v = C.vis.torreta; if (!v || (v.muerto && v.alpha <= 0)) return; var f = figDe("torreta"), x = f.x, y = f.y, k = 1 - Math.max(0, v.entra || 0) / .5, ble = Math.floor(C.t * 5) % 2, off = v.rc > 0 ? -Math.round(v.rc / .15 * 3) : 0;
-    g.globalAlpha = v.alpha == null ? 1 : v.alpha; dibSombra(x, y, 9); g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(1, Math.max(.05, k));
-    g.strokeStyle = "#4a5280"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(-8, 0); g.moveTo(0, -9); g.lineTo(8, 0); g.moveTo(0, -9); g.lineTo(0, 0); g.stroke();
-    g.fillStyle = "#3b4470"; g.fillRect(-7, -19, 14, 10); g.fillStyle = "#00e5ff"; g.fillRect(-7, -19, 14, 1); g.fillStyle = "#2a3052"; g.fillRect(-7, -10, 14, 1);
-    g.fillStyle = ble ? "#ff2a2a" : "#7a1515"; g.fillRect(-5, -16, 2, 2);
-    g.save(); g.translate(0, -14); g.rotate(v.ang || 0); g.fillStyle = "#9aa3c7"; g.fillRect(2 + off, -2, 13, 4); g.fillStyle = "#d7ddf5"; g.fillRect(2 + off, -2, 13, 1); g.fillStyle = "#00e5ff"; g.fillRect(13 + off, -3, 2, 6); g.restore();
-    g.restore(); g.globalAlpha = 1; v.muz = { x: x + Math.cos(v.ang || 0) * 15, y: y - 14 * k + Math.sin(v.ang || 0) * 15 };
+    var v = C.vis.torreta; if (!v || (v.muerto && v.alpha <= 0)) return; var f = figDe("torreta"), x = f.x, y = f.y, k = 1 - Math.max(0, v.entra || 0) / .5, nv = v.nv || 1, ble = Math.floor(C.t * 5) % 2;
+    var rec = v.rc > 0 ? Math.min(1, v.rc / (nv >= 4 ? .25 : .15)) : 0, off = -Math.round(rec * (nv >= 5 ? 5 : nv === 4 ? 4 : 3)), ang = v.ang || 0, px = 0, py = -14, L = 15, topH = 22, ti = C.t;
+    if (v.up > 0) v.up -= 1 / 60;
+    function rect(c, a1, b1, w, h) { g.fillStyle = c; g.fillRect(a1, b1, w, h); }
+    g.globalAlpha = v.alpha == null ? 1 : v.alpha; dibSombra(x, y, nv >= 4 ? 14 : 9 + nv); g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(1, Math.max(.05, k));
+    if (nv <= 3) {
+      var sz = nv === 1 ? 0 : nv === 2 ? 2 : 3, bw = 14 + sz * 2, bh = 10 + sz;
+      g.strokeStyle = "#4a5280"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9 - sz); g.lineTo(-8 - sz, 0); g.moveTo(0, -9 - sz); g.lineTo(8 + sz, 0); g.moveTo(0, -9 - sz); g.lineTo(0, 0); g.stroke();
+      rect("#3b4470", -bw / 2, -9 - bh - sz, bw, bh); rect("#00e5ff", -bw / 2, -9 - bh - sz, bw, 1); rect("#2a3052", -bw / 2, -10 - sz, bw, 1);
+      rect(ble ? "#ff2a2a" : "#7a1515", -bw / 2 + 2, -16 - sz, 2, 2);
+      py = -9 - bh / 2 - sz; L = nv === 1 ? 15 : nv === 2 ? 17 : 21; topH = 10 + bh + sz;
+      if (nv === 3) { rect("#2a3052", -bw / 2 - 7, -17, 6, 9); rect("#f2c94c", -bw / 2 - 6, -15, 4, 1); rect("#f2c94c", -bw / 2 - 6, -12, 4, 1); }
+      g.save(); g.translate(0, py); g.rotate(ang);
+      if (nv === 1) { rect("#9aa3c7", 2 + off, -2, 13, 4); rect("#d7ddf5", 2 + off, -2, 13, 1); rect("#00e5ff", 13 + off, -3, 2, 6); }
+      else if (nv === 2) { rect("#9aa3c7", 2 + off, -3, 15, 6); rect("#d7ddf5", 2 + off, -3, 15, 1); rect("#454a5e", 5 + off, -3, 2, 6); rect("#00e5ff", 15 + off, -4, 2, 8); }
+      else { rect("#6e7388", 1 + off, -3, 15, 6); rect("#454a5e", 4 + off, -3, 1, 6); rect("#454a5e", 8 + off, -3, 1, 6); rect("#454a5e", 12 + off, -3, 1, 6); rect("#9aa3c7", 1 + off, -3, 15, 1); rect("#2a2a2a", 16 + off, -1, 6, 2); rect("#d7ddf5", 21 + off, -2, 1, 4); rect("#00e5ff", 17 + off, -4, 1, 1); }
+      g.restore();
+    } else if (nv <= 5) {
+      var gr = nv === 5, bw2 = gr ? 34 : 26, tubo = gr ? 10 : 7, lg = gr ? 29 : 22;
+      rect("#2a3052", -bw2 / 2, -7, bw2, 7); rect("#4a5280", -bw2 / 2, -7, bw2, 1); rect("#14161f", -bw2 / 2 + 2, -3, 3, 3); rect("#14161f", bw2 / 2 - 5, -3, 3, 3);
+      if (gr) { rect("#f2c94c", -6, -9, 3, 3); rect("#d9a566", 6, -9, 3, 4); rect("#a8763f", 6, -9, 3, 1); }
+      px = 0; py = gr ? -15 : -13; L = lg; topH = (gr ? 15 : 13) + tubo / 2 + 4;
+      rect("#3b4470", -8, py - 7, 12, 14); rect("#00e5ff", -8, py - 7, 12, 1);
+      g.save(); g.translate(0, py); g.rotate(ang);
+      rect("#454a5e", -6 + off, -tubo / 2 - 1, 10, tubo + 2); rect("#6e7388", 3 + off, -tubo / 2, lg, tubo); rect("#9aa3c7", 3 + off, -tubo / 2, lg, 1); rect("#2a2a2a", 3 + off, tubo / 2 - 1, lg, 1);
+      rect("#d9a566", 8 + off, -tubo / 2 - 1, 2, tubo + 2); if (gr) rect("#d9a566", 17 + off, -tubo / 2 - 1, 2, tubo + 2);
+      rect("#454a5e", lg - 1 + off, -tubo / 2 - 2, 4, tubo + 4); rect("#14161f", lg + 3 + off, -tubo / 2 + 1, 1, tubo - 2);
+      g.restore();
+    } else {
+      /* Nv 6: mortero de artillería, grueso y steampunk */
+      var vib = rec > 0 ? Math.round((Math.random() - .5) * 2) : 0; g.translate(vib, 0);
+      rect("#2a2d40", -18, -8, 36, 8); rect("#b8863a", -18, -8, 36, 2); rect("#14161f", -16, -3, 4, 3); rect("#14161f", 12, -3, 4, 3);
+      g.fillStyle = "#454a5e"; g.beginPath(); g.ellipse(-3, -17, 12, 9, 0, 0, 7); g.fill(); g.fillStyle = "#b8863a"; g.beginPath(); g.ellipse(-3, -17, 11, 8, 0, 0, 7); g.fill();
+      g.fillStyle = "#d9a566"; g.beginPath(); g.ellipse(-3, -19, 8, 4, 0, 0, 7); g.fill(); g.fillStyle = "#b8863a"; g.beginPath(); g.ellipse(-3, -17, 7, 4, 0, 0, 7); g.fill();
+      rect("#8a5a22", -9, -24, 2, 14); rect("#8a5a22", 3, -24, 2, 14); rect("#454a5e", -15, -20, 2, 6); rect("#454a5e", 9, -20, 2, 6);
+      rect("#f2c94c", -9, -22, 1, 1); rect("#f2c94c", -9, -12, 1, 1); rect("#f2c94c", 4, -22, 1, 1); rect("#f2c94c", 4, -12, 1, 1);
+      rect("#454a5e", -12, -37, 5, 12); rect("#2a2d40", -13, -38, 7, 2);
+      for (var si = 0; si < 3; si++) { var ph = (ti * .9 + si * .33) % 1; g.globalAlpha = (v.alpha == null ? 1 : v.alpha) * (1 - ph) * .7; g.fillStyle = "#e9ecf7"; g.beginPath(); g.arc(-10 + Math.sin(ph * 6 + si) * 3, -40 - ph * 16, 2 + ph * 3, 0, 7); g.fill(); }
+      g.globalAlpha = v.alpha == null ? 1 : v.alpha;
+      g.fillStyle = "#454a5e"; g.beginPath(); g.arc(-3, -16, 5, 0, 7); g.fill(); g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(-3, -16, 4, 0, 7); g.fill(); g.fillStyle = "#e9ecf7"; g.beginPath(); g.arc(-3, -16, 3, 0, 7); g.fill();
+      g.strokeStyle = rec > 0 ? "#ff2a2a" : "#2a2d40"; g.lineWidth = 1; g.beginPath(); g.moveTo(-3, -16); g.lineTo(-3 + Math.cos(ti * 1.7 + (rec > 0 ? 2 : 0)) * 2.6, -16 + Math.sin(ti * 1.7 + (rec > 0 ? 2 : 0)) * 2.6); g.stroke();
+      g.strokeStyle = "#d9a566"; g.lineWidth = 2; g.beginPath(); g.moveTo(8, -12); g.quadraticCurveTo(14, -6, 14, -14); g.stroke();
+      px = 12; py = -20; L = 28; topH = 52; ang = -1.25;
+      g.save(); g.translate(px, py); g.rotate(ang);
+      rect("#2a2d40", -7 + off, -7, 12, 14); rect("#6e7388", 4 + off, -5, 24, 10); rect("#9aa3c7", 4 + off, -5, 24, 1); rect("#2a2a2a", 4 + off, 4, 24, 1);
+      rect("#b8863a", 8 + off, -6, 3, 12); rect("#b8863a", 17 + off, -6, 3, 12); rect("#d9a566", 8 + off, -6, 1, 12); rect("#d9a566", 17 + off, -6, 1, 12);
+      rect("#454a5e", 26 + off, -7, 5, 14); rect("#b8863a", 30 + off, -8, 2, 16); rect("#14161f", 31 + off, -5, 1, 10);
+      g.restore(); L = 32;
+    }
+    if (v.up > 0) { g.globalAlpha = Math.min(1, v.up / .6) * .6; rect("#ffffff", -20, -36, 40, 36); g.globalAlpha = v.alpha == null ? 1 : v.alpha; }
+    g.restore(); g.globalAlpha = 1;
+    v.muz = { x: x + px + Math.cos(ang) * L, y: y + (py + Math.sin(ang) * L) * Math.max(.05, k) };
+    if (!v.muerto) { var lb = "Nv. " + nv; txtD(lb, Math.round(x - A.ancho(lb) / 2), Math.round(y - topH - 9), "y"); }
   }
   function dibFiguras() {
     var lista = [];
@@ -1186,11 +1245,18 @@
         estado: function () { return { fase: C ? C.fase : null, ocupado: !!C && (!!C.act || C.cola.length > 0 || C.fase === "anim"), t: C && C.act ? C.act.t : 0, dur: C && C.act ? C.act.dur : 0 }; },
         figura: function (id) { var q = C && quienLab(id); return q ? { id: id, nombre: q.nombre, bando: q.bando, hp: Mo.hp(q), sprite: q.sprite || null } : null; },
         accion: function (actor, anim, tgt, dmg) {
+          var nvT = 1, mT = /^torreta(\d)?$/.exec(anim); if (mT) { nvT = +(mT[1] || 1); anim = "torreta"; }
           var q = quienLab(actor), ev = [{ t: "acc", id: actor, s: q.nombre + " usa " + anim + ".", anim: anim, n: anim === "rafaga" ? Math.max(6, Math.min(50, q.pj && q.pj.balas || 6)) : undefined }], d = dmg || 12;
           if (anim === "senuelo") ev.push({ t: "senuelo", id: "senuelo", hp: 60, max: 60 });
-          if (anim === "torreta") { ev.push({ t: "torreta", id: "torreta" }); if (tgt) ev.push({ t: "ttiro", id: "torreta", a: tgt }); }
+          if (anim === "torreta") {
+            ev.push({ t: "torreta", id: "torreta", nv: nvT }); var NT = D.TORRETA[nvT], ti2;
+            for (ti2 = 0; ti2 < NT.tiros; ti2++) {
+              if (NT.todos) { var ids = C.st.e.map(function (c) { return c.id; }); ev.push({ t: "ttiro", id: "torreta", nv: nvT, todos: ids }); ids.forEach(function (id2) { var q2 = quienLab(id2); ev.push({ t: "dmg", id: id2, n: d, hp: q2.maxHp || q2.st.hp }); }); }
+              else if (tgt) { var q3 = quienLab(tgt); ev.push({ t: "ttiro", id: "torreta", nv: nvT, a: tgt }, { t: "dmg", id: tgt, n: d, hp: q3.maxHp || q3.st.hp }); }
+            }
+          }
           if (anim === "flash") C.st.e.forEach(function (q) { ev.push({ t: "estado", id: q.id, e: "cegado" }); });
-          if (tgt && anim !== "flash" && anim !== "senuelo" && anim !== "transmuta") { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "disparo2") { ev.push({ t: "dmg", id: tgt, n: d, hp: mx }, { t: "dmg", id: tgt, n: d, hp: mx }); } else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
+          if (tgt && anim !== "flash" && anim !== "senuelo" && anim !== "transmuta" && anim !== "torreta") { var tq = quienLab(tgt), mx = tq.maxHp || tq.st.hp; if (anim === "cura" || anim === "sanar") ev.push({ t: "cura", id: tgt, n: d, hp: mx }); else if (anim === "disparo2") { ev.push({ t: "dmg", id: tgt, n: d, hp: mx }, { t: "dmg", id: tgt, n: d, hp: mx }); } else if (anim === "rafaga") { for (var rk = 0; rk < 6; rk++) ev.push(rk === 3 ? { t: "fallo", id: tgt } : { t: "dmg", id: tgt, n: 5, hp: mx }); } else if (anim !== "escudo" && anim !== "recarga" && anim !== "huir") ev.push({ t: "dmg", id: tgt, n: d, hp: mx }); }
           if (anim === "vampiro" && tgt) ev.push({ t: "cura", id: actor, n: 6, hp: q.st ? q.st.hp : 40 });
           if (anim === "transmuta") ev.push({ t: "dmg", id: actor, n: 20, hp: q.st.hp, dot: 1 }, { t: "ep", id: actor, ep: q.st.ep, n: 12 });
           C.lab = true; C.fase = "anim"; C.cola = ev; C.espera = .05; C.act = null;

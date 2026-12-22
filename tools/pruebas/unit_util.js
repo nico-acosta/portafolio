@@ -16,7 +16,4 @@ for(var i=0;i<400;i++){ var e0=st.e[0]; e0.est.cegado=9; var t=st.a[0]; m.hp=999
 console.log('fallo cegado',(fall/tot).toFixed(2)); assert(fall/tot>.4&&fall/tot<.6);
 // torreta
 st=M.nuevoCombate([m],['lobo','lobo'],{}); a=st.a[0]; m.hp=m.hp||50; a.pj.ep=40; ev=M.ejecutarSolo(st,a,{hab:'torreta'}); assert(ev.some(e=>e.t==='ttiro'),'demo tiro');
-st=M.nuevoCombate([m],['lobo','lobo'],{}); a=st.a[0]; a.pj.ep=40; st.e.forEach(e=>{e.hp=e.maxHp=500}); st.torreta={dur:3,p:1.1,dueno:'maren'}; var tiros=0,fin=0;
-for(r=0;r<4;r++){ ev=M.resolverRonda(st,{maren:{t:'def'}}); ev.forEach(e=>{if(e.t==='ttiro')tiros++; if(e.t==='tfin')fin++;}); }
-assert(tiros===3&&fin===1,'3 tiros '+tiros); assert(!st.torreta);
 console.log('util OK');

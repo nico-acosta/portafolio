@@ -40,7 +40,10 @@
     if (ka) { var ra = M.rango(pj, ka); for (var i = 0; i < ra; i++) r.push([D.MAESTRIA[ka].hab[i], 1]); }
     return r.concat(D.PERSONAJES[pj.id].hab);
   }
-  M.habilidades = function (pj) { var v = {}; return entradasHab(pj).filter(function (h) { return h[1] <= pj.nivel && !v[h[0]] && (v[h[0]] = 1); }).map(function (h) { return h[0]; }); };
+  M.habilidades = function (pj) {
+    var v = {}, l = entradasHab(pj).filter(function (h) { return h[1] <= pj.nivel && !v[h[0]] && (v[h[0]] = 1); }).map(function (h) { return h[0]; }), it = l.indexOf("torreta");
+    if (it >= 0) l.splice(it + 1, 0, "mejorar_torreta"); return l;
+  };
   M.proximaHab = function (pj) { var m = null; entradasHab(pj).forEach(function (h) { if (h[1] > pj.nivel && (!m || h[1] < m[1])) m = h; }); return m; };
   /* la clase depende de lo que lleva equipado */
   M.clase = function (pj) {
@@ -85,9 +88,14 @@
   M.ordenTurnos = function (st) {
     return vivos(st.a).concat(vivos(st.e)).map(function (c, i) { return { c: c, i: i }; }).sort(function (p, q) { return q.c.st.spd - p.c.st.spd || p.i - q.i; }).map(function (x) { return x.c; });
   };
+  /* costo en PE de una habilidad (la mejora de la torreta cuesta más a cada nivel) */
+  function epHab(st, h) { return h.tipo === "mejora_torreta" ? (D.TORRETA_COSTO[st.torreta ? st.torreta.nivel : 1] || 0) : (h.ep || 0); }
+  M.epHab = epHab;
   M.puedeUsar = function (st, c, hid) {
     var h = D.HAB[hid]; if (!h) return false;
-    if ((h.ep || 0) > epDe(c)) return false;
+    if (epHab(st, h) > epDe(c)) return false;
+    if (h.tipo === "torreta" && st.torreta) return false;
+    if (h.tipo === "mejora_torreta" && (!st.torreta || st.torreta.nivel >= 6)) return false;
     if ((h.balas || 0) > 0 && (!c.pj || c.pj.balas < h.balas)) return false;
     if (h.minBalas && (!c.pj || c.pj.balas < h.minBalas)) return false;
     if (h.hpCosto && (!c.pj || c.pj.hp <= Math.round(c.st.hp * h.hpCosto))) return false; return true;
@@ -145,7 +153,7 @@
   function usarHab(st, ev, a, hid, plan) {
     var h = D.HAB[hid], ts, i, k, nr = 0;
     if (h.rafaga && a.pj) { nr = a.pj.balas; a.pj.balas = 0; }
-    if (a.pj) { if ((h.ep || 0) > 0) { setEp(a, a.pj.ep - h.ep); } if (h.balas) a.pj.balas = Math.max(0, a.pj.balas - h.balas); }
+    if (a.pj) { if (epHab(st, h) > 0) { setEp(a, a.pj.ep - epHab(st, h)); } if (h.balas) a.pj.balas = Math.max(0, a.pj.balas - h.balas); }
     ev.push({ t: "acc", id: a.id, s: a.nombre + " usa " + h.nombre + "!", anim: h.anim === "disparo" && (h.golpes || 1) > 1 ? "disparo2" : h.anim, n: nr || undefined, ep: a.pj ? a.pj.ep : null, balas: a.pj ? a.pj.balas : null });
     if (h.tipo === "senuelo") {
       var hs = R(h.base + a.st.mag * h.p); st.sen = { id: "senuelo", nombre: "Señuelo", bando: "a", sen: 1, hp: hs, maxHp: hs, st: { atk: 0, def: 0, mag: 0, spd: 0, lck: 0 }, est: {}, dur: h.dur };
@@ -155,7 +163,11 @@
       var pv = Math.round(a.st.hp * h.hpCosto), pe = Math.round(a.st.ep * h.epGana), antes = a.pj.ep; setHp(a, hpDe(a) - pv); setEp(a, a.pj.ep + pe);
       ev.push({ t: "dmg", id: a.id, n: pv, hp: hpDe(a), dot: 1 }); ev.push({ t: "ep", id: a.id, ep: a.pj.ep, n: a.pj.ep - antes }); return;
     }
-    if (h.tipo === "torreta") { st.torreta = { dur: h.dur, p: h.p, dueno: a.id }; ev.push({ t: "torreta", id: "torreta" }); return; }
+    if (h.tipo === "torreta") { st.torreta = { nivel: 1, dueno: a.id }; ev.push({ t: "torreta", id: "torreta", nv: 1 }); return; }
+    if (h.tipo === "mejora_torreta") {
+      if (!st.torreta) { ev.push({ t: "txt", s: "No hay torreta." }); return; }
+      if (st.torreta.nivel < 6) st.torreta.nivel++; ev.push({ t: "tmejora", id: "torreta", nv: st.torreta.nivel }); return;
+    }
     if (h.tipo === "nada") { ev.push({ t: "txt", s: h.msg || "..." }); return; }
     if (h.tipo === "postura") { a.est.defiende = 1; ev.push({ t: "txt", s: a.nombre + " carga un golpe pesado!" }); return; }
     if (h.tipo === "invoca") {
@@ -294,14 +306,20 @@
     if (!vivos(st.a).length || (L && hpDe(L) <= 0)) { st.fin = "derrota"; ev.push({ t: "fin", r: "derrota" }); return true; }
     return false;
   }
-  /* la torreta dispara sola: una vez por ronda mientras dure */
+  /* la torreta dispara sola una vez por ronda, hasta que termina el combate; sus disparos dependen del nivel */
   function tiroTorreta(st, ev) {
-    var T = st.torreta; if (!T) return; var due = st.a.filter(function (c) { return c.id === T.dueno; })[0], rv = vivos(st.e);
-    if (due && rv.length) {
-      var b = rv[Math.floor(rnd() * rv.length)]; ev.push({ t: "ttiro", id: "torreta", a: b.id });
-      var r = daño(due, b, "fis", T.p, null); aplicarDaño(ev, b, r, null);
+    var T = st.torreta; if (!T) return; var due = st.a.filter(function (c) { return c.id === T.dueno; })[0], N = D.TORRETA[T.nivel], i;
+    if (!due) { st.torreta = null; ev.push({ t: "tfin", id: "torreta" }); return; }
+    for (i = 0; i < N.tiros; i++) {
+      var rv = vivos(st.e); if (!rv.length) break;
+      if (N.todos) {
+        ev.push({ t: "ttiro", id: "torreta", nv: T.nivel, todos: rv.map(function (c) { return c.id; }) });
+        rv.forEach(function (b) { var r = daño(due, b, "fis", N.p, null, { perfora: N.perfora }); aplicarDaño(ev, b, r, null); });
+      } else {
+        var b = rv[Math.floor(rnd() * rv.length)]; ev.push({ t: "ttiro", id: "torreta", nv: T.nivel, a: b.id });
+        var r2 = daño(due, b, "fis", N.p, null, { perfora: N.perfora }); aplicarDaño(ev, b, r2, null);
+      }
     }
-    T.dur--; if (T.dur <= 0 || !due) { st.torreta = null; ev.push({ t: "tfin", id: "torreta" }); }
   }
   /* una ronda completa. planes: {id: plan} de los aliados vivos */
   M.resolverRonda = function (st, planes) {
@@ -332,7 +350,7 @@
   };
   /* recompensas tras victoria */
   /* un solo actor ejecuta una acción, sin IA, sin turnos y sin cierre del combate (lo usa el Taller de Éter) */
-  M.ejecutarSolo = function (st, c, plan) { var ev = []; ejecutar(st, ev, c, plan); if (st.torreta && st.torreta.dur === (D.HAB.torreta.dur)) tiroTorreta(st, ev); return ev; };
+  M.ejecutarSolo = function (st, c, plan) { var ev = []; ejecutar(st, ev, c, plan); if (st.torreta && plan && (plan.hab === "torreta" || plan.hab === "mejorar_torreta")) tiroTorreta(st, ev); return ev; };
   M.recompensa = function (st) {
     var xp = 0, oro = 0, drops = {}; st.e.forEach(function (e) { xp += e.d.xp; oro += e.d.oro; (e.d.drops || []).forEach(function (d) { if (rnd() < d[1]) drops[d[0]] = (drops[d[0]] || 0) + (d[2] || 1); }); });
     return { xp: xp, oro: oro, drops: drops };
