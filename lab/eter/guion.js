@@ -228,10 +228,12 @@
     d("Ysolde", "Deberías curar tus puntos de salud y guardar la partida aquí, antes de enfrentarlo.")
   ];
   G.bandido_camp = [
+    f("camp_visto"),
     d("Bandido", "¡Alto! ¿Quién os manda?"),
     { t: "pelea", enem: ["bandido", "bandido"], fondo: "bosque", ganar: [{ t: "ocultar", id: "$npc" }, n("El bandido huye entre las tiendas.")] }
   ];
   G.garra_roja = [
+    f("camp_visto"),
     d("Garra Roja", "¿Una guardia y una artífice? Qué mal día para meterse en mi bosque."),
     d(MAREN, "Venimos por la llave de la mina."),
     d("Garra Roja", "¿La llave? La tengo aquí. Y no os la vais a llevar. ¡A ellas!"),

@@ -150,7 +150,7 @@
     b.portal(41, 2, "mina1", 3, 25, "up");
     b.evento(14, 12, 2, 5, "ysolde_emboscada", "!f:ysolde_unida");
     b.npc("ysolde_npc", 18, 14, SP.ysolde, "mudo", "left", { si: "!f:ysolde_unida" }).npc("bandido_y1", 17, 13, SP.bandido, "mudo", "right", { si: "!f:ysolde_unida" }).npc("bandido_y2", 17, 15, SP.bandido, "mudo", "right", { si: "!f:ysolde_unida" });
-    b.evento(28, 5, 3, 7, "campamento_entrada", "!f:camp_visto");
+    b.evento(28, 5, 6, 7, "campamento_entrada", "!f:camp_visto");
     b.npc("garra", 35, 5, SP.capitan, "garra_roja", "down", { si: "!f:garra_vencido" });
     b.npc("bandido_c1", 32, 7, SP.bandido, "bandido_camp", "right", { si: "!f:garra_vencido" }).npc("bandido_c2", 38, 7, SP.bandido, "bandido_camp", "left", { si: "!f:garra_vencido" });
     b.zona(2, 2, 18, 28, "bosque", .07, 8).zona(23, 2, 19, 28, "bosque_hondo", .08, 9);
