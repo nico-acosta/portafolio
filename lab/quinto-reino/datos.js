@@ -12,7 +12,7 @@ D.BIENES = {
   hierro:       { n: "Hierro",       base: 12, dem: 0.03, sup: 1.4 },
   herramientas: { n: "Herramientas", base: 26, dem: 0.1,  sup: 1.1 },
   armas:        { n: "Armas",        base: 34, dem: 0.03, sup: 1.1 },
-  telas:        { n: "Telas",        base: 18, dem: 0.14, sup: 1.0 },
+  telas:        { n: "Telas",        base: 18, dem: 0.14, sup: 1.3 },
   medicina:     { n: "Medicina",     base: 28, dem: 0.07, sup: 1.12 },
   vino:         { n: "Vino",         base: 21, dem: 0.12, sup: 1.1 },
   sal:          { n: "Sal",          base: 14, dem: 0.16, sup: 1.08 },
@@ -90,7 +90,6 @@ D.OPS = {
   revuelta: { n: "Encender una revuelta",   dif: 0.25, pista: 34, afecta: [], t: "Sube mucho el descontento. Puede cambiar de bandera." },
   carta:    { n: "Falsificar una carta",    dif: 0.28, pista: 42, afecta: ["armas"], t: "Dos reinos creerán que el otro los insultó." },
   moneda:   { n: "Meter moneda falsa",      dif: 0.2,  pista: 34, afecta: ["joyas"], t: "Vacías la caja del pueblo y te quedas con una parte." },
-  espia:    { n: "Dejar un espía",          dif: 0.02, pista: 8,  afecta: [], t: "Verás siempre sus precios y te avisará si preguntan por ti." },
   emboscada:{ n: "Emboscar sus caravanas",  dif: 0.12, pista: 28, afecta: [], t: "Todo lo que viaje desde o hacia aquí se pierde. Tú recoges algo." },
   rey:      { n: "Eliminar al monarca",     dif: 0.5,  pista: 80, afecta: [], t: "Solo en la capital. La sucesión puede partir el reino." }
 };
@@ -165,6 +164,7 @@ D.ROLES = {
   inventora:   { m: "inventor",      f: "inventora",      t: "Piensa cosas que después se copian en todas partes.", c: "Tu base produce un 25% más." },
   bardo:       { m: "bardo",         f: "juglaresa",      t: "Lleva canciones y rumores.", c: "Cada mes te quieren un poco más en todas partes." },
   exploradora: { m: "explorador",    f: "exploradora",    t: "Busca lugares nuevos donde vivir.", c: "Viajas un 15% más rápido." },
+  predicadora: { m: "predicador",    f: "predicadora",    t: "Va de plaza en plaza llevando su fe.", c: "Los reinos que comparten su fe te tratan mejor." },
   guarda:      { m: "guardabosques", f: "guardabosques",  t: "Planta árboles y odia a los leñadores.", c: "Las bestias grandes no te atacan." }
 };
 /* carácter: dos por persona. no: rasgos que no van juntos */
@@ -174,7 +174,7 @@ D.CARACTER = {
   rencoroso: { m: "rencoroso", f: "rencorosa", no: ["compasivo"] }, compasivo: { m: "compasivo", f: "compasiva", no: ["rencoroso"] }, alegre: { m: "alegre", f: "alegre" }
 };
 D.RECUERDOS = ["un anillo de hueso", "la espada de su abuela", "un violín sin una cuerda", "un cuchillo con nombre", "un reloj que atrasa", "una capa remendada mil veces", "un mapa con una mancha de sangre", "una moneda de dos caras", "un silbato para lobos", "un libro que nadie sabe leer", "un collar de dientes", "una llave sin puerta"];
-D.ROLC = { cazadora: "#6d8f3c", medica: "#e6e2da", general: "#b8452f", bandolera: "#3a3330", inventora: "#4a6fa5", bardo: "#c2578f", exploradora: "#e2b04a", guarda: "#3f7a45" };
+D.ROLC = { cazadora: "#6d8f3c", medica: "#e6e2da", general: "#b8452f", bandolera: "#3a3330", inventora: "#4a6fa5", bardo: "#c2578f", exploradora: "#e2b04a", guarda: "#3f7a45", predicadora: "#b078d8" };
 D.BESTIAS = {
   coloso:    { n: "Coloso",           t: "Una montaña que camina. Despierta con los temblores y las minas." },
   serpiente: { n: "Serpiente de río", t: "Come peces, y también lo que cruce un puente." },
@@ -182,6 +182,40 @@ D.BESTIAS = {
   enjambre:  { n: "Nube de langostas", t: "Va con el viento y se come lo verde." },
   tornado:   { n: "Tornado",          t: "Arranca árboles, techos y carretas." }
 };
+
+/* Culturas. gusta: cuánto más o menos compran · hace: cuánto mejor producen · muertos: cómo se despiden · mes: estación de su fiesta */
+D.CULTURAS = {
+  valle:  { n: "Gente del Valle", adj: "del valle", adjp: "del valle", col: "#d9b84a", t: "Campesinos hospitalarios. Nada los une más que una mesa larga.", gusta: { pan: 1.2, vino: 1.35, joyas: .7, armas: .8 }, hace: { trigo: 1.15 }, muertos: "tierra", mt: "Entierran a los suyos en los campos, y la tierra lo agradece.", roce: ["viento"], cost: "nadie come hasta que se sirve el más viejo", mes: 2, fiesta: { n: "la Siega Larga", usa: { vino: .012, pan: .02 }, t: "En @ celebran la Siega Larga. La mesa cruza todo el pueblo." } },
+  ribera: { n: "Gente de la Ribera", adj: "ribereña", adjp: "ribereñas", col: "#4f9fd0", t: "Pescadores y comerciantes. Hablan rápido y regatean por deporte.", gusta: { pescado: 1.4, sal: 1.4, telas: 1.15, trigo: .85 }, hace: { pescado: 1.2, sal: 1.2 }, muertos: "rio", mt: "Dejan ir a sus muertos por el río. Los de más abajo no lo ven con la misma poesía.", roce: ["cumbre"], cost: "se escupe tres veces antes de subir a un bote", mes: 1, fiesta: { n: "la Noche de Faroles", usa: { vino: .008, madera: .004 }, t: "Cientos de faroles bajan por el agua en @. Antes limpian la orilla." } },
+  cumbre: { n: "Gente de la Cumbre", adj: "de la cumbre", adjp: "de la cumbre", col: "#a7a9b4", t: "Mineros orgullosos. Cumplen lo que firman y no olvidan lo que les deben.", gusta: { hierro: 1.4, joyas: 1.6, armas: 1.3, vino: 1.1, pescado: .7 }, hace: { hierro: 1.2, joyas: 1.25 }, muertos: "piedra", mt: "Tallan nichos en la roca. Sus muertos no molestan a nadie.", roce: ["bosque", "ribera"], cost: "se golpea dos veces la mesa para cerrar un trato", mes: 3, fiesta: { n: "el Día del Martillo", usa: { vino: .01, hierro: .003 }, t: "En @ todos los martillos golpean al mismo tiempo. Es el Día del Martillo." } },
+  bosque: { n: "Gente del Bosque", adj: "del bosque", adjp: "del bosque", col: "#5fae5a", t: "Callados, saben de hierbas. Si cortas un árbol, preguntan por qué.", gusta: { medicina: 1.4, madera: .7, telas: 1.1, hierro: .6, armas: .8 }, hace: { medicina: 1.25, madera: .85 }, muertos: "arbol", mt: "Plantan un árbol sobre cada tumba. Sus cementerios son bosques.", roce: ["cumbre"], cost: "se pide permiso en voz baja antes de cortar una rama", mes: 0, fiesta: { n: "la Plantada", usa: { pan: .008, medicina: .001 }, t: "En @ cada familia planta un árbol. A los niños les toca elegirle nombre." } },
+  viento: { n: "Gente del Viento", adj: "del viento", adjp: "del viento", col: "#e08a4a", t: "Vienen de pueblos que nunca se quedaban quietos. Aman los caballos y las telas.", gusta: { telas: 1.45, sal: 1.2, joyas: 1.2, madera: .8 }, hace: { telas: 1.25, vino: 1.1 }, muertos: "fuego", mt: "Queman a sus muertos y sueltan la ceniza al viento.", roce: ["valle"], cost: "al huésped se le regala lo que elogia, así que cuidado con elogiar", mes: 1, fiesta: { n: "la Gran Carrera", usa: { vino: .008, telas: .002 }, t: "Se corre la Gran Carrera en @. Gana una yegua sin jinete." } }
+};
+/* Creencias: cada mundo elige tres. dem: cambia lo que se compra · celo: qué tan rápido se expande */
+D.CREDOS = {
+  llama:  { n: ["La Llama Paciente", "El Fuego Bueno", "Las Hijas de la Brasa"], t: "Todo lo que arde vuelve limpio.", dem: { madera: 1.4, joyas: .8 }, muertos: "fuego", celo: 1.2 },
+  honda:  { n: ["La Madre Honda", "La Raíz Dormida", "El Vientre de Barro"], t: "La tierra da de comer a quien la alimenta. Las minas la lastiman.", dem: { hierro: .6, joyas: .5, trigo: 1.1 }, muertos: "tierra", celo: 1 },
+  ojo:    { n: ["El Ojo Quieto", "La Orden del Silencio", "Los que Miran"], t: "Quien bebe no ve. Quien grita no oye.", dem: { vino: .25, medicina: 1.2 }, celo: .9 },
+  cuentas:{ n: ["El Libro de Cuentas", "La Balanza Justa", "La Moneda Doble"], t: "Toda deuda se paga, en esta vida o en la otra.", dem: { joyas: 1.3, telas: 1.1 }, celo: 1.4 },
+  cierva: { n: ["La Cierva Verde", "Los Pasos de Musgo", "El Primer Árbol"], t: "Antes de los reyes hubo un bosque, y va a volver.", dem: { madera: .6, medicina: 1.3 }, muertos: "arbol", celo: .9 },
+  vientos:{ n: ["Los Siete Vientos", "La Voz del Norte", "El Soplo Antiguo"], t: "Nada es de nadie, y menos el camino.", dem: { telas: 1.3, armas: .8 }, celo: 1.5 },
+  marea:  { n: ["La Marea Eterna", "El Señor del Agua", "Las Siete Olas"], t: "Todo baja al mar. No le pongas diques a nada.", dem: { sal: 1.4, pescado: 1.2 }, muertos: "rio", celo: 1.1 },
+  espada: { n: ["El Filo Sagrado", "La Guerra Buena", "Los Hermanos del Yunque"], t: "La paz es el descanso entre dos pruebas.", dem: { armas: 1.8, hierro: 1.2, vino: 1.1 }, celo: 1.1 }
+};
+/* reciben el nombre sin artículo y con "de" ya puesto */
+D.CISMAS = [(n, d) => "Los Verdaderos " + d, (n, d) => "La Reforma " + d, (n, d) => "Los Viejos " + d, (n, d) => "Los Descalzos " + d, () => "El Otro Camino"];
+D.COLFE = ["#d8593f", "#4f9fd0", "#5fae5a", "#b078d8", "#e0a33a", "#d86a9a", "#4fc0b0", "#a7a9b4"];
+D.GREMIOS = ["la Hermandad de la Sopa Fría", "el Gremio de los Tercos", "la Compañía del Perro Rojo", "la Liga de las Manos Sucias", "la Sociedad del Último Vaso", "los Amigos del Mapa Roto", "la Cofradía del Sombrero"];
+/* Red de información */
+D.MISIONES = {
+  corte:    { n: "Escuchar a la corte",   t: "Guerras planeadas, oro de la corona, conspiraciones y qué piensan de ti.", dias: 16, riesgo: .1 },
+  ejercito: { n: "Contar soldados",       t: "Guardia y muros de cada pueblo, y ejércitos en campaña.", dias: 12, riesgo: .08 },
+  graneros: { n: "Revisar los graneros",  t: "Cuántos días de comida quedan y qué está por faltar.", dias: 10, riesgo: .03 },
+  secretos: { n: "Buscar secretos",       t: "Lo que esconde la gente importante. Puedes cobrar por callar.", dias: 18, riesgo: .06 },
+  silencio: { n: "Borrar tus huellas",    t: "Hace desaparecer pruebas y testigos en tu contra.", dias: 14, riesgo: .12 },
+  rival:    { n: "Seguir a un rival",     t: "Su oro, su ruta y si trama algo contra ti.", dias: 10, riesgo: .02 }
+};
+D.ALIAS = ["Gorrión", "La Tuerta", "Señor Nadie", "Media Suela", "La Prima", "Ceniza", "Dedal", "El Monaguillo", "Lluvia", "Tía Cuervo", "Botón", "El Sordo", "Mermelada", "Sin Sombra"];
 
 /* Edificios de la base */
 D.EDIF = {

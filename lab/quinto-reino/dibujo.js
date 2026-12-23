@@ -41,6 +41,13 @@ Object.assign(SP, {
   serp0: ["............vv..", "..vvv......vyvv.", ".vvvvv...vvvvvn.", "vv...vv.vvv.....", "v.....vvvv......"], serp1: ["............vv..", ".....vvv...vyvv.", "v...vvvvv.vvvvn.", "vv.vv...vvvv....", ".vvv....vv......"],
   dique: ["mMmmMm..", "MmMmmMmM", ".mMmMmm."], colmena: [".aa.", "aYYa".replace(/Y/g, "y"), "anna", ".aa."]
 });
+Object.assign(SP, {
+  casaribera: ["..CCC..", ".CCCCC.", "CCCCCCC", ".hhnhh.", ".mmmmm.", ".m...m."], casa2ribera: ["...CC...", ".CCCCCC.", "CCCCCCCC", ".hnhhnh.", ".mmmmmm.", ".m.mm.m."],
+  casacumbre: ["g.....g", "CCCCCCC", "ggggggg", "gngGgng", "gggMMgg", "gGgMMgg"], casa2cumbre: ["..CCCC..", ".CCCCCC.", "gggggggg", "gngGGgng", "ggGMMGgg", "gggMMggg"],
+  casabosque: ["..vvv..", ".vCCCv.", "vCCCCCv", ".MmnmM.", ".MmmmM.", "..M.M.."], casa2bosque: ["...vv...", ".vvCCvv.", "vCCCCCCv", ".MmmnmM.", ".MmmmmM.", ".MM..MM."],
+  casaviento: ["...k...", "..CwC..", ".CCwCC.", "CCwwwCC", "CwwnwwC"], casa2viento: ["...kk...", "..CwwC..", ".CCwwCC.", "CCwwwwCC", "CwwnnwwC"],
+  templo: ["....C....", "...CCC...", "....h....", "...hhh...", "..hhhhh..", ".hhhhhhh.", ".h.hnh.h.", ".h.hnh.h.", "ggggggggg"]
+});
 const cache = {};
 function claro(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return "rgb(" + c.join() + ")"; }
 function sprite(n, col) { const k = n + (col || ""); if (cache[k]) return cache[k]; const m = SP[n], w = Math.max(...m.map(r => r.length)), c = mk(w, m.length), g = c.getContext("2d"); m.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const p = r[x]; if (p === ".") continue; g.fillStyle = p === "C" ? (y > 1 && (x + y) % 3 === 0 ? claro(col || "#a55", .82) : col || "#a55") : PAL[p]; g.fillRect(x, y, 1, 1); } }); return cache[k] = c; }
@@ -134,9 +141,10 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   /* pueblos */
   const cosas = [];
   for (const s of S.pueblos) { const x = (s.x + .5) * TP, y = (s.y + .5) * TP; if (ve(x, y, 40)) cosas.push([y, () => {
-    const col = colorReino(s.k); if (s.ruina) { pon("ruina", "", x - 5, y); pon("ruina", "", x + 6, y + 4); return; }
+    const col = colorReino(s.k), cu = s.cul && raiz.QC ? raiz.QC.cul(s) : "", suf = cu && cu !== "valle" ? cu : "", CT = s.templo && raiz.QC && raiz.QC.feDe(s.templo); if (s.ruina) { pon("ruina", "", x - 5, y); pon("ruina", "", x + 6, y + 4); return; }
     if (s.muro) { const r = 13 + Math.min(16, s.pop / 26) * .8; g.fillStyle = s.muro > 2 ? "#9a9da3" : s.muro > 1 ? "#8b8f96" : "#7a5230"; for (let k = 0; k < 30; k++) { const a = k / 30 * 6.283; if (k % 15 === 7) continue; g.fillRect(Math.round(x + Math.cos(a) * r * 1.15) - 1, Math.round(y + Math.sin(a) * r * .82) - 1, 3, 2 + (k % 5 === 0 ? 1 : 0)); } }
-    for (const c of casas(s)) if (c[1] < 0) pon(c[2], col, x + c[0], y + c[1]); if (s.id === S.reinos[s.k].cap) pon("castillo", col, x + 1, y + 2); else pon("torre", col, x, y + 1); for (const c of casas(s)) if (c[1] >= 0) pon(c[2], col, x + c[0], y + c[1] + 2);
+    for (const c of casas(s)) if (c[1] < 0) pon(c[2] + suf, col, x + c[0], y + c[1]); if (s.id === S.reinos[s.k].cap) pon("castillo", col, x + 1, y + 2); else pon("torre", col, x, y + 1); for (const c of casas(s)) if (c[1] >= 0) pon(c[2] + suf, col, x + c[0], y + c[1] + 2); if (CT) pon("templo", CT.col, x - 11, y + 6);
+    if (s.fi && s.fi.h > S.dia) for (let k = 0; k < 9; k++) { g.fillStyle = ["#ffd76a", "#f08bb0", "#8cb8e8", "#8fce7a"][(k + F) & 3]; const a = k * .7; g.fillRect(x + Math.cos(a) * 17, y + Math.sin(a) * 12 - 2, 2, 2); }
     if (!quieto && s.pop > 60) { g.fillStyle = "rgba(230,230,230,.5)"; const f = (F + s.id) % 6; g.fillRect(x - 7 + f, y - 9 - f, 2, 2); }
   }]); }
   if (P && P.base) { const b = P.base, x = (b.x + .5) * TP, y = (b.y + .5) * TP; cosas.push([y, () => { const n = Object.values(b.ed).reduce((a, v) => a + v, 0); if (b.ed.muralla) { g.fillStyle = "#9a9da3"; const r = 13 + n * .5; for (let k = 0; k < 30; k++) { const a = k / 30 * 6.283; if (k % 15 === 7) continue; g.fillRect(Math.round(x + Math.cos(a) * r * 1.15) - 1, Math.round(y + Math.sin(a) * r * .82) - 1, 3, 3); } } const cs = casas({ sem: b.sem, pop: 26 * Math.min(14, n), cap0: 1 }); for (const c of cs) if (c[1] < 0) pon(c[2], "#e2b04a", x + c[0], y + c[1]); pon(n > 8 ? "castillo" : "torre", "#e2b04a", x, y + 1); g.fillStyle = "#e2b04a"; g.fillRect(x, y - 9, 5, 3); g.fillStyle = "#1a1720"; g.fillRect(x - 1, y - 9, 1, 5); for (const c of cs) if (c[1] >= 0) pon(c[2], "#e2b04a", x + c[0], y + c[1] + 2); }]); }
@@ -179,6 +187,7 @@ function pintaCapa(g, S, vx, vy, vw, vh) {
   const malos = capa === "enfermedad" ? S.pueblos.filter(s => !s.ruina && s.mal + s.peste + s.ratas * .3 > .05) : null;
   for (let y = Math.max(0, vy / TP | 0); y < Math.min(H, (vy + vh) / TP + 1); y++) for (let x = Math.max(0, vx / TP | 0); x < Math.min(W, (vx + vw) / TP + 1); x++) {
     const i = y * W + x; if (S.ter[i] <= T.COSTA) continue; let c = "";
+    if (capa === "cultura" || capa === "fe") { const s = S.pueblos[S.dom[i]]; if (!s || s.ruina) continue; const f = capa === "fe" ? raiz.QC.fe(s) : null, col = capa === "fe" ? f ? f.col : "#4a4958" : D.CULTURAS[raiz.QC.cul(s)].col, o2 = capa === "cultura" ? Object.keys(s.cul).sort((a, b) => s.cul[b] - s.cul[a])[1] : Object.keys(s.fe).sort((a, b) => s.fe[b] - s.fe[a])[1], n2 = o2 ? (capa === "cultura" ? s.cul[o2] : s.fe[o2]) : 0; g.globalAlpha = .58; g.fillStyle = n2 > .15 && rn(x, y, 31) < n2 ? capa === "cultura" ? D.CULTURAS[o2].col : (raiz.QC.feDe(o2) || { col: "#4a4958" }).col : col; g.fillRect(x * TP, y * TP, TP, TP); g.globalAlpha = 1; continue; }
     if (capa === "fertilidad") { const f = S.fert[i]; c = f < 5 ? "rgba(190,70,40,.62)" : f < 10 ? "rgba(226,150,60,.5)" : f < 15 ? "rgba(232,212,90,.42)" : f < 21 ? "rgba(120,190,70,.5)" : "rgba(40,150,80,.66)"; }
     else { let n = S.agua[i] ? S.agua[i].n / 60 : 0; const d = S.cad[i]; if (d) n = Math.max(n, d.e > 9 && d.e < 55 ? 1 : .4); for (const s of malos) { const u = Math.hypot(s.x - x, s.y - y); if (u < 5) n = Math.max(n, (s.mal + s.peste + s.ratas * .3) * (1.3 - u / 5)); } c = n > .08 ? "rgba(178,60,120," + Math.min(.72, .2 + n * .6).toFixed(2) + ")" : "rgba(20,24,40,.28)"; }
     g.fillStyle = c; g.fillRect(x * TP, y * TP, TP, TP);

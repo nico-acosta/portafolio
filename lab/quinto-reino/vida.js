@@ -97,7 +97,7 @@ function entorno() {
   for (const s of S.pueblos) {
     if (s.ruina) continue; const inv = s.inv;
     /* enterrar */
-    if (s.sinE > .3) { const e = Math.min(s.sinE, s.pop * .012 * (1 - s.peste * .5)); s.sinE -= e; if (s.campos.length && rnd() < e * .25) abona(elige(s.campos), 1); if (s.sinE > s.pop * .05) { s.mal = Math.min(1, s.mal + .012); s.porMal = "los muertos sin enterrar " + de(s.porE || "la guerra"); } }
+    if (s.sinE > .3) { const e = Math.min(s.sinE, s.pop * .012 * (1 - s.peste * .5)); s.sinE -= e; if (raiz.QC && s.cul) raiz.QC.entierro(s, e); else if (s.campos.length && rnd() < e * .25) abona(elige(s.campos), 1); if (s.sinE > s.pop * .05) { s.mal = Math.min(1, s.mal + .012); s.porMal = "los muertos sin enterrar " + de(s.porE || "la guerra"); } }
     /* mugre, ratas y enfermedad */
     const le = inv.includes("letrinas") ? .45 : 1; s.suc = lim(s.suc + (lim(s.pop / 560, 0, 1) * le - s.suc) * .01 - (moja ? .008 : 0), 0, 1);
     if (moja && s.suc > .3 && rnd() < .12) ronda(s, 3, q => { if (S.orig[q] === T.RIO && rnd() < .25) ensucia(q, s.suc * 26, "la mugre de " + s.n); });
@@ -279,9 +279,9 @@ function colonos() {
 }
 function fundar(c) {
   const S = Q.S, k = S.reinos[c.k].vivo ? c.k : S.pueblos[c.o].k, stock = (s, f) => { s.st = {}; for (const b of I.LB) s.st[b] = Q.objetivo(s, b) * f; s.st.pan += 13; };
-  if (c.ru !== undefined && S.pueblos[c.ru].ruina) { const s = S.pueblos[c.ru]; Object.assign(s, { ruina: 0, pop: c.n, pop0: Math.max(110, s.pop0 * .7), k, gar: 4, ira: 8, oro: 150, hambre: 0, peste: 0, mal: 0 }); stock(s, .5); nuevosDatos(s); replanta(s); I.dominios(); S.sucio = true; cron("Vuelve a salir humo de las chimeneas de " + s.n + ".", "pueblo"); return; }
+  if (c.ru !== undefined && S.pueblos[c.ru].ruina) { const s = S.pueblos[c.ru]; Object.assign(s, { ruina: 0, pop: c.n, pop0: Math.max(110, s.pop0 * .7), k, gar: 4, ira: 8, oro: 150, hambre: 0, peste: 0, mal: 0 }); stock(s, .5); nuevosDatos(s); replanta(s); if (raiz.QC) raiz.QC.hereda(s, S.pueblos[c.o]); I.dominios(); S.sucio = true; cron("Vuelve a salir humo de las chimeneas de " + s.n + ".", "pueblo"); return; }
   if (S.pueblos.some(o => dist(o, c) < 6)) { cercano(vivosP(), c).pop += c.n; return; }
-  const s = I.pueblo({ x: c.x, y: c.y }, I.nombre(new Set(S.pueblos.map(p => p.n))), k, c.n, false); s.pop0 = ent(110, 170); s.muro = 0; s.nac = S.dia; const pr = I.dotes({ x: s.x, y: s.y, pop: s.pop0 }); s.pr = {}; for (const b in pr) s.pr[b] = pr[b] * (S.nf[b] || 1); s.her = pr.hierro > .5 ? .9 * (S.nf.her || .4) : 0; stock(s, .45); nuevosDatos(s); replanta(s);
+  const s = I.pueblo({ x: c.x, y: c.y }, I.nombre(new Set(S.pueblos.map(p => p.n))), k, c.n, false); s.pop0 = ent(110, 170); s.muro = 0; s.nac = S.dia; const pr = I.dotes({ x: s.x, y: s.y, pop: s.pop0 }); s.pr = {}; for (const b in pr) s.pr[b] = pr[b] * (S.nf[b] || 1); s.her = pr.hierro > .5 ? .9 * (S.nf.her || .4) : 0; stock(s, .45); nuevosDatos(s); replanta(s); if (raiz.QC) raiz.QC.hereda(s, S.pueblos[c.o]);
   const v = vivosP().filter(o => o !== s).sort((a, b) => dist(a, s) - dist(b, s))[0], r = I.ruta(Q.pos(s), Q.pos(v)); if (r) r.slice(0, -1).forEach(q => { if (S.ter[q] === T.RIO) { if (!S.sobre[q] && !S.diques[q]) { S.sobre[q] = 2; S.puentes.push({ p: q, roto: 0 }); } } else if (!S.sobre[q] && S.ter[q] !== T.TRIGO) S.sobre[q] = 1; I.pinta(q); });
   I.dominios(); S.sucio = true; const b = S.batallas.find(b => dist(b, s) < 5 && S.dia - b.d > 150); cron("Nace " + s.n + (b ? ", sobre la tierra fértil de una vieja batalla" : "") + ". Lo fundan " + Math.round(c.n) + " personas" + (c.li ? " guiadas por " + c.li : "") + ".", "pueblo"); efecto(s.x, s.y, "guerra");
 }
