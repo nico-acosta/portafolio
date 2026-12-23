@@ -167,6 +167,13 @@ D.ROLES = {
   exploradora: { m: "explorador",    f: "exploradora",    t: "Busca lugares nuevos donde vivir.", c: "Viajas un 15% más rápido." },
   guarda:      { m: "guardabosques", f: "guardabosques",  t: "Planta árboles y odia a los leñadores.", c: "Las bestias grandes no te atacan." }
 };
+/* carácter: dos por persona. no: rasgos que no van juntos */
+D.CARACTER = {
+  leal: { m: "leal", f: "leal", no: ["mentiroso"] }, mentiroso: { m: "mentiroso", f: "mentirosa", no: ["leal"] }, generoso: { m: "generoso", f: "generosa", no: ["ambicioso"] }, ambicioso: { m: "ambicioso", f: "ambiciosa", no: ["generoso"] },
+  orgulloso: { m: "orgulloso", f: "orgullosa" }, envidioso: { m: "envidioso", f: "envidiosa" }, romantico: { m: "romántico", f: "romántica" }, chismoso: { m: "chismoso", f: "chismosa" }, valiente: { m: "valiente", f: "valiente", no: ["cobarde"] }, cobarde: { m: "cobarde", f: "cobarde", no: ["valiente"] },
+  rencoroso: { m: "rencoroso", f: "rencorosa", no: ["compasivo"] }, compasivo: { m: "compasivo", f: "compasiva", no: ["rencoroso"] }, alegre: { m: "alegre", f: "alegre" }
+};
+D.RECUERDOS = ["un anillo de hueso", "la espada de su abuela", "un violín sin una cuerda", "un cuchillo con nombre", "un reloj que atrasa", "una capa remendada mil veces", "un mapa con una mancha de sangre", "una moneda de dos caras", "un silbato para lobos", "un libro que nadie sabe leer", "un collar de dientes", "una llave sin puerta"];
 D.ROLC = { cazadora: "#6d8f3c", medica: "#e6e2da", general: "#b8452f", bandolera: "#3a3330", inventora: "#4a6fa5", bardo: "#c2578f", exploradora: "#e2b04a", guarda: "#3f7a45" };
 D.BESTIAS = {
   coloso:    { n: "Coloso",           t: "Una montaña que camina. Despierta con los temblores y las minas." },

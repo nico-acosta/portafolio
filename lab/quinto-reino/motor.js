@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.3.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.4.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -716,7 +716,7 @@ function terminar(como) { S.P.vivo = false; S.fin = { como, w: riqueza(), d: S.d
 /* ---------- guardar ---------- */
 function guardar() { const o = Object.assign({}, S, { ter: cod(S.ter), orig: cod(S.orig), sobre: cod(S.sobre), fert: S.fert ? cod(S.fert) : null, dom: S.dom.join(), repinta: null, cambios: [] }); return JSON.stringify(o); }
 const cod = a => a.map(v => v.toString(36)).join(""), dec = t => Array.from(t, c => parseInt(c, 36));
-function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } return S; }
+function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); return S; }
 
 /* las partidas de la 0.1 reciben lo nuevo sin perder nada */
 function migrar() {
