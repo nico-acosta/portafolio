@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quinto Reino · Lab · Nicolás Acosta</title>
+<meta name="description" content="Juego de comercio y decisiones en un mundo vivo: compra, vende, sabotea y funda tu base mientras cuatro reinos pelean por su cuenta. Cada partida es distinta.">
+<meta name="theme-color" content="#1b1a26">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quinto Reino · Lab · Nicolás Acosta">
+<meta property="og:description" content="Un mercader, cuatro reinos en guerra y un mundo que vive solo. Comercia, sabotea y funda tu base.">
+<meta property="og:url" content="https://nicolasacosta.cl/lab/quinto-reino/">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/quinto-reino.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="quinto.css">
+</head>
+<body>
+<div id="app" class="titulo">
+  <canvas id="mapa" tabindex="0" role="img" aria-label="Mapa del mundo. Toca un pueblo para ver sus datos y viajar."></canvas>
+  <header id="sup" class="sup"></header>
+  <div id="vel" class="vel" role="group" aria-label="Velocidad"></div>
+  <section id="hoja" class="hoja" aria-label="Panel"></section>
+  <nav id="tabs" class="tabs" aria-label="Secciones"></nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal" hidden></div>
+  <main id="portada" class="portada"></main>
+</div>
+<noscript>Este juego necesita JavaScript.</noscript>
+<script src="datos.js"></script>
+<script src="motor.js"></script>
+<script src="eventos.js"></script>
+<script src="dibujo.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

@@ -19,6 +19,7 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 
 | Proyecto | Tipo |
 | --- | --- |
+| [Quinto Reino](https://nicolasacosta.cl/lab/quinto-reino/) | Juego |
 | [Taller de Éter](https://nicolasacosta.cl/lab/eter-taller/) | Herramienta |
 | [Directorio de anexos](https://nicolasacosta.cl/lab/anexos/) | Herramienta |
 | [Sudoku](https://nicolasacosta.cl/lab/sudoku/) | Juego |

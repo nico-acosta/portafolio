@@ -35,5 +35,8 @@ Proyecto nuevo del Lab: agrégalo a la lista `P` y a `REL` (relevancia laboral) 
 - `node tools/pruebas/test_guion.js`, `test_mapas.js`, `t_guard.js`: guion, mapas y que los guardias bloqueen el paso.
 - Visuales: `python3 -m http.server 8765 --directory <repo>`, y desde una carpeta con `cap/` y `cap/l/` ejecutar `flujo_cap1.py`, `flujo_cap2_cap3.py` o `captura_animacion.py`. La URL `?test` de Éter expone `window.EterTest`.
 
+## Quinto Reino en breve
+Juego de comercio en un mundo que se simula solo (`lab/quinto-reino/`). `datos.js` (tablas de equilibrio), `motor.js` (mundo, economía, reinos y mercader, sin pantalla; `VERSION` arriba), `eventos.js` (decisiones), `dibujo.js` (pixelart por código), `juego.js` (paneles). Se construye por tandas: la 0.1.0 llega hasta el rango Señor/Potencia; falta proclamarse quinto reino, diplomacia y guerra propias, mercaderes rivales y sonido. Prueba: `node tools/pruebas/test_quinto.js`. La URL `?test` expone `window.QTest`. Si cambia el formato del guardado, sube `v` en `motor.js`.
+
 ## Éter (RPG) en breve
 Archivos de `lab/eter/`: `datos.js` (personajes, habilidades, objetos, enemigos), `motor.js` (reglas), `lucha.js` (animación de combate), `juego.js` (combate y menús), `mapas.js`, `guion.js`, `arte.js`. Maren juega casi siempre sola; los compañeros solo por historia. Los números de balance los pone Claude y él los valida jugando.
