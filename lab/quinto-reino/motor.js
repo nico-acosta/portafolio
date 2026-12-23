@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.2.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.2.1";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4];
 const LB = D.LB, B = D.BIENES, ANIO = 120;

@@ -165,8 +165,10 @@ const A = {
   /* portada */
   ori(o) { portada.or = o; pintaPortada(); }, otro() { nuevoMundo(); }, empezar() { Q.nuevo(portada.sem, portada.or); DB.reiniciar(); entrar(); ayuda(); }, seguir() { try { Q.cargar(hayPartida()); DB.reiniciar(); entrar(); if (Q.S.pend.length) muestraEv(); } catch (e) { try { localStorage.removeItem(CLAVE); } catch (_) { /* nada */ } nuevoMundo(); } }
 };
+/* si el panel quedó viejo y ya no estás ahí, el toque solo lo actualiza */
+const EN_PUEBLO = ["compra", "vende", "guarda", "saca", "bodega", "regala", "dona", "intriga", "entrega", "op", "bandera", "guarn", "amur", "reclu", "puerta"], EN_BASE = ["bguarda", "bsaca", "entrena", "tro", "ataca"];
 const LIBRES = ["tab", "sub", "vel", "cant", "ver", "cierra", "menu", "m", "met", "ori", "otro", "empezar", "seguir", "puerta", "explora"];
-app.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.getAttribute("aria-disabled") === "true") { const s = b.querySelector("small"); if (s) toast(s.textContent); return; } const p = b.dataset.a.split(":"), r = A[p[0]](...p.slice(1)); if (LIBRES.includes(p[0])) return; if (r && r.m) toast(r.m); const ok = r && r.ok; AU.suena(!r ? "toca" : !ok && r.m ? "no" : { compra: "compra", vende: "vende", entrega: "vende", ir: "parte", op: r.exito ? "sombra" : "no" }[p[0]] || "toca"); pinta(); guarda(); });
+app.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.getAttribute("aria-disabled") === "true") { const s = b.querySelector("small"); if (s) toast(s.textContent); return; } const p = b.dataset.a.split(":"); if (jugando && (EN_PUEBLO.includes(p[0]) && (!Q.lugar() || Q.S.P.r) || EN_BASE.includes(p[0]) && !Q.enBase())) return pinta(); const r = A[p[0]](...p.slice(1)); if (LIBRES.includes(p[0])) return; if (r && r.m) toast(r.m); const ok = r && r.ok; AU.suena(!r ? "toca" : !ok && r.m ? "no" : { compra: "compra", vende: "vende", entrega: "vende", ir: "parte", op: r.exito ? "sombra" : "no" }[p[0]] || "toca"); pinta(); guarda(); });
 app.addEventListener("change", e => { if (e.target.id === "ocu") oculto = +e.target.value; });
 
 /* ---------- mapa: arrastrar, acercar y tocar ---------- */
