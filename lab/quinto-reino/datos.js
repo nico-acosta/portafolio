@@ -52,6 +52,10 @@ D.MUNDOS = {
   dorado:   { n: "Edad de oro",       t: "Los pueblos tienen el doble de oro para gastar. Y tus rivales también." },
   ruinas:   { n: "Tierra de ruinas",  t: "Hubo un imperio aquí. Quedan muchos más lugares por explorar." },
   temblor:  { n: "Suelo inquieto",    t: "La tierra tiembla seguido. Los muros y las minas no duran." },
+  volcan:   { n: "Montaña de fuego",  t: "Un volcán despierta cada pocos años. Donde pasa la lava, después crece todo." },
+  agua:     { n: "Ríos bravos",       t: "Llueve mucho y los ríos se desbordan. Arrasan los campos, pero dejan buen barro." },
+  selva:    { n: "Bosque voraz",      t: "Los árboles avanzan rápido y se tragan caminos, campos y ruinas." },
+  bestias:  { n: "Tierra de colosos", t: "Criaturas enormes despiertan más seguido." },
   hierro:   { n: "Fiebre del hierro",  t: "Todos quieren armas y pagan el doble por ellas." }
 };
 
@@ -82,6 +86,7 @@ D.OPS = {
   armeria:  { n: "Volar la armería",        dif: 0.3,  pista: 50, afecta: ["armas"], t: "Sus soldados pelean casi sin armas." },
   puente:   { n: "Quemar un puente",        dif: 0.08, pista: 26, afecta: [], t: "Caravanas y ejércitos tendrán que rodear." },
   pozo:     { n: "Ensuciar el pozo",        dif: 0.2,  pista: 55, afecta: ["medicina"], t: "Provoca un brote de enfermedad que puede viajar." },
+  ratas:    { n: "Soltar ratas en el granero", dif: 0.06, pista: 18, afecta: ["trigo", "pan"], t: "Se comen el grano, ensucian todo y a veces traen peste. Casi nadie sospecha." },
   revuelta: { n: "Encender una revuelta",   dif: 0.25, pista: 34, afecta: [], t: "Sube mucho el descontento. Puede cambiar de bandera." },
   carta:    { n: "Falsificar una carta",    dif: 0.28, pista: 42, afecta: ["armas"], t: "Dos reinos creerán que el otro los insultó." },
   moneda:   { n: "Meter moneda falsa",      dif: 0.2,  pista: 34, afecta: ["joyas"], t: "Vacías la caja del pueblo y te quedas con una parte." },
@@ -128,6 +133,48 @@ D.SITIOS = {
   biblioteca:{ n: "Biblioteca enterrada" }
 };
 D.RIVALES = [["Doña Quintral", "ambiciosa"], ["Maese Orrego", "tramposo"], ["Baltazar Funes", "simpático"], ["La Viuda Carmine", "vengativa"], ["Hugo Tresplatas", "cobarde"], ["Ermelinda Roca", "honesta"]];
+
+/* Naturaleza. tope: cuántos caben en el mundo · nace: nacimientos por día · come: presas */
+D.ANIM = {
+  conejo:  { n: "Conejo",  tope: 80, nace: 0.03,   hab: [3, 11, 13], herb: 1, sus: 1 },
+  ciervo:  { n: "Ciervo",  tope: 62, nace: 0.009,  hab: [3, 4, 13], herb: 1, sus: 1 },
+  oveja:   { n: "Oveja",   tope: 44, nace: 0.009,  hab: [3, 13], herb: 1 },
+  jabali:  { n: "Jabalí",  tope: 24, nace: 0.007,  hab: [4, 3, 9, 11], herb: 1 },
+  caballo: { n: "Caballo salvaje", tope: 16, nace: 0.004, hab: [3, 13], herb: 1, sus: 1 },
+  castor:  { n: "Castor",  tope: 12, nace: 0.004,  hab: [10, 4, 3, 9] },
+  zorro:   { n: "Zorro",   tope: 18, nace: 0.014, hab: [3, 4, 5, 13], come: ["conejo"], ve: 7, aguanta: 130 },
+  lobo:    { n: "Lobo",    tope: 26, nace: 0.011, hab: [3, 4, 5, 7, 9, 13], come: ["ciervo", "jabali", "conejo", "oveja"], ve: 9, aguanta: 130 },
+  oso:     { n: "Oso",     tope: 10, nace: 0.0045, hab: [4, 5, 7, 3], come: ["ciervo", "jabali"], ve: 6, aguanta: 190 },
+  cuervo:  { n: "Cuervo",  tope: 26, nace: 0.01,  hab: null, vuela: 1, aguanta: 120 }
+};
+D.INVENTOS = {
+  arado:    { n: "Arado de hierro",    t: "cosecha un 15% más" },
+  rotacion: { n: "Rotación de cultivos", t: "la tierra se cansa la mitad" },
+  acueducto:{ n: "Acueducto",          t: "agua limpia aunque el río venga podrido" },
+  letrinas: { n: "Letrinas",           t: "menos mugre y menos ratas" },
+  viento:   { n: "Molino de viento",   t: "más pan con el mismo trigo" },
+  trampas:  { n: "Trampas para lobos", t: "las manadas lo piensan dos veces" },
+  hospital: { n: "Casa de salud",      t: "la gente se recupera antes" },
+  diques:   { n: "Muros de río",       t: "las crecidas no entran al pueblo" }
+};
+D.ROLES = {
+  cazadora:    { m: "cazador",       f: "cazadora",       t: "Persigue bestias y manadas.", c: "Los lobos no te molestan y tu gente pelea un poco mejor." },
+  medica:      { m: "médico",        f: "médica",         t: "Va donde hay enfermos.", c: "No te enfermas nunca y curas los pueblos que visitas." },
+  general:     { m: "general",       f: "generala",       t: "Conduce los ejércitos de su reino.", c: "Tu gente pelea un 30% mejor." },
+  bandolera:   { m: "bandolero",     f: "bandolera",      t: "Vive de los caminos.", c: "Las bandas te dejan pasar." },
+  inventora:   { m: "inventor",      f: "inventora",      t: "Piensa cosas que después se copian en todas partes.", c: "Tu base produce un 25% más." },
+  bardo:       { m: "bardo",         f: "juglaresa",      t: "Lleva canciones y rumores.", c: "Cada mes te quieren un poco más en todas partes." },
+  exploradora: { m: "explorador",    f: "exploradora",    t: "Busca lugares nuevos donde vivir.", c: "Viajas un 15% más rápido." },
+  guarda:      { m: "guardabosques", f: "guardabosques",  t: "Planta árboles y odia a los leñadores.", c: "Las bestias grandes no te atacan." }
+};
+D.ROLC = { cazadora: "#6d8f3c", medica: "#e6e2da", general: "#b8452f", bandolera: "#3a3330", inventora: "#4a6fa5", bardo: "#c2578f", exploradora: "#e2b04a", guarda: "#3f7a45" };
+D.BESTIAS = {
+  coloso:    { n: "Coloso",           t: "Una montaña que camina. Despierta con los temblores y las minas." },
+  serpiente: { n: "Serpiente de río", t: "Come peces, y también lo que cruce un puente." },
+  ciervo:    { n: "Ciervo de musgo",  t: "Donde pisa, crece el bosque." },
+  enjambre:  { n: "Nube de langostas", t: "Va con el viento y se come lo verde." },
+  tornado:   { n: "Tornado",          t: "Arranca árboles, techos y carretas." }
+};
 
 /* Edificios de la base */
 D.EDIF = {

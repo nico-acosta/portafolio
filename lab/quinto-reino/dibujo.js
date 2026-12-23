@@ -32,6 +32,15 @@ SP.mina = ["mmmmmmm", "mnnnnnm", "mnnannm", "mnnnnnm", "mngGgnm"];
 SP.campamento = ["....t...", "...ttT..", "..ttnTT.", ".ttnnnTT", "o......."];
 SP.circulo = ["..g..g..", "g......g", "........", "g......g", "..G..G.."];
 SP.biblioteca = [".aaaaa.", "aaaaaaa", "g.g.g.g", "g.g.g.g", "g.g.g.g", "ggggggg"];
+Object.assign(SP, {
+  conejo: ["w.w.", ".tt.", "tttw"], jabali: [".MMM..", "MMMMMw", "MMMMn.", "M..M.."], caballo: ["....mm.", "....mmm", "pppppm.", "ppppp..", "p..p...", "p..p..."], castor: [".MMM..", "MMMMn.", "GMMM.."], zorro: ["....o.", "oooooo", "wooow.", "o..o.."], cuervo: ["n...n", ".nnn.", "..n.."],
+  persona: [".MM.", ".ss.", "CCCC", ".CC.", ".n.n"], colono: ["...www...", "..wwwww..", "ptmmmmmt.", "pp.k.k.t."],
+  coloso0: ["......gggg......", ".....gggggg.....", ".....gngnGg.....", "...ggggggGGgg...", "..ggggvvgGGGgg..", ".ggg.gvvgGG.GGg.", ".gg..ggggGG..GG.", ".gg..ggGGGG..GG.", ".gGg.gggGGG.GGG.", ".....ggg.GG.....", ".....ggg.GGG....", "....gggg.GGG....", "....ggGg........"],
+  coloso1: ["......gggg......", ".....gggggg.....", ".....gngnGg.....", "...ggggggGGgg...", "..ggggvvgGGGgg..", ".ggg.gvvgGG.GGg.", ".gg..ggggGG..GG.", ".gg..ggGGGG..GG.", ".gGg.gggGGG.GGG.", ".....ggg.GG.....", "....gggg.GG.....", "....ggGg.GGG....", ".........GGG...."],
+  musgo: ["v...v.v...v", ".vv.v.v.vv.", "...vvvvv...", "......vvv..", ".vvvvvvv...", "vvvyvvv....", "vvvvvyv....", "v.v..v.v...", "p.p..p.p..."],
+  serp0: ["............vv..", "..vvv......vyvv.", ".vvvvv...vvvvvn.", "vv...vv.vvv.....", "v.....vvvv......"], serp1: ["............vv..", ".....vvv...vyvv.", "v...vvvvv.vvvvn.", "vv.vv...vvvv....", ".vvv....vv......"],
+  dique: ["mMmmMm..", "MmMmmMmM", ".mMmMmm."], colmena: [".aa.", "aYYa".replace(/Y/g, "y"), "anna", ".aa."]
+});
 const cache = {};
 function claro(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return "rgb(" + c.join() + ")"; }
 function sprite(n, col) { const k = n + (col || ""); if (cache[k]) return cache[k]; const m = SP[n], w = Math.max(...m.map(r => r.length)), c = mk(w, m.length), g = c.getContext("2d"); m.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const p = r[x]; if (p === ".") continue; g.fillStyle = p === "C" ? (y > 1 && (x + y) % 3 === 0 ? claro(col || "#a55", .82) : col || "#a55") : PAL[p]; g.fillRect(x, y, 1, 1); } }); return cache[k] = c; }
@@ -71,11 +80,17 @@ function tile(i) {
   for (let k = 0; k < 4; k++) px(b[1 + (k & 1)], (rn(x, y, k + 3) * 7) | 0, (rn(x, y, k + 13) * 7) | 0, 2, 1);
   if (t === T.TRIGO) { const c = TRIG[e]; px(c[0], 0, 0, 8, 8); for (let k = 0; k < 8; k += 2) { px(c[1], k, 0, 1, 8); if ((x + y) % 2) px(c[1], 0, k, 8, 1); } px("#7a5f35", 0, 7, 8, 1); }
   else if (t === T.QUEMADO) { px("#3b322d", 0, 0, 8, 8); px("#2a2320", 1, 2, 3, 1); px("#514640", 4, 5, 3, 1); px("#241e1b", 5, 1, 1, 3); }
+  else if (t === T.TALADO && !so) { for (const [a, d] of [[1, 1], [5, 3], [2, 5]]) { px("#5b4128", a, d + 1, 2, 1); px("#c79a62", a, d, 2, 1); } if (r > .6) px("#4f8a4a", 5, 0, 1, 2); }
+  else if (t === T.LAVA) { px("#e2572b", 0, 0, 8, 8); px("#ffb13d", (r * 5) | 0, 2, 3, 1); px("#ffe98a", (rn(x, y, 4) * 6) | 0, 5, 2, 1); px("#3a2622", (rn(x, y, 6) * 5) | 0, 0, 3, 1); px("#3a2622", (rn(x, y, 7) * 5) | 0, 7, 3, 1); }
+  else if (t === T.BASALTO) { px("#4a474c", 0, 0, 8, 8); px("#38363b", 1, 2, 3, 2); px("#5d5a60", 5, 4, 2, 2); px("#2c2a2f", 3, 6, 3, 1); if (r > .7) px("#5f8f4e", 2, 5, 1, 1); }
+  else if (t === T.INUNDADO) { px("#6d8a86", 0, 0, 8, 8); px("#84a09a", 1, 2, 4, 1); px("#59756f", 3, 5, 4, 1); if (r > .5) px("#7d9a5a", 6, 1, 1, 2); }
+  else if (t === T.SECO) { px("#c9b076", 0, 0, 8, 8); px("#ab9159", 1, 1, 1, 3); px("#ab9159", 2, 4, 3, 1); px("#ab9159", 5, 2, 1, 2); px("#dcc58c", 4, 6, 2, 1); }
   else if (t === T.BOSQUE && !so) { const c = ARBOL[e]; for (const [a, d] of [[0, 1], [4, 0], [2, 4]]) { const o = r > .5 ? 1 : 0; px("#4a3523", a + 1 + o, d + 3, 1, 1); if (e === 3) { px(c[0], a + o - 0, d, 3, 3); px(c[1], a + o, d, 3, 1); } else { px(c[1], a + o, d, 3, 3); px(c[0], a + o, d, 2, 2); } } }
   else if (t === T.COLINA && !so) { const a = r * 3 | 0, d = rn(x, y, 5) * 3 | 0; if (rn(x, y, 6) > .35) { px("#777b4b", a, d + 4, 6, 1); px(b[2], a + 1, d + 2, 4, 2); px(b[2], a + 2, d + 1, 2, 1); if (e === 3) px("#eef3f5", a + 2, d + 1, 2, 1); } if (rn(x, y, 8) > .8) px("#6d7a45", 6 - a, 6, 2, 1); }
   else if (t === T.MONTE) { /* cumbres sueltas y de distinto alto, para que la cordillera no parezca una grilla */ if ((x + (y >> 0) * 2 + (r * 2 | 0)) % 3 !== 1) { const al = 6 + (r * 5 | 0), a = (rn(x, y, 9) * 3 | 0) - 1; for (let k = 0; k < al; k++) { const an = 1 + k * 1.25 | 0, Y0 = 8 - al + k, c = 3 + a - (an >> 1); px("#a9a69b", c, Y0, Math.ceil(an / 2), 1); px("#64625c", c + Math.ceil(an / 2), Y0, an - (an >> 1) + 1, 1); if (al > 7 && k < 3 || e === 3 && k < 5) { px("#f4f7f8", c, Y0, Math.ceil(an / 2), 1); px("#cfd8dd", c + Math.ceil(an / 2), Y0, Math.max(1, an >> 1), 1); } } } else { px("#75736b", 1, 3, 3, 2); px("#a09d92", 1, 3, 2, 1); px("#6a6861", 5, 6, 2, 1); } }
   else if (t === T.PANTANO) { px("#3f6470", 1, 4, 4, 2); px("#7d9a5a", 6, 1, 1, 3); px("#7d9a5a", 5, 2, 1, 2); }
   else if (t === T.DESIERTO && r > .9) { px("#5f8a4a", 3, 2, 1, 5); px("#5f8a4a", 2, 3, 1, 2); px("#5f8a4a", 4, 4, 2, 1); }
+  else if (t === T.PASTO && S.fert && e < 3 && (S.fert[i] >= 18 || S.fert[i] < 5)) { const f = S.fert[i]; if (f < 5) { px("#b3a65c", 0, 0, 8, 8); px("#a39650", 2, 2, 2, 1); px("#c2b56b", 5, 5, 2, 1); } else { px(e === 2 ? "#8f9a45" : "#5f9a45", 0, 0, 8, 8); px(e === 2 ? "#9ea84f" : "#6eab50", 1, 1, 2, 2); px(e === 2 ? "#83903f" : "#548c3d", 4, 4, 3, 1); if (f > 25) { px("#f2efe2", 2, 5); px("#e8a6c0", 5, 2); px("#ffd76a", 6, 6); px("#c9a2ec", 1, 2); } else if (r > .5) px("#ffd76a", 3, 3); } }
   else if (t === T.PASTO && e < 2 && r > .82) { px(e ? "#e7d36a" : "#e8a6c0", 2, 3); px("#f2efe2", 5, 5); }
   else if (t === T.COSTA) { for (const [dx, dy, a, d, w, h] of [[1, 0, 7, 0, 1, 8], [-1, 0, 0, 0, 1, 8], [0, 1, 0, 7, 8, 1], [0, -1, 0, 0, 8, 1]]) { const q = Q.idx(x + dx, y + dy); if (S.ter[q] > T.COSTA && S.ter[q] !== T.RIO) px("#a8d4d6", a, d, w, h); } }
   if (so) { const c = so === 2 ? "#8a6138" : so === 3 ? "#2f2722" : e === 3 ? "#b3a58c" : "#b89a68"; const v = (dx, dy) => { const X2 = x + dx, Y2 = y + dy; return X2 >= 0 && Y2 >= 0 && X2 < W && Y2 < H && (S.sobre[Q.idx(X2, Y2)] || S.pueblos.some(p => p.x === X2 && p.y === Y2)); };
@@ -103,6 +118,13 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   const F = quieto ? 0 : Math.floor(ms / 260);
   /* olas */
   if (z >= 1) { g.fillStyle = "rgba(190,226,232,.35)"; for (let y = Math.max(0, vy / TP | 0); y < Math.min(H, (vy + vh) / TP + 1); y++) for (let x = Math.max(0, vx / TP | 0); x < Math.min(W, (vx + vw) / TP + 1); x++) { const t = S.ter[y * W + x]; if (t < 2 && rn(x, y, 21 + (F + ((x * 7 + y * 3) % 5) >> 2) % 6) > .9) g.fillRect(x * TP + 2, y * TP + 4, 4, 1); } }
+  /* agua sucia, diques, colmenas y lo que queda en el suelo */
+  for (const q in S.agua || {}) { const x = q % W * TP, y = ((q / W) | 0) * TP; if (!ve(x, y, 10)) continue; g.fillStyle = "rgba(96,104,44," + Math.min(.6, .14 + S.agua[q].n / 130) + ")"; g.fillRect(x, y, TP, TP); }
+  for (const q in S.lava || {}) if ((F + +q) % 5 === 0) { const x = q % W * TP, y = ((q / W) | 0) * TP; if (ve(x, y, 10)) { g.fillStyle = "#ffe98a"; g.fillRect(x + 2, y + 3, 3, 1); } }
+  for (const q in S.diques || {}) { const x = q % W * TP, y = ((q / W) | 0) * TP; if (ve(x, y, 10)) g.drawImage(sprite("dique"), x, y + 3); }
+  if (z >= 1.3) for (const c of S.colmenas || []) if (c.n > .2) { const x = c.x * TP, y = c.y * TP; if (ve(x, y, 10)) { g.drawImage(sprite("colmena"), x + 2, y + 1); if (F % 2) { g.fillStyle = "#ffd76a"; g.fillRect(x + (F % 7), y - 1, 1, 1); } } }
+  for (const q in S.cad || {}) { const c = S.cad[q], x = q % W * TP, y = ((q / W) | 0) * TP; if (!ve(x, y, 10)) continue; const n = Math.min(6, 1 + c.n / 7), h = c.e > 24; for (let k = 0; k < n; k++) { const a = (rn(+q, k, 1) * 6) | 0, b = 1 + (rn(+q, k, 2) * 6) | 0; g.fillStyle = h ? "#e6dfcb" : k & 1 ? "#5a4640" : "#6f4a44"; g.fillRect(x + a, y + b, h ? 2 : 3, 1); if (h) { g.fillStyle = "#8f8874"; g.fillRect(x + a + 1, y + b + 1, 1, 1); } } if (c.e > 9 && c.e < 55 && c.n > 6) { g.fillStyle = "rgba(150,170,70,.5)"; g.fillRect(x + (F + +q) % 7, y - 2 - (F % 3), 2, 1); } }
+  if (capa) pintaCapa(g, S, vx, vy, vw, vh);
   /* fuego */
   for (const q in S.fuego) { const x = q % W * TP, y = ((q / W) | 0) * TP; if (!ve(x, y, 10)) continue; const f = (F + +q) % 3; g.fillStyle = "#e2572b"; g.fillRect(x + 1, y + 2 + f, 6, 5 - f); g.fillStyle = "#ffb13d"; g.fillRect(x + 2, y + 1 + f, 3, 5 - f); g.fillStyle = "#ffe98a"; g.fillRect(x + 3, y + 4, 2, 2); g.fillStyle = "rgba(60,55,55,.4)"; g.fillRect(x + 2 + f, y - 4 - f * 2, 3, 3); }
   const P = S.P, lx = e => ((e.px + (e.x - e.px) * alfa) + .5) * TP, ly = e => ((e.py + (e.y - e.py) * alfa) + .5) * TP;
@@ -119,17 +141,21 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   }]); }
   if (P && P.base) { const b = P.base, x = (b.x + .5) * TP, y = (b.y + .5) * TP; cosas.push([y, () => { const n = Object.values(b.ed).reduce((a, v) => a + v, 0); if (b.ed.muralla) { g.fillStyle = "#9a9da3"; const r = 13 + n * .5; for (let k = 0; k < 30; k++) { const a = k / 30 * 6.283; if (k % 15 === 7) continue; g.fillRect(Math.round(x + Math.cos(a) * r * 1.15) - 1, Math.round(y + Math.sin(a) * r * .82) - 1, 3, 3); } } const cs = casas({ sem: b.sem, pop: 26 * Math.min(14, n), cap0: 1 }); for (const c of cs) if (c[1] < 0) pon(c[2], "#e2b04a", x + c[0], y + c[1]); pon(n > 8 ? "castillo" : "torre", "#e2b04a", x, y + 1); g.fillStyle = "#e2b04a"; g.fillRect(x, y - 9, 5, 3); g.fillStyle = "#1a1720"; g.fillRect(x - 1, y - 9, 1, 5); for (const c of cs) if (c[1] >= 0) pon(c[2], "#e2b04a", x + c[0], y + c[1] + 2); }]); }
   const ag = (arr, f, m) => arr.forEach(e => { const x = lx(e), y = ly(e); if (ve(x, y, 16)) cosas.push([y + (m || 0), () => f(e, x, y, e.x < e.px)]); });
-  if (z >= .9) ag(S.fauna, (a, x, y, i) => pon(a.t, "", x, y, i));
+  if (z >= .9) ag(S.fauna, (a, x, y, i) => pon(a.t, "", x, a.t === "cuervo" ? y - 7 - (F + a.y & 1) : y, i));
   ag(S.bandas, (b, x, y) => { pon("bandido", "", x, y); if (b.h > 9) pon("bandido", "", x + 7, y + 3); if (F % 2) { g.fillStyle = "#ffb13d"; g.fillRect(x - 5, y + 2, 2, 2); } });
   ag(S.caravanas, (c, x, y, i) => pon("carreta", "", x, y + (F & 1 ? 0 : -.5), !i));
   for (const s of S.sitios || []) { const x = (s.x + .5) * TP, y = (s.y + .5) * TP; if (ve(x, y, 16)) cosas.push([y, () => { pon(s.t === "torre" ? "torreV" : s.t, "", x, y + 1); if (!s.visto && F % 4) { g.fillStyle = "#ffe98a"; g.fillRect(x + 4, y - 9, 1, 3); g.fillRect(x + 3, y - 8, 3, 1); } }]); }
+  ag(S.colonos || [], (c, x, y, i) => { pon("colono", "", x, y, i); for (let k = 0; k < 3; k++) pon("gente", "", x + (i ? 6 : -6) + k * 3 * (i ? 1 : -1), y + (k & 1)); });
+  if (z >= 1) ag((S.gente || []).filter(p => !p.comp && p.r), (p, x, y, i) => { pon("persona", D.ROLC[p.rol], x, y + (F & 1 ? 0 : -1), i); });
+  ag(S.bestias || [], (b, x, y, i) => { if (b.t === "coloso") pon("coloso" + (F & 1), "", x, y + 4, i); if (b.t === "serpiente") pon("serp" + (F & 1), "", x, y + 2, i); if (b.t === "ciervo") pon("musgo", "", x, y + 2, !i); if (b.t === "enjambre") for (let k = 0; k < 34; k++) { g.fillStyle = k & 1 ? "#6b7a2c" : "#3e451c"; g.fillRect(x + Math.sin(k * 7.1 + ms / 190) * 15 * rn(k, 1, 1), y - 5 + Math.cos(k * 3.3 + ms / 150) * 10 * rn(k, 2, 2), 2, 1); } if (b.t === "tornado") for (let k = 0; k < 13; k++) { const w2 = 3 + k * 1.5, o = Math.sin(ms / 110 + k * .6) * 2.5; g.fillStyle = k % 3 ? "rgba(205,208,214,.75)" : "rgba(130,134,144,.8)"; g.fillRect(x - w2 / 2 + o, y - k * 2.4, w2, 2); } });
+  if (S.volcan) { const v = S.volcan, x = (v.x + .5) * TP, y = (v.y + .5) * TP; if (ve(x, y, 30)) cosas.push([y + 2, () => { g.fillStyle = "#4a4148"; for (let k = 0; k < 13; k++) g.fillRect(x - 3 - k * .8, y - 9 + k, 6 + k * 1.6, 1); g.fillStyle = "#6a5d63"; for (let k = 0; k < 13; k++) g.fillRect(x - 3 - k * .8, y - 9 + k, 2 + k * .5, 1); g.fillStyle = v.act ? "#ffb13d" : v.t < 60 ? "#e2572b" : "#2b2529"; g.fillRect(x - 2, y - 9, 4, 2); if (v.act || v.t < 60) for (let k = 0; k < 4; k++) { const f = (F + k * 2) % 9; g.fillStyle = "rgba(74,68,72," + (.65 - f * .06) + ")"; g.fillRect(x - 3 + Math.sin(k + f) * 3, y - 13 - f * 2.4, 4 + f * .6, 3); } }]); }
   ag((S.rivales || []).filter(r => !r.fuera && r.r), (c, x, y, i) => pon("rival", "", x, y + (F & 1 ? 0 : -.5), !i));
   ag(S.refugiados, (r, x, y) => { for (let k = 0; k < Math.min(4, 1 + r.n / 8); k++) pon("gente", "", x + k * 3 - 4, y + (k & 1)); });
   ag(S.inspectores, (r, x, y) => { pon("inspector", "", x, y); });
   ag(S.ejercitos, (e, x, y) => { const c = colorReino(e.k), n = Math.min(12, Math.max(3, Math.round(e.h / 7))), R = e.sitio ? 1 : 0; for (let k = 0; k < n; k++) { const a = k * 2.4, d = R ? 20 : 1.8 * Math.sqrt(k + .5) * 1.8; pon("soldado", c, x + Math.cos(a) * d * 1.1, y + Math.sin(a) * d * .7 + ((F + k) & 1 ? 0 : -1)); } g.fillStyle = "#1a1720"; g.fillRect(x, y - 13, 1, 9); g.fillStyle = c; g.fillRect(x + 1, y - 13, 6, 4); });
   if (P) { ag(P.cars, (c, x, y, i) => { if (c.r) pon("mia", "#c8493a", x, y, !i); }); if (P.r) ag([P], (p, x, y, i) => { pon("mia", "#c8493a", x, y + (F & 1 ? 0 : -1), !i); }, 1); }
   cosas.sort((a, b) => a[0] - b[0]).forEach(c => c[1]());
-  if (P && P.vivo) { const x = lx(P), y = ly(P) - (P.r ? 12 : 20) + (F & 1); g.fillStyle = "#1a1720"; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 2, y + 2, 5, 3); g.fillStyle = "#ffd76a"; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 1, y + 2, 3, 1); g.fillRect(x, y + 3, 1, 1); }
+  if (P && P.vivo && !P.obs) { const x = lx(P), y = ly(P) - (P.r ? 12 : 20) + (F & 1); g.fillStyle = "#1a1720"; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 2, y + 2, 5, 3); g.fillStyle = "#ffd76a"; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 1, y + 2, 3, 1); g.fillRect(x, y + 3, 1, 1); }
   if (S.dragon) { const d = S.dragon, x = lx(d), y = ly(d) - (d.est === "duerme" ? 0 : 14); if (d.est !== "duerme") { g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x - 8, y + 16, 16, 4); } pon(d.est === "duerme" ? "dragon1" : "dragon" + (F & 1), "", x, y, d.x < d.px); }
   /* efectos */
   fx = fx.filter(f => ms - f.i < 1500); for (const f of fx) { const x = (f.x + .5) * TP, y = (f.y + .5) * TP, p = (ms - f.i) / 1500; if (f.t === "rayo") { if (p < .25) { g.fillStyle = "#fffbe0"; let a = x; for (let k = 0; k < 9; k++) { a += rn(k, f.x, f.y) > .5 ? 2 : -2; g.fillRect(a, y - 40 + k * 5, 2, 6); } } continue; } const c = { batalla: ["#f3ead6", "#b8452f"], fuego: ["#ffb13d", "#e2572b"], peste: ["#a8c256", "#5d7a2c"], guerra: ["#e2b04a", "#b8452f"] }[f.t] || ["#fff", "#ccc"]; for (let k = 0; k < 10; k++) { const a = rn(k, f.x, 5) * 6.28, d = p * (14 + rn(k, f.y, 6) * 14); g.fillStyle = c[k & 1]; g.globalAlpha = 1 - p; g.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d * .7 - p * 8, 2, 2); } g.globalAlpha = 1; }
@@ -138,13 +164,25 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   /* nombres, en tamaño de pantalla */
   g.textAlign = "center"; g.lineJoin = "round";
   if (z >= .75) for (const s of S.pueblos) { const x = ((s.x + .5) * TP - cam.x) * z + w / 2, y = ((s.y + .5) * TP - cam.y) * z + h / 2 + (13 + Math.min(16, s.pop / 26) * .75) * z + 12; if (x < -60 || y < -20 || x > w + 60 || y > h + 30) continue; const cap = !s.ruina && S.reinos[s.k].cap === s.id; g.font = (cap ? "600 14px" : "500 12px") + ' "IBM Plex Sans",system-ui,sans-serif'; g.lineWidth = 4; g.strokeStyle = "rgba(20,17,26,.85)"; const n = s.n + (s.ruina ? " †" : ""); g.strokeText(n, x, y); g.fillStyle = s.ruina ? "#a9a49a" : cap ? "#ffe2a0" : "#f6efdf"; g.fillText(n, x, y);
-      if (!s.ruina) { const av = []; if (s.peste) av.push(["#a8c256", "peste"]); if (s.hambre > .25) av.push(["#f0b04a", "hambre"]); if (s.ira > 60) av.push(["#ff7d5c", "revuelta"]); if (S.contratos.some(c => c.s === s.id)) av.push(["#ffe07a", "encargo"]); if (av.length && z >= 1.2) { g.font = '500 11px "IBM Plex Sans",sans-serif'; const t = av.map(a => a[1]).join(" · "); g.lineWidth = 3; g.strokeText(t, x, y + 13); g.fillStyle = av[0][0]; g.fillText(t, x, y + 13); } } }
+      if (!s.ruina) { const av = []; if (s.peste) av.push(["#a8c256", "peste"]); if (s.mal > .2) av.push(["#d59ac2", "fiebres"]); if (s.hambre > .25) av.push(["#f0b04a", "hambre"]); if (s.ira > 60) av.push(["#ff7d5c", "revuelta"]); if (S.contratos.some(c => c.s === s.id)) av.push(["#ffe07a", "encargo"]); if (av.length && z >= 1.2) { g.font = '500 11px "IBM Plex Sans",sans-serif'; const t = av.map(a => a[1]).join(" · "); g.lineWidth = 3; g.strokeText(t, x, y + 13); g.fillStyle = av[0][0]; g.fillText(t, x, y + 13); } } }
   if (P && P.base && z >= .75) { const b = P.base, x = ((b.x + .5) * TP - cam.x) * z + w / 2, y = ((b.y + .5) * TP - cam.y) * z + h / 2 + 22 * z; g.font = '600 13px "IBM Plex Sans",system-ui,sans-serif'; g.lineWidth = 4; g.strokeStyle = "rgba(20,17,26,.85)"; g.strokeText(b.n, x, y); g.fillStyle = "#ffd76a"; g.fillText(b.n, x, y); }
   /* clima */
   const e = Q.estacion(), c = S.clima, agua = c === "lluvia" || c === "tormenta";
   if (agua && e !== 3) { g.fillStyle = c === "tormenta" ? "rgba(18,24,46,.34)" : "rgba(28,42,66,.17)"; g.fillRect(0, 0, w, h); if (!quieto) { g.strokeStyle = "rgba(190,214,232,.42)"; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < w * h / 5200; k++) { const x = (rn(k, 1, 1) * (w + 80) + ms * .06) % (w + 40) - 20, y = (rn(k, 2, 2) * h + ms * (.55 + rn(k, 3, 3) * .3)) % (h + 20) - 10; g.moveTo(x, y); g.lineTo(x + 2, y + 9); } g.stroke(); } }
   else if (e === 3 && (agua || rn(S.dia >> 3, 1, 1) > .5)) { g.fillStyle = "rgba(255,255,255,.8)"; for (let k = 0; k < w * h / 6500; k++) { const x = (rn(k, 1, 1) * w + (quieto ? 0 : Math.sin(ms / 900 + k) * 14 + ms * .012)) % w, y = (rn(k, 2, 2) * h + (quieto ? 0 : ms * (.03 + rn(k, 3, 3) * .04))) % h; g.fillRect(x, y, k % 3 ? 2 : 3, k % 3 ? 2 : 3); } }
-  else if (c === "sequia") { g.fillStyle = "rgba(226,140,40,.1)"; g.fillRect(0, 0, w, h); }
+  if (S.ceniza > 0) { g.fillStyle = "rgba(48,40,44," + Math.min(.34, .12 + S.ceniza / 300) + ")"; g.fillRect(0, 0, w, h); if (!quieto) { g.fillStyle = "rgba(190,184,184,.5)"; for (let k = 0; k < w * h / 9000; k++) g.fillRect((rn(k, 5, 5) * w + ms * .01) % w, (rn(k, 6, 6) * h + ms * .025) % h, 2, 2); } }
+  if (c === "sequia") { g.fillStyle = "rgba(226,140,40,.1)"; g.fillRect(0, 0, w, h); }
 }
-raiz.QP = { TP, iniciar, cuadro, icono, colorReino, sprite, reiniciar() { est = -1; fx = []; } };
+/* capas: ver el mundo por lo que normalmente no se ve */
+let capa = "";
+function pintaCapa(g, S, vx, vy, vw, vh) {
+  const malos = capa === "enfermedad" ? S.pueblos.filter(s => !s.ruina && s.mal + s.peste + s.ratas * .3 > .05) : null;
+  for (let y = Math.max(0, vy / TP | 0); y < Math.min(H, (vy + vh) / TP + 1); y++) for (let x = Math.max(0, vx / TP | 0); x < Math.min(W, (vx + vw) / TP + 1); x++) {
+    const i = y * W + x; if (S.ter[i] <= T.COSTA) continue; let c = "";
+    if (capa === "fertilidad") { const f = S.fert[i]; c = f < 5 ? "rgba(190,70,40,.62)" : f < 10 ? "rgba(226,150,60,.5)" : f < 15 ? "rgba(232,212,90,.42)" : f < 21 ? "rgba(120,190,70,.5)" : "rgba(40,150,80,.66)"; }
+    else { let n = S.agua[i] ? S.agua[i].n / 60 : 0; const d = S.cad[i]; if (d) n = Math.max(n, d.e > 9 && d.e < 55 ? 1 : .4); for (const s of malos) { const u = Math.hypot(s.x - x, s.y - y); if (u < 5) n = Math.max(n, (s.mal + s.peste + s.ratas * .3) * (1.3 - u / 5)); } c = n > .08 ? "rgba(178,60,120," + Math.min(.72, .2 + n * .6).toFixed(2) + ")" : "rgba(20,24,40,.28)"; }
+    g.fillStyle = c; g.fillRect(x * TP, y * TP, TP, TP);
+  }
+}
+raiz.QP = { TP, get capa() { return capa; }, set capa(c) { capa = c; }, iniciar, cuadro, icono, colorReino, sprite, reiniciar() { est = -1; fx = []; } };
 })(window);

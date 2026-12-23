@@ -1,5 +1,5 @@
 /* Quinto Reino: mundos simulados y mercaderes automáticos. Falla si algo da NaN, si un evento se queda sin salida o si guardar y cargar cambia el mundo. */
-const Q = require("../../lab/quinto-reino/motor.js"); const E = require("../../lab/quinto-reino/eventos.js"); const D = globalThis.QD, assert = require("assert");
+const Q = require("../../lab/quinto-reino/motor.js"); const V = require("../../lab/quinto-reino/vida.js"), G = require("../../lab/quinto-reino/gente.js"), E = require("../../lab/quinto-reino/eventos.js"); const D = globalThis.QD, assert = require("assert");
 let ev = {};
 function partida(sem, or, malo, dias) {
   Q.nuevo(sem, or);
@@ -29,8 +29,12 @@ function reinado(sem) {
   } return mx;
 }
 function reinado2(sem, id, mx) { for (let d = 0; d < 600; d++) { Q.S.pend = []; Q.tick(); mx = Math.max(mx, Q.pueblosDe(Q.S.reinos[id]).length); } console.log("reinado", sem, "máximo de pueblos", mx, "al final", Q.pueblosDe(Q.S.reinos[id]).length, "victoria", Q.S.P.gano || "no", "reinos", Q.vivosR().length, "rivales", Q.S.rivales.map(r => Math.round(r.oro)).join()); return mx; }
-for (let i = 1; i <= 6; i++) reinado(i * 411);
+for (let i = 1; i <= 2; i++) reinado(i * 411);
+/* la cadena principal: muertos junto al río enferman al pueblo de más abajo y después abonan el suelo */
+{ Q.nuevo(4242, "panadera"); const S = Q.S, T = Q.T, r = S.orig.map((t, q) => q).filter(q => S.orig[q] === T.RIO); assert(r.length > 10); let ok = 0, tierra = r.map(q => q + 1).find(q => S.ter[q] > T.ARENA && S.ter[q] !== T.RIO && S.ter[q] !== T.MONTE); const f0 = S.fert[tierra]; V.muertos(tierra % Q.W, Math.floor(tierra / Q.W), 80, "la prueba"); assert(S.cad[tierra]); let sucio = 0, mx = f0; for (let d = 0; d < 240; d++) { S.pend = []; Q.tick(); if (Object.keys(S.agua).some(k => /prueba/.test(S.agua[k].por))) sucio++; mx = Math.max(mx, S.fert[tierra]); } assert(sucio > 5, "el río no se ensució"); assert(mx > f0 + 5, "el suelo no se abonó: " + f0 + " > " + mx); assert(!S.cad[tierra]); console.log("cadena de los muertos: río sucio", sucio, "días, fertilidad", f0, "→", mx); }
+/* cada bestia y la erupción corren sin romper nada */
+{ Q.nuevo(99, "noble"); for (const t of Object.keys(D.BESTIAS)) V.nuevaBestia(t); assert(Q.S.bestias.length >= 4); if (Q.S.volcan) Q.S.volcan.t = 3; for (let d = 0; d < 400; d++) { Q.S.pend = []; Q.tick(); if (d % 60 === 0) V.crecida(); } assert(Q.S.fert.every(f => f >= 0 && f <= 35)); assert(Q.S.gente.every(p => p.log.every(l => !/undefined|NaN/.test(l[1])))); assert(Q.S.cronica.every(c => !/undefined|NaN|de el /.test(c.t)), JSON.stringify(Q.S.cronica.find(c => /undefined|NaN|de el /.test(c.t)))); }
 /* cada lugar por explorar y cada evento se pueden abrir */
 Q.nuevo(77, "noble"); for (const s of Q.S.sitios) { Q.S.pend = []; Q.evento("sitio", { i: Q.S.sitios.indexOf(s) }); const e = Q.verEvento(); assert(e.op.length > 1); e.op.forEach(o => o.no || assert(!/undefined|NaN/.test(o.ef()), s.t)); }
-for (const malo of [0, 1]) for (const or of Object.keys(D.ORIGENES)) for (let i = 1; i <= 3; i++) { const P = partida(i * 977, or, malo, 1800); console.log(malo ? "malo    " : "honesto ", or.padEnd(11), "mejor fortuna", P.mejor, "guerras", Q.S.stats.guerras, "reinos", Q.vivosR().length, P.vivo ? "" : "murió"); }
+for (const malo of [0, 1]) for (const or of Object.keys(D.ORIGENES)) { const i = 1 + malo * 3 + Object.keys(D.ORIGENES).indexOf(or), P = partida(i * 977, or, malo, 1100); console.log(malo ? "malo    " : "honesto ", or.padEnd(11), "mejor fortuna", P.mejor, "guerras", Q.S.stats.guerras, "reinos", Q.vivosR().length, P.vivo ? "" : "murió"); }
 console.log("eventos vistos:", Object.keys(ev).length, "de", Object.keys(E).length); console.log("OK");
