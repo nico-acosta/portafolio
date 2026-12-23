@@ -17,5 +17,20 @@ function partida(sem, or, malo, dias) {
   }
   return Q.S.P;
 }
+/* reinado: se corona, declara la guerra, conquista y convence pueblos */
+function reinado(sem) {
+  Q.nuevo(sem, "desertor"); const P = Q.S.P; P.oro = 30000; P.rango = 3; for (const k of Q.vivosR()) P.rep[k.id] = 30; for (let i = 0; i < 9000 && !P.base; i++) Q.fundar(Q.ent(0, Q.N - 1), "Fuerte"); assert(P.base); for (const e in D.EDIF) for (let i = 0; i < 4; i++) Q.construir(e); P.base.st = { armas: 60, pan: 200 }; P.oro = 20000; Q.entrenar(60);
+  const r = Q.proclamar("Prueba"); assert(r.ok, r.m); const m = Q.miReino(); let mx = 0;
+  for (let d = 0; d < 1500 && P.vivo; d++) {
+    let g = 0; while (Q.S.pend.length && g++ < 9) { const e = Q.verEvento(); if (!e) break; const op = e.op.map((o, i) => i).filter(i => !e.op[i].no && !/Cerrar aquí/.test(e.op[i].t)); const id = Q.S.pend[0].id; assert(op.length, id); ev[id] = (ev[id] || 0) + 1; assert(!/undefined|NaN/.test(Q.resolver(op[Math.floor(Math.random() * op.length)]) + e.x + e.t), id); if (!P.vivo) break; }
+    if (d % 30 === 0) { P.oro = Math.max(P.oro, 3000); P.base && (P.base.st.armas = 40, P.base.st.pan = 150); Q.entrenar(20); const e = Q.S.pueblos.filter(s => !s.ruina && s.k !== m.id).sort((a, b) => Q.dist(a, P.base) - Q.dist(b, P.base))[0]; if (e && P.tropas > 25) { if (!m.guerra[e.k]) Q.declarar(e.k); Q.marchar(e.id, P.tropas - 8); } for (const k in m.guerra) if (d % 180 === 0) Q.pedirPaz(+k); const a = Q.elige(Q.vivosR()); if (a) { Q.aliar(a.id); Q.tributo(a.id); } const t = Q.elige(Q.S.pueblos.filter(s => !s.ruina)); P.r = null; P.en = t.id; P.x = P.px = t.x; P.y = P.py = t.y; if (t.k === m.id) { Q.reclutar(); Q.guarnecer(3); Q.amurallar(); Q.fijaImp(Q.ent(0, 2)); } else Q.bandera(); Q.rivalAccion(Q.ent(0, 2), Q.elige(["pacto", "asalto", "difamar"])); }
+    if (d === 700) { const a = Q.guardar(); Q.cargar(a); assert.strictEqual(Q.guardar(), a); return reinado2(sem, m.id, mx); }
+    Q.tick(); mx = Math.max(mx, Q.pueblosDe(m).length); assert(isFinite(P.oro));
+  } return mx;
+}
+function reinado2(sem, id, mx) { for (let d = 0; d < 600; d++) { Q.S.pend = []; Q.tick(); mx = Math.max(mx, Q.pueblosDe(Q.S.reinos[id]).length); } console.log("reinado", sem, "máximo de pueblos", mx, "al final", Q.pueblosDe(Q.S.reinos[id]).length, "victoria", Q.S.P.gano || "no", "reinos", Q.vivosR().length, "rivales", Q.S.rivales.map(r => Math.round(r.oro)).join()); return mx; }
+for (let i = 1; i <= 6; i++) reinado(i * 411);
+/* cada lugar por explorar y cada evento se pueden abrir */
+Q.nuevo(77, "noble"); for (const s of Q.S.sitios) { Q.S.pend = []; Q.evento("sitio", { i: Q.S.sitios.indexOf(s) }); const e = Q.verEvento(); assert(e.op.length > 1); e.op.forEach(o => o.no || assert(!/undefined|NaN/.test(o.ef()), s.t)); }
 for (const malo of [0, 1]) for (const or of Object.keys(D.ORIGENES)) for (let i = 1; i <= 3; i++) { const P = partida(i * 977, or, malo, 1800); console.log(malo ? "malo    " : "honesto ", or.padEnd(11), "mejor fortuna", P.mejor, "guerras", Q.S.stats.guerras, "reinos", Q.vivosR().length, P.vivo ? "" : "murió"); }
 console.log("eventos vistos:", Object.keys(ev).length, "de", Object.keys(E).length); console.log("OK");

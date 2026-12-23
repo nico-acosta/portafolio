@@ -44,6 +44,7 @@ button { cursor: pointer; }
 .fila .ac { display: flex; gap: .35rem; align-items: center; }
 .pr { font-variant-numeric: tabular-nums; font-weight: 600; } .pr.c { color: var(--mal); } .pr.b { color: var(--bien); }
 .bt { background: var(--f3); border: 0; border-radius: 5px; min-height: 40px; padding: .4rem .75rem; font-weight: 500; box-shadow: 0 2px 0 #0b0a11; }
+.cu > div > .bt:not(.an) { margin-bottom: .4rem; }
 .bt:active { transform: translateY(2px); box-shadow: none; }
 .bt.pri { background: var(--oro); color: #241a06; } .bt.pel { background: #7e3427; }
 .bt[aria-disabled="true"] { opacity: 1; background: var(--f2); color: var(--t3); box-shadow: none; }

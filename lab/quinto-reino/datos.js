@@ -14,7 +14,9 @@ D.BIENES = {
   armas:        { n: "Armas",        base: 34, dem: 0.03, sup: 1.1 },
   telas:        { n: "Telas",        base: 18, dem: 0.14, sup: 1.0 },
   medicina:     { n: "Medicina",     base: 28, dem: 0.07, sup: 1.12 },
-  vino:         { n: "Vino",         base: 21, dem: 0.12, sup: 1.1 }
+  vino:         { n: "Vino",         base: 21, dem: 0.12, sup: 1.1 },
+  sal:          { n: "Sal",          base: 14, dem: 0.16, sup: 1.08 },
+  joyas:        { n: "Joyas",        base: 64, dem: 0.03, sup: 1.05 }
 };
 D.LB = Object.keys(D.BIENES);
 D.COMIDA = ["pan", "pescado", "trigo"];
@@ -44,6 +46,12 @@ D.MUNDOS = {
   dragon:   { n: "El dragón despierta", t: "Algo enorme sobrevuela los campos en busca de fuego." },
   seco:     { n: "Años de sequía",     t: "Llueve poco y cualquier chispa se vuelve incendio." },
   lobos:    { n: "Tierra de lobos",    t: "Las manadas son grandes y no le temen a las carretas." },
+  ferias:   { n: "Años de modas",     t: "Cada par de meses todo el mundo quiere lo mismo, y lo paga caro." },
+  ninos:    { n: "Reyes niños",       t: "Los monarcas son muy jóvenes, muy caprichosos y fáciles de reemplazar." },
+  merce:    { n: "Soldados sin rey",  t: "Sobran espadas en venta: escoltas y tropas cuestan la mitad." },
+  dorado:   { n: "Edad de oro",       t: "Los pueblos tienen el doble de oro para gastar. Y tus rivales también." },
+  ruinas:   { n: "Tierra de ruinas",  t: "Hubo un imperio aquí. Quedan muchos más lugares por explorar." },
+  temblor:  { n: "Suelo inquieto",    t: "La tierra tiembla seguido. Los muros y las minas no duran." },
   hierro:   { n: "Fiebre del hierro",  t: "Todos quieren armas y pagan el doble por ellas." }
 };
 
@@ -51,14 +59,18 @@ D.ORIGENES = {
   panadera:  { n: "Familia panadera", t: "Conoces a la gente. Partes con pan y mejor reputación.", oro: 110, carga: { pan: 14 }, rep: 12, sigilo: 0 },
   desertor:  { n: "Desertor",         t: "Sabes pelear. Partes con 4 escoltas, pero un reino te busca.", oro: 130, carga: { armas: 2 }, rep: 0, sigilo: 0.05, escolta: 4 },
   contraband:{ n: "Contrabandista",   t: "Te mueves de noche. Tus sabotajes dejan menos pistas.", oro: 140, carga: { vino: 5 }, rep: -6, sigilo: 0.18 },
-  noble:     { n: "Noble sin tierras", t: "Tienes más oro y contactos, pero también una deuda.", oro: 420, carga: {}, rep: 5, sigilo: 0, deuda: 380 }
+  noble:     { n: "Noble sin tierras", t: "Tienes más oro y contactos, pero también una deuda.", oro: 420, carga: {}, rep: 5, sigilo: 0, deuda: 380 },
+  curandera: { n: "Curandera",        t: "Partes con medicina y nadie desconfía de ti. No sabes negociar armas.", oro: 90, carga: { medicina: 5 }, rep: 18, sigilo: 0, tal: "pueblo" },
+  espia:     { n: "Espía retirado",   t: "Escuchas rumores gratis, pero todos los reinos tienen dudas sobre ti.", oro: 150, carga: { telas: 3 }, rep: -14, sigilo: 0.08, tal: "oido" },
+  domadora:  { n: "Domadora",         t: "Los lobos te respetan y tus caballos vuelan. Partes casi sin oro.", oro: 45, carga: { trigo: 10 }, rep: 0, sigilo: 0, cab: 2, tal: "lobos" }
 };
 
 D.RANGOS = [
   { n: "Buhonero",    t: "Junta 500 de fortuna y compra tu primera bodega." },
   { n: "Comerciante", t: "Junta 2.500 de fortuna y funda tu base." },
   { n: "Señor",       t: "Junta 9.000 de fortuna y mantén 25 tropas." },
-  { n: "Potencia",    t: "Los reyes ya te miran como a un igual." }
+  { n: "Potencia",    t: "Proclama tu propio reino desde Negocio, en la sección Reino." },
+  { n: "Quinto reino", t: "Gana por la corona, por el oro o por la paz." }
 ];
 
 /* dif: dificultad · pista: rastro que deja · afecta: bienes que se encarecen */
@@ -72,6 +84,9 @@ D.OPS = {
   pozo:     { n: "Ensuciar el pozo",        dif: 0.2,  pista: 55, afecta: ["medicina"], t: "Provoca un brote de enfermedad que puede viajar." },
   revuelta: { n: "Encender una revuelta",   dif: 0.25, pista: 34, afecta: [], t: "Sube mucho el descontento. Puede cambiar de bandera." },
   carta:    { n: "Falsificar una carta",    dif: 0.28, pista: 42, afecta: ["armas"], t: "Dos reinos creerán que el otro los insultó." },
+  moneda:   { n: "Meter moneda falsa",      dif: 0.2,  pista: 34, afecta: ["joyas"], t: "Vacías la caja del pueblo y te quedas con una parte." },
+  espia:    { n: "Dejar un espía",          dif: 0.02, pista: 8,  afecta: [], t: "Verás siempre sus precios y te avisará si preguntan por ti." },
+  emboscada:{ n: "Emboscar sus caravanas",  dif: 0.12, pista: 28, afecta: [], t: "Todo lo que viaje desde o hacia aquí se pierde. Tú recoges algo." },
   rey:      { n: "Eliminar al monarca",     dif: 0.5,  pista: 80, afecta: [], t: "Solo en la capital. La sucesión puede partir el reino." }
 };
 D.METODOS = {
@@ -79,6 +94,40 @@ D.METODOS = {
   bandidos: { n: "Pagar bandidos", t: "Deja menos rastro. A veces vuelven a cobrar.", costo: 70, exito: 0.8, pista: 0.55 },
   disfraz:  { n: "Con uniformes de otro reino", t: "Necesitas 3 escoltas. Culpas a otro desde el principio.", costo: 170, exito: 0.88, pista: 0.4 }
 };
+
+/* Talentos: uno a elegir entre tres en cada ascenso y al llegar a ciertas fortunas */
+D.TALENTOS = {
+  labia:    { n: "Labia",             t: "Pagas 4 puntos menos de impuesto en todas partes." },
+  sombra:   { n: "Paso de gato",      t: "Tus golpes tienen más éxito y dejan un 12% menos de pistas." },
+  lomo:     { n: "Carreta reforzada", t: "Tu carreta carga 25 más, desde ahora." },
+  oido:     { n: "Buen oído",         t: "Los rumores son gratis." },
+  olvido:   { n: "Gente olvidadiza",  t: "Las pistas en tu contra se enfrían el triple de rápido." },
+  general:  { n: "Alma de general",   t: "Tus tropas y escoltas pelean un 30% mejor." },
+  tierra:   { n: "Mano verde",        t: "Tu base produce un 50% más." },
+  pueblo:   { n: "Querido por todos", t: "Las donaciones valen el doble y vender comida al hambriento da mucha más fama." },
+  buitre:   { n: "Olfato de buitre",  t: "Ganas un 20% más vendiendo en pueblos con hambre, peste o asedio." },
+  armero:   { n: "Maestro armero",    t: "Entrenar soldados no cuesta oro, solo armas." },
+  caras:    { n: "Mil caras",         t: "Los disfraces no necesitan escoltas y siempre puedes entrar a un pueblo que te vetó." },
+  lobos:    { n: "Amigo de las bestias", t: "Los lobos no te atacan. El dragón nunca elige tus pueblos." },
+  cuentas:  { n: "Contador",          t: "Tus caravanas cargan 12 más y no te cobran sueldo." },
+  fuego:    { n: "Piromante",         t: "Quemar es casi infalible, incluso con lluvia." },
+  corona:   { n: "Presencia real",    t: "Los pueblos aceptan tu bandera con más facilidad y se rebelan menos." },
+  saqueo:   { n: "Botín de guerra",   t: "Cada batalla o conquista ganada trae el triple de oro." }
+};
+D.METAS = [1500, 5000, 14000, 30000];
+/* Tres maneras de ganar siendo rey */
+D.VICT = { pueblos: 8, oro: 45000, paz: 65 };
+D.SITIOS = {
+  torre:     { n: "Torre de vigía" },
+  santuario: { n: "Santuario olvidado" },
+  cueva:     { n: "Cueva honda" },
+  tumba:     { n: "Tumba real" },
+  mina:      { n: "Mina perdida" },
+  campamento:{ n: "Campamento abandonado" },
+  circulo:   { n: "Círculo de piedras" },
+  biblioteca:{ n: "Biblioteca enterrada" }
+};
+D.RIVALES = [["Doña Quintral", "ambiciosa"], ["Maese Orrego", "tramposo"], ["Baltazar Funes", "simpático"], ["La Viuda Carmine", "vengativa"], ["Hugo Tresplatas", "cobarde"], ["Ermelinda Roca", "honesta"]];
 
 /* Edificios de la base */
 D.EDIF = {

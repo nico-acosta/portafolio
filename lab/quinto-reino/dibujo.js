@@ -23,6 +23,15 @@ const SP = {
   dragon0: ["d.........d...", "dd.......dd...", "ddd..D..ddd...", ".dddDDDddd....", "..DDDDDDDDD.D.", "DD.DDDDDDDDDaD", "...DDD..DD.DDD", "....D....D...."],
   dragon1: ["..............", ".....D........", "....DDD.......", "..DDDDDDDDD.D.", "DDdDDDDDdDDDaD", ".dddDDdddD.DDD", "ddd.....ddd...", "d.........d..."]
 };
+SP.rival = ["....bbbb...", "...bbbbbb..", ".PP.bbbbbb.", "PPP.MMMMMM.", ".PPPMMMMMM.", ".P.P.k..k.."];
+SP.torreV = ["g.g.g", "ggggg", ".gGg.", ".gng.", ".gGg.", ".vgg.", ".ggv."];
+SP.santuario = ["...h...", "..hhh..", ".hhhhh.", "hhhhhhh", ".h.a.h.", ".h.a.h.", "ggggggg"];
+SP.cueva = ["..gGg...", ".gggGGg.", "ggnnnGGg", "gnnnnnGG", "gnnnnnnG"];
+SP.tumba = ["..hhh..", ".hhghh.", ".hgggh.", ".hhghh.", ".hhghh.", "vhhhhhv"];
+SP.mina = ["mmmmmmm", "mnnnnnm", "mnnannm", "mnnnnnm", "mngGgnm"];
+SP.campamento = ["....t...", "...ttT..", "..ttnTT.", ".ttnnnTT", "o......."];
+SP.circulo = ["..g..g..", "g......g", "........", "g......g", "..G..G.."];
+SP.biblioteca = [".aaaaa.", "aaaaaaa", "g.g.g.g", "g.g.g.g", "g.g.g.g", "ggggggg"];
 const cache = {};
 function claro(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return "rgb(" + c.join() + ")"; }
 function sprite(n, col) { const k = n + (col || ""); if (cache[k]) return cache[k]; const m = SP[n], w = Math.max(...m.map(r => r.length)), c = mk(w, m.length), g = c.getContext("2d"); m.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const p = r[x]; if (p === ".") continue; g.fillStyle = p === "C" ? (y > 1 && (x + y) % 3 === 0 ? claro(col || "#a55", .82) : col || "#a55") : PAL[p]; g.fillRect(x, y, 1, 1); } }); return cache[k] = c; }
@@ -39,6 +48,8 @@ const IC = {
   telas: ["..........", ".rrrrrrrr.", "rrDrrDrrrd", "rrrrrrrrdd", "rDrrDrrrd.", "wwwwwwwww.", "wtwwtwwwT.", "wwwwwwwwT.", ".........."],
   medicina: ["...mm.....", "...hh.....", "...hh.....", "..h..h....", ".hvvvvh...", ".hvyvvh...", ".hvvvvh...", ".hvvyvh...", "..hhhh....", ".........."],
   vino: ["....mm....", "....vv....", "....vv....", "...vvvv...", "..vdddDv..", "..vwwwwv..", "..vwddwv..", "..vwwwwv..", "..vddddv..", "...vvvv..."],
+  sal: ["..........", "....ww....", "...wwww...", "...whww...", "..wwwwhw..", "..whwwww..", ".wwwwhwww.", ".whwwwwhw.", "hhhhhhhhhh", ".........."],
+  joyas: ["..........", "..........", "..DDrDDD..", ".DrrDrrDd.", "DDDDDDDDDd", ".DrDDDrDd.", "..DrDDDd..", "...DrDd...", "....Dd....", ".........."],
   oro: ["..........", "...aaaa...", "..ayyyya..", ".ayyaayya.", ".ayayyaya.", ".ayayyaya.", ".ayyaayya.", "..ayyyya..", "...aaaa...", ".........."],
   tropa: ["....hh....", "...hhhh...", "...hssh...", "....ss..h.", "..gggggg h", ".ggagggg.h", ".gggggggsh", "...gggg..h", "...n..n..h", "...n..n..."]
 };
@@ -71,7 +82,7 @@ function tile(i) {
     if (so === 3) { px(c, 0, 1, 2, 2); px(c, 6, 5, 2, 2); } else { px(c, 3, 3, 3, 3); if (v(1, 0)) px(c, 5, 3, 3, 3); if (v(-1, 0)) px(c, 0, 3, 3, 3); if (v(0, 1)) px(c, 3, 5, 3, 3); if (v(0, -1)) px(c, 3, 0, 3, 3); for (const [dx, dy, a, d] of [[1, 1, 5, 5], [-1, -1, 1, 1], [1, -1, 5, 1], [-1, 1, 1, 5]]) if (v(dx, dy) && !v(dx, 0) && !v(0, dy)) { px(c, a, d, 2, 2); px(c, dx > 0 ? 6 : 0, dy > 0 ? 6 : 0, 2, 2); } if (so === 2) { px("#5f4022", 2, 2, 5, 1); px("#5f4022", 2, 6, 5, 1); } } }
 }
 function todo() { est = Q.estacion(); for (let i = 0; i < Q.N; i++) tile(i); }
-function colorReino(k) { return D.COLORES[k % D.COLORES.length]; }
+function colorReino(k) { if (Q.S && Q.S.reinos[k] && Q.S.reinos[k].yo) return "#e9b94f"; return D.COLORES[k % D.COLORES.length]; }
 function fronteras() {
   const S = Q.S; gf.clearRect(0, 0, W * TP, H * TP); const de = i => { const s = S.pueblos[S.dom[i]]; return s && !s.ruina ? s.k : -1; };
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = Q.idx(x, y), k = de(i); if (k < 0) continue; const c = colorReino(k); gf.fillStyle = c; gf.globalAlpha = .11; gf.fillRect(x * TP, y * TP, TP, TP); gf.globalAlpha = .8; if (de(i + 1) !== k) gf.fillRect(x * TP + 7, y * TP, 1, TP); if (de(i - 1) !== k) gf.fillRect(x * TP, y * TP, 1, TP); if (de(i + W) !== k) gf.fillRect(x * TP, y * TP + 7, TP, 1); if (de(i - W) !== k) gf.fillRect(x * TP, y * TP, TP, 1); }
@@ -111,6 +122,8 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   if (z >= .9) ag(S.fauna, (a, x, y, i) => pon(a.t, "", x, y, i));
   ag(S.bandas, (b, x, y) => { pon("bandido", "", x, y); if (b.h > 9) pon("bandido", "", x + 7, y + 3); if (F % 2) { g.fillStyle = "#ffb13d"; g.fillRect(x - 5, y + 2, 2, 2); } });
   ag(S.caravanas, (c, x, y, i) => pon("carreta", "", x, y + (F & 1 ? 0 : -.5), !i));
+  for (const s of S.sitios || []) { const x = (s.x + .5) * TP, y = (s.y + .5) * TP; if (ve(x, y, 16)) cosas.push([y, () => { pon(s.t === "torre" ? "torreV" : s.t, "", x, y + 1); if (!s.visto && F % 4) { g.fillStyle = "#ffe98a"; g.fillRect(x + 4, y - 9, 1, 3); g.fillRect(x + 3, y - 8, 3, 1); } }]); }
+  ag((S.rivales || []).filter(r => !r.fuera && r.r), (c, x, y, i) => pon("rival", "", x, y + (F & 1 ? 0 : -.5), !i));
   ag(S.refugiados, (r, x, y) => { for (let k = 0; k < Math.min(4, 1 + r.n / 8); k++) pon("gente", "", x + k * 3 - 4, y + (k & 1)); });
   ag(S.inspectores, (r, x, y) => { pon("inspector", "", x, y); });
   ag(S.ejercitos, (e, x, y) => { const c = colorReino(e.k), n = Math.min(12, Math.max(3, Math.round(e.h / 7))), R = e.sitio ? 1 : 0; for (let k = 0; k < n; k++) { const a = k * 2.4, d = R ? 20 : 1.8 * Math.sqrt(k + .5) * 1.8; pon("soldado", c, x + Math.cos(a) * d * 1.1, y + Math.sin(a) * d * .7 + ((F + k) & 1 ? 0 : -1)); } g.fillStyle = "#1a1720"; g.fillRect(x, y - 13, 1, 9); g.fillStyle = c; g.fillRect(x + 1, y - 13, 6, 4); });
