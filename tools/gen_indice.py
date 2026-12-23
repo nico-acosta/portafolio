@@ -48,7 +48,7 @@ P=[ # id, n, fecha, tipo, tags, disp, titulo, desc
 TIPOS=[("juego","Juego"),("simulador","Simulador"),("herramienta","Herramienta"),("curiosidad","Curiosidad"),("audio","Audio")]
 NOM=dict(TIPOS)
 # Proyectos que siguen en lab/<id>/ pero no muestran tarjeta en el índice (para volver a mostrarlos, quita el id de aquí).
-OCULTOS={"torre"}
+OCULTOS={"torre","sudoku","firewall","matatenas","artilleria","orbes","botellas","sopa","eter-taller"}
 P=[x for x in P if x[0] not in OCULTOS]
 cards=[]
 assert all(p[0] in REL for p in P), [p[0] for p in P if p[0] not in REL]
@@ -81,7 +81,7 @@ doc=f'''<!DOCTYPE html>
 <meta property="og:title" content="Lab · Nicolás Acosta">
 <meta property="og:description" content="Juegos, simuladores de ingeniería, herramientas y curiosidades hechas desde cero con HTML, CSS y JavaScript.">
 <meta property="og:url" content="https://nicolasacosta.cl/lab/">
-<meta property="og:image" content="https://nicolasacosta.cl/lab/img/firewall.jpg">
+<meta property="og:image" content="https://nicolasacosta.cl/lab/img/quinto-reino.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
