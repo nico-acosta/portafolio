@@ -68,7 +68,7 @@ button { cursor: pointer; }
 .portada .arr { display: flex; justify-content: space-between; font-size: .9rem; } .portada a { color: var(--tx); }
 .portada h1 { font: 700 clamp(3.1rem, 16vw, 6rem)/.86 var(--pix); margin: 13dvh auto 0; text-align: center; color: var(--oro); text-shadow: 0 4px 0 #14131d, 0 0 24px rgba(16, 15, 24, .8); }
 .portada.opciones { background: rgba(16, 15, 24, .86); } .portada h2 { font: 700 2.2rem/1 var(--pix); color: var(--oro); margin: 1.2rem auto .4rem; } .portada h3 { font-weight: 600; font-size: 1rem; margin: 1rem auto .5rem; }
-.portada .bots { display: grid; gap: .7rem; max-width: 22rem; margin: auto auto 12dvh; } .portada .bots .bt { font: 600 1.3rem var(--pix); min-height: 60px; } .bots .bt small { display: block; font: 400 .84rem "IBM Plex Sans", sans-serif; }
+.portada .bots { display: grid; gap: .7rem; max-width: 22rem; margin: auto auto 0; } .portada .bots .bt { font: 600 1.3rem var(--pix); min-height: 60px; } .bots .bt small { display: block; font: 400 .84rem "IBM Plex Sans", sans-serif; }
 .portada .fin { display: grid; gap: .5rem; position: sticky; bottom: -1.4rem; background: var(--f0); padding: .7rem 0 1.2rem; }
 .vol, .enl { background: none; border: 0; padding: .5rem .2rem; text-decoration: underline; text-underline-offset: 3px; text-align: left; } .vol { font-size: 1rem; margin-left: -.2rem; }
 .lg .fila { grid-template-columns: minmax(0, 1fr) auto; } .abre { background: none; border: 0; text-align: left; padding: .35rem 0; min-width: 0; } .abre b { font-weight: 600; overflow-wrap: anywhere; } .abre small { display: block; color: var(--t2); font-size: .84rem; } .lg { margin-bottom: .9rem; }
@@ -88,3 +88,4 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .toast div { animation: none; } }
 .portada .ver { margin-left: auto; color: var(--tx); font-variant-numeric: tabular-nums; }
 .vm { display: grid; gap: .5rem; margin: .4rem 0 1rem; font-weight: 500; } .vm input { width: 100%; height: 44px; margin: 0; accent-color: var(--oro); }
+.portada .desc { max-width: 22rem; margin: 1.3rem auto 9dvh; text-align: center; text-wrap: balance; line-height: 1.5; color: var(--tx); }
