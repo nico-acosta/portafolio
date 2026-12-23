@@ -5,7 +5,7 @@
   var cv = document.getElementById("ec"), g = cv.getContext("2d");
   var W = 320, H = 180, TS = 16;
   g.imageSmoothingEnabled = false;
-  var VERSION = "0.9.5"; // sube con cada tanda de cambios (ver CLAUDE.md)
+  var VERSION = "0.9.6"; // sube con cada tanda de cambios (ver CLAUDE.md)
   var S = null, modo = "titulo", ui = [], tiempo = 0, pausa = false;
   var rnd = Math.random, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
   var tmpC = A.mk(160, 140), tmpG = tmpC.getContext("2d");
@@ -816,7 +816,7 @@
       case "txt": C.msg = e.s; C.espera = 0.8; break;
       case "balas": if (v) v.balas = e.balas; C.msg = e.s || C.msg; Au.sfx("recarga"); C.espera = 0.7; break;
       case "dmg": if (C.anim === "vampiro" && !e.dot && e.id !== C.actor) C.chupa = centroTarget(e.id);
-        if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "vampiro" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "torre_raf" || C.anim === "torre_can" ? "impacto" : C.anim === "torre_art" ? "explosion" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
+        if (C.sonImp && C.anim === "torre_art") { C.sonImp = false; Au.sfx("explosion"); } if (v) { v.hp = e.hp; v.flash = OPC.red ? 0 : 0.2; if (!e.dot) v.hit = .35; } if (!e.dot) golpeVisual(e); popup(e.id, "-" + e.n + (e.crit ? "!" : ""), e.dot ? "l" : e.crit ? "y" : e.deb ? "o" : "w"); if (!e.dot) efecto(C.anim === "disparo" || C.anim === "vampiro" || C.anim === "apunta" || C.anim === "rafaga" ? "impacto" : C.anim === "torre_raf" || C.anim === "torre_can" ? "impacto" : C.anim === "torre_art" ? "explosion" : C.anim === "sanar" ? "cura" : C.anim, e.id); if (v && C.vis[e.id] && C.st.a.some(function (a) { return a.id === e.id; })) { C.shake = OPC.red ? 0 : 0.25; vibra(e.crit ? 70 : 35); } if (!e.dot) Au.sfx("golpe"); if (e.crit) C.msg += " ¡Crítico!"; else if (e.deb) C.msg += " ¡Es su punto débil!"; C.espera = espEntre(0.55); break;
       case "cura": if (C.anim === "vampiro" && C.chupa) { var cf = centroTarget(e.id); for (var kk = 0; kk < 10; kk++) { var px = C.chupa.x + (Math.random() - .5) * 14, py = C.chupa.y + (Math.random() - .5) * 18; C.parts.push({ x: px, y: py, vx: (cf.x - px) * 2.2, vy: (cf.y - py) * 2.2, g: 0, t: 0, life: .45, c: kk % 2 ? "#ff2a55" : "#ffffff", s: kk % 3 ? 1 : 2 }); } }
         if (v) v.hp = e.hp; popup(e.id, "+" + e.n, "l"); if (e.revive && v) { v.muerto = false; v.alpha = 1; } efecto("cura", e.id); C.espera = 0.5; break;
       case "ep": if (v) v.ep = e.ep; popup(e.id, (e.n > 0 ? "+" : "") + e.n + " PE", "c"); C.espera = 0.4; break;
@@ -838,9 +838,9 @@
             C.proy.push({ x0: mt.x, y0: mt.y, x1: mt.x + 4 + Math.random() * 14, y1: -30, t: 0, dur: .36, tipo: "obus", c: "#d9a566" });
             C.espera = .5; break;
           }
-          C.msg = "¡Los proyectiles caen del cielo!"; Au.sfx("explosion");
-          e.todos.forEach(function (id, k) { var ob = centroTarget(id); C.proy.push({ x0: ob.x, y0: -30, x1: ob.x, y1: ob.y, t: -k * .05, dur: .3, tipo: "obus", c: "#d9a566" }); });
-          C.espera = .36; break;
+          C.msg = "¡Los proyectiles caen del cielo!"; C.sonImp = true;
+          e.todos.forEach(function (id, k) { var ob = centroTarget(id); C.proy.push({ x0: ob.x, y0: -30, x1: ob.x, y1: ob.y, t: -k * .05, dur: .2, tipo: "obus", c: "#d9a566" }); });
+          C.espera = .2; espFija = true; break;
         }
         var tt = centroTarget(e.a), can = nv >= 4; if (vt) { vt.ang = Math.atan2(tt.y - mt.y, tt.x - mt.x); vt.rc = can ? .25 : e.rafaga ? .08 : .15; }
         C.anim = e.rafaga ? "torre_raf" : can ? "torre_can" : "disparo"; C.msg = can ? "¡El cañón de la torreta dispara!" : "La torreta dispara!"; Au.sfx(can ? "explosion" : "disparo"); if (can) C.shake = Math.max(C.shake || 0, .1);
