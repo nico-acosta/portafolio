@@ -240,6 +240,7 @@ D.EDIF = {
   cuartel:  { n: "Cuartel",    costo: 160, m: 20, h: 10, w: 12, max: 4,  et: 1, t: "Permite 15 soldados más por nivel." },
   muralla:  { n: "Muralla",    costo: 180, m: 20, h: 14, w: 16, max: 4,  et: 1, t: "Todos defienden mucho mejor." },
   herreria: { n: "Herrería",   costo: 150, m: 14, h: 14, w: 12, max: 3,  et: 2, t: "Los herreros convierten hierro y madera en armas o herramientas." },
+  sala:     { n: "Sala de objetos", costo: 150, m: 18, h: 4,  w: 12, max: 4,  et: 1, t: "Exhibe 4 objetos únicos más por nivel. Las visitas dejan oro." },
   plaza:    { n: "Plaza",      costo: 90,  m: 10, h: 4,  w: 8,  max: 1,  et: 2, t: "Un lugar donde encontrarse. Sube la lealtad de todos." },
   escuela:  { n: "Escuela",    costo: 200, m: 22, h: 6,  w: 16, max: 2,  et: 2, t: "Los maestros hacen que todos rindan más." }
 };

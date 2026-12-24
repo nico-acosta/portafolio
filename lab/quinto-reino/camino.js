@@ -283,7 +283,7 @@ const parte = () => { const c = C(); c.desde = Q.S.P.en; c.q = 0; c.diario = c.d
 const quieto = () => { const c = C(); if (c.q > 0) { c.q--; return true; } return false; };
 const suerte = () => (C().suerte || 0) > Q.S.dia || !!(raiz.QT && raiz.QT.pw("suerte"));
 /* cuánto baja la posibilidad de que te asalten */
-const riesgo = () => (raiz.QT ? raiz.QT.factor("riesgo") : 1) * [1, 1, .4][C().paso] * (C().perro ? .75 : 1) * (suerte() ? .7 : 1) * (C().pas.some(p => p.t === "noble") ? 1.8 : 1);
+const riesgo = () => (raiz.QT ? raiz.QT.factor("riesgo") : 1) * (raiz.QF ? raiz.QF.riesgo() : 1) * [1, 1, .4][C().paso] * (C().perro ? .75 : 1) * (suerte() ? .7 : 1) * (C().pas.some(p => p.t === "noble") ? 1.8 : 1);
 
 /* escenas: lo que se ve pasar, sacado del mundo real */
 function escena() {
