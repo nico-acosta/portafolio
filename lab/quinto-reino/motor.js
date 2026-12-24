@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.10.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.11.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -437,7 +437,8 @@ function valor(st) { let v = 0; for (const b in st) v += st[b] * B[b].base * .8;
 function riqueza() { const P = S.P; let v = P.oro + valor(P.carga) + (P.cap - 30) * 6 + P.cars.length * 200 - P.deuda; for (const k in P.bod) v += 120 + valor(P.bod[k].st); for (const c of P.cars) v += valor(c.carga); if (P.base) { v += 100 + (P.base.caja || 0) + valor(P.base.st) + P.tropas * 20; for (const e in P.base.ed) v += D.EDIF[e].costo * P.base.ed[e] * .7; } return Math.round(v); }
 function visita() { const s = lugar(); if (!s) return; const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); S.P.vis[s.id] = { d: S.dia, p }; }
 const tal = t => !!(S.P && S.P.tal && S.P.tal.includes(t));
-function impuesto(s) { const k = S.reinos[s.k]; if (k.yo) return 0; const r = S.P.rep[k.id] || 0; return lim((k.rey.rasgo === "avaro" ? .12 : .06) - r * .0005 - (tal("labia") ? .04 : 0), tal("labia") ? -.02 : .01, .18); }
+function impuesto(s) { const k = S.reinos[s.k]; if (k.yo) return 0; const x = raiz.QO && S.P.favor ? raiz.QO.desc(k.id) : 1; if (x < 1) return Math.max(0, imp0(s, k)) * x; return imp0(s, k); }
+function imp0(s, k) { const r = S.P.rep[k.id] || 0; return lim((k.rey.rasgo === "avaro" ? .12 : .06) - r * .0005 - (tal("labia") ? .04 : 0), tal("labia") ? -.02 : .01, .18); }
 /* lo que de verdad pagas y te pagan por unidad, con impuesto y margen. m: precio de mercado conocido; sin él, el de hoy */
 const pCompra = (s, b, m) => (m || precio(s, b)) * (1.03 + impuesto(s));
 const pVenta = (s, b, m) => (m || precio(s, b)) * (.97 - impuesto(s)) * (tal("buitre") && malPueblo(s) ? 1.2 : 1);
@@ -488,7 +489,7 @@ function bodega(b, q) { /* q>0 guarda, q<0 saca */ const s = lugar(), P = S.P, b
 function pasa(a, b, k, q) { a[k] -= q; if (a[k] <= .001) delete a[k]; b[k] = (b[k] || 0) + q; }
 function compraBodega() { const s = lugar(), P = S.P, bo = P.bod[s.id], c = bo ? 150 + bo.cap : 140; if (P.oro < c) return { ok: 0, m: "Necesitas " + c + " de oro." }; if (bo && bo.cap >= 500) return { ok: 0, m: "Ya es enorme." }; P.oro -= c; if (bo) bo.cap += 100; else P.bod[s.id] = { st: {}, cap: 100 }; return { ok: 1, m: bo ? "Ampliaste la bodega." : "Tienes una bodega en " + s.n + "." }; }
 function perderBodega(s, p, que) { const b = S.P && S.P.bod[s.id]; if (!b || !cargaT(b.st)) return; for (const k in b.st) { b.st[k] = Math.floor(b.st[k] * (1 - p)); if (!b.st[k]) delete b.st[k]; } cron("Tu bodega de " + s.n + " fue " + que + ".", "tu"); }
-function donar(b, q) { const s = lugar(), P = S.P; q = Math.min(q, P.carga[b] || 0); if (q < 1) return { ok: 0, m: "No llevas eso." }; pasa(P.carga, s.st, b, q); const k = S.reinos[s.k], u = q * B[b].base * (s.hambre > .1 && D.COMIDA.includes(b) ? .16 : .07) * (k.rey.rasgo === "piadoso" ? 1.6 : 1) * (tal("pueblo") ? 2 : 1); masRep(k.id, u); s.ira = Math.max(0, s.ira - q * .5); P.casos.forEach(c => { if (!c.cerrado && c.s === s.id) c.pista = Math.max(0, c.pista - q * 1.2); }); return { ok: 1, m: "Regalas " + q + " de " + B[b].n.toLowerCase() + ". Tu nombre suena mejor en " + k.n + "." }; }
+function donar(b, q) { const s = lugar(), P = S.P; q = Math.min(q, P.carga[b] || 0); if (q < 1) return { ok: 0, m: "No llevas eso." }; pasa(P.carga, s.st, b, q); const k = S.reinos[s.k], u = q * B[b].base * (s.hambre > .1 && D.COMIDA.includes(b) ? .16 : .07) * (k.rey.rasgo === "piadoso" ? 1.6 : 1) * (tal("pueblo") ? 2 : 1); masRep(k.id, u); if (raiz.QH) raiz.QH.dona(s, q * B[b].base); s.ira = Math.max(0, s.ira - q * .5); P.casos.forEach(c => { if (!c.cerrado && c.s === s.id) c.pista = Math.max(0, c.pista - q * 1.2); }); return { ok: 1, m: "Regalas " + q + " de " + B[b].n.toLowerCase() + ". Tu nombre suena mejor en " + k.n + "." }; }
 function regalar(o) { const s = lugar(), k = S.reinos[s.k], P = S.P; if (P.oro < o) return { ok: 0, m: "No te alcanza." }; P.oro -= o; k.oro += o; const g = Math.sqrt(o) * .75 * (k.rey.rasgo === "avaro" ? 1.5 : 1); masRep(k.id, g); if (P.rep[k.id] > -30) delete P.veto[k.id]; return { ok: 1, m: titulo(k)[0].toUpperCase() + titulo(k).slice(1) + " acepta tu regalo." }; }
 function intrigar(a, b, sube) { /* pagar para influir entre dos reinos */ const P = S.P, c = sube ? 160 : 130; if (P.oro < c) return { ok: 0, m: "Necesitas " + c + "." }; P.oro -= c; const A = S.reinos[a], Bq = S.reinos[b]; masRel(A, Bq, sube ? 18 : -18); if (!sube) culpaCaso(S.pueblos[A.cap], "carta", 14, []); if (sube && A.guerra[b] && rel(A, Bq) > -35) { paz(A, Bq, "Gracias a un mercader, " + A.n + " y " + Bq.n + " firman la paz."); masRep(a, 14); masRep(b, 14); } return { ok: 1, m: sube ? "Tus emisarios calman los ánimos entre " + A.n + " y " + Bq.n + "." : "Siembras desconfianza entre " + A.n + " y " + Bq.n + "." }; }
 function prestamo(n) { const P = S.P; if (P.deuda > 0) return { ok: 0, m: "Ya tienes una deuda." }; P.oro += n; P.deuda = Math.round(n * 1.3); P.deudaH = S.dia + 150; return { ok: 1, m: "Recibes " + n + ". Debes devolver " + P.deuda + " en 150 días." }; }
@@ -528,7 +529,7 @@ function preveeOp(op, me) {
 function culpaCaso(s, tipo, pista, bienes) { const c = { id: nid(), s: s.id, k: s.k, tipo, pista, d: S.dia, bienes, inv: 0, cerrado: 0 }; S.P.casos.push(c); return c; }
 function operar(op, me, otro) {
   const p = preveeOp(op, me); if (p.no) return { ok: 0, m: p.no }; const s = lugar(), O = D.OPS[op], P = S.P, k = S.reinos[s.k]; P.oro -= p.costo; P.st.ops++; const ok = rnd() < p.ex; let m = ""; s.vig = Math.min(1, s.vig + .3); s.culpa = S.dia;
-  if (ok) { P.culpas++;
+  if (ok) { P.culpas++; if (raiz.QH) raiz.QH.marca("op:" + op, null, { s: s.id }, "");
     if (O.afecta.some(b => D.COMIDA.includes(b))) s.culpaComida = S.dia;
     if (op === "campos") { quemarCampos(s, 1); m = "Los campos de " + s.n + " arden toda la noche."; }
     if (op === "granero") { D.COMIDA.forEach(b => s.st[b] *= .18); efecto(s.x, s.y, "fuego"); m = "El granero de " + s.n + " queda en cenizas."; }
@@ -707,20 +708,20 @@ function azar() {
   let r = rnd() * op.reduce((a, o) => a + o[0], 0); const x = op.find(o => (r -= o[0]) <= 0) || op[0]; S.vistos[x[1]] = S.dia; S.proxEv = S.dia + ent(11, 22); S.pend.push({ id: x[1], c: x[2] });
 }
 function verEvento() { if (BA()) BA().capataz(); const p = S.pend[0]; if (!p) return null; const e = EV[p.id].ver(S, API, p.c); if (!e) { S.pend.shift(); return verEvento(); } return e; }
-function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i]; if (o.no) return null; S.pend.shift(); return o.ef() || ""; }
+function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i]; if (o.no) return null; S.pend.shift(); const t = o.ef() || ""; return raiz.QH ? raiz.QH.marca(p.id, i, p.c, t) : t; }
 
 /* ---------- día a día ---------- */
 function tick() {
   const P = S.P; if (!P.vivo) return; S.dia++; clima(); economia(); caravanasNPC();
   S.refugiados = S.refugiados.filter(r => { if (!mover(r, 2.6)) return true; const d = S.pueblos[r.d]; if (!d.ruina) { if (CU()) CU().llegan(S.pueblos[r.o], d, r.n); d.pop += r.n; d.ira += 3; if (r.pe && rnd() < .5) contagiar(d, S.pueblos[r.o].n); } return false; });
-  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
+  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
   if (S.dia % 5 === 0) for (const i in P.esp) { const s = S.pueblos[i]; if (s.ruina) { delete P.esp[i]; continue; } const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); P.vis[i] = { d: S.dia, p }; }
   if (S.P.r) {
     if (CA() && CA().quieto()) { P.px = P.x; P.py = P.y; } else if (mover(P, velocidad(P.dest))) { P.en = P.dest; P.r = null; llegada(); }
     else { for (const b of S.bandas) if (!b.paz && !(VI() && VI().comp("bandolera")) && dist(b, P) < 2.7 && rnd() < .3 * (CA() ? CA().riesgo() : 1) && !S.pend.length) { evento("asalto", { b: b.id }); break; }
       if (!S.pend.length && !tal("lobos") && !(P.cam && P.cam.lobo)) for (const a of S.fauna) if (a.t === "lobo" && a.h > 40 && dist(a, P) < 1.6 && rnd() < .12 && !(VI() && VI().comp("cazadora"))) { evento("lobos", {}); a.h = 0; break; } }
   } else { P.px = P.x; P.py = P.y; if (S.dia % 5 === 0) visita(); }
-  if (CA()) CA().dia();
+  if (raiz.QH) raiz.QH.dia(); if (CA()) CA().dia();
   if (P.esc) { P.oro -= P.esc * .13; if (P.oro < 0) { P.oro = 0; if (rnd() < .25) { P.esc--; aviso("Un escolta se va porque no puedes pagarle."); } } }
   if (S.dia % 10 === 0) for (const k in P.rep) if (+k !== P.reino) P.rep[k] *= P.rep[k] < 0 ? .982 : .996; /* el tiempo enfría rencores y gratitudes */
   misCaravanas(); if (BA() && P.base) BA().dia(); if (P.oro < 0) P.oro = 0; casos();

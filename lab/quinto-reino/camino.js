@@ -278,7 +278,7 @@ const PASO = [{ n: "Normal", t: "Sin apuro ni miedo." }, { n: "Rápido", t: "Un 
 const clave = (a, b) => Math.min(a, b) + "-" + Math.max(a, b);
 const conoce = (a, b) => a >= 0 && b >= 0 && a !== null ? C().rutas[clave(a, b)] || 0 : 0;
 /* repetir un camino lo vuelve más corto: hasta un 18% */
-const mas = d => { const c = C(), P = Q.S.P, a = P.r ? c.desde : P.en; return [1, 1.3, .8][c.paso] * (1 + Math.min(.18, .06 * conoce(a, d))) * ((c.brio || 0) > Q.S.dia ? 1.15 : 1); };
+const mas = d => { const c = C(), P = Q.S.P, a = P.r ? c.desde : P.en; return [1, 1.3, .8][c.paso] * (1 + Math.min(.18, .06 * conoce(a, d))) * ((c.brio || 0) > Q.S.dia ? 1.15 : 1) * (raiz.QO ? raiz.QO.ruta(a, d) : 1); };
 const parte = () => { const c = C(); c.desde = Q.S.P.en; c.q = 0; c.diario = c.diario.slice(-14); c.prox = Math.max(c.prox, Q.S.dia + 1); c.esc = ""; };
 const quieto = () => { const c = C(); if (c.q > 0) { c.q--; return true; } return false; };
 const suerte = () => (C().suerte || 0) > Q.S.dia;

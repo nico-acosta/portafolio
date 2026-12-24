@@ -102,3 +102,4 @@ button { cursor: pointer; }
 .mot { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .5rem 0; font-size: .92rem; } .fj { font-size: .8rem; color: var(--azul); } .par2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .5rem; } .cu > .sub { flex-wrap: wrap; }
 .s5 .sub { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; margin: 0 0 1rem; } .s5 .sub button { padding-left: 0; padding-right: 0; font-size: .86rem; min-width: 0; text-align: center; }
 .mm { min-width: 44px; font-size: 1.1rem; }
+.cab .s5 .sub { margin: .6rem 0 0; }
