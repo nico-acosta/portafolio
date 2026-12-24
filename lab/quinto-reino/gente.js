@@ -6,7 +6,7 @@ const { rnd, ent, elige, lim, dist, cron } = Q, { cercano, vivosP, ronda, vuelve
 const rolT = p => D.ROLES[p.rol][p.f ? "f" : "m"], persona = i => Q.S.gente.find(p => p.id === i && !p.muerto);
 const anota = (p, t) => { p.log.push([Q.anio(), t]); if (p.log.length > 26) p.log.splice(1, 1); };
 const APE = ["Montes", "Carrasco", "Vidal", "Roble", "Luna", "Farías", "Quiroga", "Salas", "Tapia", "Leiva", "Moya", "Pardo", "Rivas", "Ortega", "Zúñiga", "Bravo", "Cárcamo", "Toro"];
-const iniciar = () => { for (let i = 0; i < 18; i++) nace(); if (L()) L().iniciar(); };
+const iniciar = () => { for (let i = 0; i < 18; i++) nace({ edad: ent(18, 52) }); if (L()) L().iniciar(); };
 
 /* el rol depende de lo que vive su pueblo: la peste hace médicas, la guerra hace generales */
 function nace(o) {
@@ -17,17 +17,17 @@ function nace(o) {
   anota(p, o.log ? o.log(p) : (s.peste ? "Creció entre enfermos en " : Q.enGuerra(k) ? "Creció oyendo tambores de guerra en " : s.hambre > .1 ? "Pasó hambre en " : (s.miedo ? "Perdió un hermano por los lobos en " : "Nació en ")) + s.n + "."); S.gente.push(p); if (L() && S.social) L().completa(p); if (raiz.QC && S.fes) { raiz.QC.completa(p); if (p.rol === "predicadora" && !p.fe) p.fe = elige(S.fes.filter(f => !f.fin)).id; } return p;
 }
 function muere(p, por, cul) {
-  const S = Q.S; if (p.muerto) return; p.muerto = 1; anota(p, "Muere " + por + "."); if (p.fama > 14 || p.comp) cron("Muere " + p.n + ", " + rolT(p) + ", " + por + ".", "gente"); if (p.comp) Q.aviso("Muere " + p.n + ", que viajaba contigo.");
+  const S = Q.S; if (p.muerto) return; if (raiz.QVN && raiz.QVN.cuidado(p) && /^(de fiebre|atendiendo|a manos de la banda|en campaña|peleando contra|en la horca|en la guarida|buscando venganza|en las mazmorras|por predicar)/.test(por)) { anota(p, "Está a punto de morir " + por + ". Se salva."); p.esp = 20; return; } p.muerto = 1; anota(p, "Muere " + por + "."); if (raiz.QVN) raiz.QVN.muere(p, por); if (p.fama > 14 || p.comp) cron("Muere " + p.n + ", " + rolT(p) + ", " + por + ".", "gente"); if (p.comp) Q.aviso("Muere " + p.n + ", que viajaba contigo.");
   S.muertosF.push({ n: p.n, rol: rolT(p), fama: Math.round(p.fama), log: p.log, a: Q.anio() }); if (S.muertosF.length > 24) S.muertosF.shift();
   if (raiz.QX) raiz.QX.muere(p, cul); if (L()) L().trasMorir(p, cul); if (raiz.QU && S.fes) raiz.QU.funeral(p);
   /* quien la quería no olvida */
   for (const o of S.gente) if (!o.muerto && (o.par === p.id || (o.am[p.id] || 0) > 40 || o.ma === p.id || p.ma === o.id)) { if (o.par === p.id) o.par = 0; anota(o, "Pierde a " + p.n + "."); if (cul && !(o.tr && o.tr.includes("compasivo") && rnd() < .5) && cul.id !== o.id) { o.ven = cul; o.val = Math.min(100, o.val + 20); anota(o, "Jura vengarse de " + cul.n + "."); if (o.fama + p.fama > 25) cron(o.n + " jura vengar a " + p.n + ".", "gente"); } }
 }
-function irA(p, d) { if (p.en === d) return true; if (I.irA(p, Q.S.pueblos[d]) && p.r.length) { p.va = d; p.en = null; } else { p.r = null; p.esp = 9; } return false; }
+function irA(p, d) { if (p.en === d) return true; if (p.vi && p.en !== null && rnd() < .8) { p.esp = ent(12, 26); return false; } if (I.irA(p, Q.S.pueblos[d]) && p.r.length) { p.va = d; p.en = null; } else { p.r = null; p.esp = 9; } return false; }
 function dia() {
   const S = Q.S, ps = vivosP(); if (!ps.length) return; if (S.dia % 30 === 0 && S.gente.length < 24 && rnd() < .6) nace(); if (L()) { if (!S.social) L().iniciar(); L().dia(); }
   for (const p of S.gente) {
-    if (p.muerto) continue; if ((S.dia + p.cum) % Q.ANIO === 0) { p.edad++; if (p.edad > 58 && rnd() < (p.edad - 55) * .012) { muere(p, "a los " + p.edad + " años, en su cama"); continue; } }
+    if (p.muerto) continue; if ((S.dia + p.cum) % Q.ANIO === 0) { p.edad++; if (p.edad > 58 && rnd() < (p.edad - 55) * .012 && !(raiz.QVN && raiz.QVN.agoniza(p))) { muere(p, "a los " + p.edad + " años, en su cama"); continue; } }
     if (p.muerto || p.cau) continue; if (p.comp) { viaja(p); continue; } if (p.lid) { const s = S.pueblos[p.en]; if (s && !s.ruina && --p.esp <= 0) { p.esp = ent(9, 20); amistades(p, s); } continue; }
     if (p.r) {
       const llega = I.mover(p, 4); if (llega) { p.en = p.va; p.esp = S.pueblos[p.en].ruina ? 1 : ent(5, 16); if (!S.pueblos[p.en].ruina) actua(p, ps); }

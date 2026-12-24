@@ -25,6 +25,7 @@ button { cursor: pointer; }
 .tabs button { flex: 1; min-width: 0; background: none; border: 0; border-top: 3px solid transparent; margin-top: -2px; padding: .6rem .1rem .65rem; color: var(--t2); font-weight: 500; font-size: .95rem; position: relative; }
 .tabs button[aria-pressed="true"] { color: var(--oro); border-top-color: var(--oro); background: var(--f1); }
 .pt { width: 10px; height: 10px; border-radius: 2px; background: var(--f3); align-self: center; justify-self: center; } .pt.g2 { background: var(--oro); } .pt.g3 { background: var(--mal); }
+#hm { width: 100%; image-rendering: pixelated; display: block; border: 2px solid var(--f3); } #hr { width: 100%; accent-color: var(--oro); }
 .tabs em { position: absolute; top: 5px; margin-left: 3px; min-width: 9px; height: 9px; border-radius: 2px; background: var(--mal); }
 .hoja { grid-area: hoja; background: var(--f1); max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; border-top: 2px solid var(--f3); scrollbar-width: thin; scrollbar-color: var(--f3) transparent; }
 .hoja:empty { display: none; }

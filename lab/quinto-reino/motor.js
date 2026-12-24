@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.18.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.19.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -442,7 +442,8 @@ function valor(st) { let v = 0; for (const b in st) v += st[b] * B[b].base * .8;
 function riqueza() { const P = S.P; let v = P.oro + valor(P.carga) + (P.cap - 30) * 6 + P.cars.length * 200 - P.deuda; for (const k in P.bod) v += 120 + valor(P.bod[k].st); for (const c of P.cars) v += valor(c.carga); if (P.base) { v += 100 + (P.base.caja || 0) + valor(P.base.st) + P.tropas * 20; for (const e in P.base.ed) v += D.EDIF[e].costo * P.base.ed[e] * .7; } if (raiz.QT) v += raiz.QT.riqueza(); return Math.round(v); }
 function visita() { const s = lugar(); if (!s) return; const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); S.P.vis[s.id] = { d: S.dia, p }; }
 const tal = t => !!(S.P && S.P.tal && S.P.tal.includes(t));
-function impuesto(s) { const k = S.reinos[s.k]; if (k.yo) return 0; const x = raiz.QO && S.P.favor ? raiz.QO.desc(k.id) : 1; if (x < 1) return Math.max(0, imp0(s, k)) * x; return imp0(s, k); }
+function impuesto(s) { const k = S.reinos[s.k], re = raiz.QET ? raiz.QET.recargo(s) : 0; if (k.yo) return 0; if (re) return Math.max(0, impB(s, k) + re); return impB(s, k); }
+function impB(s, k) { const x = raiz.QO && S.P.favor ? raiz.QO.desc(k.id) : 1; if (x < 1) return Math.max(0, imp0(s, k)) * x; return imp0(s, k); }
 function imp0(s, k) { const r = S.P.rep[k.id] || 0; return lim((k.rey.rasgo === "avaro" ? .12 : .06) - r * .0005 - (tal("labia") ? .04 : 0), tal("labia") ? -.02 : .01, .18); }
 /* lo que de verdad pagas y te pagan por unidad, con impuesto y margen. m: precio de mercado conocido; sin él, el de hoy */
 const pCompra = (s, b, m) => (m || precio(s, b)) * (1.03 + impuesto(s)) * TE("compra", -1);
@@ -722,14 +723,14 @@ function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e
 function tick() {
   const P = S.P; if (!P.vivo) return; S.dia++; clima(); economia(); caravanasNPC();
   S.refugiados = S.refugiados.filter(r => { if (!mover(r, 2.6)) return true; const d = S.pueblos[r.d]; if (!d.ruina) { if (CU()) CU().llegan(S.pueblos[r.o], d, r.n); d.pop += r.n; d.ira += 3; if (r.pe && rnd() < .5) contagiar(d, S.pueblos[r.o].n); } return false; });
-  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); if (raiz.QY) raiz.QY.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
+  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); if (raiz.QY) raiz.QY.dia(); if (raiz.QTP) raiz.QTP.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
   if (S.dia % 5 === 0) for (const i in P.esp) { const s = S.pueblos[i]; if (s.ruina) { delete P.esp[i]; continue; } const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); P.vis[i] = { d: S.dia, p }; }
   if (S.P.r) {
     if (CA() && CA().quieto()) { P.px = P.x; P.py = P.y; } else if (mover(P, velocidad(P.dest))) { P.en = P.dest; P.r = null; llegada(); }
     else { for (const b of S.bandas) if (!b.paz && !(VI() && VI().comp("bandolera")) && dist(b, P) < 2.7 && rnd() < .3 * (CA() ? CA().riesgo() : 1) && !S.pend.length) { evento("asalto", { b: b.id }); break; }
       if (!S.pend.length && !tal("lobos") && !(P.cam && P.cam.lobo)) for (const a of S.fauna) if (a.t === "lobo" && a.h > 40 && dist(a, P) < 1.6 && rnd() < .12 && !(VI() && VI().comp("cazadora"))) { evento("lobos", {}); a.h = 0; break; } }
   } else { P.px = P.x; P.py = P.y; if (S.dia % 5 === 0) visita(); }
-  if (raiz.QH) raiz.QH.dia(); if (CA()) CA().dia();
+  if (raiz.QVN) raiz.QVN.dia(); if (raiz.QET) raiz.QET.dia(); if (raiz.QH) raiz.QH.dia(); if (CA()) CA().dia();
   if (P.esc) { P.oro -= P.esc * .13; if (P.oro < 0) { P.oro = 0; if (rnd() < .25) { P.esc--; aviso("Un escolta se va porque no puedes pagarle."); } } }
   if (S.dia % 10 === 0) for (const k in P.rep) if (+k !== P.reino) P.rep[k] *= P.rep[k] < 0 ? .982 : .996; /* el tiempo enfría rencores y gratitudes */
   misCaravanas(); if (BA() && P.base) BA().dia(); if (P.oro < 0) P.oro = 0; casos();
@@ -749,7 +750,7 @@ function requisitos() {
     : P.rango === 2 ? [r("Tener 9.000 de fortuna", w, 9000, "Cuenta todo lo que tienes, incluida tu base"), r("Tener 25 tropas", P.tropas, 25, "Se entrenan en tu base")] : [];
 }
 function sube(r) { S.P.rango = r; cron("Ahora te llaman " + D.RANGOS[r].n.toLowerCase() + ".", "tu"); evento("rango", { r }); ofreceTalento(); }
-function llegada() { if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (raiz.QK) raiz.QK.llega(); if (raiz.QT) raiz.QT.llega(); if (raiz.QF) raiz.QF.llega(); if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
+function llegada() { if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (raiz.QK) raiz.QK.llega(); if (raiz.QT) raiz.QT.llega(); if (raiz.QF) raiz.QF.llega(); if (raiz.QVN) raiz.QVN.llega(); if (raiz.QET) raiz.QET.llega(); if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
 function terminar(como) { S.P.vivo = false; S.fin = { como, w: riqueza(), d: S.dia }; cron(como, "tu"); }
 
 /* ---------- guardar ---------- */
@@ -757,7 +758,7 @@ function guardar() { const o = Object.assign({}, S, { ter: cod(S.ter), orig: cod
 const cod = a => a.map(v => v.toString(36)).join(""), dec = t => Array.from(t, c => parseInt(c, 36));
 function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); if (raiz.QT && !S.uni) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); return S; }
 /* listas que los módulos leen: si existen desde el comienzo, mirar una pantalla nunca cambia el guardado */
-function listas() { S.obras = S.obras || []; S.gra = S.gra || []; S.cau = S.cau || []; if (S.P) { S.P.hec = S.P.hec || []; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
+function listas() { S.obras = S.obras || []; S.gra = S.gra || []; S.his = S.his || []; S.cau = S.cau || []; if (S.P) { S.P.hec = S.P.hec || []; S.P.vin = S.P.vin || []; S.P.et = S.P.et || { caz: null, dev: null, est: null, rv: null, res: 0, sig: 0 }; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
 
 /* las partidas de la 0.1 reciben lo nuevo sin perder nada */
 function migrar() {
