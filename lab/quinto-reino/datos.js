@@ -223,7 +223,7 @@ D.EDIF = {
   granja:   { n: "Granja",     costo: 40,  m: 6,  h: 1,  w: 6,  max: 5,  et: 0, t: "Trabajan 4 granjeros más por nivel." },
   caza:     { n: "Cabaña de caza", costo: 30, m: 6, h: 1, w: 5, max: 3,  et: 0, t: "Trabajan 3 cazadores más por nivel." },
   muelle:   { n: "Muelle",     costo: 45,  m: 12, h: 2,  w: 7,  max: 3,  et: 0, zona: "agua", t: "Trabajan 4 pescadores más por nivel." },
-  almacen:  { n: "Almacén",    costo: 60,  m: 14, h: 2,  w: 7,  max: 5,  et: 0, t: "Espacio para guardar 150 más." },
+  almacen:  { n: "Almacén",    costo: 60,  m: 14, h: 2,  w: 7,  max: 5,  et: 0, t: "Agranda la bodega: caben 150 más." },
   cocina:   { n: "Cocina",     costo: 45,  m: 6,  h: 3,  w: 5,  max: 2,  et: 0, t: "Con un cocinero, la comida rinde un 14% más por nivel." },
   granero:  { n: "Granero",    costo: 70,  m: 14, h: 2,  w: 8,  max: 3,  et: 1, t: "Guarda 100 más y la comida casi no se echa a perder." },
   molino:   { n: "Molino",     costo: 90,  m: 14, h: 5,  w: 9,  max: 3,  et: 1, t: "Los panaderos convierten trigo en pan." },

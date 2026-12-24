@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.11.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.12.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -617,7 +617,7 @@ function fundar(q, n) { const no = puedeFundar(q); if (no) return { ok: 0, m: no
 const costoEd = e => BA().precio(e).oro;
 const construir = e => BA().obra(e);
 const costoTropa = () => tal("armero") ? 0 : mundo("merce") ? 9 : 18;
-function entrenar(n) { const P = S.P, b = P.base, ct = costoTropa(); let i = 0, af = 0; while (i < n && P.tropas < maxTropas() && (b.st.armas || 0) >= 1) { const m = BA().pob(b) > 4 ? 1 : 2; if (P.oro < ct * m) break; BA().recluta(1); if (m > 1) af++; P.oro -= ct * m; b.st.armas--; if (!(b.st.armas > .01)) delete b.st.armas; P.tropas++; i++; } return i ? { ok: 1, m: "Entrenas " + i + (i > 1 ? " soldados" : " soldado") + (af ? ", " + af + " contratados afuera al doble" : "") + "." } : { ok: 0, m: P.tropas >= maxTropas() ? "No caben más. Amplía el cuartel." : (b.st.armas || 0) < 1 ? "Faltan armas en tu almacén (1 por soldado)." : "Falta oro." }; }
+function entrenar(n) { const P = S.P, b = P.base, ct = costoTropa(); let i = 0, af = 0; while (i < n && P.tropas < maxTropas() && (b.st.armas || 0) >= 1) { const m = BA().pob(b) > 4 ? 1 : 2; if (P.oro < ct * m) break; BA().recluta(1); if (m > 1) af++; P.oro -= ct * m; b.st.armas--; if (!(b.st.armas > .01)) delete b.st.armas; P.tropas++; i++; } return i ? { ok: 1, m: "Entrenas " + i + (i > 1 ? " soldados" : " soldado") + (af ? ", " + af + " contratados afuera al doble" : "") + "." } : { ok: 0, m: P.tropas >= maxTropas() ? "No caben más. Amplía el cuartel." : (b.st.armas || 0) < 1 ? "Faltan armas en la bodega (1 por soldado)." : "Falta oro." }; }
 function mueveBase(b, q) { const P = S.P, bs = P.base; if (q > 0) { q = Math.min(q, P.carga[b] || 0, Math.floor(capBase() - cargaT(bs.st))); if (q < 1) return { ok: 0, m: "No cabe más." }; pasa(P.carga, bs.st, b, q); } else { q = Math.min(-q, Math.floor(bs.st[b] || 0), libre()); if (q < 1) return { ok: 0, m: "No cabe en la carreta." }; pasa(bs.st, P.carga, b, q); } return { ok: 1, m: "Listo." }; }
 function asaltoBase(a) {
   const P = S.P, b = P.base, k = S.reinos[a.k]; if (!b) return volver(a); const A = fuerza(a) * (.75 + rnd() * .5), Df = (BA().defensa(b) * 1.4 + 2) * (.75 + rnd() * .5); efecto(b.x, b.y, "batalla");

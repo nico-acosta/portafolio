@@ -29,9 +29,37 @@ const techo = b => { let v = 0; for (const r of ["granjero", "cazador", "pescado
 const ti = b => b.ti || tierra(b);
 const hayZona = (b, z) => !z || ti(b)[z] > 0;
 
+/* ---------- la bodega: el capataz usa lo que dejes, salvo lo que marques como "No tocar" ---------- */
+const sirve = (b, k, n) => (b.st[k] || 0) >= n && !(b.res && b.res[k]);
+const gasta = (b, k, n) => { b.st[k] -= n; if (!(b.st[k] > .01)) delete b.st[k]; };
+const anoB = () => Math.floor(Q.S.dia / Q.ANIO);
+function aprovecha(b, le) {
+  const S = Q.S, N = pob(b); if (!N) return; if (sirve(b, "herramientas", .05)) gasta(b, "herramientas", Math.min(b.st.herramientas, N * .003)); if (sirve(b, "sal", .05)) gasta(b, "sal", Math.min(b.st.sal, N * .003));
+  if (b.enf > S.dia && sirve(b, "medicina", 1)) { gasta(b, "medicina", 1); b.enf -= 4; anota(b, "El capataz reparte medicina entre los enfermos."); }
+  if (Q.estacion() === 3 && b.abr !== anoB() && sirve(b, "telas", Math.ceil(N / 6))) { gasta(b, "telas", Math.ceil(N / 6)); b.abr = anoB(); anota(b, "Con las telas de la bodega hacen mantas para el invierno."); }
+  if (le < 60 && sirve(b, "vino", Math.ceil(N / 8)) && !b.mod.some(m => m.t === "Hubo vino para todos")) { gasta(b, "vino", Math.ceil(N / 8)); mod(b, "Hubo vino para todos", 9, 28); anota(b, "El capataz abre el vino de la bodega. Mejora el ánimo."); }
+}
+/* lo que el capataz necesita: { b, n, por, u } con u de 3 (urgente) a 0 (vendría bien). b puede ser "comida" u "oro" */
+function pedidos(b, f) {
+  f = f || flujo(b); const N = pob(b), l = [], x = (k, n, por, u) => { n = Math.ceil(n); if (n > 0) l.push({ b: k, n, por, u }); }, e = Q.estacion(), P = Q.S.P; if (!N) return l;
+  const me = e === 2 ? 25 : 15; if (f.dias < 14 || f.sin < 8) x("comida", f.co * me - f.hay, "para llegar a " + me + " días", f.dias < 5 ? 3 : 2);
+  const id = !b.obra && (b.want || b.or.obras === "auto" && idea(b, f)), c = id && precio(id), nm = id && ED[id].n.toLowerCase(), su = f.pa * 15 - b.caja; if (f.oro < 8) x("oro", su, "para los sueldos", f.oro < 3 ? 3 : 2); else if (c) x("oro", c.oro + f.pa * (b.want ? 0 : 4) - b.caja, "para la próxima obra: " + nm, 1);
+  if (c) for (const k of ["madera", "hierro"]) x(k, c[k] - (b.res && b.res[k] && !b.want ? 0 : b.st[k] || 0), "para la próxima obra: " + nm, 2);
+  if (b.ed.cuartel && b.or.tropas === "auto") x("armas", Math.min(5, Math.min(Q.maxTropas(), N * .3) - P.tropas) - (b.st.armas || 0), "para nuevos soldados", 1);
+  if (b.enf > Q.S.dia) x("medicina", 3 - (b.st.medicina || 0), "hay enfermos", 2); if (N > 4 && e > 1 && b.abr !== anoB()) x("telas", Math.ceil(N / 6) - (b.st.telas || 0), "para las mantas de invierno", 1);
+  if (N > 5) x("herramientas", Math.ceil(N / 12) - (b.st.herramientas || 0) * 2, "todos rinden un 10% más", 0); if (lealtad(b) < 60) x("vino", Math.ceil(N / 8) - (b.st.vino || 0), "para subir el ánimo", 1); if (b.desp + (b.st.pescado || 0) > 15 && !b.ed.granero) x("sal", 2 - (b.st.sal || 0) * 2, "para que la comida no se eche a perder", 0);
+  return l.sort((p, q) => q.u - p.u);
+}
+const nomP = k => k === "comida" || k === "oro" ? k : bn(k), esCom = k => k in VALE;
+/* cuánto de un bien del mercado sirve para lo que piden */
+const pide = k => { const b = b0(); if (!b || !b.gente) return 0; const p = pedidos(b).find(p => p.b === k || p.b === "comida" && esCom(k)); return p ? p.b === "comida" ? Math.ceil(p.n / VALE[k]) : p.n : 0; };
+function dejaTodo() { const P = Q.S.P; let n = 0; for (const k of Object.keys(P.carga)) { const a = P.carga[k]; if (Q.mueveBase(k, a).ok) n += a - (P.carga[k] || 0); } return n ? { ok: 1, m: "Dejas " + n + " cosas en la bodega." + (Q.cargaT(P.carga) >= 1 ? " No cupo todo." : "") } : { ok: 0, m: Q.cargaT(P.carga) < 1 ? "Tu carreta va vacía." : "La bodega está llena." }; }
+function dejaPedido() { const P = Q.S.P, d = []; for (const p of pedidos(b0())) { if (p.b === "oro") continue; let n = p.n; for (const k of p.b === "comida" ? ["trigo", "pescado", "pan"] : [p.b]) { const v = p.b === "comida" ? VALE[k] : 1, q = Math.min(P.carga[k] || 0, Math.ceil(n / v)); if (q < 1) continue; const a = P.carga[k]; if (!Q.mueveBase(k, q).ok) continue; const h = a - (P.carga[k] || 0); n -= h * v; d.push(h + " de " + bn(k)); if (n <= 0) break; } } return d.length ? { ok: 1, m: "Dejas " + d.join(", ") + "." } : { ok: 0, m: "No llevas nada de lo que piden." }; }
+function toca(k) { const b = b0(); b.res = b.res || {}; if (b.res[k]) delete b.res[k]; else b.res[k] = 1; return { ok: 1, m: b.res[k] ? "Nadie tocará " + bn(k) + " sin tu permiso." : "El capataz puede usar " + bn(k) + "." }; }
+
 /* ---------- puestos, producción y gasto ---------- */
 const puestos = (b, r) => { const o = OF[r]; if (o.zona && !hayZona(b, o.zona)) return 0; return o.lib + (o.etapa || 0) * b.et + (o.ed ? (b.ed[o.ed] || 0) * o.sl : 0); };
-const rinde = (b, r) => lim(.42 + (b.L[r] === undefined ? 60 : b.L[r]) / 110, .4, 1.25) * (1 + .07 * (b.gente.maestro || 0)) * (tal("tierra") ? 1.5 : 1) * (b.enf > Q.S.dia ? .6 : 1) * (Q.S.gente && Q.S.gente.some(p => p.comp && p.rol === "inventora") ? 1.25 : 1) * (racion(b) === "poca" ? .9 : 1) * (b.voc === "campo" && OF[r].g === "comida" || b.voc === "oficio" && (OF[r].g === "oficio" || OF[r].g === "material") ? 1.2 : 1);
+const rinde = (b, r) => lim(.42 + (b.L[r] === undefined ? 60 : b.L[r]) / 110, .4, 1.25) * (1 + .07 * (b.gente.maestro || 0)) * (tal("tierra") ? 1.5 : 1) * (b.enf > Q.S.dia ? .6 : 1) * (sirve(b, "herramientas", .05) ? 1.1 : 1) * (Q.S.gente && Q.S.gente.some(p => p.comp && p.rol === "inventora") ? 1.25 : 1) * (racion(b) === "poca" ? .9 : 1) * (b.voc === "campo" && OF[r].g === "comida" || b.voc === "oficio" && (OF[r].g === "oficio" || OF[r].g === "material") ? 1.2 : 1);
 /* lo que da una persona de ese oficio en un día: { bien: cantidad }. "desp" es comida de despensa, que no se vende */
 function da(b, r) {
   const t = ti(b), e = Q.estacion(), k = rinde(b, r), z = x => ({ desp: x * k });
@@ -60,7 +88,7 @@ function motivos(b, f) {
   if (f.hay > .05) x(ra === "poca" ? "Ración chica" : ra === "mucha" ? "Comen bien" : "", ra === "poca" ? -13 : ra === "mucha" ? 11 : 0);
   if (b.debe > .12) x(b.debe > .6 ? "No se les paga" : "Se les debe parte del sueldo", -38 * b.debe); else x(su === "bajo" ? "Sueldo bajo" : su === "alto" ? "Buen sueldo" : "Se les paga", su === "bajo" ? -9 : su === "alto" ? 15 : 6);
   const pl = pob(b) - casas(b); if (pl > 0) x("Duermen amontonados", -Math.min(20, 6 + pl * 2)); x("Hay música en la taberna", Math.min(10, (b.gente.musico || 0) * 6)); x("La plaza", (b.ed.plaza || 0) * 6); x("Alguien cuida a los enfermos", b.gente.curandero ? 4 : 0);
-  if (Q.enBase()) x("Estás con ellos", 7); else if (v > 90) x("Hace mucho que no vienes", -Math.min(14, 4 + (v - 90) / 20)); if (b.enf > S.dia) x("Hay enfermos", -10); if (Q.estacion() === 3) x("Hace frío", -3); if (b.voc === "libre") x("Votan sus propias reglas", 8); for (const m of b.mod) x(m.t, m.v); return l;
+  if (Q.enBase()) x("Estás con ellos", 7); else if (v > 90) x("Hace mucho que no vienes", -Math.min(14, 4 + (v - 90) / 20)); if (b.enf > S.dia) x("Hay enfermos", -10); if (Q.estacion() === 3) x(b.abr === anoB() ? "Tienen mantas" : "Pasan frío", b.abr === anoB() ? 4 : -5); if (b.voc === "libre") x("Votan sus propias reglas", 8); for (const m of b.mod) x(m.t, m.v); return l;
 }
 const meta = (l, r) => { let v = 56; for (const m of l) v += m.v * (!OF[r] ? 1 : OF[r].pago === 2 && /ueldo|paga/.test(m.t) ? 1.35 : OF[r].pago === 0 && /comida|comer|Ración|Comen/.test(m.t) ? 1.12 : 1); return lim(v, 0, 100); };
 
@@ -113,7 +141,7 @@ function dia() {
   if (b.gente.herrero && b.st.hierro > .6 && b.st.madera > .6) { const q = Math.min(b.st.hierro / .55, b.st.madera / .5, b.gente.herrero * .16 * rinde(b, "herrero")), a = b.or.fragua === "armas" || b.or.fragua === "auto" && (b.st.armas || 0) < Math.max(4, Q.maxTropas() - P.tropas) ? "armas" : "herramientas"; b.st.hierro -= q * .55; b.st.madera -= q * .5; mete(a, q); }
   /* comer: primero la despensa, después lo que menos vale */
   let c = f.co; const usa = Math.min(c, b.desp); b.desp -= usa; c -= usa; for (const k of ["trigo", "pescado", "pan"]) { const q = Math.min(c / VALE[k], b.st[k] || 0); if (q > 0) { b.st[k] -= q; c -= q * VALE[k]; } }
-  const pu = e.granero ? .001 : .005; b.desp *= 1 - pu * 2; for (const k in VALE) if (b.st[k]) b.st[k] *= 1 - pu; for (const k in b.st) if (!(b.st[k] > .01)) delete b.st[k];
+  const pu = (e.granero ? .001 : .005) * (sirve(b, "sal", .05) ? .4 : 1); b.desp *= 1 - pu * 2; for (const k in VALE) if (b.st[k]) b.st[k] *= 1 - pu; for (const k in b.st) if (!(b.st[k] > .01)) delete b.st[k];
   b.hambre = c > f.co * .2 ? (b.hambre || 0) + 1 : 0;
   const im = f.pa > .01 ? lim(1 - b.caja / f.pa, 0, 1) : 0; b.debe = (b.debe || 0) * .85 + im * .15; b.caja = Math.max(0, b.caja - f.pa);   /* debe: qué parte del sueldo quedó sin pagar últimamente */
   /* lealtad */
@@ -123,22 +151,23 @@ function dia() {
   const le = lealtad(b); if (le < 38 && !b.gente.guardia && R() < .03 && (b.caja > 8 || Q.cargaT(b.st) > 8)) { if (b.caja > 8) { const g = Math.ceil(b.caja * .12); b.caja -= g; anota(b, "Desaparecen " + g + " de oro de la caja."); } else for (const k in b.st) b.st[k] *= .92; }
   if (le < 19 && pob(b) >= 8 && !(b.reb > S.dia) && !S.pend.some(p => p.id === "bRebelion")) { b.reb = S.dia + 45; Q.evento("bRebelion", {}); }
   if (!pob(b) && N0) { Q.cron(b.n + " se queda sin nadie. El fuego se apaga solo.", "tu"); anota(b, "No queda nadie.", 1); }
+  aprovecha(b, le);
   /* obra */
   if (b.obra && pob(b)) { b.obra.f -= manos(b); if (b.obra.f <= 0) { const k = b.obra.e; b.ed[k] = (b.ed[k] || 0) + 1; b.obra = null; b.fin = S.dia; anota(b, "Terminan: " + ED[k].n.toLowerCase() + (b.ed[k] > 1 ? ", nivel " + b.ed[k] : "") + ".", 1); Q.S.sucio = true; reparte(b); } }
   const id = b.or.obras === "auto" || b.want ? idea(b, f) : "", pr = id && precio(id), col = f.pa * (ingreso(b, f) < f.pa && f.oro > 3 ? 4 : 10);
-  if (id && !b.obra && pob(b) && !noObra(id) && (b.want || b.caja - pr.oro >= col && S.dia - (b.fin || 0) > 7 + b.et * 3)) obra(id, !b.want);   /* el capataz va sin apuro: lo que pides tú parte de inmediato */
+  if (id && !b.obra && pob(b) && !noObra(id) && (b.want || !(b.res && (b.res.madera && pr.madera || b.res.hierro && pr.hierro)) && b.caja - pr.oro >= col && S.dia - (b.fin || 0) > 7 + b.et * 3)) obra(id, !b.want);   /* el capataz va sin apuro: lo que pides tú parte de inmediato */
   vende(b, f, id && !b.obra ? pr : null, col); if (id && !b.obra && S.dia % 4 === 0 && b.or.venta !== "no") compraMat(b, f, pr);
   if (b.gente.carretero && f.sin < 10 && S.dia % 6 === 0) compraComida(b, f);
   if (S.dia % 5 === 0 || !b.gente.granjero && f.sin < 8) reparte(b);
-  llegan(b, f, le); tropas(b, f); etapa(b, f); avisos(b, f); bandidos(b);
+  llegan(b, f, le); tropas(b, f); etapa(b, f); avisos(b, f); mandaPedir(b, f); bandidos(b);
   if (e.posada && R() < .02 * e.posada) Q.aviso("Rumor en tu taberna: " + Q.rumor(true).m);
 }
 /* vender lo que sobra. En automático, solo lo necesario para sueldos y para la próxima obra */
 function vende(b, f, pr, col) {
   if (b.or.venta === "no") return; const te = b.gente.tendero || 0, si = b.or.venta === "todo", falta = Math.max(f.pa * 18, pr ? pr.oro + col : 0) - b.caja; if (!si && falta <= 0) return; let q = 1.2 + pob(b) * .16 + te * 6, g = 0; const v = te ? .9 : .7;
   /* si la caja está por vaciarse, se vende hasta la reserva */
-  const ap = b.caja < f.pa * 7 ? 0 : 1, gu = { madera: ap * Math.max(16, pr ? pr.madera * 1.2 : 0), hierro: ap * Math.max(6, pr ? pr.hierro * 1.2 : 0), armas: ap && b.or.tropas === "auto" && b.ed.cuartel ? 6 : 0 };
-  for (const k of ["vino", "telas", "sal", "medicina", "joyas", "herramientas", "armas", "madera", "hierro", "pan", "pescado", "trigo"]) { let n = (b.st[k] || 0) - (gu[k] || 0); if (VALE[k]) n = Math.min(n, (f.hay - f.co * 22) / VALE[k]); n = Math.min(n, q); if (n < .05) continue; b.st[k] -= n; q -= n; g += n * B[k].base * v * lim(1 - (b.sat[k] || 0) / 45, .3, 1); b.sat[k] = (b.sat[k] || 0) + n; if (q <= .01 || !si && g > falta) break; }
+  const ap = b.caja < f.pa * 7 ? 0 : 1, gu = { madera: ap * Math.max(16, pr ? pr.madera * 1.2 : 0), hierro: ap * Math.max(6, pr ? pr.hierro * 1.2 : 0), armas: ap && b.or.tropas === "auto" && b.ed.cuartel ? 6 : 0, herramientas: ap * Math.ceil(pob(b) / 12), telas: ap * (Q.estacion() > 1 && b.abr !== anoB() ? Math.ceil(pob(b) / 6) : 0), medicina: ap * 2, vino: ap * Math.ceil(pob(b) / 8), sal: ap };
+  for (const k of ["vino", "telas", "sal", "medicina", "joyas", "herramientas", "armas", "madera", "hierro", "pan", "pescado", "trigo"]) { if (b.res && b.res[k]) continue; let n = (b.st[k] || 0) - (gu[k] || 0); if (VALE[k]) n = Math.min(n, (f.hay - f.co * 22) / VALE[k]); n = Math.min(n, q); if (n < .05) continue; b.st[k] -= n; q -= n; g += n * B[k].base * v * lim(1 - (b.sat[k] || 0) / 45, .3, 1); b.sat[k] = (b.sat[k] || 0) + n; if (q <= .01 || !si && g > falta) break; }
   if (g) { b.caja += g; b.gan = (b.gan || 0) + g; }
 }
 /* lo que falta para la próxima obra se lo compran a los pueblos cercanos, un poco más caro */
@@ -151,7 +180,7 @@ function llegan(b, f, le) {
   if (R() > (.065 + N * .004) * lim((le - 38) / 30, 0, 1.5) * (f.sin < 6 ? .3 : 1) * (o === "abiertas" ? 1.6 : 1) * (S.dia - b.dia < 60 ? 1.4 : 1)) return; const s = S.pueblos.filter(s => !s.ruina && s.pop > 30 && Q.dist(s, b) < 30).sort((x, y) => y.ira + y.hambre * 90 - Q.dist(y, b) - (x.ira + x.hambre * 90 - Q.dist(x, b)))[0], n = Math.min(Math.max(1, hu), 1 + (R() < .3 ? 1 : 0) + (N > 25 ? ent(0, 2) : 0)); if (s) s.pop -= n; suma(b, n); b.lleg = (b.lleg || 0) + n; anota(b, (n > 1 ? "Llegan " + n + " personas" : "Llega una persona") + (s ? " desde " + s.n : "") + "."); 
 }
 function fuera(b, n) { const s = Q.S.pueblos.filter(s => !s.ruina).sort((x, y) => Q.dist(x, b) - Q.dist(y, b))[0]; if (s) s.pop += n; }
-function tropas(b, f) { const P = Q.S.P; if (b.or.tropas !== "auto" || !b.ed.cuartel || Q.S.dia % 8 || (b.st.armas || 0) < 1 || P.tropas >= Math.min(Q.maxTropas(), pob(b) * .3) || f.sin < 12 || b.caja < f.pa * 20 || pob(b) < 14) return; b.st.armas--; if (b.st.armas < .01) delete b.st.armas; quita(b, 1); P.tropas++; anota(b, "Un vecino se hace soldado."); }
+function tropas(b, f) { const P = Q.S.P; if (b.or.tropas !== "auto" || !b.ed.cuartel || Q.S.dia % 8 || !sirve(b, "armas", 1) || P.tropas >= Math.min(Q.maxTropas(), pob(b) * .3) || f.sin < 12 || b.caja < f.pa * 20 || pob(b) < 14) return; b.st.armas--; if (b.st.armas < .01) delete b.st.armas; quita(b, 1); P.tropas++; anota(b, "Un vecino se hace soldado."); }
 const reqEtapa = b => { const g = D.ETAPAS[b.et + 1]; if (!g) return []; const f = flujo(b), r = (t, a, z, d) => ({ t, a: Math.max(0, Math.min(a, z)), z, ok: a >= z, d }), l = [r("Tener " + g.pop + " habitantes", pob(b), g.pop, "Llegan solos si hay casas, comida y lealtad"), r("Comida para " + g.dias + " días sin trabajar", Math.floor(f.sin), g.dias, "Guarda más de lo que comen")]; for (const e in g.ed) l.push(r(ED[e].n + (g.ed[e] > 1 ? " nivel " + g.ed[e] : ""), b.ed[e] || 0, g.ed[e], "Constrúyelo en Obras")); return l; };
 function etapa(b, f) { const l = reqEtapa(b); if (!l.length || !l.every(x => x.ok)) return; b.et++; const g = D.ETAPAS[b.et]; Q.cron(b.n + " ya es " + (b.et === 2 ? "un pueblo" : "una " + g.n.toLowerCase()) + ".", "tu"); anota(b, "Desde hoy, " + b.n + " es " + (b.et === 2 ? "un pueblo" : "una " + g.n.toLowerCase()) + "."); animo(b, 12); Q.S.sucio = true; Q.evento("bEtapa", { e: b.et }); }
 /* avisos con tiempo para volver */
@@ -160,6 +189,8 @@ function avisos(b, f) {
   if (n > a.c) Q.aviso(n === 3 ? (f.hay < .1 ? "¡En " + b.n + " no queda comida!" : "¡En " + b.n + " la comida se acaba mañana!") : "En " + b.n + " la comida durará " + Math.max(1, Math.floor(d)) + " días" + (l ? ". Estás a " + l.dias + " de viaje." : ".")); a.c = d > 14 ? 0 : Math.max(a.c, n);
   const o = f.oro < 1 ? 2 : f.oro < 6 ? 1 : 0; if (o > a.o) Q.aviso(o === 2 ? "En " + b.n + " no queda oro para pagar." : "En " + b.n + " el oro para pagar durará " + Math.max(1, Math.floor(f.oro)) + " días."); a.o = f.oro > 9 ? 0 : Math.max(a.o, o);
 }
+/* de vez en cuando manda a decir qué falta. La comida y el oro ya tienen su propio aviso */
+function mandaPedir(b, f) { const S = Q.S; if (Q.enBase() || S.dia < (b.pid || 0) || S.dia % 3) return; const l = pedidos(b, f).filter(p => p.u > 0 && p.b !== "comida" && p.b !== "oro").slice(0, 2); if (!l.length) return; b.pid = S.dia + 20; const t = "Tu capataz pide " + l.map(p => p.n + " de " + nomP(p.b)).join(" y ") + " " + (/^hay/.test(l[0].por) ? "porque " : "") + l[0].por + "."; anota(b, t, 1); }
 function bandidos(b) {
   const S = Q.S, P = S.P; if (S.dia - b.dia < 30 || R() > (.0015 + Math.min(.004, (Q.valor(b.st) + b.caja) / 4e5)) * (b.gente.vigia ? .5 : 1)) return; const n = Math.min(ent(2, 5) + Math.floor(pob(b) / 5) + Math.floor(S.dia / 300) * 2, 60), d = defensa(b); Q.efecto(b.x, b.y, "batalla");
   if (d * (.7 + R() * .6) > n) { Q.cron(b.n + " rechaza a " + n + " bandidos.", "tu"); anota(b, "Rechazan a " + n + " bandidos.", 1); animo(b, 5); if (R() < .4 && P.tropas) P.tropas--; return; }
@@ -219,7 +250,7 @@ ev("bFiera", 4, 110, S => con(5)(S) && S.P.base.gente.cazador, S => { const b = 
   { t: "Encender fuegos y esperar", ef() { saca(b, "madera", 5); return "No vuelve. O está esperando a que se acabe la madera."; } },
   { t: "Dejarle un animal afuera", ef() { b.desp = Math.max(0, b.desp - 6); return "A la mañana siguiente no queda nada, ni huellas. Algunos empiezan a dejarle comida cada luna."; } }] }; }, 1);
 ev("bMina", 5, 160, S => con(6)(S) && S.P.base.gente.minero, S => { const b = b0(); return { t: "La veta", x: "Los mineros de " + b.n + " dieron con una veta gruesa, en una parte del túnel que cruje.", op: [
-  { t: "Apuntalar con 8 de madera y seguir", no: (b.st.madera || 0) < 8 ? "Faltan 8 de madera en el almacén" : "", ef() { saca(b, "madera", 8); b.st.hierro = (b.st.hierro || 0) + 14; return "Lento y seguro. Sacan 14 de hierro y salen todos a ver el sol."; } },
+  { t: "Apuntalar con 8 de madera y seguir", no: (b.st.madera || 0) < 8 ? "Faltan 8 de madera en la bodega" : "", ef() { saca(b, "madera", 8); b.st.hierro = (b.st.hierro || 0) + 14; return "Lento y seguro. Sacan 14 de hierro y salen todos a ver el sol."; } },
   { t: "Sacarlo rápido", ef() { if (R() < .55) { b.st.hierro = (b.st.hierro || 0) + 20; if (R() < .4) b.st.joyas = (b.st.joyas || 0) + 2; return "El túnel aguanta lo justo. Salen con 20 de hierro y la cara blanca."; } quita(b, 2, "minero"); mod(b, "El derrumbe de la mina", -13, 70); return "El túnel no aguanta. Dos no salen. Nadie dice que fue tu orden, y todos lo piensan."; } },
   { t: "Cerrar ese túnel", ef() { animo(b, 5, "minero"); return "Los mineros te dan las gracias sin decirlo. Se les nota en cómo saludan."; } }] }; }, 2);
 ev("bLadron", 5, 100, S => con(8)(S) && S.P.base.caja > 20, S => { const b = b0(); return { t: "Falta oro en la caja", x: "Pillaron a un hombre de " + b.n + " con la mano adentro. Dice que su hija está enferma. La hija tose, para ayudar.", op: [
@@ -260,6 +291,6 @@ function pierdeBase(b, bien) {
 function capataz() { const S = Q.S, b = S.P.base; if (!b || !b.or || b.or.asuntos !== "auto") return; const i = S.pend.findIndex(p => E[p.id] && E[p.id].peso); if (i < 0) return; const p = S.pend[i], e = E[p.id].ver(S, Q, p.c); S.pend.splice(i, 1); if (!e) return; let o = e.op[E[p.id].au]; if (!o || o.no) o = e.op.find(o => !o.no); if (o) anota(b, e.t + ". " + o.t + ": " + o.ef()); }
 
 Q.registrar(E);
-raiz.QB = { E, nueva, completa, dia, flujo, motivos, reparte, puestos, da, racion, sueldo, pob, casas, comida, lealtad, pon, suelta, orden, todoAuto, precio, noObra, obra, quiere, cancela, idea, manos, caja, invita, costoInv, recluta, reqEtapa, arrasa, defensa, animo, mod, anota, quita, suma, capataz, hayZona, pierdeBase, ORDEN, VALE };
+raiz.QB = { E, nueva, completa, dia, flujo, motivos, reparte, puestos, da, racion, sueldo, pob, casas, comida, lealtad, pon, suelta, orden, todoAuto, precio, noObra, obra, quiere, cancela, idea, manos, caja, invita, costoInv, recluta, reqEtapa, arrasa, defensa, animo, mod, anota, quita, suma, capataz, hayZona, pierdeBase, pedidos, nomP, pide, dejaTodo, dejaPedido, toca, ORDEN, VALE };
 if (typeof module !== "undefined") module.exports = raiz.QB;
 })(typeof window !== "undefined" ? window : globalThis);
