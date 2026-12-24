@@ -317,6 +317,6 @@ function llega() {
   if (c.carta && c.carta.s === d) { c.carta = 0; Q.evento("cCartaFin", { s: d }); }
 }
 Q.registrar(E);
-raiz.QJ = { C, E, PAS, PASO, ofertas, sube, baja, mas, parte, quieto, riesgo, dia, llega, conoce, suerte, paso(n) { C().paso = n; return { ok: 1, m: "" }; } };
+raiz.QJ = { H: { oro, paga, hay, quita, mete, gana, pierde, comida, cara, f, retrasa, adelanta, dias, reino, fama, cerca, pueblo, zona, anota, caballo, suerte(n) { C().suerte = Math.max(C().suerte || 0, Q.S.dia + n); } }, ev, C, E, PAS, PASO, ofertas, sube, baja, mas, parte, quieto, riesgo, dia, llega, conoce, suerte, paso(n) { C().paso = n; return { ok: 1, m: "" }; } };
 if (typeof module !== "undefined") module.exports = raiz.QJ;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.12.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.13.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -714,7 +714,7 @@ function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e
 function tick() {
   const P = S.P; if (!P.vivo) return; S.dia++; clima(); economia(); caravanasNPC();
   S.refugiados = S.refugiados.filter(r => { if (!mover(r, 2.6)) return true; const d = S.pueblos[r.d]; if (!d.ruina) { if (CU()) CU().llegan(S.pueblos[r.o], d, r.n); d.pop += r.n; d.ira += 3; if (r.pe && rnd() < .5) contagiar(d, S.pueblos[r.o].n); } return false; });
-  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
+  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
   if (S.dia % 5 === 0) for (const i in P.esp) { const s = S.pueblos[i]; if (s.ruina) { delete P.esp[i]; continue; } const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); P.vis[i] = { d: S.dia, p }; }
   if (S.P.r) {
     if (CA() && CA().quieto()) { P.px = P.x; P.py = P.y; } else if (mover(P, velocidad(P.dest))) { P.en = P.dest; P.r = null; llegada(); }
@@ -741,7 +741,7 @@ function requisitos() {
     : P.rango === 2 ? [r("Tener 9.000 de fortuna", w, 9000, "Cuenta todo lo que tienes, incluida tu base"), r("Tener 25 tropas", P.tropas, 25, "Se entrenan en tu base")] : [];
 }
 function sube(r) { S.P.rango = r; cron("Ahora te llaman " + D.RANGOS[r].n.toLowerCase() + ".", "tu"); evento("rango", { r }); ofreceTalento(); }
-function llegada() { if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
+function llegada() { if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (raiz.QK) raiz.QK.llega(); if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
 function terminar(como) { S.P.vivo = false; S.fin = { como, w: riqueza(), d: S.dia }; cron(como, "tu"); }
 
 /* ---------- guardar ---------- */

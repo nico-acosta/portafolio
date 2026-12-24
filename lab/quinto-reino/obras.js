@@ -51,10 +51,10 @@ function revisa(id) { const o = L().find(o => o.id === id); if (!o) return { ok:
 function refuerza(id) { const o = L().find(o => o.id === id), c = o && costoRef(o); if (!o) return { ok: 0, m: "" }; if (Q.S.P.oro < c) return { ok: 0, m: "Cuesta " + c + "." }; oro(-c); o.cal = Math.min(.97, o.cal + .32); if (o.cal > .62) o.fa = 0; else if (o.fa) o.fa += 200; o.vista = 1; o.robo *= .5; return { ok: 1, m: "Refuerzan todo de noche, sin preguntas. Ahora está " + estado(o) + "." }; }
 
 /* ---------- favores que ganas en cada reino ---------- */
-const FAV = [["", 1], ["Amistad de la corona", .5], ["Benefactor del reino", 0]];
-const nivel = k => { const n = (Q.S.P.favor || {})[k] || 0; return n >= 4 ? 2 : n >= 2 ? 1 : 0; };
+const FAV = [["", 1], ["Amistad de la corona", .5], ["Benefactor del reino", 0], ["Título de nobleza", 0]];
+const nivel = k => { const n = (Q.S.P.favor || {})[k] || 0; return n >= 7 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0; };
 const desc = k => FAV[nivel(k)][1];
-function favor(s, n) { const P = Q.S.P, k = K(s); if (k.yo) return; P.favor = P.favor || {}; const a = nivel(k.id); P.favor[k.id] = Math.max(0, (P.favor[k.id] || 0) + n); const b = nivel(k.id); if (b > a) Q.evento("oTitulo", { k: k.id, n: b }); else if (b < a) Q.aviso("En " + k.n + " ya no te llaman " + (a === 2 ? "benefactor" : "amigo") + "."); }
+function favor(s, n) { const P = Q.S.P, k = K(s); if (k.yo) return; P.favor = P.favor || {}; const a = nivel(k.id); P.favor[k.id] = Math.max(0, (P.favor[k.id] || 0) + n); const b = nivel(k.id); if (b > a) Q.evento("oTitulo", { k: k.id, n: b }); else if (b < a) Q.aviso("En " + k.n + " ya no te llaman " + ["", "amigo", "benefactor", "noble"][a] + "."); }
 
 /* ---------- el día ---------- */
 function dia() {
@@ -113,10 +113,10 @@ E.oCae = { ver(S, q, c) { const o = busca(c); if (!o) return null; const s = S.p
   { t: "Hacerte cargo (" + g + ")", no: falta(g), ef() { oro(-g); baja(3); s.ira = Math.max(0, s.ira - 8); return "Pagas entierros, techos y pan. Una mujer te dice que al menos diste la cara. No suena a perdón, pero se parece."; } },
   { t: "Culpar al constructor", ef() { if (c.sa) { baja(24); favor(s, -2); s.ira = Math.min(100, s.ira + 12); Q.cron("Se descubre que alguien se guardó dinero de la obra de " + s.n + ".", "tu", 1); return "El constructor muestra los recibos. Los de verdad. Hay un silencio largo, y todos te miran a ti."; } baja(5); return "El constructor ya va muy lejos, y no puede defenderse. Te creen, más o menos."; } },
   { t: "No aparecer", ef() { baja(c.sa ? 20 : 12); favor(s, -1); s.ira = Math.min(100, s.ira + 8); return "Esperan tu carta durante semanas. Después dejan de esperar, que es peor."; } }]) }; } };
-E.oTitulo = { ver(S, q, c) { const k = S.reinos[c.k]; if (!k || !k.vivo) return null; return { t: FAV[c.n][0], x: M(Q.titulo(k)) + " de " + k.n + " te recibe con la puerta abierta. Por todo lo que has construido, " + (c.n === 2 ? "no volverás a pagar impuestos en sus pueblos." : "pagarás la mitad de los impuestos en sus pueblos."), op: [
+E.oTitulo = { ver(S, q, c) { const k = S.reinos[c.k]; if (!k || !k.vivo) return null; return { t: FAV[c.n][0], x: M(Q.titulo(k)) + " de " + k.n + " te recibe con la puerta abierta. Por todo lo que has hecho, " + (c.n === 3 ? "ahora tienes un título, un escudo con una carreta y 35 de oro al mes. Una vez al año puedes pedirle un favor a la corona." : c.n === 2 ? "no volverás a pagar impuestos en sus pueblos." : "pagarás la mitad de los impuestos en sus pueblos."), op: [
   { t: "Agradecer con una reverencia", ef() { Q.masRep(k.id, 6); return "Te sale bastante bien, para ser alguien que duerme en una carreta."; } },
   { t: "Pedir otra cosa: que perdone a los presos por deudas", n: "Pierdes el privilegio por ahora", ef() { S.P.favor[k.id] = Math.max(0, S.P.favor[k.id] - 1); Q.pueblosDe(k).forEach(s => { s.ira = Math.max(0, s.ira - 12); }); Q.masRep(k.id, 10); return "Se queda pensando. Esa tarde se abren las celdas, y durante meses te saludan personas que no conoces."; } }] }; } };
 Q.registrar(E);
-raiz.QO = { T, MAT, QUIEN, ROBO, E, L, vivas, sirve, cuenta, noPuede, propone, estado, revisa, refuerza, costoRef, dia, ruta, desc, nivel, FAV, cae, termina };
+raiz.QO = { favor, T, MAT, QUIEN, ROBO, E, L, vivas, sirve, cuenta, noPuede, propone, estado, revisa, refuerza, costoRef, dia, ruta, desc, nivel, FAV, cae, termina };
 if (typeof module !== "undefined") module.exports = raiz.QO;
 })(typeof window !== "undefined" ? window : globalThis);
