@@ -103,3 +103,8 @@ button { cursor: pointer; }
 .s5 .sub { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; margin: 0 0 1rem; } .s5 .sub button { padding-left: 0; padding-right: 0; font-size: .86rem; min-width: 0; text-align: center; }
 .mm { min-width: 44px; font-size: 1.1rem; }
 .cab .s5 .sub { margin: .6rem 0 0; }
+/* objetos únicos */
+.oi { width: 40px; height: 40px; image-rendering: pixelated; display: block; } .ob, .obn { background: none; border: 0; padding: 0; text-align: left; } .obn { min-height: 24px; } .obn b { text-decoration: underline; text-decoration-color: var(--f3); text-underline-offset: 3px; }
+.alb { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: .4rem; } .alb button { background: var(--f0); border: 2px solid var(--f2); border-radius: 5px; padding: .5rem 0; display: grid; place-items: center; min-height: 64px; } .alb .tu { border-color: var(--f3); } .alb .ti { border-color: var(--oro); }
+.obf { display: flex; gap: 1rem; align-items: center; margin-bottom: .8rem; } .obf .oi { flex: none; background: var(--f0); border-radius: 6px; padding: 8px; box-sizing: border-box; } .obf p { margin: 0; } .caja h3 { font-weight: 600; font-size: 1rem; margin: 0 0 .3rem; } .caja .cron { margin-bottom: 1rem; }
+.s6 .sub { grid-template-columns: repeat(6, auto); gap: .25rem; } .s6 .sub button { font-size: .8rem; }

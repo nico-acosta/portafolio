@@ -168,7 +168,7 @@ const SI = {
     { t: "Vender los libros raros", ef() { return "Una universidad te paga " + premio(S, 150) + " y te manda una carta muy larga."; } },
     { t: "Quedarse a leer", ef() { S.P.sig = Math.min(.35, S.P.sig + .03); for (const k of Q.vivosR()) if (k.rey.rasgo === "justo" || k.rey.rasgo === "piadoso") Q.masRep(k.id, 12); return "Aprendes leyes antiguas. Los monarcas sensatos te respetan un poco más."; } }]]
 };
-E.sitio = { ver(S, Q, c) { const s = S.sitios[c.i]; if (!s || s.visto) return null; const [x, op] = SI[s.t](S, Q); return { t: s.n, x, op: op.map(o => ({ t: o.t, n: o.n, no: o.no, ef() { s.visto = 1; return o.ef(); } })).concat([{ t: "Irse sin tocar nada", ef() { return "Quizás otro día."; } }]) }; } };
+E.sitio = { ver(S, Q, c) { const s = S.sitios[c.i]; if (!s || s.visto) return null; const [x, op] = SI[s.t](S, Q); return { t: s.n, x, op: op.map(o => ({ t: o.t, n: o.n, no: o.no, ef() { s.visto = 1; const t = o.ef(); return t + (raiz.QT ? raiz.QT.deSitio(s.t, s.n) : ""); } })).concat([{ t: "Irse sin tocar nada", ef() { return "Quizás otro día."; } }]) }; } };
 E.coronacion = { ver(S, Q) { const m = Q.miReino(), P = S.P; return { t: "La coronación", x: "La corona te queda un poco grande. Los embajadores de los reinos observan en silencio. ¿Qué dices?", op: [
   { t: "“Vengo a comerciar, no a conquistar”", ef() { for (const k of Q.vivosR()) Q.masRep(k.id, 14); return "Varios embajadores sueltan el aire."; } },
   { t: "“El que ayer me cerró la puerta, hoy golpeará la mía”", ef() { P.tropas += 8; for (const k of Q.vivosR()) Q.masRep(k.id, -10); return "Ocho soldados de la guardia ajena desertan ahí mismo para servirte."; } },
@@ -361,6 +361,6 @@ E.temploPide = { peso: 2.2, cada: 160, si(S, Q) { const s = Q.lugar(); return s 
 /* cobros periódicos que dependen de eventos anteriores */
 const tick0 = Q.tick;
 Q.tick = function () { tick0(); const S = Q.S; if (S.prest) S.prest = S.prest.filter(p => { if (p.h > S.dia) return true; if (S.pend.length > 3) return true; Q.evento("pagoRey", { k: p.k, n: p.n }); return false; }); if (S.invC) S.invC = S.invC.filter(i => { const s = S.pueblos.find(s => s.nac && !s.ruina && Q.dist(s, i) < 3); if (!s) return true; (S.renta = S.renta || []).push({ s: s.id, n: 18, h: S.dia + 720 }); Q.aviso(s.n + " ya existe. Te pagarán 18 de oro cada mes."); return false; }); if (S.renta && S.dia % 30 === 0) S.renta = S.renta.filter(r => { if (S.pueblos[r.s].ruina || r.h < S.dia) return false; S.P.oro += r.n; return true; }); };
-Q.registrar(E); raiz.QE = E;
+Q.registrar(E); Object.defineProperty(E, "SI", { value: SI }); raiz.QE = E;
 if (typeof module !== "undefined") module.exports = E;
 })(typeof window !== "undefined" ? window : globalThis);

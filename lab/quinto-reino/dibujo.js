@@ -71,6 +71,23 @@ const IC = {
   tropa: ["....hh....", "...hhhh...", "...hssh...", "....ss..h.", "..gggggg h", ".ggagggg.h", ".gggggggsh", "...gggg..h", "...n..n..h", "...n..n..."]
 };
 const icos = {};
+/* objetos únicos: 16x16 a partir de una receta corta (ver objetos.js). sil: solo la silueta, para lo que falta descubrir */
+const CO = { a: "#e9b94f", A: "#a8742c", y: "#ffe98a", r: "#c8453b", R: "#7d2b33", b: "#4f86d0", B: "#2b4a86", c: "#9fe0f0", v: "#5fae5a", V: "#2f6b45", m: "#9a6238", M: "#5f3b26", g: "#9aa0ad", G: "#5d6374", h: "#c9d2dc", w: "#f6f1e4", W: "#d8cba8", n: "#2a2433", p: "#e7a48f", u: "#8e5cc2", U: "#523384", o: "#e8863a", t: "#3fb6a8" };
+function receta(d) {
+  const G = {}, px = (x, y, k) => { if (x < 0 || y < 0 || x > 15 || y > 15) return; if (k === ".") delete G[x + y * 16]; else G[x + y * 16] = k; };
+  for (const q of d.split(" ")) { const [, k, esp, f, n] = /^([a-zA-Z.])(\|?)([rolp])(.+)$/.exec(q), [a, b, c, e] = n.split(",").map(Number), P = (x, y) => { px(x, y, k); if (esp) px(15 - x, y, k); };
+    if (f === "p") P(a, b); if (f === "r") for (let y = b; y < b + e; y++) for (let x = a; x < a + c; x++) P(x, y);
+    if (f === "o") for (let y = b; y < b + e; y++) for (let x = a; x < a + c; x++) { const u = (x + .5 - a - c / 2) / (c / 2), v = (y + .5 - b - e / 2) / (e / 2); if (u * u + v * v <= 1.02) P(x, y); }
+    if (f === "l") { const m = Math.max(Math.abs(c - a), Math.abs(e - b)) || 1; for (let i = 0; i <= m; i++) P(Math.round(a + (c - a) * i / m), Math.round(b + (e - b) * i / m)); } }
+  return G;
+}
+/* el arte de gente viva se compone solo: marco, cielo, suelo y una figura, según su número */
+function vivoArte(z) { const r = n => { z = (z * 1664525 + 1013904223) >>> 0; return (z >>> 8) % n; }, e = t => t[r(t.length)], x = 4 + r(6); return `${e("amMgA")}r1,2,14,12 ${e("cbuotyG")}r2,3,12,7 ${e("vVoMAB")}r2,${8 + r(2)},12,4 ${e("ywor")}o${10 - r(8)},4,3,3 ` + ["Mr" + x + ",6,3,5 rr" + (x - 1) + ",5,5,1", "po" + x + ",5,3,3 " + e("rbuV") + "r" + x + ",8,3,4", "Vo" + (x - 1) + ",4,5,5 Mr" + (x + 1) + ",9,1,3", "wo" + (x - 1) + ",7,6,3 wr" + (x + 3) + ",5,2,3 nr" + x + ",10,1,2 nr" + (x + 3) + ",10,1,2"][r(4)]; }
+function objeto(o, sil) {
+  const cl = "o" + o.id + (sil ? "s" : ""); if (icos[cl] && icos[cl][0] === o.n) return icos[cl][1]; const G = receta(o.d || vivoArte(o.z || 1)), c = mk(16, 16), g = c.getContext("2d");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const k = G[x + y * 16]; if (k) g.fillStyle = sil ? "#3a394d" : CO[k]; else if (!sil && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(v => x + v[0] >= 0 && x + v[0] < 16 && G[x + v[0] + (y + v[1]) * 16])) g.fillStyle = "#0e0d15"; else continue; g.fillRect(x, y, 1, 1); if (k && !sil && !G[x + (y + 1) * 16]) { g.fillStyle = "rgba(20,10,40,.28)"; g.fillRect(x, y, 1, 1); } }
+  icos[cl] = [o.n, c.toDataURL()]; return icos[cl][1];
+}
 function icono(b) { if (!icos[b]) { const c = mk(10, 10), g = c.getContext("2d"); IC[b].forEach((r, y) => { for (let x = 0; x < r.length; x++) if (PAL[r[x]]) { g.fillStyle = PAL[r[x]]; g.fillRect(x, y, 1, 1); } }); icos[b] = c.toDataURL(); } return icos[b]; }
 
 /* ---------- terreno ---------- */
@@ -153,7 +170,7 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   if (z >= .9) ag(S.fauna, (a, x, y, i) => pon(a.t, "", x, a.t === "cuervo" ? y - 7 - (F + a.y & 1) : y, i));
   ag(S.bandas, (b, x, y) => { pon("bandido", "", x, y); if (b.h > 9) pon("bandido", "", x + 7, y + 3); if (F % 2) { g.fillStyle = "#ffb13d"; g.fillRect(x - 5, y + 2, 2, 2); } });
   ag(S.caravanas, (c, x, y, i) => pon("carreta", "", x, y + (F & 1 ? 0 : -.5), !i));
-  for (const s of S.sitios || []) { const x = (s.x + .5) * TP, y = (s.y + .5) * TP; if (ve(x, y, 16)) cosas.push([y, () => { pon(s.t === "torre" ? "torreV" : s.t, "", x, y + 1); if (!s.visto && F % 4) { g.fillStyle = "#ffe98a"; g.fillRect(x + 4, y - 9, 1, 3); g.fillRect(x + 3, y - 8, 3, 1); } }]); }
+  for (const s of S.sitios || []) { const x = (s.x + .5) * TP, y = (s.y + .5) * TP; if (ve(x, y, 16)) cosas.push([y, () => { if (s.t === "marca") { if (!s.visto) { g.fillStyle = "#14131d"; for (let i = -4; i <= 4; i++) { g.fillRect(x + i - 1, y + i - 1, 3, 3); g.fillRect(x + i - 1, y - i - 1, 3, 3); } g.fillStyle = "#e04a3a"; for (let i = -4; i <= 4; i++) { g.fillRect(x + i, y + i, 1, 1); g.fillRect(x + i, y - i, 1, 1); g.fillRect(x + i + (i < 4 ? 1 : 0), y + i, 1, 1); g.fillRect(x + i + (i < 4 ? 1 : 0), y - i, 1, 1); } } return; } pon(s.t === "torre" ? "torreV" : s.t, "", x, y + 1); if (!s.visto && F % 4) { g.fillStyle = "#ffe98a"; g.fillRect(x + 4, y - 9, 1, 3); g.fillRect(x + 3, y - 8, 3, 1); } }]); }
   ag(S.colonos || [], (c, x, y, i) => { pon("colono", "", x, y, i); for (let k = 0; k < 3; k++) pon("gente", "", x + (i ? 6 : -6) + k * 3 * (i ? 1 : -1), y + (k & 1)); });
   if (z >= 1) ag((S.gente || []).filter(p => !p.comp && p.r), (p, x, y, i) => { pon("persona", D.ROLC[p.rol], x, y + (F & 1 ? 0 : -1), i); });
   ag(S.bestias || [], (b, x, y, i) => { if (b.t === "coloso") pon("coloso" + (F & 1), "", x, y + 4, i); if (b.t === "serpiente") pon("serp" + (F & 1), "", x, y + 2, i); if (b.t === "ciervo") pon("musgo", "", x, y + 2, !i); if (b.t === "enjambre") for (let k = 0; k < 34; k++) { g.fillStyle = k & 1 ? "#6b7a2c" : "#3e451c"; g.fillRect(x + Math.sin(k * 7.1 + ms / 190) * 15 * rn(k, 1, 1), y - 5 + Math.cos(k * 3.3 + ms / 150) * 10 * rn(k, 2, 2), 2, 1); } if (b.t === "tornado") for (let k = 0; k < 13; k++) { const w2 = 3 + k * 1.5, o = Math.sin(ms / 110 + k * .6) * 2.5; g.fillStyle = k % 3 ? "rgba(205,208,214,.75)" : "rgba(130,134,144,.8)"; g.fillRect(x - w2 / 2 + o, y - k * 2.4, w2, 2); } });
@@ -194,5 +211,5 @@ function pintaCapa(g, S, vx, vy, vw, vh) {
     g.fillStyle = c; g.fillRect(x * TP, y * TP, TP, TP);
   }
 }
-raiz.QP = { TP, get capa() { return capa; }, set capa(c) { capa = c; }, iniciar, cuadro, icono, colorReino, sprite, reiniciar() { est = -1; fx = []; } };
+raiz.QP = { TP, get capa() { return capa; }, set capa(c) { capa = c; }, iniciar, cuadro, icono, objeto, colorReino, sprite, reiniciar() { est = -1; fx = []; } };
 })(window);

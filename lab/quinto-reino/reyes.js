@@ -8,7 +8,7 @@ const G = () => Q.S.P.ped || (Q.S.P.ped = { l: [], prox: {}, sig: Q.S.dia + 25, 
 const K = o => Q.S.reinos[o.k], PU = i => Q.S.pueblos[i], rey = k => Q.titulo(k), al = k => ("a " + rey(k)).replace(/^a el /, "al "), del = k => ("de " + rey(k)).replace(/^de el /, "del ");
 const f = () => 1 + Math.min(3, Q.S.P.rango) * .7, favor = (k, n) => OB.favor({ k: k.id }, n), o3 = (k, a) => k.rey.f ? a[1] : a[0];
 const busca = c => G().l.find(o => o.id === c.o), fuera = o => { const g = G(); g.l = g.l.filter(x => x !== o); };
-const cumple = (o, r, n) => { const k = K(o); fuera(o); G().n++; Q.masRep(k.id, r); favor(k, n === undefined ? 1 : n); };
+const cumple = (o, r, n) => { const k = K(o); fuera(o); G().n++; Q.masRep(k.id, r); favor(k, n === undefined ? 1 : n); if (raiz.QT && Q.S.uni && R() < .16) { const t = raiz.QT.regala(null, "Regalo de la corona de " + k.n + " por un pedido cumplido."); if (t) Q.aviso("Además del pago, te hacen un regalo. " + t); } };
 const enoja = (k, n) => { for (const e in k.guerra) if (Q.S.reinos[e] && Q.S.reinos[e].vivo && !Q.S.reinos[e].yo) Q.masRep(+e, -n); };
 const suyos = k => Q.pueblosDe(k), hayC = n => ["pan", "pescado", "trigo"].reduce((a, b) => a + (Q.S.P.carga[b] || 0), 0) >= n;
 const quitaC = n => { for (const b of ["trigo", "pescado", "pan"]) { const q = Math.min(n, Q.S.P.carga[b] || 0); if (q > 0) { quita(Q.S, b, q); n -= q; } } };
