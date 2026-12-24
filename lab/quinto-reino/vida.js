@@ -294,6 +294,6 @@ const comp = r => { const S = Q.S; return !!(S && S.gente && S.gente.some(p => p
 function ideas() { const S = Q.S; for (const c of S.caravanas) if (rnd() < .0025) { const a = S.pueblos[c.o], b = S.pueblos[c.d]; if (a.ruina || b.ruina || !a.inv.length) continue; const i = elige(a.inv); if (!b.inv.includes(i)) { b.inv.push(i); if (rnd() < .15) cron("En " + b.n + " copian una idea de " + a.n + ": " + D.INVENTOS[i].n.toLowerCase() + ".", "gente"); } } }
 function dia() { I.revisaRutas(); rios(); carrona(); entorno(); verde(); animales(); volcan(); bestias(); colonos(); if (raiz.QG) raiz.QG.dia(); ideas(); ruinas(); if (Q.S.dia % 30 === 0) colonizar(); }
 
-raiz.QV = { iniciar, alCargar, dia, muertos, abona, abonaRonda, ensucia, comp, nuevaBestia, crecida, salenColonos, buscaSitio, cercano, ronda, vuelve, vivosP, animal, clase, MAXP };
+raiz.QV = { fundar, iniciar, alCargar, dia, muertos, abona, abonaRonda, ensucia, comp, nuevaBestia, crecida, salenColonos, buscaSitio, cercano, ronda, vuelve, vivosP, animal, clase, MAXP };
 if (typeof module !== "undefined") module.exports = raiz.QV;
 })(typeof window !== "undefined" ? window : globalThis);

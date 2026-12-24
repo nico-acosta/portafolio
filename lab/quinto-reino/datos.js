@@ -71,7 +71,7 @@ D.ORIGENES = {
 
 D.RANGOS = [
   { n: "Buhonero",    t: "Junta 500 de fortuna y compra tu primera bodega." },
-  { n: "Comerciante", t: "Junta 2.500 de fortuna y funda tu base." },
+  { n: "Comerciante", t: "Junta 2.500 de fortuna y ten una base." },
   { n: "Señor",       t: "Junta 9.000 de fortuna y mantén 25 tropas." },
   { n: "Potencia",    t: "Proclama tu propio reino desde Negocio, en la sección Reino." },
   { n: "Quinto reino", t: "Gana por la corona, por el oro o por la paz." }
@@ -107,7 +107,7 @@ D.TALENTOS = {
   oido:     { n: "Buen oído",         t: "Los rumores son gratis." },
   olvido:   { n: "Gente olvidadiza",  t: "Las pistas en tu contra se enfrían el triple de rápido." },
   general:  { n: "Alma de general",   t: "Tus tropas y escoltas pelean un 30% mejor." },
-  tierra:   { n: "Mano verde",        t: "Tu base produce un 50% más." },
+  tierra:   { n: "Mano verde",        t: "En tu base todos producen un 50% más." },
   pueblo:   { n: "Querido por todos", t: "Las donaciones valen el doble y vender comida al hambriento da mucha más fama." },
   buitre:   { n: "Olfato de buitre",  t: "Ganas un 20% más vendiendo en pueblos con hambre, peste o asedio." },
   armero:   { n: "Maestro armero",    t: "Entrenar soldados no cuesta oro, solo armas." },
@@ -217,17 +217,63 @@ D.MISIONES = {
 };
 D.ALIAS = ["Gorrión", "La Tuerta", "Señor Nadie", "Media Suela", "La Prima", "Ceniza", "Dedal", "El Monaguillo", "Lluvia", "Tía Cuervo", "Botón", "El Sordo", "Mermelada", "Sin Sombra"];
 
-/* Edificios de la base */
+/* Edificios de la base. costo oro, m madera, h hierro, w días de trabajo de una persona, et etapa mínima, zona: qué necesita cerca */
 D.EDIF = {
-  almacen: { n: "Almacén",   costo: 200, max: 4, t: "Más espacio para guardar (+150 por nivel)." },
-  granja:  { n: "Granja",    costo: 260, max: 4, t: "Produce trigo cada día." },
-  molino:  { n: "Molino",    costo: 320, max: 3, t: "Convierte trigo en pan." },
-  taller:  { n: "Aserradero y mina", costo: 380, max: 3, t: "Extrae madera y hierro según el terreno." },
-  herreria:{ n: "Herrería",  costo: 520, max: 3, t: "Convierte hierro y madera en armas." },
-  cuartel: { n: "Cuartel",   costo: 350, max: 4, t: "Permite entrenar más tropas (+15 por nivel)." },
-  muralla: { n: "Muralla",   costo: 400, max: 4, t: "Tus defensores pelean mucho mejor." },
-  posada:  { n: "Posada",    costo: 300, max: 2, t: "Los viajeros te traen rumores gratis." }
+  casa:     { n: "Casas",      costo: 25,  m: 8,  h: 0,  w: 4,  max: 12, et: 0, t: "Lugar para más gente." },
+  granja:   { n: "Granja",     costo: 40,  m: 6,  h: 1,  w: 6,  max: 5,  et: 0, t: "Trabajan 4 granjeros más por nivel." },
+  caza:     { n: "Cabaña de caza", costo: 30, m: 6, h: 1, w: 5, max: 3,  et: 0, t: "Trabajan 3 cazadores más por nivel." },
+  muelle:   { n: "Muelle",     costo: 45,  m: 12, h: 2,  w: 7,  max: 3,  et: 0, zona: "agua", t: "Trabajan 4 pescadores más por nivel." },
+  almacen:  { n: "Almacén",    costo: 60,  m: 14, h: 2,  w: 7,  max: 5,  et: 0, t: "Espacio para guardar 150 más." },
+  cocina:   { n: "Cocina",     costo: 45,  m: 6,  h: 3,  w: 5,  max: 2,  et: 0, t: "Con un cocinero, la comida rinde un 14% más por nivel." },
+  granero:  { n: "Granero",    costo: 70,  m: 14, h: 2,  w: 8,  max: 3,  et: 1, t: "Guarda 100 más y la comida casi no se echa a perder." },
+  molino:   { n: "Molino",     costo: 90,  m: 14, h: 5,  w: 9,  max: 3,  et: 1, t: "Los panaderos convierten trigo en pan." },
+  taller:   { n: "Aserradero y mina", costo: 80, m: 12, h: 6, w: 9, max: 4, et: 1, t: "Trabajan 3 leñadores y 3 mineros más por nivel." },
+  posada:   { n: "Taberna",    costo: 80,  m: 12, h: 2,  w: 8,  max: 2,  et: 1, t: "Trabaja un músico que sube el ánimo. Llegan rumores." },
+  botica:   { n: "Botica",     costo: 80,  m: 8,  h: 3,  w: 8,  max: 2,  et: 1, t: "Los curanderos hacen medicina y frenan enfermedades." },
+  establo:  { n: "Establo",    costo: 70,  m: 12, h: 3,  w: 8,  max: 1,  et: 1, t: "Un carretero compra comida en el pueblo más cercano si falta." },
+  torre:    { n: "Torre de vigía", costo: 70, m: 14, h: 4, w: 8, max: 1, et: 1, t: "Un vigía hace más difícil que los bandidos sorprendan." },
+  mercado:  { n: "Mercado",    costo: 120, m: 16, h: 4,  w: 12, max: 2,  et: 1, t: "Los tenderos venden lo que sobra a buen precio." },
+  salina:   { n: "Salina",     costo: 90,  m: 10, h: 6,  w: 9,  max: 2,  et: 1, zona: "costa", t: "Trabajan 2 salineros por nivel." },
+  telar:    { n: "Telar",      costo: 110, m: 12, h: 6,  w: 10, max: 3,  et: 1, t: "Trabajan 2 tejedores por nivel." },
+  vina:     { n: "Viña",       costo: 110, m: 14, h: 3,  w: 10, max: 3,  et: 1, t: "Trabajan 2 viñateros por nivel." },
+  cuartel:  { n: "Cuartel",    costo: 160, m: 20, h: 10, w: 12, max: 4,  et: 1, t: "Permite 15 soldados más por nivel." },
+  muralla:  { n: "Muralla",    costo: 180, m: 20, h: 14, w: 16, max: 4,  et: 1, t: "Todos defienden mucho mejor." },
+  herreria: { n: "Herrería",   costo: 150, m: 14, h: 14, w: 12, max: 3,  et: 2, t: "Los herreros convierten hierro y madera en armas o herramientas." },
+  plaza:    { n: "Plaza",      costo: 90,  m: 10, h: 4,  w: 8,  max: 1,  et: 2, t: "Un lugar donde encontrarse. Sube la lealtad de todos." },
+  escuela:  { n: "Escuela",    costo: 200, m: 22, h: 6,  w: 16, max: 2,  et: 2, t: "Los maestros hacen que todos rindan más." }
 };
+/* Oficios. pago 0 bajo, 1 medio, 2 alto. lib: cuántos caben sin edificio. ed y sl: edificio y puestos que agrega por nivel */
+D.OFICIOS = {
+  granjero:    { n: "Granjero",    p: "Granjeros",    g: "comida",   pago: 0, lib: 2, ed: "granja",  sl: 4, t: "Siembra trigo. Mucho en otoño, casi nada en invierno." },
+  cazador:     { n: "Cazador",     p: "Cazadores",    g: "comida",   pago: 0, lib: 2, ed: "caza",    sl: 3, t: "Trae carne para comer. Rinde según los animales que queden cerca." },
+  pescador:    { n: "Pescador",    p: "Pescadores",   g: "comida",   pago: 0, lib: 2, ed: "muelle",  sl: 4, zona: "agua", t: "Pesca todo el año, menos en invierno." },
+  recolector:  { n: "Recolector",  p: "Recolectores", g: "comida",   pago: 0, lib: 4, t: "Junta frutos y raíces en el bosque. Poco, pero sin edificio." },
+  cocinero:    { n: "Cocinero",    p: "Cocineros",    g: "comida",   pago: 1, lib: 0, ed: "cocina",  sl: 1, t: "Hace que la misma comida alcance para más." },
+  panadero:    { n: "Panadero",    p: "Panaderos",    g: "comida",   pago: 1, lib: 0, ed: "molino",  sl: 2, t: "Convierte trigo en pan, que alimenta y vale más." },
+  lenador:     { n: "Leñador",     p: "Leñadores",    g: "material", pago: 1, lib: 2, etapa: 2, ed: "taller",  sl: 3, t: "Corta madera. Rinde según el bosque." },
+  minero:      { n: "Minero",      p: "Mineros",      g: "material", pago: 1, lib: 1, etapa: 1, ed: "taller",  sl: 3, t: "Saca hierro. Rinde según colinas y montañas." },
+  albanil:     { n: "Constructor", p: "Constructores", g: "material", pago: 1, lib: 3, etapa: 2, t: "Levanta los edificios." },
+  salinero:    { n: "Salinero",    p: "Salineros",    g: "oficio",   pago: 1, lib: 0, ed: "salina",  sl: 2, t: "Saca sal del mar para vender." },
+  tejedor:     { n: "Tejedor",     p: "Tejedores",    g: "oficio",   pago: 1, lib: 0, ed: "telar",   sl: 2, t: "Hace telas para vender." },
+  vinatero:    { n: "Viñatero",    p: "Viñateros",    g: "oficio",   pago: 1, lib: 0, ed: "vina",    sl: 2, t: "Hace vino para vender." },
+  herrero:     { n: "Herrero",     p: "Herreros",     g: "oficio",   pago: 2, lib: 0, ed: "herreria", sl: 2, t: "Hace armas o herramientas con hierro y madera." },
+  curandero:   { n: "Curandero",   p: "Curanderos",   g: "servicio", pago: 2, lib: 0, ed: "botica",  sl: 2, t: "Hace medicina y cuida a la gente." },
+  musico:      { n: "Músico",      p: "Músicos",      g: "servicio", pago: 1, lib: 0, ed: "posada",  sl: 1, t: "Sube el ánimo de todos." },
+  maestro:     { n: "Maestro",     p: "Maestros",     g: "servicio", pago: 2, lib: 0, ed: "escuela", sl: 2, t: "Todos rinden un 7% más por cada uno." },
+  tendero:     { n: "Tendero",     p: "Tenderos",     g: "servicio", pago: 1, lib: 0, ed: "mercado", sl: 1, t: "Vende lo que sobra a buen precio." },
+  carretero:   { n: "Carretero",   p: "Carreteros",   g: "servicio", pago: 1, lib: 0, ed: "establo", sl: 1, t: "Compra comida afuera cuando falta, con oro de la caja." },
+  guardia:     { n: "Guardia",     p: "Guardias",     g: "defensa",  pago: 1, lib: 2, ed: "muralla", sl: 3, t: "Cuida de ladrones y pelea si atacan." },
+  vigia:       { n: "Vigía",       p: "Vigías",       g: "defensa",  pago: 1, lib: 0, ed: "torre",   sl: 1, t: "Ve venir a los bandidos." }
+};
+D.GRUPOS_O = { comida: "Comida", material: "Materiales y obras", oficio: "Mercancía para vender", servicio: "Servicios", defensa: "Defensa" };
+D.ETAPAS = [
+  { n: "Campamento", t: "Unas carpas, un fuego y muchas ganas." },
+  { n: "Aldea",  pop: 10, dias: 6,  ed: { casa: 1 }, t: "Ya hay puertas que cerrar de noche." },
+  { n: "Pueblo", pop: 24, dias: 10, ed: { almacen: 1, granero: 1, mercado: 1 }, t: "Los viajeros empiezan a preguntar por ti." },
+  { n: "Ciudad", pop: 50, dias: 12, ed: { muralla: 1, cuartel: 1, posada: 1, escuela: 1 }, t: "Los reyes la miran en el mapa y arrugan la frente." }
+];
+/* lo que cuesta fundar. comida: cualquier mezcla de pan, pescado y trigo */
+D.FUNDAR = { oro: 100, madera: 10, hierro: 4, comida: 12, caja: 50, gente: 4 };
 
 D.SIL_A = ["Val", "Cor", "Tur", "Mon", "Bel", "Ar", "Os", "Lin", "Gra", "Ver", "Pen", "Sol", "Ra", "Col", "Tre", "Alm", "Bra", "Quil", "Lon", "Mal", "Ner", "Cau", "Pel", "Zar"];
 D.SIL_B = ["de", "mi", "ta", "ri", "bo", "que", "la", "no", "ga", "ce", "du", "ma", "vi", "ra"];

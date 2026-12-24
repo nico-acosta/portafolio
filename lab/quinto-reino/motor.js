@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.9.1";
+const W = 112, H = 112, N = W * H, VERSION = "0.10.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -434,7 +434,7 @@ const lugar = () => S.P.en >= 0 && S.P.en !== null ? S.pueblos[S.P.en] : null;
 const enBase = () => S.P.en === -2;
 const masRep = (k, d) => { const P = S.P; P.rep[k] = lim((P.rep[k] || 0) + d, -100, 100); };
 function valor(st) { let v = 0; for (const b in st) v += st[b] * B[b].base * .8; return v; }
-function riqueza() { const P = S.P; let v = P.oro + valor(P.carga) + (P.cap - 30) * 6 + P.cars.length * 200 - P.deuda; for (const k in P.bod) v += 120 + valor(P.bod[k].st); for (const c of P.cars) v += valor(c.carga); if (P.base) { v += 500 + valor(P.base.st) + P.tropas * 20; for (const e in P.base.ed) v += D.EDIF[e].costo * P.base.ed[e] * .7; } return Math.round(v); }
+function riqueza() { const P = S.P; let v = P.oro + valor(P.carga) + (P.cap - 30) * 6 + P.cars.length * 200 - P.deuda; for (const k in P.bod) v += 120 + valor(P.bod[k].st); for (const c of P.cars) v += valor(c.carga); if (P.base) { v += 100 + (P.base.caja || 0) + valor(P.base.st) + P.tropas * 20; for (const e in P.base.ed) v += D.EDIF[e].costo * P.base.ed[e] * .7; } return Math.round(v); }
 function visita() { const s = lugar(); if (!s) return; const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); S.P.vis[s.id] = { d: S.dia, p }; }
 const tal = t => !!(S.P && S.P.tal && S.P.tal.includes(t));
 function impuesto(s) { const k = S.reinos[s.k]; if (k.yo) return 0; const r = S.P.rep[k.id] || 0; return lim((k.rey.rasgo === "avaro" ? .12 : .06) - r * .0005 - (tal("labia") ? .04 : 0), tal("labia") ? -.02 : .01, .18); }
@@ -474,7 +474,7 @@ function vender(b, q) {
   visita(); return { ok: 1, m, sospecha: !!ca };
 }
 function viaje(d) { const P = S.P, r = rutaP(pos(P), pos(sitioDe(d))); return r ? { r, dias: Math.max(1, Math.ceil(r.c / velocidad(d))) } : null; }
-const CA = () => raiz.QJ;
+const CA = () => raiz.QJ, BA = () => raiz.QB;
 const velocidad = d => 5 * (CA() ? CA().mas(d) : 1) * (1 + S.P.cab * .14) * (1 - .22 * cargaT(S.P.carga) / capac()) * (estacion() === 3 ? .88 : 1) * (VI() && VI().comp("exploradora") ? 1.15 : 1);
 function partir(d) { const P = S.P; P.px = P.x; P.py = P.y; const v = viaje(d); if (!v) return { ok: 0, m: "No hay camino por tierra." }; if (!irA(P, sitioDe(d))) return { ok: 0, m: "No hay camino." }; if (!P.r.length) { P.r = null; P.en = d; return { ok: 1, m: "Ya estás ahí." }; } if (CA()) CA().parte(); P.en = null; P.dest = d; P.disf = 0; P.st.viajes++; return { ok: 1, m: "Partes. Llegas en unos " + v.dias + " días." }; }
 const vetado = k => !(S.reinos[k] && S.reinos[k].yo) && !tal("caras") && ((S.P.veto[k] || 0) > S.dia || (S.P.rep[k] || 0) <= -70 || (S.P.reino != null && !!S.reinos[k].guerra[S.P.reino]));
@@ -606,29 +606,22 @@ function escCar(id, n) { const c = S.P.cars.find(c => c.id === id), P = S.P; if 
 function venderCar(id) { const P = S.P, c = P.cars.find(c => c.id === id); P.cars = P.cars.filter(x => x !== c); P.oro += 100; return { ok: 1, m: "Vendes la caravana por 100." }; }
 
 /* ---------- base ---------- */
-const capBase = () => 100 + (S.P.base.ed.almacen || 0) * 150, maxTropas = () => S.P.base ? (S.P.base.ed.cuartel || 0) * 15 + 5 + (S.P.reino != null ? 20 + pueblosDe(S.reinos[S.P.reino]).length * 15 : 0) : 0;
-function puedeFundar(q) { const P = S.P, x = q % W, y = (q / W) | 0; if (P.base) return "Ya tienes una base."; if (P.rango < 1) return "Primero debes ser Comerciante."; if (![3, 4, 5, 7, 8].includes(S.ter[q]) || S.sobre[q]) return "Ese terreno no sirve."; if (S.pueblos.some(s => dist(s, { x, y }) < 5)) return "Muy cerca de un pueblo."; if (S.sitios.some(s => !s.visto && dist(s, { x, y }) < 2)) return "Ahí hay algo por explorar."; if (!rutaP(pos(P), q)) return "No se puede llegar."; if (P.oro < 700) return "Fundar cuesta 700 de oro."; const k = reinoEn(q); if (k && (P.rep[k.id] || 0) < 8) return "Son tierras de " + k.n + ". Necesitas 8 de reputación con ellos."; return ""; }
-function fundar(q, n) { const no = puedeFundar(q); if (no) return { ok: 0, m: no }; const P = S.P, x = q % W, y = (q / W) | 0; P.oro -= 700; const a = alrededor({ x, y }, 5), g = t => (a[t] || 0) / 121; P.base = { x, y, n: (n || "Mi base").slice(0, 16), st: {}, ed: {}, dia: S.dia, fe: { trigo: .35 + g(T.PASTO) + g(T.TRIGO) * .6, madera: .15 + g(T.BOSQUE) * 1.5, hierro: .08 + g(T.COLINA) * 1.4 + g(T.MONTE) * 2 }, sem: ent(1, 1e6), muro: 0 };
+const capBase = () => 100 + (S.P.base.ed.almacen || 0) * 150 + (S.P.base.ed.granero || 0) * 100, maxTropas = () => S.P.base ? (S.P.base.ed.cuartel || 0) * 15 + 5 + (S.P.reino != null ? 20 + pueblosDe(S.reinos[S.P.reino]).length * 15 : 0) : 0;
+const comidaCarga = () => D.COMIDA.reduce((a, b) => a + (S.P.carga[b] || 0), 0);
+/* fundar no pide rango ni permiso: solo materiales. El dueño de la tierra ya vendrá a hablar (evento bTierras) */
+function faltaFundar() { const P = S.P, F = D.FUNDAR, r = (t, a, z) => ({ t, a: Math.max(0, Math.min(a, z)), z, ok: a >= z, d: "" }); return [r(F.oro + " de oro", Math.floor(P.oro), F.oro), r(F.madera + " de madera", P.carga.madera || 0, F.madera), r(F.hierro + " de hierro", P.carga.hierro || 0, F.hierro), r(F.comida + " de comida (pan, pescado o trigo)", comidaCarga(), F.comida)]; }
+function puedeFundar(q) { const P = S.P, x = q % W, y = (q / W) | 0; if (P.base) return "Ya tienes una base."; if (![3, 4, 5, 7, 8].includes(S.ter[q]) || S.sobre[q]) return "Ese terreno no sirve."; if (S.pueblos.some(s => dist(s, { x, y }) < 5)) return "Muy cerca de un pueblo."; if (S.sitios.some(s => !s.visto && dist(s, { x, y }) < 2)) return "Ahí hay algo por explorar."; if (!rutaP(pos(P), q)) return "No se puede llegar."; const f = faltaFundar().filter(x => !x.ok); return f.length ? "Te falta: " + f.map(x => x.t).join(", ") + "." : ""; }
+function fundar(q, n) { const no = puedeFundar(q); if (no) return { ok: 0, m: no }; const P = S.P, x = q % W, y = (q / W) | 0; P.oro -= D.FUNDAR.oro; const com = {}; for (const b of ["madera", "hierro"]) pasa(P.carga, {}, b, D.FUNDAR[b]); let fc = D.FUNDAR.comida; for (const b of ["trigo", "pescado", "pan"]) { const n = Math.min(fc, P.carga[b] || 0); if (n) { pasa(P.carga, com, b, n); fc -= n; } } const a = alrededor({ x, y }, 5), g = t => (a[t] || 0) / 121; P.base = { x, y, n: (n || "Mi base").slice(0, 16), st: {}, ed: {}, dia: S.dia, fe: { trigo: .35 + g(T.PASTO) + g(T.TRIGO) * .6, madera: .15 + g(T.BOSQUE) * 1.5, hierro: .08 + g(T.COLINA) * 1.4 + g(T.MONTE) * 2 }, sem: ent(1, 1e6), muro: 0 }; BA().nueva(P.base, com);
   S.ter[q] = S.orig[q] = T.PASTO; const c = S.pueblos.slice().sort((p, r) => dist(p, P.base) - dist(r, P.base))[0], r = ruta(q, pos(c)); if (r) r.slice(0, -1).forEach(i => { if (S.ter[i] === T.RIO) { if (!S.sobre[i]) { S.sobre[i] = 2; S.puentes.push({ p: i, roto: 0 }); } } else if (!S.sobre[i]) S.sobre[i] = 1; }); cacheR = {}; S.sucio = true; cron("Fundas " + P.base.n + ". Por primera vez tienes un lugar propio.", "tu"); return { ok: 1, m: "Fundaste " + P.base.n + "." }; }
-const costoEd = e => Math.round(D.EDIF[e].costo * Math.pow(1.75, S.P.base.ed[e] || 0));
-function construir(e) { const P = S.P, c = costoEd(e), n = P.base.ed[e] || 0; if (n >= D.EDIF[e].max) return { ok: 0, m: "Ya está al máximo." }; if (P.oro < c) return { ok: 0, m: "Cuesta " + c + "." }; P.oro -= c; P.base.ed[e] = n + 1; return { ok: 1, m: D.EDIF[e].n + " nivel " + (n + 1) + "." }; }
+const costoEd = e => BA().precio(e).oro;
+const construir = e => BA().obra(e);
 const costoTropa = () => tal("armero") ? 0 : mundo("merce") ? 9 : 18;
-function entrenar(n) { const P = S.P, b = P.base, ct = costoTropa(); let i = 0; while (i < n && P.tropas < maxTropas() && P.oro >= ct && (b.st.armas || 0) >= 1) { P.oro -= ct; b.st.armas--; if (!b.st.armas) delete b.st.armas; P.tropas++; i++; } return i ? { ok: 1, m: "Entrenas " + i + (i > 1 ? " soldados." : " soldado.") } : { ok: 0, m: P.tropas >= maxTropas() ? "No caben más. Amplía el cuartel." : (b.st.armas || 0) < 1 ? "Faltan armas en tu almacén (1 por soldado)." : "Falta oro." }; }
+function entrenar(n) { const P = S.P, b = P.base, ct = costoTropa(); let i = 0, af = 0; while (i < n && P.tropas < maxTropas() && (b.st.armas || 0) >= 1) { const m = BA().pob(b) > 4 ? 1 : 2; if (P.oro < ct * m) break; BA().recluta(1); if (m > 1) af++; P.oro -= ct * m; b.st.armas--; if (!(b.st.armas > .01)) delete b.st.armas; P.tropas++; i++; } return i ? { ok: 1, m: "Entrenas " + i + (i > 1 ? " soldados" : " soldado") + (af ? ", " + af + " contratados afuera al doble" : "") + "." } : { ok: 0, m: P.tropas >= maxTropas() ? "No caben más. Amplía el cuartel." : (b.st.armas || 0) < 1 ? "Faltan armas en tu almacén (1 por soldado)." : "Falta oro." }; }
 function mueveBase(b, q) { const P = S.P, bs = P.base; if (q > 0) { q = Math.min(q, P.carga[b] || 0, Math.floor(capBase() - cargaT(bs.st))); if (q < 1) return { ok: 0, m: "No cabe más." }; pasa(P.carga, bs.st, b, q); } else { q = Math.min(-q, Math.floor(bs.st[b] || 0), libre()); if (q < 1) return { ok: 0, m: "No cabe en la carreta." }; pasa(bs.st, P.carga, b, q); } return { ok: 1, m: "Listo." }; }
-function base() {
-  const P = S.P, b = P.base; if (!b) return; const tv = (tal("tierra") ? 1.5 : 1) * (VI() && VI().comp("inventora") ? 1.25 : 1), e = b.ed, sp = () => capBase() - cargaT(b.st), mete = (k, q) => { q = Math.min(q, sp()); if (q > 0) b.st[k] = (b.st[k] || 0) + q; };
-  if (e.granja) mete("trigo", e.granja * b.fe.trigo * D.COSECHA[estacion()] * 1.5 * tv); if (e.taller) { mete("madera", e.taller * b.fe.madera * 1.5 * tv); mete("hierro", e.taller * b.fe.hierro * tv); }
-  if (e.molino && b.st.trigo >= .2) { const q = Math.min(b.st.trigo, e.molino * 1.2); b.st.trigo -= q; b.st.pan = (b.st.pan || 0) + q * 1.1; }
-  if (e.herreria && (b.st.hierro || 0) > .3 && (b.st.madera || 0) > .3) { const q = Math.min(b.st.hierro / .55, b.st.madera / .5, e.herreria * .35); b.st.hierro -= q * .55; b.st.madera -= q * .5; b.st.armas = (b.st.armas || 0) + q; }
-  for (const k in b.st) if (b.st[k] < .01) delete b.st[k];
-  if (P.tropas) { let c = P.tropas * .012; for (const k of D.COMIDA) { const q = Math.min(c, b.st[k] || 0); if (q) { b.st[k] -= q; c -= q; } } P.oro -= P.tropas * .06 + c * 11; if (P.oro < 0) { P.oro = 0; if (rnd() < .2) { P.tropas--; aviso("Un soldado deserta: no hay con qué pagarle."); } } }
-  if (e.posada && rnd() < .035 * e.posada) { const r = rumor(true); aviso("Rumor en tu posada: " + r.m); }
-  if (rnd() < .002 + Math.min(.004, valor(b.st) / 4e5)) { const n = ent(6, 10) + Math.floor(S.dia / 250) * 2; const d = P.tropas * (1 + .4 * (e.muralla || 0)) + 3; if (d * (.7 + rnd() * .6) > n) { cron("Tus tropas rechazan a " + n + " bandidos en " + b.n + ".", "tu"); aviso("Tus tropas rechazan a " + n + " bandidos."); if (rnd() < .5 && P.tropas) P.tropas--; } else { for (const k in b.st) b.st[k] *= .5; P.tropas = Math.floor(P.tropas * .7); cron(n + " bandidos saquean " + b.n + ".", "tu"); aviso("¡Bandidos saquean tu base! Pierdes la mitad de lo guardado."); } efecto(b.x, b.y, "batalla"); }
-}
 function asaltoBase(a) {
-  const P = S.P, b = P.base, k = S.reinos[a.k]; if (!b) return volver(a); const A = fuerza(a) * (.75 + rnd() * .5), Df = (P.tropas * 1.5 * (tal("general") ? 1.3 : 1) + 4) * (1 + .4 * (b.ed.muralla || 0)) * (.75 + rnd() * .5); efecto(b.x, b.y, "batalla");
+  const P = S.P, b = P.base, k = S.reinos[a.k]; if (!b) return volver(a); const A = fuerza(a) * (.75 + rnd() * .5), Df = (BA().defensa(b) * 1.4 + 2) * (.75 + rnd() * .5); efecto(b.x, b.y, "batalla");
   if (Df > A) { a.h *= .45; P.tropas = Math.floor(P.tropas * (1 - .5 * A / Df)); masRep(k.id, 25); cron(P.base.n + " resiste al ejército de " + k.n + ". Ya no te miran como a un simple mercader.", "tu"); aviso("¡Tu base resiste al ejército de " + k.n + "!"); }
-  else { for (const e in b.ed) if (b.ed[e] > 0 && rnd() < .6) b.ed[e]--; b.st = {}; P.tropas = Math.floor(P.tropas * .3); P.oro *= .7; masRep(k.id, 30); cron("El ejército de " + k.n + " arrasa " + b.n + ".", "tu"); aviso("El ejército de " + k.n + " arrasa tu base."); } volver(a);
+  else { for (const e in b.ed) if (b.ed[e] > 0 && rnd() < .6) b.ed[e]--; b.st = {}; BA().arrasa(b); P.tropas = Math.floor(P.tropas * .3); P.oro *= .7; masRep(k.id, 30); cron("El ejército de " + k.n + " arrasa " + b.n + ".", "tu"); aviso("El ejército de " + k.n + " arrasa tu base."); } volver(a);
 }
 /* atacar a una banda cercana al camino */
 function combate(mios, suyos, bono) { const a = mios * 1.15 * (bono || 1) * (VI() && VI().comp("general") ? 1.3 : 1) * (VI() && VI().comp("cazadora") ? 1.12 : 1) * (tal("general") ? 1.3 : 1) * (.65 + rnd() * .7), b = suyos * (.65 + rnd() * .7), g = a > b, r = Math.min(a, b) / Math.max(a, b, .01); return { gana: g, bajas: Math.min(mios, Math.round(mios * (g ? r * .35 : .45 + rnd() * .3))) }; }
@@ -636,7 +629,7 @@ function combate(mios, suyos, bono) { const a = mios * 1.15 * (bono || 1) * (VI(
 /* ====================== EL QUINTO REINO ====================== */
 const ajenos = () => vivosR().filter(k => !k.yo), miReino = () => S.P.reino != null ? S.reinos[S.P.reino] : null;
 function botin(n) { n = Math.round(n * (tal("saqueo") ? 3 : 1)); S.P.oro += n; return n; }
-function puedeProclamar() { const P = S.P; return P.reino != null ? "Ya tienes un reino." : P.rango < 3 ? "Necesitas el rango Potencia." : !P.base ? "Necesitas una base." : P.oro < 1500 ? "La coronación cuesta 1.500." : ""; }
+function puedeProclamar() { const P = S.P; return P.reino != null ? "Ya tienes un reino." : !P.base ? "Necesitas una base." : P.rango < 3 && P.base.et < 3 ? "Tu base debe ser una Ciudad, o tú una Potencia." : P.oro < 1500 ? "La coronación cuesta 1.500." : ""; }
 function proclamar(n) {
   const no = puedeProclamar(), P = S.P; if (no) return { ok: 0, m: no }; P.oro -= 1500; const k = { id: S.reinos.length, n: (n || "Quinto Reino").slice(0, 18), rey: { n: "", f: false, edad: 30, rasgo: "justo" }, oro: 0, rel: {}, guerra: {}, tregua: {}, vivo: true, cap: -1, nac: S.dia, yo: 1, imp: 1 }; S.reinos.push(k); P.reino = k.id; P.rep[k.id] = 100; P.rango = 4;
   cron("Te coronas en " + P.base.n + ". Nace " + k.n + ", el quinto reino.", "tu"); efecto(P.base.x, P.base.y, "guerra"); for (const o of ajenos()) { const r = P.rep[o.id] || 0; masRep(o.id, r > 25 ? 5 : -12); setRel(o, k, P.rep[o.id]); if (r < -30 && rnd() < .6) guerra(o, k, "porque ningún mercader debería llevar corona"); } evento("coronacion", {}); ofreceTalento(); return { ok: 1, m: "¡Nace " + k.n + "!" };
@@ -654,9 +647,12 @@ function tributo(k) { const o = S.reinos[k], P = S.P; if ((P.trib || 0) > S.dia)
 function guarnecer(n) { const s = lugar(), P = S.P; n = Math.min(n, P.tropas); if (n < 1) return { ok: 0, m: "No tienes tropas en la base." }; P.tropas -= n; s.gar += n; return { ok: 1, m: n + " soldados se quedan en " + s.n + "." }; }
 function amurallar() { const s = lugar(), P = S.P, c = 250 * (s.muro + 1); if (s.muro >= 5) return { ok: 0, m: "No pueden ser más altos." }; if (P.oro < c) return { ok: 0, m: "Cuesta " + c + "." }; P.oro -= c; s.muro++; return { ok: 1, m: "Suben los muros de " + s.n + "." }; }
 function reclutar() { const s = lugar(), P = S.P, n = Math.floor(Math.min(10, s.pop * .06, maxTropas() - P.tropas)); if (n < 1) return { ok: 0, m: "No hay lugar para más tropas." }; if (P.oro < n * 12) return { ok: 0, m: "Cuesta " + n * 12 + "." }; P.oro -= n * 12; s.pop -= n; s.ira += 9; P.tropas += n; return { ok: 1, m: n + " vecinos de " + s.n + " se suman a tus tropas." }; }
+/* en tus pueblos los guardias y encargados cobran cada mes, y la gente come de su propio granero */
+const costoPueblo = s => s.gar * .3 + s.pop * .035, comidaPueblo = s => D.COMIDA.reduce((a, b) => a + s.st[b] * B[b].com, 0) / Math.max(.01, s.pop * .009);
 const fijaImp = n => { miReino().imp = n; return { ok: 1, m: ["Impuestos bajos: la gente respira.", "Impuestos normales.", "Impuestos altos: más oro y más rabia."][n] }; };
 function mensualMio() {
-  const m = miReino(), P = S.P, ps = pueblosDe(m); let t = 0; for (const s of ps) t += s.pop * [.12, .26, .5][m.imp] * (1 - s.ira / 200); if (t) { P.oro += t; m.ult = Math.round(t); }
+  const m = miReino(), P = S.P, ps = pueblosDe(m); let t = 0; for (const s of ps) t += s.pop * [.12, .26, .5][m.imp] * (1 - s.ira / 200); const g = ps.reduce((a, s) => a + costoPueblo(s), 0), al = P.oro + t >= g; P.oro = Math.max(0, P.oro + t - g); m.ult = Math.round(t); m.gas = Math.round(g);
+  if (!al) { aviso("No alcanza el oro para pagar a la gente de " + m.n + "."); for (const s of ps) { s.ira = Math.min(100, s.ira + 9); s.gar = Math.max(1, s.gar * .88); } }
   for (const o of ajenos()) if (o.ali) { if ((P.rep[o.id] || 0) < 20) { o.ali = 0; cron(o.n + " rompe su alianza con " + m.n + ".", "guerra"); continue; } for (const e in m.guerra) if (!o.guerra[e] && S.reinos[e].vivo && !S.reinos[e].ali && rnd() < .4) guerra(o, S.reinos[e], "para honrar su alianza con " + m.n); }
 }
 function ventasV() { const m = miReino(), a = ajenos(); return { pueblos: m ? pueblosDe(m).length : 0, oro: riqueza(), paz: a.filter(k => (S.P.rep[k.id] || 0) >= D.VICT.paz && !m.guerra[k.id]).length, reinos: a.length }; }
@@ -710,7 +706,7 @@ function azar() {
   for (const id in EV) { const e = EV[id]; if (!e.peso) continue; if ((S.vistos[id] || -999) > S.dia - (e.cada || 140)) continue; const c = e.si ? e.si(S, API) : {}; if (c) op.push([e.peso, id, c === true ? {} : c]); } if (!op.length) return;
   let r = rnd() * op.reduce((a, o) => a + o[0], 0); const x = op.find(o => (r -= o[0]) <= 0) || op[0]; S.vistos[x[1]] = S.dia; S.proxEv = S.dia + ent(11, 22); S.pend.push({ id: x[1], c: x[2] });
 }
-function verEvento() { const p = S.pend[0]; if (!p) return null; const e = EV[p.id].ver(S, API, p.c); if (!e) { S.pend.shift(); return verEvento(); } return e; }
+function verEvento() { if (BA()) BA().capataz(); const p = S.pend[0]; if (!p) return null; const e = EV[p.id].ver(S, API, p.c); if (!e) { S.pend.shift(); return verEvento(); } return e; }
 function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i]; if (o.no) return null; S.pend.shift(); return o.ef() || ""; }
 
 /* ---------- día a día ---------- */
@@ -727,7 +723,7 @@ function tick() {
   if (CA()) CA().dia();
   if (P.esc) { P.oro -= P.esc * .13; if (P.oro < 0) { P.oro = 0; if (rnd() < .25) { P.esc--; aviso("Un escolta se va porque no puedes pagarle."); } } }
   if (S.dia % 10 === 0) for (const k in P.rep) if (+k !== P.reino) P.rep[k] *= P.rep[k] < 0 ? .982 : .996; /* el tiempo enfría rencores y gratitudes */
-  misCaravanas(); base(); if (P.oro < 0) P.oro = 0; casos();
+  misCaravanas(); if (BA() && P.base) BA().dia(); if (P.oro < 0) P.oro = 0; casos();
   if (P.deuda > 0 && S.dia === P.deudaH) evento("cobrador", {});
   const w = riqueza(); P.mejor = Math.max(P.mejor, w);
   const rq = requisitos(); if (rq.length && rq.every(x => x.ok)) sube(P.rango + 1);
@@ -740,7 +736,7 @@ function tick() {
 function requisitos() {
   const P = S.P, w = riqueza(), r = (t, a, z, d) => ({ t, a: Math.max(0, Math.min(a, z)), z, ok: a >= z, d }), nb = Object.keys(P.bod).length;
   return P.rango === 0 ? [r("Tener 500 de fortuna", w, 500, "Cuenta tu oro, tu mercancía y tus bodegas"), r("Comprar una bodega", nb, 1, "Cuesta 140. En un pueblo, abre Negocio y luego Bodegas")]
-    : P.rango === 1 ? [r("Tener 2.500 de fortuna", w, 2500, "Cuenta tu oro, tu mercancía, tus bodegas y tus caravanas"), r("Fundar tu base", P.base ? 1 : 0, 1, "Cuesta 700. Abre Negocio y luego Base")]
+    : P.rango === 1 ? [r("Tener 2.500 de fortuna", w, 2500, "Cuenta tu oro, tu mercancía, tus bodegas y tus caravanas"), r("Tener una base", P.base ? 1 : 0, 1, "Abre Negocio y luego Base")]
     : P.rango === 2 ? [r("Tener 9.000 de fortuna", w, 9000, "Cuenta todo lo que tienes, incluida tu base"), r("Tener 25 tropas", P.tropas, 25, "Se entrenan en tu base")] : [];
 }
 function sube(r) { S.P.rango = r; cron("Ahora te llaman " + D.RANGOS[r].n.toLowerCase() + ".", "tu"); evento("rango", { r }); ofreceTalento(); }
@@ -750,7 +746,7 @@ function terminar(como) { S.P.vivo = false; S.fin = { como, w: riqueza(), d: S.d
 /* ---------- guardar ---------- */
 function guardar() { const o = Object.assign({}, S, { ter: cod(S.ter), orig: cod(S.orig), sobre: cod(S.sobre), fert: S.fert ? cod(S.fert) : null, dom: S.dom.join(), repinta: null, cambios: [] }); return JSON.stringify(o); }
 const cod = a => a.map(v => v.toString(36)).join(""), dec = t => Array.from(t, c => parseInt(c, 36));
-function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); return S; }
+function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); return S; }
 
 /* las partidas de la 0.1 reciben lo nuevo sin perder nada */
 function migrar() {
@@ -758,6 +754,6 @@ function migrar() {
   const pop = S.pueblos.reduce((a, s) => a + s.pop0, 0); for (const b of ["sal", "joyas"]) { let t = 0; for (const s of S.pueblos) { const c = alrededor(s, 6); s.pr[b] = b === "sal" ? ((c[T.COSTA] || 0) * .9 + (c[T.DESIERTO] || 0) * 1.3 + (c[T.PANTANO] || 0) * .3) / 169 : ((c[T.MONTE] || 0) * 1.6 + (c[T.COLINA] || 0) * .25) / 169; if (s.pr[b] < .04) s.pr[b] = 0; t += s.pr[b]; } if (!t) { S.pueblos[3].pr[b] = t = 1; } for (const s of S.pueblos) { s.pr[b] *= pop / 100 * B[b].dem * 1.2 / t; s.st[b] = 0; s.st[b] = objetivo(s, b); } }
   sitios(S.ter.map((v, i) => i).filter(i => S.ter[i] > T.COSTA && S.dom[i] >= 0)); rivales();
 }
-const API = { _: { dotes, get cache() { return cacheR; }, limpia() { cacheR = {}; nR = 0; }, estorba(q) { malas.add(q); }, revisaRutas, pinta, pueblo, alrededor, dominios, ruta, rutaP, irA, mover, costo, COSTO, dentro, nombre, monarca, arruinar, mudarCapital, encender, ARDE, caen, nid, mundo, volver, fuerza, B, LB }, W, H, N, T, VERSION, ANIO, get S() { return S; }, nuevo, tick, guardar, cargar, rnd, ent, elige, lim, dist, idx, pos, estacion, anio, titulo, genero, precio, objetivo, vivos, impuesto, cotiza, pCompra, pVenta, comprable, comprar: trato(comprar, 1), vender: trato(vender, 0), deshacible, deshacer, velocidad, requisitos, casoDe, viaje, partir, vetado, lugar, enBase, libre, cargaT, riqueza, masRep, rel, masRel, enGuerra, guerra, paz, get vivosR() { return ajenos; }, pueblosDe, poder, reinoEn, mejorar, costoCarreta, costoCaballo, escolta, costoEsc, bodega, compraBodega, donar, regalar, intrigar, prestamo, pagarDeuda, rumor, entregar, preveeOp, operar, sobornar, culpar, nuevaCar, maxCars, escCar, venderCar, sitioDe, puedeFundar, fundar, costoEd, construir, entrenar, maxTropas, capBase, mueveBase, combate, registrar, evento, verEvento, resolver, aviso, cron, terminar, contagiar, quemarCampos, costoRival, costoBandera, costoPaz, nuevaBanda, refugiar, tal, proclamar, puedeProclamar, miReino, marchar, retirar, declarar, pedirPaz, aliar, tributo, bandera, probBandera, guarnecer, amurallar, reclutar, fijaImp, ventasV, rivalAccion, ofreceTalento, darTalento, costoTropa, botin, sucesion, independizar, setRel, distP, valor, visita, efecto, pasa, mundo };
+const API = { _: { dotes, get cache() { return cacheR; }, limpia() { cacheR = {}; nR = 0; }, estorba(q) { malas.add(q); }, revisaRutas, pinta, pueblo, alrededor, dominios, ruta, rutaP, irA, mover, costo, COSTO, dentro, nombre, monarca, arruinar, mudarCapital, encender, ARDE, caen, nid, mundo, volver, fuerza, B, LB }, W, H, N, T, VERSION, ANIO, get S() { return S; }, nuevo, tick, guardar, cargar, rnd, ent, elige, lim, dist, idx, pos, estacion, anio, titulo, genero, precio, objetivo, vivos, impuesto, cotiza, pCompra, pVenta, comprable, comprar: trato(comprar, 1), vender: trato(vender, 0), deshacible, deshacer, velocidad, requisitos, faltaFundar, costoPueblo, comidaPueblo, casoDe, viaje, partir, vetado, lugar, enBase, libre, cargaT, riqueza, masRep, rel, masRel, enGuerra, guerra, paz, get vivosR() { return ajenos; }, pueblosDe, poder, reinoEn, mejorar, costoCarreta, costoCaballo, escolta, costoEsc, bodega, compraBodega, donar, regalar, intrigar, prestamo, pagarDeuda, rumor, entregar, preveeOp, operar, sobornar, culpar, nuevaCar, maxCars, escCar, venderCar, sitioDe, puedeFundar, fundar, costoEd, construir, entrenar, maxTropas, capBase, mueveBase, combate, registrar, evento, verEvento, resolver, aviso, cron, terminar, contagiar, quemarCampos, costoRival, costoBandera, costoPaz, nuevaBanda, refugiar, tal, proclamar, puedeProclamar, miReino, marchar, retirar, declarar, pedirPaz, aliar, tributo, bandera, probBandera, guarnecer, amurallar, reclutar, fijaImp, ventasV, rivalAccion, ofreceTalento, darTalento, costoTropa, botin, sucesion, independizar, setRel, distP, valor, visita, efecto, pasa, mundo };
 raiz.QR = API; if (typeof module !== "undefined") module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);
