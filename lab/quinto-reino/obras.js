@@ -36,7 +36,7 @@ function cuenta(s, t, p) {
   const S = Q.S, P = S.P, X = T[t], k = K(s), m = MAT[p.mat], w = QUIEN[p.quien], g = 1 + Math.min(3, P.rango) * .25, base = X.oro * g * m.f * w.f; const c = { mat: {}, carreta: {}, oro: Math.round(base) };
   for (const b of ["madera", "hierro"]) { const n = Math.round(X[b] * m.f), q = Math.min(n, P.carga[b] || 0); c.mat[b] = n; c.carreta[b] = q; if (n > q) c.oro += Math.ceil((n - q) * Q.precio(s, b) * 1.2); }
   const pr = k.yo ? 0 : lim(.12 + (P.rep[k.id] || 0) * .006 + (["justo", "piadoso"].includes(k.rey.rasgo) ? .1 : k.rey.rasgo === "avaro" ? -.12 : 0), 0, .6); c.rey = Math.round(Math.min(c.oro * pr, Math.max(0, k.oro * .5))); c.robo = Math.round(c.oro * ROBO[p.robo].p); c.tu = c.oro - c.rey; c.mano = c.tu - c.robo;
-  c.dias = Math.max(8, Math.round(X.dias * w.d)); c.cal = lim(.74 + m.c + w.c - ROBO[p.robo].p * .85, .05, .97); return c;
+  c.dias = Math.max(8, Math.round(X.dias * w.d * ((s.inv || []).includes("grua") ? .85 : 1))); c.cal = lim(.74 + m.c + w.c - ROBO[p.robo].p * .85, .05, .97); return c;
 }
 function noPuede(s, t, p) { const S = Q.S, P = S.P, k = K(s); if (!k.yo && (P.rep[k.id] || 0) < -10) return "En " + k.n + " no confían en ti"; if (vivas(s).some(o => o.t === t)) return "Ya existe"; if (vivas(s).some(o => o.e === "obra")) return "Ya hay una obra en marcha"; if (p && p.quien === "mios" && !(P.base && raiz.QB && raiz.QB.pob(P.base) >= 12)) return "Tu base necesita 12 habitantes"; if (p) { const c = cuenta(s, t, p); if (P.oro < c.mano) return "Te faltan " + Math.ceil(c.mano - P.oro); } return ""; }
 function propone(t, p) {

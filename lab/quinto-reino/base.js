@@ -34,6 +34,7 @@ const sirve = (b, k, n) => (b.st[k] || 0) >= n && !(b.res && b.res[k]);
 const gasta = (b, k, n) => { b.st[k] -= n; if (!(b.st[k] > .01)) delete b.st[k]; };
 const anoB = () => Math.floor(Q.S.dia / Q.ANIO);
 function aprovecha(b, le) {
+  if (sirve(b, "libros", 1) && !b.mod.some(m => m.t === "Se lee en voz alta de noche")) { gasta(b, "libros", 1); mod(b, "Se lee en voz alta de noche", 7, 60); anota(b, "Alguien lee en voz alta y todos se quedan hasta el final. Mejora el ánimo."); }
   const S = Q.S, N = pob(b); if (!N) return; if (sirve(b, "herramientas", .05)) gasta(b, "herramientas", Math.min(b.st.herramientas, N * .003)); if (sirve(b, "sal", .05)) gasta(b, "sal", Math.min(b.st.sal, N * .003));
   if (b.enf > S.dia && sirve(b, "medicina", 1)) { gasta(b, "medicina", 1); b.enf -= 4; anota(b, "El capataz reparte medicina entre los enfermos."); }
   if (Q.estacion() === 3 && b.abr !== anoB() && sirve(b, "telas", Math.ceil(N / 6))) { gasta(b, "telas", Math.ceil(N / 6)); b.abr = anoB(); anota(b, "Con las telas de la bodega hacen mantas para el invierno."); }
@@ -167,7 +168,7 @@ function vende(b, f, pr, col) {
   if (b.or.venta === "no") return; const te = b.gente.tendero || 0, si = b.or.venta === "todo", falta = Math.max(f.pa * 18, pr ? pr.oro + col : 0) - b.caja; if (!si && falta <= 0) return; let q = 1.2 + pob(b) * .16 + te * 6, g = 0; const v = te ? .9 : .7;
   /* si la caja está por vaciarse, se vende hasta la reserva */
   const ap = b.caja < f.pa * 7 ? 0 : 1, gu = { madera: ap * Math.max(16, pr ? pr.madera * 1.2 : 0), hierro: ap * Math.max(6, pr ? pr.hierro * 1.2 : 0), armas: ap && b.or.tropas === "auto" && b.ed.cuartel ? 6 : 0, herramientas: ap * Math.ceil(pob(b) / 12), telas: ap * (Q.estacion() > 1 && b.abr !== anoB() ? Math.ceil(pob(b) / 6) : 0), medicina: ap * 2, vino: ap * Math.ceil(pob(b) / 8), sal: ap };
-  for (const k of ["vino", "telas", "sal", "medicina", "joyas", "herramientas", "armas", "madera", "hierro", "pan", "pescado", "trigo"]) { if (b.res && b.res[k]) continue; let n = (b.st[k] || 0) - (gu[k] || 0); if (VALE[k]) n = Math.min(n, (f.hay - f.co * 22) / VALE[k]); n = Math.min(n, q); if (n < .05) continue; b.st[k] -= n; q -= n; g += n * B[k].base * v * lim(1 - (b.sat[k] || 0) / 45, .3, 1); b.sat[k] = (b.sat[k] || 0) + n; if (q <= .01 || !si && g > falta) break; }
+  for (const k of ["relojes", "lentes", "libros", "vidrio", "vino", "telas", "sal", "medicina", "joyas", "herramientas", "armas", "madera", "hierro", "pan", "pescado", "trigo"]) { if (b.res && b.res[k]) continue; let n = (b.st[k] || 0) - (gu[k] || 0); if (VALE[k]) n = Math.min(n, (f.hay - f.co * 22) / VALE[k]); n = Math.min(n, q); if (n < .05) continue; b.st[k] -= n; q -= n; g += n * B[k].base * v * lim(1 - (b.sat[k] || 0) / 45, .3, 1); b.sat[k] = (b.sat[k] || 0) + n; if (q <= .01 || !si && g > falta) break; }
   if (g) { b.caja += g; b.gan = (b.gan || 0) + g; }
 }
 /* lo que falta para la próxima obra se lo compran a los pueblos cercanos, un poco más caro */

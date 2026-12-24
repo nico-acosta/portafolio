@@ -16,9 +16,14 @@ D.BIENES = {
   medicina:     { n: "Medicina",     base: 28, dem: 0.07, sup: 1.12 },
   vino:         { n: "Vino",         base: 21, dem: 0.12, sup: 1.1 },
   sal:          { n: "Sal",          base: 14, dem: 0.16, sup: 1.08 },
-  joyas:        { n: "Joyas",        base: 64, dem: 0.03, sup: 1.05 }
+  joyas:        { n: "Joyas",        base: 64, dem: 0.03, sup: 1.05 },
+  /* nu: no existen hasta que alguien las descubre (ciencia.js) */
+  vidrio:       { n: "Vidrio",       base: 20, dem: 0.045, sup: 1, nu: 1 },
+  libros:       { n: "Libros",       base: 42, dem: 0.03,  sup: 1, nu: 1 },
+  lentes:       { n: "Lentes",       base: 70, dem: 0.014, sup: 1, nu: 1 },
+  relojes:      { n: "Relojes",      base: 110, dem: 0.009, sup: 1, nu: 1 }
 };
-D.LB = Object.keys(D.BIENES);
+D.LB = Object.keys(D.BIENES).filter(b => !D.BIENES[b].nu);
 D.COMIDA = ["pan", "pescado", "trigo"];
 
 D.ESTACIONES = ["primavera", "verano", "otoño", "invierno"];
@@ -147,14 +152,38 @@ D.ANIM = {
   cuervo:  { n: "Cuervo",  tope: 26, nace: 0.01,  hab: null, vuela: 1, aguanta: 120 }
 };
 D.INVENTOS = {
-  arado:    { n: "Arado de hierro",    t: "cosecha un 15% más" },
-  rotacion: { n: "Rotación de cultivos", t: "la tierra se cansa la mitad" },
-  acueducto:{ n: "Acueducto",          t: "agua limpia aunque el río venga podrido" },
-  letrinas: { n: "Letrinas",           t: "menos mugre y menos ratas" },
-  viento:   { n: "Molino de viento",   t: "más pan con el mismo trigo" },
-  trampas:  { n: "Trampas para lobos", t: "las manadas lo piensan dos veces" },
-  hospital: { n: "Casa de salud",      t: "la gente se recupera antes" },
-  diques:   { n: "Muros de río",       t: "las crecidas no entran al pueblo" }
+  arado:    { n: "Arado de hierro", ra: "campo",    t: "cosecha un 15% más" },
+  rotacion: { n: "Rotación de cultivos", ra: "campo", t: "la tierra se cansa la mitad" },
+  acueducto:{ n: "Acueducto", ra: "salud",          t: "agua limpia aunque el río venga podrido" },
+  letrinas: { n: "Letrinas", ra: "salud",           t: "menos mugre y menos ratas" },
+  viento:   { n: "Molino de viento", ra: "campo",   t: "más pan con el mismo trigo" },
+  trampas:  { n: "Trampas para lobos", ra: "campo", t: "las manadas lo piensan dos veces" },
+  hospital: { n: "Casa de salud", ra: "salud",      t: "la gente se recupera antes" },
+  diques:   { n: "Muros de río", ra: "asedio",       t: "las crecidas no entran al pueblo" },
+  /* v: dificultad. r: lo que hay que saber antes. ra: rama. g: sirve para la guerra. Los efectos están en ciencia.js */
+  rueda:      { n: "Rueda de agua",       ra: "campo",  v: 0, t: "el río muele el trigo y sale más pan" },
+  sierra:     { n: "Sierra de agua",      ra: "metal",  v: 1, r: ["rueda"], t: "un 30% más de madera" },
+  bomba:      { n: "Bomba de agua",       ra: "campo",  v: 1, r: ["rueda"], t: "las minas no se inundan: un 20% más de hierro" },
+  cirugia:    { n: "Cirugía",             ra: "salud",  v: 1, r: ["hospital"], t: "las fiebres y heridas duran menos" },
+  vacuna:     { n: "Vacunas",             ra: "salud",  v: 4, r: ["cirugia", "microscopio"], t: "la peste casi nunca entra" },
+  vidrio:     { n: "Vidrio soplado",      ra: "vidrio", v: 1, t: "se fabrica vidrio" },
+  lentes:     { n: "Lentes",              ra: "vidrio", v: 2, r: ["vidrio"], t: "se fabrican lentes, y quien trabaja con las manos trabaja mejor" },
+  telescopio: { n: "Telescopio",          ra: "vidrio", v: 3, r: ["lentes"], t: "aquí se descubre más rápido" },
+  microscopio:{ n: "Microscopio",         ra: "vidrio", v: 3, r: ["lentes"], t: "se entiende por qué enferma la gente" },
+  papel:      { n: "Papel",               ra: "papel",  v: 1, r: ["rueda"], t: "las ideas viajan más rápido desde aquí" },
+  imprenta:   { n: "Imprenta",            ra: "papel",  v: 3, r: ["papel", "horno"], t: "se fabrican libros y las ideas corren" },
+  periodico:  { n: "Periódico",           ra: "papel",  v: 4, r: ["imprenta"], t: "siempre conoces sus precios, si has estado ahí" },
+  mapas:      { n: "Mapas exactos",       ra: "papel",  v: 4, r: ["papel", "telescopio"], t: "viajas un 8% más rápido desde y hacia aquí" },
+  horno:      { n: "Horno alto",          ra: "metal",  v: 1, t: "mejor acero: la herrería rinde un 30% más" },
+  telar:      { n: "Telar mecánico",      ra: "metal",  v: 2, r: ["rueda", "horno"], t: "un 35% más de telas" },
+  reloj:      { n: "Reloj de torre",      ra: "metal",  v: 3, r: ["horno", "vidrio"], t: "se fabrican relojes y todo rinde un poco más" },
+  vapor:      { n: "Máquina de vapor",    ra: "metal",  v: 5, r: ["horno", "bomba", "reloj"], t: "se produce mucho más, con humo y agua sucia" },
+  grua:       { n: "Grúa de pisar",       ra: "asedio", v: 1, r: ["viento"], t: "las obras tardan un 15% menos" },
+  arco:       { n: "Puente de arco",      ra: "asedio", v: 2, r: ["grua"], t: "viajas un 6% más rápido desde y hacia aquí" },
+  ballesta:   { n: "Ballesta grande",     ra: "asedio", v: 1, g: 1, t: "el pueblo se defiende un 20% mejor" },
+  trabuquete: { n: "Trabuquete",          ra: "asedio", v: 2, g: 1, r: ["grua"], t: "los ejércitos de su reino rompen muros" },
+  torreA:     { n: "Torre de asalto",     ra: "asedio", v: 2, g: 1, r: ["grua"], t: "los ejércitos de su reino suben los muros" },
+  foso:       { n: "Foso y doble muro",   ra: "asedio", v: 3, g: 1, r: ["grua", "trabuquete"], t: "las máquinas de asedio sirven la mitad" }
 };
 D.ROLES = {
   cazadora:    { m: "cazador",       f: "cazadora",       t: "Persigue bestias y manadas.", c: "Los lobos no te molestan y tu gente pelea un poco mejor." },

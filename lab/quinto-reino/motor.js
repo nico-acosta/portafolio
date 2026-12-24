@@ -2,10 +2,12 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.19.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.20.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
+/* las mercancías nuevas entran a la lista cuando el mundo las descubre. Todos los módulos comparten esta misma lista */
+function bienes() { const l = Object.keys(B).filter(b => !B[b].nu || S && S.cie && S.cie.bie.includes(b)); LB.splice(0, LB.length, ...l); }
 let S = null, cacheR = {};
 const CU = () => raiz.QC;
 const VI = () => raiz.QV; /* la naturaleza y la gente viven en vida.js */
@@ -114,6 +116,7 @@ const titulo = k => k.yo ? "tu corona" : (k.rey.f ? "la reina " : "el rey ") + k
 function nuevo(semilla, origen, rasgos) {
   semilla = (semilla >>> 0) || 1; cacheR = {};
   S = { v: 1, semilla, r: semilla, nid: 0, dia: 12, anio0: 0, rasgos: [], reinos: [], pueblos: [], caravanas: [], ejercitos: [], bandas: [], fauna: [], inspectores: [], refugiados: [], fuego: {}, quemas: {}, puentes: [], cronica: [], contratos: [], clima: "despejado", climaD: 5, pend: [], cambios: [], sucio: true, dragon: null, vistos: {}, stats: { guerras: 0, caidos: 0, muertos: 0, pestes: 0 } };
+  bienes();
   S.anio0 = ent(180, 900);
   S.rasgos = rasgos || (() => { const c = Object.keys(D.MUNDOS), r = []; while (r.length < 2) { const k = elige(c); if (!r.includes(k)) r.push(k); } return r; })();
   let isla; do { S.ter = terreno(); isla = mayorIsla(S.ter); } while (isla.length < N * .34 || isla.length > N * .72);
@@ -221,7 +224,7 @@ function base0(s, b) {
   return d;
 }
 const objetivo = (s, b) => 4 + consumo(s, b) * 25;
-function precio(s, b) { const o = objetivo(s, b); return B[b].base * lim(Math.pow(o / (s.st[b] + o * .12), .75), .3, 6); }
+function precio(s, b) { const o = objetivo(s, b); return B[b].base * lim(Math.pow(o / (s.st[b] + o * .12), .75), .3, B[b].nu ? 2.4 : 6); }
 const vivos = s => { if (!s.campos.length) return .5; let n = 0; for (const q of s.campos) if (S.ter[q] === T.TRIGO) n++; return n / s.campos.length; };
 /* hasta cuánto puede crecer un pueblo: más si es leal, tiene obras e inventos */
 const techoP = s => 1.5 + (s.le > 65 ? .25 : 0) + (s.inv ? Math.min(.4, s.inv.length * .08) : 0) + Math.min(.6, (S.obras || []).reduce((a, o) => a + (o.s === s.id && o.e === "lista" ? .2 : 0), 0));
@@ -231,10 +234,10 @@ function economia() {
   for (const s of S.pueblos) {
     if (s.ruina) continue;
     const k = S.reinos[s.k], fz = lim(s.pop / s.pop0, .15, techoP(s)) * (1 - s.peste * .6) * (1 - (s.mal || 0) * .35) * (s.st.herramientas > 1 ? 1.05 : .85), paro = s.paro > 0; if (paro) s.paro--;
-    for (const b in s.pr) { let q = s.pr[b] * fz * (s.pC ? s.pC[b] || 1 : 1); if (b === "trigo") q *= cos * vivos(s) * (s.fF || 1); else if (b === "madera") q *= paro ? 0 : (s.fB === undefined ? 1 : s.fB); else if (b === "hierro") q *= paro ? 0 : 1; else if (b === "pescado") q *= s.peces === undefined ? 1 : s.peces; else if (b === "telas") q *= s.fO === undefined ? 1 : s.fO; s.st[b] += q; }
+    for (const b in s.pr) { let q = s.pr[b] * fz * (s.pC ? s.pC[b] || 1 : 1) * (s.cP ? s.cP[b] || 1 : 1); if (b === "trigo") q *= cos * vivos(s) * (s.fF || 1); else if (b === "madera") q *= paro ? 0 : (s.fB === undefined ? 1 : s.fB); else if (b === "hierro") q *= paro ? 0 : 1; else if (b === "pescado") q *= s.peces === undefined ? 1 : s.peces; else if (b === "telas") q *= s.fO === undefined ? 1 : s.fO; s.st[b] += q; }
     /* molino y herrería */
-    const mo = Math.min(s.st.trigo * .12, s.pop * .0062 * (precio(s, "pan") > precio(s, "trigo") * 1.05 ? 1 : .15)); s.st.trigo -= mo; s.st.pan += mo * (s.inv && s.inv.includes("viento") ? 1.22 : 1.08);
-    if (!paro && s.her) { const q = Math.min(s.her * fz, s.st.hierro / .55 * .3, s.st.madera / .5 * .3), a = precio(s, "armas") / B.armas.base > precio(s, "herramientas") / B.herramientas.base ? "armas" : "herramientas"; if (precio(s, a) > B[a].base * .45) { s.st.hierro -= q * .55; s.st.madera -= q * .5; s.st[a] += q; } }
+    const mo = Math.min(s.st.trigo * .12, s.pop * .0062 * (precio(s, "pan") > precio(s, "trigo") * 1.05 ? 1 : .15)); s.st.trigo -= mo; s.st.pan += mo * ((s.inv && s.inv.includes("viento") ? 1.22 : 1.08) + (s.inv && s.inv.includes("rueda") ? .08 : 0));
+    if (!paro && s.her) { const q = Math.min(s.her * fz * (s.inv && s.inv.includes("horno") ? 1.3 : 1), s.st.hierro / .55 * .3, s.st.madera / .5 * .3), a = precio(s, "armas") / B.armas.base > precio(s, "herramientas") / B.herramientas.base ? "armas" : "herramientas"; if (precio(s, a) > B[a].base * .45) { s.st.hierro -= q * .55; s.st.madera -= q * .5; s.st[a] += q; } }
     /* comer */
     const nec = s.pop * .009; let falta = nec;
     const tot = D.COMIDA.reduce((a, b) => a + s.st[b] * B[b].com, 0);
@@ -274,7 +277,7 @@ function caravanasNPC() {
     if (!d.ruina) { if (CU()) CU().viaja(S.pueblos[c.o], d); d.st[c.b] += c.q; if (c.pe && !d.peste && rnd() < .1) contagiar(d, S.pueblos[c.o].n); } return false;
   });
 }
-function contagiar(s, de, culpa) { if (s.peste || s.ruina || (s.inm || 0) > S.dia || raiz.QX && raiz.QX.frena(s)) return; s.peste = .12; S.stats.pestes++; cron(de ? "La peste llega a " + s.n + " en una carreta desde " + de + "." : "Aparece la peste en " + s.n + ".", "peste", culpa); efecto(s.x, s.y, "peste"); }
+function contagiar(s, de, culpa) { if (s.inv && s.inv.includes("vacuna") && rnd() < .8) return; if (s.peste || s.ruina || (s.inm || 0) > S.dia || raiz.QX && raiz.QX.frena(s)) return; s.peste = .12; S.stats.pestes++; cron(de ? "La peste llega a " + s.n + " en una carreta desde " + de + "." : "Aparece la peste en " + s.n + ".", "peste", culpa); efecto(s.x, s.y, "peste"); }
 function refugiar(s, p) { const n = Math.round(s.pop * p); if (n < 6 || S.refugiados.length > 9) return; const d = S.pueblos.filter(o => o !== s && !o.ruina && o.hambre < .2).sort((a, b) => dist(a, s) - dist(b, s))[0]; if (!d) return; s.pop -= n; const r = { id: nid(), x: s.x, y: s.y, px: s.x, py: s.y, n, d: d.id, o: s.id, pe: s.peste > .2 }; if (raiz.QX && raiz.QX.refugio(s, r)) return; if (irA(r, d)) S.refugiados.push(r); else s.pop += n; }
 
 /* ---------- reinos, guerras y ejércitos ---------- */
@@ -365,9 +368,9 @@ function batalla(a, b) {
 }
 function sitio(e) {
   const s = S.pueblos[e.d], k = S.reinos[e.k]; if (!k.guerra[s.k] || s.ruina) return volver(e);
-  const A = fuerza(e), Df = defensa(s), la = Df * .045 * (.6 + rnd()), ld = A * .04 * (.6 + rnd()); e.h -= la; s.gar -= ld * .7; s.pop -= ld * .3; s.ira += .4; caen(e.x + ent(-2, 2), e.y + ent(-2, 2), la, "el sitio de " + s.n); caen(s.x, s.y, ld, "el sitio de " + s.n, s); s.st.armas = Math.max(0, s.st.armas - .12);
+  const ci = raiz.QCI, A = fuerza(e) * (ci ? ci.asedia(k, s) : 1), Df = defensa(s) * (ci ? ci.resiste(s) : 1), la = Df * .045 * (.6 + rnd()), ld = A * .04 * (.6 + rnd()); e.h -= la; s.gar -= ld * .7; s.pop -= ld * .3; s.ira += .4; caen(e.x + ent(-2, 2), e.y + ent(-2, 2), la, "el sitio de " + s.n); caen(s.x, s.y, ld, "el sitio de " + s.n, s); s.st.armas = Math.max(0, s.st.armas - .12);
   if (rnd() < .3) efecto(s.x, s.y, "batalla"); if (rnd() < .035) quemarCampos(s, .4);
-  if (s.gar <= 1) { s.gar = k.yo ? Math.max(14, e.h * .4) : Math.max(6, e.h * .25); e.h *= k.yo ? .6 : .75; const v = S.reinos[s.k]; s.k = k.id; s.ira = lim(s.ira + 22, 0, 90); s.oro *= .4; S.sucio = true; const culpa = (s.culpaArmas || {})[k.id] > S.dia - 240; cron(k.n + " conquista " + s.n + (culpa ? " con las armas que tú vendiste." : "."), "guerra", culpa); efecto(s.x, s.y, "fuego"); refugiar(s, .15); if (k.yo) { s.ira = Math.max(16, s.ira - 28); if (k.cap < 0) k.cap = s.id; botin(150 + s.pop); S.P.st.conq = (S.P.st.conq || 0) + 1; aviso("¡Conquistas " + s.n + "!"); for (const o of vivosR()) if (o !== v && !o.yo && !o.ali) masRep(o.id, -3); } else { perderBodega(s, .6, "saqueada"); if (v.yo) aviso(k.n + " te arrebata " + s.n + "."); } if (v.cap === s.id) mudarCapital(v); if (v.vivo && !k.yo && !v.yo && rnd() < .7) paz(k, v); volver(e); return; }
+  if (s.gar <= 1) { s.gar = k.yo ? Math.max(14, e.h * .4) : Math.max(6, e.h * .25); e.h *= k.yo ? .6 : .75; const v = S.reinos[s.k]; s.k = k.id; s.ira = lim(s.ira + 22, 0, 90); s.oro *= .4; S.sucio = true; const culpa = (s.culpaArmas || {})[k.id] > S.dia - 240; cron(k.n + " conquista " + s.n + (culpa ? " con las armas que tú vendiste." : "."), "guerra", culpa); efecto(s.x, s.y, "fuego"); refugiar(s, .15); if (ci) ci.saqueo(s); if (k.yo) { s.ira = Math.max(16, s.ira - 28); if (k.cap < 0) k.cap = s.id; botin(150 + s.pop); S.P.st.conq = (S.P.st.conq || 0) + 1; aviso("¡Conquistas " + s.n + "!"); for (const o of vivosR()) if (o !== v && !o.yo && !o.ali) masRep(o.id, -3); } else { perderBodega(s, .6, "saqueada"); if (v.yo) aviso(k.n + " te arrebata " + s.n + "."); } if (v.cap === s.id) mudarCapital(v); if (v.vivo && !k.yo && !v.yo && rnd() < .7) paz(k, v); volver(e); return; }
   if (e.h < e.h0 * .4 || (e.com < -6 && rnd() < .06)) { cron("Fracasa el sitio de " + s.n + ".", "guerra"); volver(e); }
 }
 
@@ -452,8 +455,8 @@ const pVenta = (s, b, m) => (m || precio(s, b)) * (.97 - impuesto(s)) * TE("vend
 function tengo(b) { const P = S.P; let n = P.carga[b] || 0; for (const k in P.bod) n += P.bod[k].st[b] || 0; if (P.base) n += P.base.st[b] || 0; return n; }
 const malPueblo = s => s.hambre > .12 || s.peste > 0 || S.ejercitos.some(e => e.sitio && e.d === s.id);
 /* recorre unidad por unidad: comprar mucho encarece, vender mucho abarata */
-function cotiza(s, b, q, compra) { const o = objetivo(s, b), im = impuesto(s); let st = s.st[b], t = 0, n = 0; for (; n < q; n++) { if (compra && st < 1) break; const p = B[b].base * lim(Math.pow(o / (st + (compra ? -1 : 1) * .5 + o * .12), .75), .3, 6); const u = compra ? p * (1.03 + im) : p * (.97 - im) * (tal("buitre") && malPueblo(s) ? 1.2 : 1); if (!compra && t + u > s.oro) break; t += u; st += compra ? -1 : 1; } return { t: Math.round(t * 10) / 10, n }; }
-function comprable(s, b) { let q = Math.min(libre(), Math.floor(s.st[b])), n = 0, t = 0; const o = objetivo(s, b), im = impuesto(s); let st = s.st[b]; while (n < q) { const p = B[b].base * lim(Math.pow(o / (st - .5 + o * .12), .75), .3, 6) * (1.03 + im); if (t + p > S.P.oro) break; t += p; st--; n++; } return n; }
+function cotiza(s, b, q, compra) { const o = objetivo(s, b), im = impuesto(s); let st = s.st[b], t = 0, n = 0; for (; n < q; n++) { if (compra && st < 1) break; const p = B[b].base * lim(Math.pow(o / (st + (compra ? -1 : 1) * .5 + o * .12), .75), .3, B[b].nu ? 2.4 : 6); const u = compra ? p * (1.03 + im) : p * (.97 - im) * (tal("buitre") && malPueblo(s) ? 1.2 : 1); if (!compra && t + u > s.oro) break; t += u; st += compra ? -1 : 1; } return { t: Math.round(t * 10) / 10, n }; }
+function comprable(s, b) { let q = Math.min(libre(), Math.floor(s.st[b])), n = 0, t = 0; const o = objetivo(s, b), im = impuesto(s); let st = s.st[b]; while (n < q) { const p = B[b].base * lim(Math.pow(o / (st - .5 + o * .12), .75), .3, B[b].nu ? 2.4 : 6) * (1.03 + im); if (t + p > S.P.oro) break; t += p; st--; n++; } return n; }
 function comprar(b, q) { const s = lugar(), P = S.P; q = Math.min(q, comprable(s, b)); if (q < 1) return { ok: 0, m: "No te alcanza el oro, el espacio o no queda." }; const c = cotiza(s, b, q, true), ya = P.med[b] ? tengo(b) : 0; P.med[b] = ((P.med[b] || 0) * ya + c.t) / (ya + c.n); P.oro -= c.t; s.oro += c.t; s.st[b] -= c.n; P.carga[b] = (P.carga[b] || 0) + c.n; P.st.compras += c.t; P.ult[b] = c.t / c.n; visita(); return { ok: 1, m: "Compras " + c.n + " de " + B[b].n.toLowerCase() + " por " + Math.round(c.t) + "." }; }
 /* deshacer: solo compras y ventas, de la última a la primera. Cada trato guarda cómo estaba todo lo que toca (también el azar, para que
    repetirlo dé lo mismo) y una huella de cómo quedó. Si pasa un día o haces cualquier otra cosa, la huella no calza y ya no se puede */
@@ -521,7 +524,7 @@ function rumor(gratis) {
 /* encargos: nacen de la escasez real */
 function encargos() {
   S.contratos = S.contratos.filter(c => { if (c.h < S.dia || S.pueblos[c.s].ruina) return false; return true; });
-  if (S.contratos.length < 5 && rnd() < .09) { const op = []; for (const s of S.pueblos) if (!s.ruina && !S.contratos.some(c => c.s === s.id)) for (const b of LB) if (precio(s, b) / B[b].base > 1.55) op.push([s, b]); if (op.length) { const [s, b] = elige(op); const q = Math.max(4, Math.min(ent(8, 24) + S.P.rango * 8, Math.round(420 * (1 + S.P.rango) / B[b].base))); S.contratos.push({ id: nid(), s: s.id, b, q, p: Math.round(q * precio(s, b) * 1.12), h: S.dia + ent(26, 50), t: b === "medicina" ? "por la salud del pueblo" : D.COMIDA.includes(b) ? "para no pasar hambre" : b === "armas" ? "para la guardia" : "con urgencia" }); } }
+  if (S.contratos.length < 5 && rnd() < .09) { const op = []; for (const s of S.pueblos) if (!s.ruina && !S.contratos.some(c => c.s === s.id)) for (const b of LB) if (precio(s, b) / B[b].base > 1.55) op.push([s, b]); if (op.length) { const [s, b] = elige(op); const q = B[b].nu ? ent(2, 3) : Math.max(4, Math.min(ent(8, 24) + S.P.rango * 8, Math.round(420 * (1 + S.P.rango) / B[b].base))); S.contratos.push({ id: nid(), s: s.id, b, q, p: Math.round(q * precio(s, b) * 1.12), h: S.dia + ent(26, 50), t: b === "medicina" ? "por la salud del pueblo" : D.COMIDA.includes(b) ? "para no pasar hambre" : b === "armas" ? "para la guardia" : "con urgencia" }); } }
 }
 function entregar(id) { const c = S.contratos.find(c => c.id === id), P = S.P; if (!c || P.en !== c.s || (P.carga[c.b] || 0) < c.q) return { ok: 0, m: "Te falta mercancía." }; const s = S.pueblos[c.s]; pasa(P.carga, s.st, c.b, c.q); P.oro += c.p; masRep(s.k, 7); P.st.encargos++; P.st.ventas += c.p; S.contratos = S.contratos.filter(x => x !== c); visita(); return { ok: 1, m: "Encargo cumplido: +" + c.p + " de oro y mejor fama en " + S.reinos[s.k].n + "." }; }
 
@@ -634,7 +637,11 @@ function asaltoBase(a) {
   else { for (const e in b.ed) if (b.ed[e] > 0 && rnd() < .6) b.ed[e]--; b.st = {}; BA().arrasa(b); P.tropas = Math.floor(P.tropas * .3); P.oro *= .7; masRep(k.id, 30); cron("El ejército de " + k.n + " arrasa " + b.n + ".", "tu"); aviso("El ejército de " + k.n + " arrasa tu base."); } volver(a);
 }
 /* atacar a una banda cercana al camino */
-function combate(mios, suyos, bono) { const a = mios * 1.15 * TE("comb", 1) * (bono || 1) * (VI() && VI().comp("general") ? 1.3 : 1) * (VI() && VI().comp("cazadora") ? 1.12 : 1) * (tal("general") ? 1.3 : 1) * (.65 + rnd() * .7), b = suyos * (.65 + rnd() * .7), g = a > b, r = Math.min(a, b) / Math.max(a, b, .01); return { gana: g, bajas: Math.min(mios, Math.round(mios * (g ? r * .35 : .45 + rnd() * .3))) }; }
+/* lo que ayuda a pelear. La pantalla muestra esta misma lista. q: "esc" si pelean tus escoltas, "tropas" si son soldados */
+function ventajas(q) { const P = S.P, l = [], te = TE("comb", 1); if (te !== 1) l.push([te > 1 ? "tus objetos y tu fama" : "tu mala fama", te]); if (VI() && VI().comp("general")) l.push(["viajas con un general", 1.3]); if (VI() && VI().comp("cazadora")) l.push(["viajas con alguien que caza", 1.12]); if (tal("general")) l.push(["tu talento", 1.3]);
+  if (q !== "tropas" && P.esc > 0) { const ar = Math.min(1, (P.carga.armas || 0) / P.esc); if (ar > .1) l.push(["llevas armas para " + (ar >= 1 ? "todos" : "algunos"), 1 + ar * .25]); if (raiz.QPE) { const v = raiz.QPE.vet(); if (v) l.push(["tu gente tiene experiencia", 1 + v]); } } return l; }
+function combate(mios, suyos, bono, q) { const r = combate0(mios, suyos, bono, q); if (raiz.QPE) raiz.QPE.tras(r, mios, q || "esc"); return r; }
+function combate0(mios, suyos, bono, q) { const a = mios * 1.15 * ventajas(q).reduce((x, v) => x * v[1], 1) * (bono || 1) * (.65 + rnd() * .7), b = suyos * (.65 + rnd() * .7), g = a > b, r = Math.min(a, b) / Math.max(a, b, .01); return { gana: g, bajas: Math.min(mios, Math.round(mios * (g ? r * .35 : .45 + rnd() * .3))) }; }
 
 /* ====================== EL QUINTO REINO ====================== */
 const ajenos = () => vivosR().filter(k => !k.yo), miReino = () => S.P.reino != null ? S.reinos[S.P.reino] : null;
@@ -723,7 +730,7 @@ function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e
 function tick() {
   const P = S.P; if (!P.vivo) return; S.dia++; clima(); economia(); caravanasNPC();
   S.refugiados = S.refugiados.filter(r => { if (!mover(r, 2.6)) return true; const d = S.pueblos[r.d]; if (!d.ruina) { if (CU()) CU().llegan(S.pueblos[r.o], d, r.n); d.pop += r.n; d.ira += 3; if (r.pe && rnd() < .5) contagiar(d, S.pueblos[r.o].n); } return false; });
-  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); if (raiz.QY) raiz.QY.dia(); if (raiz.QTP) raiz.QTP.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
+  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); if (raiz.QY) raiz.QY.dia(); if (raiz.QTP) raiz.QTP.dia(); if (raiz.QCI) raiz.QCI.dia(); if (raiz.QMU) raiz.QMU.dia(); if (raiz.QPE) raiz.QPE.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
   if (S.dia % 5 === 0) for (const i in P.esp) { const s = S.pueblos[i]; if (s.ruina) { delete P.esp[i]; continue; } const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); P.vis[i] = { d: S.dia, p }; }
   if (S.P.r) {
     if (CA() && CA().quieto()) { P.px = P.x; P.py = P.y; } else if (mover(P, velocidad(P.dest))) { P.en = P.dest; P.r = null; llegada(); }
@@ -750,15 +757,15 @@ function requisitos() {
     : P.rango === 2 ? [r("Tener 9.000 de fortuna", w, 9000, "Cuenta todo lo que tienes, incluida tu base"), r("Tener 25 tropas", P.tropas, 25, "Se entrenan en tu base")] : [];
 }
 function sube(r) { S.P.rango = r; cron("Ahora te llaman " + D.RANGOS[r].n.toLowerCase() + ".", "tu"); evento("rango", { r }); ofreceTalento(); }
-function llegada() { if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (raiz.QK) raiz.QK.llega(); if (raiz.QT) raiz.QT.llega(); if (raiz.QF) raiz.QF.llega(); if (raiz.QVN) raiz.QVN.llega(); if (raiz.QET) raiz.QET.llega(); if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
+function llegada() { if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (raiz.QK) raiz.QK.llega(); if (raiz.QT) raiz.QT.llega(); if (raiz.QF) raiz.QF.llega(); if (raiz.QVN) raiz.QVN.llega(); if (raiz.QET) raiz.QET.llega(); if (raiz.QCI) raiz.QCI.llega(); if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
 function terminar(como) { S.P.vivo = false; S.fin = { como, w: riqueza(), d: S.dia }; cron(como, "tu"); }
 
 /* ---------- guardar ---------- */
 function guardar() { const o = Object.assign({}, S, { ter: cod(S.ter), orig: cod(S.orig), sobre: cod(S.sobre), fert: S.fert ? cod(S.fert) : null, dom: S.dom.join(), repinta: null, cambios: [] }); return JSON.stringify(o); }
 const cod = a => a.map(v => v.toString(36)).join(""), dec = t => Array.from(t, c => parseInt(c, 36));
-function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); if (raiz.QT && !S.uni) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); return S; }
+function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; bienes(); S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); if (raiz.QT && !S.uni) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); return S; }
 /* listas que los módulos leen: si existen desde el comienzo, mirar una pantalla nunca cambia el guardado */
-function listas() { S.obras = S.obras || []; S.gra = S.gra || []; S.his = S.his || []; S.cau = S.cau || []; if (S.P) { S.P.hec = S.P.hec || []; S.P.vin = S.P.vin || []; S.P.et = S.P.et || { caz: null, dev: null, est: null, rv: null, res: 0, sig: 0 }; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
+function listas() { S.obras = S.obras || []; S.gra = S.gra || []; S.his = S.his || []; S.cie = S.cie || { prim: {}, per: {}, proh: {}, bie: [], fin: null, sig: 0 }; S.cau = S.cau || []; if (S.P) { S.P.hec = S.P.hec || []; S.P.vin = S.P.vin || []; S.P.pla = S.P.pla || []; S.P.re = S.P.re || {}; S.P.not = S.P.not || []; S.P.pel = S.P.pel || { vu: [], cic: 0, sig: 0 }; S.P.et = S.P.et || { caz: null, dev: null, est: null, rv: null, res: 0, sig: 0 }; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
 
 /* las partidas de la 0.1 reciben lo nuevo sin perder nada */
 function migrar() {
@@ -766,6 +773,6 @@ function migrar() {
   const pop = S.pueblos.reduce((a, s) => a + s.pop0, 0); for (const b of ["sal", "joyas"]) { let t = 0; for (const s of S.pueblos) { const c = alrededor(s, 6); s.pr[b] = b === "sal" ? ((c[T.COSTA] || 0) * .9 + (c[T.DESIERTO] || 0) * 1.3 + (c[T.PANTANO] || 0) * .3) / 169 : ((c[T.MONTE] || 0) * 1.6 + (c[T.COLINA] || 0) * .25) / 169; if (s.pr[b] < .04) s.pr[b] = 0; t += s.pr[b]; } if (!t) { S.pueblos[3].pr[b] = t = 1; } for (const s of S.pueblos) { s.pr[b] *= pop / 100 * B[b].dem * 1.2 / t; s.st[b] = 0; s.st[b] = objetivo(s, b); } }
   sitios(S.ter.map((v, i) => i).filter(i => S.ter[i] > T.COSTA && S.dom[i] >= 0)); rivales();
 }
-const API = { _: { dotes, get cache() { return cacheR; }, limpia() { cacheR = {}; nR = 0; }, estorba(q) { malas.add(q); }, revisaRutas, pinta, pueblo, alrededor, dominios, ruta, rutaP, irA, mover, costo, COSTO, dentro, nombre, monarca, arruinar, mudarCapital, encender, ARDE, caen, nid, mundo, volver, fuerza, B, LB }, W, H, N, T, VERSION, ANIO, get S() { return S; }, nuevo, tick, guardar, cargar, rnd, ent, elige, lim, dist, idx, pos, estacion, anio, titulo, genero, precio, objetivo, vivos, impuesto, cotiza, pCompra, pVenta, comprable, comprar: trato(comprar, 1), vender: trato(vender, 0), deshacible, deshacer, velocidad, requisitos, faltaFundar, costoPueblo, comidaPueblo, casoDe, viaje, partir, vetado, lugar, enBase, libre, cargaT, riqueza, masRep, rel, masRel, enGuerra, guerra, paz, get vivosR() { return ajenos; }, pueblosDe, poder, reinoEn, mejorar, costoCarreta, costoCaballo, escolta, costoEsc, bodega, compraBodega, donar, regalar, intrigar, prestamo, pagarDeuda, rumor, entregar, preveeOp, operar, sobornar, culpar, nuevaCar, maxCars, escCar, venderCar, sitioDe, puedeFundar, fundar, costoEd, construir, entrenar, maxTropas, capBase, mueveBase, combate, registrar, evento, verEvento, resolver, aviso, cron, terminar, contagiar, quemarCampos, costoRival, costoBandera, costoPaz, nuevaBanda, refugiar, tal, proclamar, puedeProclamar, miReino, marchar, retirar, declarar, pedirPaz, aliar, tributo, bandera, probBandera, guarnecer, amurallar, reclutar, fijaImp, ventasV, rivalAccion, ofreceTalento, darTalento, costoTropa, botin, sucesion, independizar, setRel, distP, valor, visita, efecto, pasa, mundo };
+const API = { _: { dotes, get cache() { return cacheR; }, limpia() { cacheR = {}; nR = 0; }, estorba(q) { malas.add(q); }, revisaRutas, pinta, pueblo, alrededor, dominios, ruta, rutaP, irA, mover, costo, COSTO, dentro, nombre, monarca, arruinar, mudarCapital, encender, ARDE, caen, nid, mundo, volver, fuerza, bienes, B, LB }, W, H, N, T, VERSION, ANIO, get S() { return S; }, nuevo, tick, guardar, cargar, rnd, ent, elige, lim, dist, idx, pos, estacion, anio, titulo, genero, precio, objetivo, vivos, impuesto, cotiza, pCompra, pVenta, comprable, comprar: trato(comprar, 1), vender: trato(vender, 0), deshacible, deshacer, velocidad, requisitos, faltaFundar, costoPueblo, comidaPueblo, casoDe, viaje, partir, vetado, lugar, enBase, libre, cargaT, riqueza, masRep, rel, masRel, enGuerra, guerra, paz, get vivosR() { return ajenos; }, pueblosDe, poder, reinoEn, mejorar, costoCarreta, costoCaballo, escolta, costoEsc, bodega, compraBodega, donar, regalar, intrigar, prestamo, pagarDeuda, rumor, entregar, preveeOp, operar, sobornar, culpar, nuevaCar, maxCars, escCar, venderCar, sitioDe, puedeFundar, fundar, costoEd, construir, entrenar, maxTropas, capBase, mueveBase, combate, ventajas, registrar, evento, verEvento, resolver, aviso, cron, terminar, contagiar, quemarCampos, costoRival, costoBandera, costoPaz, nuevaBanda, refugiar, tal, proclamar, puedeProclamar, miReino, marchar, retirar, declarar, pedirPaz, aliar, tributo, bandera, probBandera, guarnecer, amurallar, reclutar, fijaImp, ventasV, rivalAccion, ofreceTalento, darTalento, costoTropa, botin, sucesion, independizar, setRel, distP, valor, visita, efecto, pasa, mundo };
 raiz.QR = API; if (typeof module !== "undefined") module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -93,8 +93,8 @@ const HACE = {
   salud() { for (const s of vivosP()) { s.peste *= .97; s.mal *= .985; } },
   universidad(g, s) {
     const S = Q.S, h = S.dia - g.d3; if (!h) return; if (h % 360 === 0 && !S.P.obs) { Q.ofreceTalento(); Q.aviso("La universidad te enseña algo nuevo."); }
-    if (h % 240 === 0) { const l = Object.keys(D.INVENTOS).filter(i => !s.inv.includes(i)); if (l.length) { const i = Q.elige(l); s.inv.push(i); Q.cron("De la universidad de " + s.n + " sale un invento: " + D.INVENTOS[i].n.toLowerCase() + ".", "gente"); } }
-    if (h % 60 === 0 && s.inv.length) { const o = Q.elige(cerca(s, 12)), i = Q.elige(s.inv); if (o && !o.inv.includes(i)) o.inv.push(i); }
+    if (h % 240 === 0) { const C = raiz.QCI, l = C ? C.puede(s) : []; if (l.length) { const i = Q.elige(l); C.aprende(s, i, "la universidad"); Q.cron("De la universidad de " + s.n + " sale un invento: " + D.INVENTOS[i].n.toLowerCase() + ".", "gente"); } }
+    if (h % 60 === 0 && s.inv.length) { const o = Q.elige(cerca(s, 12)), C = raiz.QCI, l = o && C ? C.puede(o).filter(i => s.inv.includes(i)) : []; if (l.length) C.aprende(o, Q.elige(l)); }
   },
   maravilla(g, s) { const S = Q.S; s.oro += s.pop * .03; if (S.dia % 30) return; s.ira = Math.max(0, s.ira - 4); if (s.le !== undefined) s.le = Math.min(100, s.le + 1); if (s.pop < 420 && s.hambre < .1) s.pop *= 1.008; if (!S.P.obs) { g.lt = 180 + Math.round(60 * (g.lu + 1)); oro(g.lt); } }
 };

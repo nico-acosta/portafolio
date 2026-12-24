@@ -24,7 +24,7 @@ function urgente() {
   return l.sort((a, b) => b.g - a.g).slice(0, 6);
 }
 /* lo que te darían allá por n unidades: cada una que vendes baja el precio, igual que al vender de verdad */
-function vende(o, b, p, n) { const B = D.BIENES[b].base, ob = Q.objetivo(o, b), k = Q.pVenta(o, b, p) / p, x = Math.pow(B / Math.max(p, B * .3), 4 / 3); let t = 0; for (let i = 0; i < n; i++) t += B * Math.max(.3, Math.min(6, Math.pow(1 / (x + (i + .5) / ob), .75))) * k; return Math.min(t, o.oro); }
+function vende(o, b, p, n) { const B = D.BIENES[b].base, ob = Q.objetivo(o, b), k = Q.pVenta(o, b, p) / p, x = Math.pow(B / Math.max(p, B * .3), 4 / 3); let t = 0; for (let i = 0; i < n; i++) t += B * Math.max(.3, Math.min(D.BIENES[b].nu ? 2.4 : 6, Math.pow(1 / (x + (i + .5) / ob), .75))) * k; return Math.min(t, o.oro); }
 /* mejores viajes con lo que sabes: vender lo que llevas y comprar algo aquí para vender allá */
 function negocios() {
   const S = Q.S, P = S.P; if (P.r) return []; const s = Q.lugar(), r = [], cab = Q.libre();

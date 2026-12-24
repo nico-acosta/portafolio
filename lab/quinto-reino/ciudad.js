@@ -39,7 +39,20 @@ const HIT = {
   vina:     { n: "una viña", si: s => (s.pr.vino || 0) > .16 },
   puestos:  { n: "puestos de mercado", si: s => s.et > 1 && s.oro > 700 },
   posada:   { n: "una posada", si: s => s.et > 1 },
-  templo:   { n: "", si: s => !!s.templo }
+  templo:   { n: "", si: s => !!s.templo },
+  /* lo que se levanta cuando el pueblo aprende algo (ciencia.js) */
+  rueda:      { n: "una rueda de agua", si: s => (s.inv || []).includes("rueda") },
+  horno:      { n: "un horno alto", si: s => (s.inv || []).includes("horno") },
+  imprenta:   { n: "una imprenta", si: s => (s.inv || []).includes("imprenta") },
+  observatorio: { n: "un observatorio", si: s => (s.inv || []).includes("telescopio") },
+  reloj:      { n: "una torre con reloj", si: s => (s.inv || []).includes("reloj") },
+  vapor:      { n: "un taller con chimenea", si: s => (s.inv || []).includes("vapor") },
+  /* marcas de lo que vivió: se quedan para siempre (cambios.js) */
+  columna:    { n: "una columna", si: s => raiz.QMU && raiz.QMU.marca(s, "columna") },
+  fuente:     { n: "una fuente", si: s => raiz.QMU && raiz.QMU.marca(s, "fuente") },
+  santuario:  { n: "un santuario", si: s => raiz.QMU && raiz.QMU.marca(s, "santuario") },
+  biblioteca: { n: "una biblioteca", si: s => raiz.QMU && raiz.QMU.marca(s, "biblioteca") },
+  memorial:   { n: "un jardín", si: s => raiz.QMU && raiz.QMU.marca(s, "memorial") }
 };
 function agua(s) { let m = null; V.ronda(s, 4, (q, d) => { const t = Q.S.orig[q]; if ((t === T.COSTA || t === T.RIO) && (!m || d < m[0])) m = [d, q]; }); return m && m[1]; }
 function sitioH(s, k) { if (HIT[k] && HIT[k].agua) { const q = agua(s); return { x: (q % Q.W - s.x) * 8, y: (((q / Q.W) | 0) - s.y) * 8 }; } const r = radio(s) + 7, h = Object.values(s.hit).concat((Q.S.obras || []).filter(o => o.s === s.id && o.px !== undefined).map(o => ({ x: o.px, y: o.py }))); for (let i = 0; i < 40; i++) { const a = hz(s.sem % 9999, i, 7) * 6.283, d = r + (i / 14 | 0) * 6, x = Math.round(Math.cos(a) * d * 1.15), y = Math.round(Math.sin(a) * d * .82), t = Q.S.orig[Q.idx(lim(s.x + Math.round(x / 8), 0, Q.W - 1), lim(s.y + Math.round(y / 8), 0, Q.H - 1))]; if (t <= T.COSTA || t === T.RIO || t === T.MONTE || h.some(p => Math.abs(p.x - x) < 13 && Math.abs(p.y - y) < 10)) continue; return { x, y }; } return { x: Math.round(r * 1.1), y: 4 }; }
@@ -91,7 +104,7 @@ function suelta(s) { if (!s.gob) return; const p = s.gob.p, o = V.cercano(vivosP
 const candidatos = s => K(s.k).yo && !s.gob ? (Q.S.gente || []).filter(p => !p.muerto && !p.comp && !p.cau && p.en === s.id && p.rel > -5) : [];
 function nombra(i) { const S = Q.S, s = Q.lugar(), p = s && candidatos(s).find(p => p.id === i); if (!p) return { ok: 0, m: "Ya no está aquí." }; const c = g_(50); if (S.P.oro < c) return { ok: 0, m: "Pide " + c + " para empezar." }; oro(S, -c); S.gente = S.gente.filter(x => x !== p); for (const o of S.gente) if (o.lid === p.id) o.lid = 0; Object.assign(p, { r: null, en: null, lid: 0 }); s.gob = { p, d: S.dia }; GE.anota(p, "Gobierna " + s.n + "."); Q.cron(p.n + " gobierna ahora " + s.n + ".", "tu"); return { ok: 1, m: p.n + " toma las llaves de " + s.n + " y pregunta dónde duele más." }; }
 function destituye() { const s = Q.lugar(); if (!s || !s.gob) return { ok: 0, m: "" }; const n = s.gob.p.n; s.gob.p.rel -= 25; suelta(s); return { ok: 1, m: n + " deja las llaves sobre la mesa. No las tira. Eso habría sido más fácil." }; }
-const GOB = { medica: s => { s.mal *= .8; s.peste *= .8; }, general: s => { s.gar += 2; }, bardo: s => { s.ira = Math.max(0, s.ira - 4); }, inventora: s => { s.oro += 25; if (R() < .03) { const l = Object.keys(D.INVENTOS).filter(i => !s.inv.includes(i)); if (l.length) s.inv.push(Q.elige(l)); } }, guarda: s => V.abonaRonda(s, 4, 1), cazadora: s => { s.st.pescado += 4; }, exploradora: s => { s.oro += 30; }, predicadora: s => { s.ira = Math.max(0, s.ira - 3); }, bandolera: s => { s.oro += 45; s.ira = Math.min(100, s.ira + 1); } };
+const GOB = { medica: s => { s.mal *= .8; s.peste *= .8; }, general: s => { s.gar += 2; }, bardo: s => { s.ira = Math.max(0, s.ira - 4); }, inventora: s => { s.oro += 25; if (R() < .03) { const i = raiz.QCI && raiz.QCI.idea(s, s.gob.p); if (i) s.inv.push(i); } }, guarda: s => V.abonaRonda(s, 4, 1), cazadora: s => { s.st.pescado += 4; }, exploradora: s => { s.oro += 30; }, predicadora: s => { s.ira = Math.max(0, s.ira - 3); }, bandolera: s => { s.oro += 45; s.ira = Math.min(100, s.ira + 1); } };
 function gobiernan() { for (const s of vivosP()) if (s.gob) { const p = s.gob.p; GOB[p.rol](s); if (L.tiene(p, "ambicioso") && s.le < 50 && Q.S.dia - s.gob.d > 200 && R() < .04) { const n = p.n, f = p.f, e = p.edad; s.gob = null; if (Q.independizar(s, n + " cambia las cerraduras de " + s.n + " y se queda con el pueblo que le confiaron.", 1)) { K(s.k).rey = { n, f, edad: e, rasgo: "paranoico" }; Q.aviso(n + " te traicionó: " + s.n + " ya no es tuyo."); } } } }
 
 /* ---------- lo que tú puedes hacer ---------- */
