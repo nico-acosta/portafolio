@@ -89,3 +89,7 @@ button { cursor: pointer; }
 .portada .ver { margin-left: auto; color: var(--tx); font-variant-numeric: tabular-nums; }
 .vm { display: grid; gap: .5rem; margin: .4rem 0 1rem; font-weight: 500; } .vm input { width: 100%; height: 44px; margin: 0; accent-color: var(--oro); }
 .portada .desc { max-width: 22rem; margin: 1.3rem auto 9dvh; text-align: center; text-wrap: balance; line-height: 1.5; color: var(--tx); }
+.mk { margin-top: 1rem; } .mv .ac .bt { min-width: 8.4rem; line-height: 1.2; } .mv .ac .bt small { display: block; font-weight: 400; font-size: .82rem; color: var(--t2); }
+.nb { background: none; border: 0; padding: .35rem 0; margin: -.35rem 0; font-weight: 600; text-decoration: underline; text-decoration-color: var(--t3); text-underline-offset: 3px; }
+.cmp { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 1rem; } .cmp th { font-weight: 500; font-size: .84rem; color: var(--t2); } .cmp th, .cmp td { text-align: right; padding: .45rem 0 .45rem .7rem; border-bottom: 1px solid var(--f2); vertical-align: top; } .cmp :is(th, td):first-child { text-align: left; padding-left: 0; } .cmp small { display: block; font-size: .82rem; color: var(--t2); } .cmp small .bien { color: var(--bien); }
+.mv .n .tenue { font-size: inherit; } .mv .nb ~ .tenue { font-size: .9rem; }
