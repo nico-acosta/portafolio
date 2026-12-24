@@ -120,7 +120,7 @@ D.TALENTOS = {
 };
 D.METAS = [1500, 5000, 14000, 30000];
 /* Tres maneras de ganar siendo rey */
-D.VICT = { pueblos: 8, oro: 45000, paz: 65 };
+D.VICT = { pueblos: 8, oro: 80000, paz: 65, legado: 4 };
 D.SITIOS = {
   torre:     { n: "Torre de vigía" },
   santuario: { n: "Santuario olvidado" },

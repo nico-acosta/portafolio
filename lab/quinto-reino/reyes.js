@@ -59,7 +59,7 @@ function dia() {
     if (S.dia > o.h) { fuera(o); Q.masRep(k.id, k.rey.rasgo === "cruel" ? -15 : -8); favor(k, -.5); Q.aviso("Se acabó el plazo del pedido " + del(k) + " de " + k.n + ". No está content" + o3(k, ["o", "a"]) + "."); }
   }
   if (S.dia % 30 === 0) for (const k of Q.vivosR()) if (OB.nivel(k.id) >= 3) oro(S, 35);
-  if (S.dia >= g.sig && !S.pend.length && g.l.length < 2) { g.sig = S.dia + ent(22, 42); const l = Q.vivosR().filter(k => !puede(k)); if (l.length) { const k = Q.elige(l), d = inventa(k); if (d) { g.prox[k.id] = S.dia + 45; S.proxEv = Math.max(S.proxEv || 0, S.dia + 4); Q.evento("rPide", { o: d }); } } }
+  if (S.dia >= g.sig && !S.pend.length && g.l.length < 2) { g.sig = S.dia + ent(36, 66); const l = Q.vivosR().filter(k => !puede(k)); if (l.length) { const k = Q.elige(l), d = inventa(k); if (d) { g.prox[k.id] = S.dia + 45; S.proxEv = Math.max(S.proxEv || 0, S.dia + 4); Q.evento("rPide", { o: d }); } } }
 }
 /* al llegar: si ya se puede cumplir, se ofrece. También hay un botón por si decides después */
 const EV = { armas: "rEntrega", remedio: "rEntrega", hambre: "rEntrega", lujo: "rEntrega", mensaje: "rCarta", recaudar: "rCobrar", bandidos: "rBanda", traidor: "rTraidor", heredero: "rHeredero", acoger: "rAcoger", capricho: "rCapricho", robado: "rRobado" };

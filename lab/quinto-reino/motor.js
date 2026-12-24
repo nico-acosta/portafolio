@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.17.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.18.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -74,7 +74,7 @@ function mayorIsla(ter) {
 }
 
 /* ---------- caminos (A*) ---------- */
-function costo(i) { const o = S.sobre[i]; if (o === 1 || o === 4) return .75; if (o === 2) return .85; return COSTO[S.ter[i]]; }
+function costo(i) { const o = S.sobre[i]; if (o === 1 || o === 4 || o === 5) return .75; if (o === 2) return .85; return COSTO[S.ter[i]]; }
 function ruta(a, b) {
   const g = new Float32Array(N).fill(Infinity), de = new Int32Array(N).fill(-1), hp = [], bx = b % W, by = (b / W) | 0;
   const h = i => { const dx = Math.abs(i % W - bx), dy = Math.abs(((i / W) | 0) - by); return .75 * (Math.max(dx, dy) + .41 * Math.min(dx, dy)); };
@@ -290,6 +290,7 @@ const MOTIVOS = ["por un viejo mapa mal dibujado", "por los impuestos de un puen
 /* las guerras se preparan con semanas de anticipación: por eso un buen espía vale lo que cuesta */
 function planes() { for (const k of vivosR()) { const p = k.plan; if (!p || p.d > S.dia) { if (p && S.dia % 10 === 0) { const c = S.pueblos[k.cap]; if (c && k.oro > 60) { k.oro -= 40; c.st.armas += 1; } } continue; } k.plan = null; const o = S.reinos[p.o]; if (!o.vivo || k.guerra[o.id] || (k.tregua[o.id] || 0) > S.dia || o.ali && k.yo) continue; const r = o.yo ? S.P.rep[k.id] || 0 : rel(k, o); if (r > -12) { if (rnd() < .5) cron(k.n + " guarda los tambores: ya no quiere ir a la guerra contra " + o.n + ".", "paz"); continue; } guerra(k, o, p.m); } }
 function mensual() {
+  if (S.P && !S.P.obs && raiz.QY) S.P.oro -= raiz.QY.cuidado();
   const vs = vivosR();
   if (S.P && S.P.reino != null) mensualMio();
   for (const k of vs) {
@@ -663,8 +664,8 @@ function mensualMio() {
   if (!al) { aviso("No alcanza el oro para pagar a la gente de " + m.n + "."); for (const s of ps) { s.ira = Math.min(100, s.ira + 9); s.gar = Math.max(1, s.gar * .88); } }
   for (const o of ajenos()) if (o.ali) { if ((P.rep[o.id] || 0) < 20) { o.ali = 0; cron(o.n + " rompe su alianza con " + m.n + ".", "guerra"); continue; } for (const e in m.guerra) if (!o.guerra[e] && S.reinos[e].vivo && !S.reinos[e].ali && rnd() < .4) guerra(o, S.reinos[e], "para honrar su alianza con " + m.n); }
 }
-function ventasV() { const m = miReino(), a = ajenos(); return { pueblos: m ? pueblosDe(m).length : 0, oro: riqueza(), paz: a.filter(k => (S.P.rep[k.id] || 0) >= D.VICT.paz && !m.guerra[k.id]).length, reinos: a.length }; }
-function victoria() { const v = ventasV(), P = S.P; const c = v.pueblos >= D.VICT.pueblos ? "corona" : v.oro >= D.VICT.oro ? "oro" : v.reinos > 0 && v.paz === v.reinos && v.pueblos >= 3 && S.dia - miReino().nac > 360 ? "paz" : ""; if (!c) return; P.gano = c; cron({ corona: "Más de la mitad del mundo vive bajo tu bandera.", oro: "Eres la persona más rica de la que se tenga memoria.", paz: "Todos los reinos te llaman amigo. No hay guerra que no puedas detener." }[c], "tu"); evento("victoria", { c }); }
+function ventasV() { const m = miReino(), a = ajenos(); return { pueblos: m ? pueblosDe(m).length : 0, oro: riqueza(), paz: a.filter(k => (S.P.rep[k.id] || 0) >= D.VICT.paz && !(m && m.guerra[k.id])).length, reinos: a.length }; }
+function victoria() { const v = ventasV(), P = S.P; const c = v.pueblos >= D.VICT.pueblos ? "corona" : raiz.QY && raiz.QY.legado().ok ? "legado" : P.reino != null && v.oro >= D.VICT.oro ? "oro" : v.reinos > 0 && v.paz === v.reinos && v.pueblos >= 3 && S.dia - miReino().nac > 360 ? "paz" : ""; if (!c) return; P.gano = c; cron({ legado: "Lo que construiste va a durar más que todos los reinos.", corona: "Más de la mitad del mundo vive bajo tu bandera.", oro: "Eres la persona más rica de la que se tenga memoria.", paz: "Todos los reinos te llaman amigo. No hay guerra que no puedas detener." }[c], "tu"); evento("victoria", { c }); }
 
 /* ---------- talentos ---------- */
 function ofreceTalento() { if (S.P.obs) return; const P = S.P, l = Object.keys(D.TALENTOS).filter(t => !P.tal.includes(t)), o = []; while (o.length < 3 && l.length) o.push(l.splice(Math.floor(rnd() * l.length), 1)[0]); if (o.length) S.pend.push({ id: "talento", c: { o } }); }
@@ -721,7 +722,7 @@ function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e
 function tick() {
   const P = S.P; if (!P.vivo) return; S.dia++; clima(); economia(); caravanasNPC();
   S.refugiados = S.refugiados.filter(r => { if (!mover(r, 2.6)) return true; const d = S.pueblos[r.d]; if (!d.ruina) { if (CU()) CU().llegan(S.pueblos[r.o], d, r.n); d.pop += r.n; d.ira += 3; if (r.pe && rnd() < .5) contagiar(d, S.pueblos[r.o].n); } return false; });
-  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
+  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); if (raiz.QY) raiz.QY.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
   if (S.dia % 5 === 0) for (const i in P.esp) { const s = S.pueblos[i]; if (s.ruina) { delete P.esp[i]; continue; } const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); P.vis[i] = { d: S.dia, p }; }
   if (S.P.r) {
     if (CA() && CA().quieto()) { P.px = P.x; P.py = P.y; } else if (mover(P, velocidad(P.dest))) { P.en = P.dest; P.r = null; llegada(); }
@@ -736,7 +737,7 @@ function tick() {
   const w = riqueza(); P.mejor = Math.max(P.mejor, w);
   const rq = requisitos(); if (rq.length && rq.every(x => x.ok)) sube(P.rango + 1);
   if (P.metas < D.METAS.length && w >= D.METAS[P.metas] && S.pend.length < 3) { P.metas++; ofreceTalento(); }
-  if (P.reino != null && !P.gano && S.dia % 10 === 0) victoria();
+  if (!P.gano && !P.obs && S.dia % 10 === 0) victoria();
   if (S.dia % 15 === 0) (S.graf = S.graf || []).push(w);
   azar();
 }
@@ -756,7 +757,7 @@ function guardar() { const o = Object.assign({}, S, { ter: cod(S.ter), orig: cod
 const cod = a => a.map(v => v.toString(36)).join(""), dec = t => Array.from(t, c => parseInt(c, 36));
 function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); if (raiz.QT && !S.uni) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); return S; }
 /* listas que los módulos leen: si existen desde el comienzo, mirar una pantalla nunca cambia el guardado */
-function listas() { S.obras = S.obras || []; S.cau = S.cau || []; if (S.P) { S.P.hec = S.P.hec || []; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
+function listas() { S.obras = S.obras || []; S.gra = S.gra || []; S.cau = S.cau || []; if (S.P) { S.P.hec = S.P.hec || []; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
 
 /* las partidas de la 0.1 reciben lo nuevo sin perder nada */
 function migrar() {

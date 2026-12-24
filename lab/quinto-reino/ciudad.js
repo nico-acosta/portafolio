@@ -50,7 +50,7 @@ function cambia(s) {
 }
 /* los muros no crecen solos con cada casa: primero hay arrabales, y un buen año se amplían */
 function muros(s) { if (!s.muro) { s.mr = 0; return; } const r = radio(s) + 6; if (!s.mr || s.mr > r + 14) s.mr = r; else if (r > s.mr + 5 && s.oro > 450 && R() < .3) { s.mr = r; s.oro -= 150; if (R() < .5) Q.cron(s.n + " no cabe dentro de sus muros y los corre más afuera.", "pueblo"); } }
-function piedra() { const S = Q.S; let n = 0; for (const k in S.paso) { if (S.sobre[k] === 1 && S.paso[k] > 9 && R() < .4) { S.sobre[k] = 4; Q._.pinta(+k); n++; } } if (S.dia % 60 === 19) for (let i = 0; i < Q.N; i++) if (S.sobre[i] === 4 && !(S.paso[i] > 1.2) && R() < .2) { S.sobre[i] = 1; Q._.pinta(i); } return n; }
+function piedra() { const S = Q.S; let n = 0; for (const k in S.paso) { if (S.sobre[k] === 1 && S.paso[k] > 9 && R() < .4) { S.sobre[k] = 4; Q._.pinta(+k); n++; } } if (S.dia % 60 === 19 && !(raiz.QY && raiz.QY.lista("calzada"))) for (let i = 0; i < Q.N; i++) if (S.sobre[i] === 4 && !(S.paso[i] > 1.2) && R() < .2) { S.sobre[i] = 1; Q._.pinta(i); } return n; }
 /* tráfico entre pueblos con obra de camino: el empedrado sale desde la puerta */
 function empiedra(s) { V.ronda(s, 4, q => { if (Q.S.sobre[q] === 1) { Q.S.sobre[q] = 4; Q._.pinta(q); } }); }
 
