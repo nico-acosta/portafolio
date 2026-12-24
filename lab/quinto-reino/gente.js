@@ -19,7 +19,7 @@ function nace(o) {
 function muere(p, por, cul) {
   const S = Q.S; if (p.muerto) return; p.muerto = 1; anota(p, "Muere " + por + "."); if (p.fama > 14 || p.comp) cron("Muere " + p.n + ", " + rolT(p) + ", " + por + ".", "gente"); if (p.comp) Q.aviso("Muere " + p.n + ", que viajaba contigo.");
   S.muertosF.push({ n: p.n, rol: rolT(p), fama: Math.round(p.fama), log: p.log, a: Q.anio() }); if (S.muertosF.length > 24) S.muertosF.shift();
-  if (L()) L().trasMorir(p, cul); if (raiz.QU && S.fes) raiz.QU.funeral(p);
+  if (raiz.QX) raiz.QX.muere(p, cul); if (L()) L().trasMorir(p, cul); if (raiz.QU && S.fes) raiz.QU.funeral(p);
   /* quien la quería no olvida */
   for (const o of S.gente) if (!o.muerto && (o.par === p.id || (o.am[p.id] || 0) > 40 || o.ma === p.id || p.ma === o.id)) { if (o.par === p.id) o.par = 0; anota(o, "Pierde a " + p.n + "."); if (cul && !(o.tr && o.tr.includes("compasivo") && rnd() < .5) && cul.id !== o.id) { o.ven = cul; o.val = Math.min(100, o.val + 20); anota(o, "Jura vengarse de " + cul.n + "."); if (o.fama + p.fama > 25) cron(o.n + " jura vengar a " + p.n + ".", "gente"); } }
 }

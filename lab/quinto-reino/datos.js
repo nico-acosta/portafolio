@@ -212,6 +212,7 @@ D.MISIONES = {
   ejercito: { n: "Contar soldados",       t: "Guardia y muros de cada pueblo, y ejércitos en campaña.", dias: 12, riesgo: .08 },
   graneros: { n: "Revisar los graneros",  t: "Cuántos días de comida quedan y qué está por faltar.", dias: 10, riesgo: .03 },
   secretos: { n: "Buscar secretos",       t: "Lo que esconde la gente importante. Puedes cobrar por callar.", dias: 18, riesgo: .06 },
+  objeto:   { n: "Robar un objeto único", t: "Lo más valioso que tenga la corona. Si lo atrapan, dirá tu nombre.", dias: 20, riesgo: .22 },
   silencio: { n: "Borrar tus huellas",    t: "Hace desaparecer pruebas y testigos en tu contra.", dias: 14, riesgo: .12 },
   rival:    { n: "Seguir a un rival",     t: "Su oro, su ruta y si trama algo contra ti.", dias: 10, riesgo: .02 }
 };

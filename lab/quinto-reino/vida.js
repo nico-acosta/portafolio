@@ -88,6 +88,7 @@ function crecida() {
     S.inund[v] = S.dia + ent(9, 22); delete S.quemas[v]; delete S.fuego[v]; cambia(v, T.INUNDADO); if (s) toc.add(s);
   }
   if (!toc.size) return; for (const s of toc) { s.suc *= .4; s.ratas *= .6; s.mal = Math.min(1, s.mal + .12); s.porMal = "la crecida del río"; const m = s.pop * .012; s.pop -= m; muertos(s.x, s.y, m, "la crecida", s); }
+  if (raiz.QX) raiz.QX.crecida([...toc]);
   cron("El río se desborda en " + [...toc].map(s => s.n).slice(0, 3).join(" y ") + ". Se pierde la siembra, pero queda buen barro.", "natura");
 }
 

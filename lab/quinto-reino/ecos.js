@@ -29,6 +29,7 @@ const DEJA = {
   "rCobrar:0": ["recibo", 140, 460], "rCobrar:1": ["deuda", 160, 520], "rAcoger:0": ["celda", 180, 560], "rAcoger:1": ["celda", 180, 560], "rHeredero:2": ["manzano", 160, 480, t => /humo/.test(t)], "rCarta:2": ["ceniza", 120, 420], "rEntrega:0": ["filo", 160, 520, t => /espada/.test(t)],
   "dDesertores:0": ["moras", 180, 560], "dDesertores:2": ["moraseca", 140, 460], "dCiervo:0": ["ciervo", 160, 520], "dMuda:0": ["pajaro", 220, 640], "dInocente:0": ["inocente", 160, 500], "dInventora:0": ["volar", 200, 600], "dRival:0": ["zanja", 120, 420],
   "tesoro:devuelve": ["fieles", 140, 460], "uHeredera:0": ["nieta", 160, 520], "uHeredera:2": ["recibo2", 120, 400], "uMapa:2": ["buscadora", 240, 700], "uClase:0": ["triste", 200, 620],
+  "xRefugio:2": ["luz", 160, 520], "xCobra:2": ["puerta2", 140, 480], "xObraReal:2": ["queso", 120, 400],
   "don": ["pueblofiel", 150, 520], "h_incendio:1": ["incendio2", 200, 500], "h_cabra:0": ["exploradora", 260, 620]
 };
 const SIENTE = ["Algo te dice que esto no termina aquí.", "Es de esas cosas que vuelven.", "Alguien se va a acordar de esto.", "El camino es largo, y también tiene memoria.", "Por un rato no puedes pensar en otra cosa."];
@@ -169,6 +170,15 @@ eco("buscadora", "", (S, q, c) => ({ t: "La niña del medio mapa", x: "¿Te acue
 eco("triste", "", (S, q, c) => ({ t: "¿Estaba triste quien lo hizo?", x: "Una joven escultora te muestra su primera obra. Hace años, bajo un árbol, le preguntó algo a un mercader y nunca le contestaron.", op: [
   { t: "Contestarle ahora", ef() { suerte(60); return "“Creo que sí”, le dices. “Pero no mientras lo hacía”. Se queda pensando. Después corrige la boca de la estatua."; } },
   { t: "Comprarle la obra (" + Math.round(60 * f()) + ")", no: falta(Math.round(60 * f())) || (raiz.QT ? "" : "No se vende"), ef() { oro(-Math.round(60 * f())); const p = S.gente && S.gente.find(p => !p.muerto), id = raiz.QT.crea(p, "Quien lo hizo no estaba triste"); raiz.QT.def(id).a = 0; raiz.QT.def(id).an = ""; raiz.QT.def(id).t = "La primera obra de una escultora que de niña hacía buenas preguntas."; raiz.QT.mio(id, "Se la compras a una joven escultora."); return "Es tuya. Se llama “Quien lo hizo no estaba triste”. La firma es enorme."; } }] }));
+eco("luz", "camino", (S, q, c) => ({ t: "Otra luz", x: "Se rompió el eje y es de noche. A lo lejos hay una casa con la luz encendida. Abre una niña. Te reconoce antes que tú a ella: comió de pie en la puerta de tu base.", op: [
+  { t: "Pedir perdón", ef() { suerte(50); return "“Mi mamá dice que por lo menos nos dieron comida”, contesta. Deja la puerta abierta y va a buscar otro plato."; } },
+  { t: "Seguir a pie en la oscuridad", ef() { retrasa(2); return "Caminas toda la noche. La luz de la casa no se apaga hasta que dejas de verla."; } }] }));
+eco("puerta2", "", (S, q, c) => ({ t: "Nadie quiere ser el próximo", x: "Un artesano muy bueno rechaza tu invitación a vivir en tu base. “Me contaron lo de la puerta”, dice. “La que abrieron cuando no debían”.", op: [
+  { t: "Contarle cómo fue de verdad", ef() { suerte(20); return "Lo cuentas sin adornos. No cambia de idea, pero te da la mano. “Es la primera vez que lo oigo de quien abrió”."; } },
+  { t: "Ofrecerle el doble", ef() { return "“El doble de qué”, pregunta. No sabes contestar."; } }] }));
+eco("queso", "", (S, q, c) => { const s = aca(S, c); return { t: "El albañil de la grieta", x: "El albañil que metió el dedo en la grieta te encuentra. Se le nota que sabe que compraste barato justo antes. “Usted también lo sabía”, dice.", op: [
+  { t: "Darle lo que ganaste (" + Math.round(60 * f()) + ")", no: falta(Math.round(60 * f())), ef() { oro(-Math.round(60 * f())); rep(s, 5); return "Lo reparte entre las familias de " + s.n + ". No te dice gracias. Te dice “bueno”."; } },
+  { t: "“No sé de qué habla”", ef() { rep(s, -9); return "Levanta el dedo. Todavía lo tiene blanco de cal. Lo ve todo el mercado."; } }] }; });
 /* ---------- lo que dejan los pedidos de los reyes y los encuentros nuevos ---------- */
 eco("recibo", "", (S, q, c) => { const s = aca(S, c), g = Math.round(70 * f()); return { t: "El recibo", x: "El alcalde de " + s.n + " te busca con un papel doblado en ocho. Es el recibo que le firmaste. " + anio(c) + " te llevaste hasta el reloj parado. “Vengo a cobrarlo”, dice.", op: [
   { t: "Devolver lo que cobraste (" + g + ")", no: falta(g), ef() { oro(-g); s.ira = Math.max(0, s.ira - 18); rep(s, 8); return "Cuenta el oro, rompe el recibo y te invita a comer. El reloj, dice, ahora funciona."; } },

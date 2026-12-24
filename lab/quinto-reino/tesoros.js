@@ -7,7 +7,7 @@ const { oro, paga, mete, pierde, retrasa, adelanta, fama, cerca, pueblo, zona, c
 const U = () => Q.S.uni, def = id => N.L[id] || (U().v && U().v[id]), PU = i => Q.S.pueblos[i], K = i => Q.S.reinos[i], rey = k => Q.titulo(k), al = k => ("a " + rey(k)).replace(/^a el /, "al "), del = k => ("de " + rey(k)).replace(/^de el /, "del ");
 const todos = () => Object.keys(U().o), en = (w, f) => todos().filter(i => U().o[i].w === w && (!f || f(U().o[i], i))), mios = () => en("yo"), fuera = c => en("fuera", (o, i) => !c || (Array.isArray(c) ? c : [c]).some(x => def(i).c === x || def(i).s === x));
 const nota = (id, t) => { const h = U().o[id].h; h.push([Q.anio(), t]); if (h.length > 14) h.splice(2, 1); };
-const pon = (id, d) => { const o = U().o[id]; for (const k of ["w", "s", "k", "r", "x", "y", "p", "m", "si", "prom", "ma"]) delete o[k]; return Object.assign(o, d); };
+const pon = (id, d) => { const o = U().o[id]; for (const k of ["w", "s", "k", "r", "g", "x", "y", "p", "m", "si", "prom", "ma"]) delete o[k]; return Object.assign(o, d); };
 
 /* ---------- el comienzo ---------- */
 const ANTES = [(a, s) => a + " lo ganó en una apuesta en " + s + " y nunca quiso contar cuál.", (a, s) => "Estuvo 40 años en un granero de " + s + ", tapado con sacos.", (a, s) => a + " lo cambió por un caballo cojo en " + s + ".", (a, s) => "Lo robaron en " + s + ". Lo devolvieron. Lo volvieron a robar.", (a, s) => a + " lo escondió el día antes de morir, y no alcanzó a decir dónde.", (a, s) => "Sobrevivió al incendio de " + s + " porque alguien lo usaba para trancar una puerta.", (a, s) => "Fue el regalo de bodas de " + a + ". La boda no se hizo. El regalo no se devolvió.", (a, s) => a + " juró que era una imitación hasta el día en que quiso venderlo."];
@@ -37,9 +37,10 @@ function ofertas(id) {
   if (k.cap === s.id && !k.yo) { const g = (GR[k.rey.rasgo] || {})[d.c] || 1, a = d.ar && ["belicoso", "cruel"].includes(k.rey.rasgo) ? 1.45 : 1, cr = d.cr && k.fe !== undefined && fiel(CU.feDe(k.fe), d) ? 1.2 : 1, r = S.P.rep[k.id] || 0, x = Math.max(g, a) * cr; pone("corona", M(rey(k)), v * .85 * x * (1 + r * .002), x > 1.1 ? "Le brillan los ojos" : "Le interesa, sin exagerar", k.oro * .6, r < -20 ? "No confían en ti" : ""); }
   return l;
 }
+const per = i => (Q.S.gente || []).find(p => p.id === i && !p.muerto);
 const lugarRey = o => o.si !== undefined ? o.si : K(o.k).cap;
-const costo = id => { const o = U().o[id]; return Math.max(5, Math.round(o.w === "rey" ? valor(id) * 1.75 : valor(id) * o.f * 1.15)); };
-function noCompra(id) { const o = U().o[id], P = Q.S.P, s = Q.lugar(); if (!o || !s || P.r) return "No está aquí"; if (o.w === "pueblo" ? o.s !== s.id : o.w !== "rey" || lugarRey(o) !== s.id) return "Ya no está aquí"; if (o.w === "rey" && (P.rep[o.k] || 0) < 25) return "Solo se lo vendería a alguien de confianza"; const c = costo(id); return P.oro < c ? "Te faltan " + Math.ceil(c - P.oro) : ""; }
+const costo = id => { const o = U().o[id]; return Math.max(5, Math.round(o.w === "gente" ? valor(id) * (1.35 - Math.max(-20, Math.min(60, (per(o.g) || { rel: 0 }).rel)) * .006) : o.w === "rey" ? valor(id) * 1.75 : valor(id) * o.f * 1.15)); };
+function noCompra(id) { const o = U().o[id], P = Q.S.P, s = Q.lugar(); if (!o || !s || P.r) return "No está aquí"; if (o.w === "gente") { const p = per(o.g); if (!p || p.en !== s.id || p.comp) return "No está aquí"; if (p.rel < -10) return "No te lo vendería ni con hambre"; } else if (o.w === "pueblo" ? o.s !== s.id : o.w !== "rey" || lugarRey(o) !== s.id) return "Ya no está aquí"; if (o.w === "rey" && (P.rep[o.k] || 0) < 25) return "Solo se lo vendería a alguien de confianza"; const c = costo(id); return P.oro < c ? "Te faltan " + Math.ceil(c - P.oro) : ""; }
 
 /* ---------- tenerlos ---------- */
 const CUENTA = { 4: 200, 8: 700 };
@@ -56,7 +57,7 @@ const pw = n => Q.S && Q.S.uni ? hay(n) : 0, factor = n => Q.S && Q.S.uni ? por(
 const sig = (id, v) => { const x = (def(id).pw || {}).sig; if (x) Q.S.P.sig = Math.max(0, +(Q.S.P.sig + x * v).toFixed(3)); };
 function mano(id) { const m = U().mano, i = m.indexOf(id); if (i >= 0) { m.splice(i, 1); sig(id, -1); return { ok: 1, m: "Lo guardas." }; } if (!U().o[id] || U().o[id].w !== "yo" || !def(id).pw) return { ok: 0, m: "" }; if (m.length >= 3) return { ok: 0, m: "Solo puedes llevar 3 a mano. Guarda otro primero." }; m.push(id); sig(id, 1); return { ok: 1, m: def(id).e + "." }; }
 function sale(id, d) { const m = U().mano, i = m.indexOf(id); if (i >= 0) { m.splice(i, 1); sig(id, -1); } return pon(id, d); }
-function compra(id) { const no = noCompra(id); if (no) return { ok: 0, m: no + "." }; const S = Q.S, c = costo(id), o = U().o[id], s = Q.lugar(); S.P.oro -= c; if (o.w === "rey") { const k = K(o.k); k.oro += c; mio(id, "Se lo compras " + al(k) + " de " + k.n + " por " + c + "."); } else { s.oro += c; mio(id, "Lo compras en " + s.n + " por " + c + "."); } return { ok: 1, m: "Ahora es tuyo: " + def(id).n + "." }; }
+function compra(id) { const no = noCompra(id); if (no) return { ok: 0, m: no + "." }; const S = Q.S, c = costo(id), o = U().o[id], s = Q.lugar(); S.P.oro -= c; if (o.w === "gente") { const p = per(o.g); p.oro += c; p.rel = Math.min(100, p.rel + 4); mio(id, "Se lo compras a " + p.n + " por " + c + "."); } else if (o.w === "rey") { const k = K(o.k); k.oro += c; mio(id, "Se lo compras " + al(k) + " de " + k.n + " por " + c + "."); } else { s.oro += c; mio(id, "Lo compras en " + s.n + " por " + c + "."); } return { ok: 1, m: "Ahora es tuyo: " + def(id).n + "." }; }
 function vende(id, q) {
   const o = U().o[id], S = Q.S, s = Q.lugar(); if (!o || o.w !== "yo") return { ok: 0, m: "No lo tienes." }; const x = ofertas(id).find(x => x.q === q); if (!x || x.no) return { ok: 0, m: x ? x.no + "." : "Aquí nadie lo compra." }; const k = K(s.k), pr = o.prom; let m = "Lo vendes por " + x.p + "."; oro(S, x.p);
   if (q === "corona") { k.oro = Math.max(0, k.oro - x.p); sale(id, { w: "rey", k: k.id }); Q.masRep(k.id, 4); nota(id, "Lo compra " + rey(k) + " de " + k.n + "."); } else { s.oro = Math.max(0, s.oro - x.p); sale(id, q === "templo" ? { w: "rey", k: k.id, si: s.id } : { w: "pueblo", s: s.id }); nota(id, q === "templo" ? "Queda en el templo de " + s.n + "." : "Lo compra un anticuario de " + s.n + "."); if (q === "templo") Q.masRep(k.id, 3); }
@@ -69,7 +70,7 @@ function devuelve(id) { const s = Q.lugar(), o = U().o[id]; if (!s || !o || o.w 
 /* ---------- pistas: primero sabes cerca de qué pueblo está, después el lugar exacto ---------- */
 const rumbo = (a, b) => { const x = b.x - a.x, y = b.y - a.y, v = Math.abs(y) > Math.abs(x) * .45 ? (y < 0 ? "norte" : "sur") : "", h = Math.abs(x) > Math.abs(y) * .45 ? (x < 0 ? "oeste" : "este") : ""; return v && h ? (v + h).replace("norteeste", "noreste").replace("norteoeste", "noroeste").replace("sureste", "sureste").replace("suroeste", "suroeste") : v || h; };
 const junto = o => Q.S.pueblos.filter(s => !s.ruina).sort((a, b) => Q.dist(a, o) - Q.dist(b, o))[0] || PU(0);
-const region = id => { const o = U().o[id], s = junto(o); return "al " + rumbo(s, o) + " de " + s.n; };
+const region = id => { const o = U().o[id]; if (!o || o.x === undefined) return "en otra parte"; const s = junto(o); return "al " + rumbo(s, o) + " de " + s.n; };
 function candidato() { const S = Q.S, a = en("tierra", o => o.p === 1), z = en("tierra", o => !o.p).sort((a, b) => Q.dist(U().o[a], S.P) - Q.dist(U().o[b], S.P)).slice(0, 7); return a.length && (a.length > 2 || R() < .6 || !z.length) ? Q.elige(a) : z.length ? Q.elige(z) : null; }
 function marca(id) { const S = Q.S, o = U().o[id]; o.p = 2; if (o.m === undefined) { o.m = S.sitios.length; S.sitios.push({ x: o.x, y: o.y, t: "marca", n: "La marca del mapa", visto: 0, u: id }); } }
 /* avanza una pista y cuenta lo que se averiguó */
@@ -83,7 +84,7 @@ const SIT = { tumba: "osm", santuario: "reliquia", biblioteca: "lib", cueva: "ra
 function deSitio(t, n) { if (!Q.S.uni || t === "marca") return ""; if (R() < .45) { const x = regala(SIT[t], "Lo encuentras en un lugar perdido: " + n.toLowerCase() + "."); if (x) return " Y al salir ves algo que nadie había visto. " + x; } const p = R() < .6 ? pista() : ""; return p ? " En la pared hay un mensaje raspado. " + p : ""; }
 
 /* ---------- el mundo los mueve ---------- */
-const autor = d => d.a ? Q.S.gente && Q.S.gente.find(p => p.id === d.a && !p.muerto) : null;
+const autor = d => d.a ? Q.S.gente && (Q.S.gente.find(p => p.id === d.a && !p.muerto) || (Q.S.P.vec || []).find(v => v.p.id === d.a)) : null;
 function crea(p, tit) { /* arte de gente viva */
   const S = Q.S, u = U(), id = "v" + (++u.nv), l = (S.cronica || []).filter(c => ["guerra", "paz", "tu"].includes(c.c)).slice(-8), s = p && p.en !== null && PU(p.en) && !PU(p.en).ruina ? PU(p.en) : Q.elige(S.pueblos.filter(s => !s.ruina)), o = S.gente.filter(x => !x.muerto && x !== p);
   const TI = ["Vista de " + s.n + " sin gente", "Mi madre, de memoria", "El año " + Q.anio(), "Tres manzanas y una deuda", "Lo que no dije en " + s.n, "Autorretrato con frío", "La siesta del enemigo", "Perro mirando una guerra", "Casi primavera", "Lluvia sobre " + s.n, "Cena para uno", "El último en irse de " + s.n, "Deudores jugando a las cartas", "Mercado sin mercaderes", "Mi padre mirando el techo", "La silla de siempre", "Nieve en " + s.n, "Alguien toca la puerta", "Los zapatos de otro", "Bodegón con culpa", "Después de la fiesta en " + s.n]; if (o.length) TI.push("Retrato de " + Q.elige(o).n, "Las manos de " + Q.elige(o).n); if (Q.enGuerra(K(s.k))) TI.push("Los que se quedaron", "Tambores, primera versión");
@@ -105,14 +106,16 @@ function dia() {
   }
   if (S.dia % 30 === 0) {
     for (const id in u.v) { const d = u.v[id]; if (d.a && !d.m && !autor(d)) { d.m = 1; d.t = d.t.replace(/ Si algún día.*/, " Murió, y ahora todos dicen que siempre les gustó."); nota(id, "Muere " + d.an + ". El precio casi se duplica."); if (u.o[id].w === "yo") Q.aviso("Murió " + d.an + ". " + d.n + ", que es tuyo, vale casi el doble."); } }
-    const nv = Object.keys(u.v); if (S.gente && R() < .4) { const l = S.gente.filter(p => !p.muerto && (p.rol === "bardo" || p.rol === "inventora" || p.fama > 18)); if (l.length) crea(Q.elige(l)); } if (nv.length > 14) { const id = nv.find(i => u.o[i].w !== "yo"); if (id) { delete u.v[id]; delete u.o[id]; } }
+    const nv = Object.keys(u.v); if (S.gente && R() < .4) { const l = S.gente.filter(p => !p.muerto && (p.rol === "bardo" || p.rol === "inventora" || p.fama > 18)); if (l.length) crea(Q.elige(l)); } if (nv.length > 14) { const id = nv.find(i => ["pueblo", "riv", "fuera"].includes(u.o[i].w)); if (id) { delete u.v[id]; delete u.o[id]; } }
     if (!P.obs) { const f = pw("fama"); if (f) for (const k of Q.vivosR()) Q.masRep(k.id, f * 1.5); if (pw("rumor")) Q.aviso("Te enteras de algo: " + Q.rumor(true).m); if (pw("pista")) { const t = pista(); if (t) Q.aviso(t); } }
   }
 }
 /* al llegar a un pueblo ves lo que tiene */
 function llega() { const s = Q.lugar(); if (!s || !U()) return; for (const id of aqui()) U().o[id].v = 1; }
-const aqui = () => { const s = Q.lugar(); return s ? en("pueblo", o => o.s === s.id).concat(en("rey", o => lugarRey(o) === s.id)) : []; };
-const donde = id => { const o = U().o[id]; return o.w === "yo" ? "Es tuyo" : o.w === "tierra" ? (o.p === 2 ? "Marcado con una X en tu mapa, " + region(id) : o.p ? "Escondido " + region(id) : "Nadie sabe dónde está") : !o.v ? "Todavía no oyes hablar de esto" : o.w === "pueblo" ? "En venta en " + PU(o.s).n : o.w === "rey" ? (o.si !== undefined ? "En el templo de " + PU(o.si).n : "Lo tiene " + rey(K(o.k)) + " de " + K(o.k).n) : o.w === "riv" ? "Lo tiene " + ((Q.S.rivales.find(r => r.id === o.r) || {}).n || "un mercader") : "Se le perdió la pista"; };
+const aqui = () => { const s = Q.lugar(); return s ? en("pueblo", o => o.s === s.id).concat(en("rey", o => lugarRey(o) === s.id)).concat(en("gente", o => { const p = per(o.g); return p && p.en === s.id && !p.comp; })) : []; };
+/* X que todavía apuntan a algo enterrado */
+const viva = l => !!(l && l.t === "marca" && !l.visto && U().o[l.u] && U().o[l.u].w === "tierra");
+const donde = id => { const o = U().o[id]; return o.w === "yo" ? "Es tuyo" : o.w === "tierra" ? (o.p === 2 ? "Marcado con una X en tu mapa, " + region(id) : o.p ? "Escondido " + region(id) : "Nadie sabe dónde está") : !o.v ? "Todavía no oyes hablar de esto" : o.w === "pueblo" ? "En venta en " + PU(o.s).n : o.w === "rey" ? (o.si !== undefined ? "En el templo de " + PU(o.si).n : "Lo tiene " + rey(K(o.k)) + " de " + K(o.k).n) : o.w === "gente" ? "Lo tiene " + ((per(o.g) || {}).n || "alguien") : o.w === "riv" ? "Lo tiene " + ((Q.S.rivales.find(r => r.id === o.r) || {}).n || "un mercader") : "Se le perdió la pista"; };
 const riqueza = () => U() ? Math.round(mios().reduce((a, id) => a + valor(id) * .5, 0)) : 0;
 
 /* ---------- historias ---------- */
@@ -181,6 +184,6 @@ E.uMecenas = { peso: 1.6, cada: 170, si: S => { const s = Q.lugar(), k = s && K(
   { t: "Regalárselo", ef() { sale(c.u, { w: "rey", k: k.id }); nota(c.u, "Un mercader se lo regala " + al(k) + "."); Q.masRep(k.id, 26); if (raiz.QO) raiz.QO.favor({ k: k.id }, 1); return "No sabe qué hacer. Nadie le regala nada sin pedir algo. Cuenta como un favor, y de los grandes."; } },
   { t: "Decir que se te perdió", ef() { if (R() < .6) return "“Qué lástima”. Te vas con dos pasteles y el objeto bajo la camisa."; Q.masRep(k.id, -12); return "Se te cae de la camisa en ese mismo momento. Hace un ruido muy claro contra el mármol."; } }] }; } };
 Q.registrar(J.E); Q.registrar(E);
-raiz.QT = { E, U, def, iniciar, dia, llega, aqui, ofertas, costo, noCompra, compra, vende, devuelve, noDevuelve, mano, mios, en, fuera, valor, pista, noPista, costoPista, pregunta, rumorea, deSitio, donde, region, regala, mio, crea, esconde, pw, factor, riqueza, junto, marca };
+raiz.QT = { viva, nom: id => minus(def(id).n), pon: sale, nota, E, U, def, iniciar, dia, llega, aqui, ofertas, costo, noCompra, compra, vende, devuelve, noDevuelve, mano, mios, en, fuera, valor, pista, noPista, costoPista, pregunta, rumorea, deSitio, donde, region, regala, mio, crea, esconde, pw, factor, riqueza, junto, marca };
 if (typeof module !== "undefined") module.exports = raiz.QT;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -61,15 +61,17 @@ function dia() {
   const S = Q.S; if (!S.obras || !S.obras.length) return;
   for (const o of S.obras) {
     const s = S.pueblos[o.s], X = T[o.t]; if (s.ruina) { o.e = "caida"; o.dc = S.dia; continue; } if (o.e === "lista") X.dia(s, o);
-    if (S.P.obs) continue; if (o.e === "obra") { if (o.med && S.dia >= o.med && S.pend.length < 2) { o.med = 0; if (R() < .7) Q.evento("oMedio", { o: o.id, v: ent(0, 5) }); } if (S.dia >= o.fin && S.pend.length < 3) termina(o, s); }
+    if (o.de !== undefined) { if (o.e === "obra" && S.dia >= o.fin) termina(o, s); else if (o.fa && S.dia >= o.fa) cae(o, s); continue; } if (S.P.obs) continue; if (o.e === "obra") { if (o.med && S.dia >= o.med && S.pend.length < 2) { o.med = 0; if (R() < .7) Q.evento("oMedio", { o: o.id, v: ent(0, 5) }); } if (S.dia >= o.fin && S.pend.length < 3) termina(o, s); }
     else if (o.fa && S.dia >= o.fa && S.pend.length < 3) cae(o, s);
   }
   S.obras = S.obras.filter(o => o.e !== "caida" || S.dia - (o.dc || 0) < 400);
 }
+/* las obras de los reyes no cambian tu fama */
+const sinRep = (s, o, f) => { const P = Q.S.P, r = P.rep[s.k], x = f(); if (o.de !== undefined) { if (r === undefined) delete P.rep[s.k]; else P.rep[s.k] = r; } return x; };
 function termina(o, s) {
-  const S = Q.S, X = T[o.t]; if (R() < (1 - o.cal) * .25) { cae(o, s, 1); return; } o.e = "lista"; o.d = S.dia; if (X.ini) X.ini(s); o.fa = o.cal < .85 && R() < (1 - o.cal) * .95 ? S.dia + 100 + Math.round(R() * 800 * (.3 + o.cal)) : 0; Q.masRep(s.k, 9); s.ira = Math.max(0, s.ira - 5);
+  const S = Q.S, X = T[o.t]; if (R() < (1 - o.cal) * .25) { cae(o, s, 1); return; } o.e = "lista"; o.d = S.dia; if (X.ini) sinRep(s, o, () => X.ini(s)); o.fa = o.cal < .85 && R() < (1 - o.cal) * .95 ? S.dia + 100 + Math.round(R() * 800 * (.3 + o.cal)) : 0; if (raiz.QX) raiz.QX.obraLista(o, s); if (o.de !== undefined) { s.ira = Math.max(0, s.ira - 5); S.sucio = true; if (R() < .6) Q.cron("En " + s.n + " estrenan " + X.c + " que mandó a hacer la corona.", "mundo"); return; } Q.masRep(s.k, 9); s.ira = Math.max(0, s.ira - 5);
   if (o.t === "muralla") for (const e in K(s).guerra) if (S.reinos[e] && !S.reinos[e].yo) Q.masRep(+e, -7); S.sucio = true; Q.evento("oFin", { o: o.id }); }
-function cae(o, s, ya) { const S = Q.S, P = S.P, X = T[o.t], en = P.r && (P.dest === o.s || P.cam && P.cam.desde === o.s) && o.t === "camino"; o.e = "caida"; o.dc = S.dia; o.fa = 0; const tx = X.mal(s); Q.efecto(s.x, s.y, "batalla"); Q.cron((ya ? "Antes de estrenarse, falla " : "Se viene abajo ") + X.c + (o.nom ? " “" + o.nom + "”" : "") + " de " + s.n + ".", "desastre", 1); S.sucio = true; Q.evento("oCae", { o: o.id, tx, ya: ya ? 1 : 0, en: en ? 1 : 0, sa: R() < o.robo * 1.7 + (o.mat ? 0 : .2) ? 1 : 0 }); }
+function cae(o, s, ya) { const S = Q.S, P = S.P, X = T[o.t], en = P.r && (P.dest === o.s || P.cam && P.cam.desde === o.s) && o.t === "camino"; o.e = "caida"; o.dc = S.dia; o.fa = 0; const tx = sinRep(s, o, () => X.mal(s)); if (raiz.QX) raiz.QX.obraCae(o, s); Q.efecto(s.x, s.y, "batalla"); Q.cron((ya ? "Antes de estrenarse, falla " : "Se viene abajo ") + X.c + (o.nom ? " “" + o.nom + "”" : "") + " de " + s.n + (o.por ? ", por " + o.por : "") + ".", "desastre", o.de === undefined ? 1 : 0); S.sucio = true; if (o.de !== undefined) return; Q.evento("oCae", { o: o.id, tx, ya: ya ? 1 : 0, en: en ? 1 : 0, sa: R() < o.robo * 1.7 + (o.mat ? 0 : .2) ? 1 : 0 }); }
 /* camino empedrado: acelera los viajes que empiezan o terminan ahí */
 const ruta = (a, d) => { const S = Q.S; return S.obras && S.obras.some(o => o.t === "camino" && o.e === "lista" && (o.s === a || o.s === d)) ? 1.2 : 1; };
 

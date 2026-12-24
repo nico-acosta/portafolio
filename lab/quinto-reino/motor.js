@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.14.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.15.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -198,7 +198,9 @@ function dominios() {
 const reinoEn = i => { const s = S.pueblos[S.dom[i]]; return s ? S.reinos[s.k] : null; };
 
 /* ---------- crónica y avisos ---------- */
-function cron(txt, tipo, culpa) { S.cronica.push({ d: S.dia, a: anio(), e: estacion(), t: txt, c: tipo || "mundo", u: culpa ? 1 : 0 }); if (S.cronica.length > 420) S.cronica.splice(60, 40); S.nuevas = (S.nuevas || 0) + 1; }
+/* contracciones: ningún texto dice "a el" ni "de el" */
+const alDel = t => t.replace(/(^|\s)([Aa]|[Dd]e) el (?=\S)/g, "$1$2l ");
+function cron(txt, tipo, culpa) { txt = alDel(txt); S.cronica.push({ d: S.dia, a: anio(), e: estacion(), t: txt, c: tipo || "mundo", u: culpa ? 1 : 0 }); if (S.cronica.length > 420) S.cronica.splice(60, 40); S.nuevas = (S.nuevas || 0) + 1; }
 function efecto(x, y, t) { S.cambios.push({ x, y, t }); if (S.cambios.length > 60) S.cambios.shift(); }
 
 /* cada muerte queda en un lugar: vida.js decide si la entierran, la comen o se pudre */
@@ -270,8 +272,8 @@ function caravanasNPC() {
     if (!d.ruina) { if (CU()) CU().viaja(S.pueblos[c.o], d); d.st[c.b] += c.q; if (c.pe && !d.peste && rnd() < .1) contagiar(d, S.pueblos[c.o].n); } return false;
   });
 }
-function contagiar(s, de, culpa) { if (s.peste || s.ruina || (s.inm || 0) > S.dia) return; s.peste = .12; S.stats.pestes++; cron(de ? "La peste llega a " + s.n + " en una carreta desde " + de + "." : "Aparece la peste en " + s.n + ".", "peste", culpa); efecto(s.x, s.y, "peste"); }
-function refugiar(s, p) { const n = Math.round(s.pop * p); if (n < 6 || S.refugiados.length > 9) return; const d = S.pueblos.filter(o => o !== s && !o.ruina && o.hambre < .2).sort((a, b) => dist(a, s) - dist(b, s))[0]; if (!d) return; s.pop -= n; const r = { id: nid(), x: s.x, y: s.y, px: s.x, py: s.y, n, d: d.id, o: s.id, pe: s.peste > .2 }; if (irA(r, d)) S.refugiados.push(r); else s.pop += n; }
+function contagiar(s, de, culpa) { if (s.peste || s.ruina || (s.inm || 0) > S.dia || raiz.QX && raiz.QX.frena(s)) return; s.peste = .12; S.stats.pestes++; cron(de ? "La peste llega a " + s.n + " en una carreta desde " + de + "." : "Aparece la peste en " + s.n + ".", "peste", culpa); efecto(s.x, s.y, "peste"); }
+function refugiar(s, p) { const n = Math.round(s.pop * p); if (n < 6 || S.refugiados.length > 9) return; const d = S.pueblos.filter(o => o !== s && !o.ruina && o.hambre < .2).sort((a, b) => dist(a, s) - dist(b, s))[0]; if (!d) return; s.pop -= n; const r = { id: nid(), x: s.x, y: s.y, px: s.x, py: s.y, n, d: d.id, o: s.id, pe: s.peste > .2 }; if (raiz.QX && raiz.QX.refugio(s, r)) return; if (irA(r, d)) S.refugiados.push(r); else s.pop += n; }
 
 /* ---------- reinos, guerras y ejércitos ---------- */
 const rel = (a, b) => a.rel[b.id] || 0;
@@ -703,20 +705,20 @@ function desastres() {
 /* ---------- eventos ---------- */
 let EV = {}; const registrar = e => { EV = Object.assign({}, EV, e); };
 function evento(id, c) { if (S.P.obs) return; if (S.pend.length < 4 && EV[id]) S.pend.push({ id, c: c || {} }); }
-function aviso(t) { (S.avisos = S.avisos || []).push(t); if (S.avisos.length > 6) S.avisos.shift(); }
+function aviso(t) { t = alDel(t); (S.avisos = S.avisos || []).push(t); if (S.avisos.length > 6) S.avisos.shift(); }
 function azar() {
   const P = S.P; if (P.obs || S.pend.length || S.dia < (S.proxEv || 40) || (!P.r && rnd() < .6)) return; const op = [];
   for (const id in EV) { const e = EV[id]; if (!e.peso) continue; if ((S.vistos[id] || -999) > S.dia - (e.cada || 140)) continue; const c = e.si ? e.si(S, API) : {}; if (c) op.push([e.peso, id, c === true ? {} : c]); } if (!op.length) return;
   let r = rnd() * op.reduce((a, o) => a + o[0], 0); const x = op.find(o => (r -= o[0]) <= 0) || op[0]; S.vistos[x[1]] = S.dia; S.proxEv = S.dia + ent(11, 22); S.pend.push({ id: x[1], c: x[2] });
 }
-function verEvento() { if (BA()) BA().capataz(); const p = S.pend[0]; if (!p) return null; const e = EV[p.id].ver(S, API, p.c); if (!e) { S.pend.shift(); return verEvento(); } return e; }
-function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i]; if (o.no) return null; S.pend.shift(); const t = o.ef() || ""; return raiz.QH ? raiz.QH.marca(p.id, i, p.c, t) : t; }
+function verEvento() { if (BA()) BA().capataz(); const p = S.pend[0]; if (!p) return null; const e = EV[p.id].ver(S, API, p.c); if (!e) { S.pend.shift(); return verEvento(); } e.t = alDel(e.t); e.x = alDel(e.x); return e; }
+function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i]; if (o.no) return null; S.pend.shift(); const t = alDel(o.ef() || ""); return raiz.QH ? raiz.QH.marca(p.id, i, p.c, t) : t; }
 
 /* ---------- día a día ---------- */
 function tick() {
   const P = S.P; if (!P.vivo) return; S.dia++; clima(); economia(); caravanasNPC();
   S.refugiados = S.refugiados.filter(r => { if (!mover(r, 2.6)) return true; const d = S.pueblos[r.d]; if (!d.ruina) { if (CU()) CU().llegan(S.pueblos[r.o], d, r.n); d.pop += r.n; d.ira += 3; if (r.pe && rnd() < .5) contagiar(d, S.pueblos[r.o].n); } return false; });
-  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
+  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
   if (S.dia % 5 === 0) for (const i in P.esp) { const s = S.pueblos[i]; if (s.ruina) { delete P.esp[i]; continue; } const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); P.vis[i] = { d: S.dia, p }; }
   if (S.P.r) {
     if (CA() && CA().quieto()) { P.px = P.x; P.py = P.y; } else if (mover(P, velocidad(P.dest))) { P.en = P.dest; P.r = null; llegada(); }

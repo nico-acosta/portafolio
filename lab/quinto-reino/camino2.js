@@ -4,7 +4,7 @@
 "use strict";
 const Q = raiz.QR || require("./motor.js"), D = raiz.QD || require("./datos.js"), B = D.BIENES, T = Q.T, J = raiz.QJ || require("./camino.js"), OB = raiz.QO || require("./obras.js");
 const { oro, paga, hay, quita, gana, pierde, comida, cara, f, retrasa, adelanta, reino, fama, cerca, pueblo, zona, anota, caballo, suerte } = J.H, C = J.C, ev = J.ev, R = Q.rnd, M = t => t[0].toUpperCase() + t.slice(1), bn = b => B[b].n.toLowerCase();
-const g_ = (S, n) => Math.round(n * f(S)), obra = (S, fn, r) => { const l = (S.obras || []).filter(o => S.pueblos[o.s] && !S.pueblos[o.s].ruina && Q.dist(S.pueblos[o.s], S.P) < r && fn(o)); return l.length ? { o: Q.elige(l).id } : null; }, laO = (S, c) => (S.obras || []).find(o => o.id === c.o);
+const g_ = (S, n) => Math.round(n * f(S)), obra = (S, fn, r) => { const l = (S.obras || []).filter(o => o.de === undefined && S.pueblos[o.s] && !S.pueblos[o.s].ruina && Q.dist(S.pueblos[o.s], S.P) < r && fn(o)); return l.length ? { o: Q.elige(l).id } : null; }, laO = (S, c) => (S.obras || []).find(o => o.id === c.o);
 const conO = ver => (S, q, c) => { const o = laO(S, c); return o ? ver(S, o, S.pueblos[o.s], OB.T[o.t]) : null; }, ajustaBase = (t, v, d) => { if (raiz.QB && Q.S.P.base) raiz.QB.mod(Q.S.P.base, t, v, d); };
 
 /* ---------- lo que construiste ---------- */
