@@ -1,5 +1,5 @@
 /* Quinto Reino: mundos simulados y mercaderes automáticos. Falla si algo da NaN, si un evento se queda sin salida o si guardar y cargar cambia el mundo. */
-const Q = require("../../lab/quinto-reino/motor.js"); const V = require("../../lab/quinto-reino/vida.js"), G = require("../../lab/quinto-reino/gente.js"), L = require("../../lab/quinto-reino/lazos.js"), CU = require("../../lab/quinto-reino/cultura.js"), RE = require("../../lab/quinto-reino/red.js"), SU = require("../../lab/quinto-reino/sucesos.js"), E = require("../../lab/quinto-reino/eventos.js"); const D = globalThis.QD, assert = require("assert");
+const Q = require("../../lab/quinto-reino/motor.js"); const V = require("../../lab/quinto-reino/vida.js"), G = require("../../lab/quinto-reino/gente.js"), L = require("../../lab/quinto-reino/lazos.js"), CU = require("../../lab/quinto-reino/cultura.js"), RE = require("../../lab/quinto-reino/red.js"), SU = require("../../lab/quinto-reino/sucesos.js"), E = require("../../lab/quinto-reino/eventos.js"), CA = require("../../lab/quinto-reino/camino.js"); const D = globalThis.QD, assert = require("assert");
 let ev = {};
 function partida(sem, or, malo, dias) {
   Q.nuevo(sem, or);
@@ -10,7 +10,7 @@ function partida(sem, or, malo, dias) {
     if (P.vivo && s && !P.r && !s.ruina) {
       if (!(Q.vetado(s.k) && !P.disf)) { Q.S.contratos.slice().forEach(c => Q.entregar(c.id)); for (const b of Object.keys(P.carga)) Q.vender(b, 99); if (malo && Math.random() < .15) Q.operar(Q.elige(Object.keys(D.OPS)), Q.elige(Object.keys(D.METODOS)), 0); if (P.oro > 250 && P.esc < 6) Q.escolta(1); if (P.oro > 450 && !Object.keys(P.bod).length) Q.compraBodega(); if (P.deuda) Q.pagarDeuda(); }
       let m = null; for (const t of Q.S.pueblos) if (t !== s && !t.ruina && Q.dist(t, s) < 32) for (const b of D.LB) { const x = (Q.precio(t, b) * .85 - Q.precio(s, b) * 1.12) / Q.dist(t, s); if (!m || x > m[0]) m = [x, t.id, b]; }
-      if (m) { Q.comprar(m[2], 12); Q.partir(m[1]); }
+      if (m) { Q.comprar(m[2], 12); if (Math.random() < .3) CA.paso(Q.ent(0, 2)); if (CA.ofertas().length && Math.random() < .5) { CA.sube(0); const p = CA.C().pas[0]; if (p && !Q.S.pueblos[p.d].ruina && Q.viaje(p.d)) m[1] = p.d; } Q.partir(m[1]); }
     }
     if (d === 400) { const a = Q.guardar(), w = Q.riqueza(); Q.cargar(a); assert.strictEqual(Q.riqueza(), w); assert.strictEqual(Q.guardar(), a); }
     Q.tick(); assert(isFinite(Q.riqueza()) && Q.S.pueblos.every(s => isFinite(s.pop) && D.LB.every(b => s.st[b] >= 0)), "números rotos el día " + d);
