@@ -32,7 +32,7 @@ const B = {
     Object.assign({ t: "Aquí mismo los venden. Vuelve a <b>Aquí</b>." }, tab("pueblo")),
     { t: "<b>Compra 10 de madera.</b> Son dos toques de 5.", foco: "compra:madera", cant: 5, sub: ["pueblo", "mercado"], ok: () => P().carga.madera >= 10 },
     { t: "Del hierro necesitas 4. Cambia la cantidad a <b>1</b> y compra <b>4 veces</b>.", foco: u => u.cant === 1 ? "compra:hierro" : "cant:1", ok: () => P().carga.hierro >= 4 },
-    { t: "Este es un buen lugar: hay bosque para la madera y agua para la pesca. <b>Toca el círculo del mapa.</b>", tab: "", punto: () => ({ x: SITIO.x, y: SITIO.y, f: { t: "tierra", q: Q.idx(SITIO.x, SITIO.y) } }), ok: u => u.ficha && u.ficha.t === "tierra" },
+    { t: "Este es un buen lugar: hay bosque para la madera y agua para la pesca. <b>Toca el cuadrado del mapa.</b>", tab: "", punto: () => ({ x: SITIO.x, y: SITIO.y, f: { t: "tierra", q: Q.idx(SITIO.x, SITIO.y) } }), ok: u => u.ficha && u.ficha.t === "tierra" },
     { t: "Ponle un nombre, si quieres, y <b>funda tu campamento</b>.", foco: () => "funda:" + Q.idx(SITIO.x, SITIO.y), ok: () => !!P().base },
     { t: "¡Ya tienes base! Cuatro personas van a vivir ahí y comen todos los días. <b>Compra 5 de pan</b> para llevarles.", foco: "compra:pan", cant: 5, tab: "pueblo", sub: ["pueblo", "mercado"], ok: () => P().carga.pan >= 7 },
     { t: "Listo. Ahora ve a conocerla.", foco: "ir:-2", tab: "negocio", sub: ["negocio", "base"], ok: () => !!P().r || Q.enBase() },
@@ -49,7 +49,7 @@ const A = {
   pasos: [
     Object.assign({ t: "Cuando no sepas qué hacer, empieza por <b>Hoy</b>.", tab: "" }, tab("hoy")),
     { t: "Reúne lo urgente, dónde podrías ganar y lo que cambió en el mundo. Baja con el dedo y mira todo.", bot: "Seguir" },
-    { t: "El mapa también se lee. <b>Toca el círculo</b>, que es " + DESDE + ".", tab: "", punto: () => ficha(DESDE), ok: u => u.ficha && u.ficha.t === "pueblo" },
+    { t: "El mapa también se lee. <b>Toca el cuadrado</b>, que es " + DESDE + ".", tab: "", punto: () => ficha(DESDE), ok: u => u.ficha && u.ficha.t === "pueblo" },
     { t: "Son los precios que conoces y hace cuántos días los supiste. <b>La información envejece.</b> Más abajo está lo que ha vivido este pueblo. Casi todo en el mapa se puede tocar.", bot: "Seguir" },
     Object.assign({ t: "¿Cómo saber más sin viajar? Toca <b>Aquí</b>." }, tab("pueblo")),
     { t: "Abre <b>Servicios</b>.", foco: "sub:pueblo:servicios", ok: u => u.sub.pueblo === "servicios" },
