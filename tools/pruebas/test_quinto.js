@@ -17,6 +17,17 @@ function partida(sem, or, malo, dias) {
   }
   return Q.S.P;
 }
+/* tutorial: siempre el mismo mundo, y el camino que enseña se puede terminar */
+{ const T = require("../../lab/quinto-reino/tutorial.js"), S = () => Q.S, foto = () => { const o = JSON.parse(Q.guardar()); delete o.sucio; return JSON.stringify(o); };
+  const pu = n => S().pueblos.find(s => s.n === n), espera = () => { for (let i = 0; i < 20 && S().P.r; i++) { S().pend = []; S().avisos = []; Q.tick(); } S().pend = []; S().avisos = []; };
+  const dos = f => { f(); const a = foto(); Q.nuevo(5, "noble"); for (let i = 0; i < 90; i++) { Q.S.pend = []; Q.tick(); } f(); assert(foto() === a, "el tutorial cambia de una vez a otra"); };
+  dos(() => { T.basico.prepara(); assert.strictEqual(Q.lugar().n, T.DESDE); const oro = S().P.oro;
+    Q.comprar("telas", 5); assert.strictEqual(S().P.carga.telas, 5); Q.partir(pu(T.HASTA).id); espera(); assert.strictEqual(Q.lugar().n, T.HASTA); Q.vender("telas", 5); assert(S().P.oro > oro + 50, "el primer negocio no deja ganancia");
+    Q.comprar("madera", 10); Q.comprar("hierro", 4); const r = Q.fundar(T.SITIO.x + T.SITIO.y * 112, "Mi base"); assert(S().P.base, "no se pudo fundar: " + JSON.stringify(r)); Q.comprar("pan", 5); assert(S().P.carga.pan >= 7); });
+  dos(() => { T.avanzado.prepara(); assert.strictEqual(Q.lugar().n, T.HASTA); assert(S().cronica.some(c => c.c === "causa"), "la crónica Por qué está vacía"); T.asalto(); const e = Q.verEvento(); assert(e && e.op.filter(o => !o.no).length >= 2); });
+  for (const g of [T.basico, T.avanzado]) for (const p of g.pasos) assert(p.t && (p.ok || p.bot || p.decide), "paso sin salida: " + p.t);
+  console.log("tutorial OK"); }
+if (process.argv[2] === "tutorial") process.exit(0);
 /* reinado: se corona, declara la guerra, conquista y convence pueblos */
 function reinado(sem) {
   Q.nuevo(sem, "desertor"); const P = Q.S.P; P.oro = 30000; P.rango = 3; for (const k of Q.vivosR()) P.rep[k.id] = 30; for (let i = 0; i < 9000 && !P.base; i++) P.carga = { madera: 10, hierro: 4, pan: 12 }, Q.fundar(Q.ent(0, Q.N - 1), "Fuerte"); assert(P.base); for (const e in D.EDIF) P.base.ed[e] = Math.min(4, D.EDIF[e].max); P.base.et = 3; BA.suma(P.base, 60); P.base.caja = 5000; P.base.st = { armas: 60, pan: 300 }; P.oro = 20000; Q.entrenar(60);

@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.20.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.21.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -114,7 +114,7 @@ function monarca(edad) { const f = rnd() < .5; if (mundo("ninos")) edad = ent(9,
 const titulo = k => k.yo ? "tu corona" : (k.rey.f ? "la reina " : "el rey ") + k.rey.n;
 
 function nuevo(semilla, origen, rasgos) {
-  semilla = (semilla >>> 0) || 1; cacheR = {};
+  semilla = (semilla >>> 0) || 1; cacheR = {}; nR = 0; malas = new Set(); tratos = [];
   S = { v: 1, semilla, r: semilla, nid: 0, dia: 12, anio0: 0, rasgos: [], reinos: [], pueblos: [], caravanas: [], ejercitos: [], bandas: [], fauna: [], inspectores: [], refugiados: [], fuego: {}, quemas: {}, puentes: [], cronica: [], contratos: [], clima: "despejado", climaD: 5, pend: [], cambios: [], sucio: true, dragon: null, vistos: {}, stats: { guerras: 0, caidos: 0, muertos: 0, pestes: 0 } };
   bienes();
   S.anio0 = ent(180, 900);
@@ -488,7 +488,7 @@ const CA = () => raiz.QJ, BA = () => raiz.QB;
 const TE = (n, v) => raiz.QT ? 1 + v * (raiz.QT.pw(n) + (raiz.QF ? raiz.QF.pw(n) : 0)) : 1;
 const HEC = (t, c) => { if (raiz.QF) raiz.QF.hecho(t, c); };
 const velocidad = d => 5 * TE("vel", 1) * (CA() ? CA().mas(d) : 1) * (1 + S.P.cab * .14) * (1 - .22 * cargaT(S.P.carga) / capac()) * (estacion() === 3 ? .88 : 1) * (VI() && VI().comp("exploradora") ? 1.15 : 1);
-function partir(d) { const P = S.P; P.px = P.x; P.py = P.y; const v = viaje(d); if (!v) return { ok: 0, m: "No hay camino por tierra." }; if (!irA(P, sitioDe(d))) return { ok: 0, m: "No hay camino." }; if (!P.r.length) { P.r = null; P.en = d; return { ok: 1, m: "Ya estás ahí." }; } if (CA()) CA().parte(); P.en = null; P.dest = d; P.disf = 0; P.st.viajes++; return { ok: 1, m: "Partes. Llegas en unos " + v.dias + " días." }; }
+function partir(d) { const P = S.P; P.px = P.x; P.py = P.y; const v = viaje(d); if (!v) return { ok: 0, m: "No hay camino por tierra." }; if (!irA(P, sitioDe(d))) return { ok: 0, m: "No hay camino." }; if (!P.r.length) { P.r = null; P.en = d; return { ok: 1, m: "Ya estás ahí." }; } if (CA()) CA().parte(); P.en = null; P.dest = d; P.disf = 0; P.st.viajes++; return { ok: 1, m: "Partes. Llegas en " + (v.dias === 1 ? "un día." : "unos " + v.dias + " días.") }; }
 const vetado = k => !(S.reinos[k] && S.reinos[k].yo) && !tal("caras") && ((S.P.veto[k] || 0) > S.dia || (S.P.rep[k] || 0) <= -70 || (S.P.reino != null && !!S.reinos[k].guerra[S.P.reino]));
 
 /* pueblo: compras y servicios */
