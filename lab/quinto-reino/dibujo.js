@@ -254,6 +254,8 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   ag(S.refugiados, (r, x, y) => { for (let k = 0; k < Math.min(4, 1 + r.n / 8); k++) pon("gente", "", x + k * 3 - 4, y + (k & 1)); });
   ag(S.inspectores, (r, x, y) => { pon("inspector", "", x, y); });
   ag(S.ejercitos, (e, x, y) => { const c = colorReino(e.k), n = Math.min(12, Math.max(3, Math.round(e.h / 7))), R = e.sitio ? 1 : 0; for (let k = 0; k < n; k++) { const a = k * 2.4, d = R ? 20 : 1.8 * Math.sqrt(k + .5) * 1.8; pon("soldado", c, x + Math.cos(a) * d * 1.1, y + Math.sin(a) * d * .7 + ((F + k) & 1 ? 0 : -1)); } g.fillStyle = "#1a1720"; g.fillRect(x, y - 13, 1, 9); g.fillStyle = c; g.fillRect(x + 1, y - 13, 6, 4); if (raiz.QCI && !e.vuelve) { const k = S.reinos[e.k], ob = R && S.pueblos[e.d], wd = ob ? Math.round(Math.max(ob.mr || 0, raiz.QZ.radio(ob)) * 1.18 + 13) : 23, seco = d => { const t = S.ter[Q.idx(Math.max(0, Math.min(W - 1, Math.floor((x + d) / TP))), Math.max(0, Math.min(H - 1, Math.floor((y + 4) / TP))))]; return t > T.COSTA && t !== T.RIO; }; if (raiz.QCI.reinoSabe(k, "trabuquete") && seco(-wd)) { pon("catapulta", "", x - wd, y + 9); if (R && !quieto && F % 9 < 4) { g.fillStyle = "#5f646e"; const t = F % 9; g.fillRect(x - wd + 5 + t * 6, y - 4 - t * (4 - t) * 3, 3, 3); } } if (raiz.QCI.reinoSabe(k, "torreA") && seco(wd)) pon("torreA", "", x + wd, y + 6); } });
+  /* escenas: gente reunida y una burbuja que dice de qué se trata */
+  if (z >= .9 && raiz.QPL) for (const e of S.esc || []) { const x = (e.x + .5) * TP, y = (e.y + .5) * TP; if (ve(x, y, 24)) cosas.push([y + 1, () => escena(g, pon, e, x, y, F, quieto)]); }
   if (P) { ag(P.cars, (c, x, y, i) => { if (c.r) pon("mia", "#c8493a", x, y, !i); }); if (P.r) ag([P], (p, x, y, i) => { pon("mia", "#c8493a", x, y + (F & 1 ? 0 : -1), !i); if (P.cam && P.cam.perro) pon("perro", "", x + (i ? 11 : -11), y + 1 + (F & 1 ? 0 : -1), i); }, 1); }
   cosas.sort((a, b) => a[0] - b[0]).forEach(c => c[1]());
   if (P && P.vivo && !P.obs) { const x = lx(P), y = ly(P) - (P.r ? 12 : 20) + (F & 1); g.fillStyle = "#1a1720"; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 2, y + 2, 5, 3); g.fillStyle = "#ffd76a"; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 1, y + 2, 3, 1); g.fillRect(x, y + 3, 1, 1); }
@@ -273,6 +275,18 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   else if (e === 3 && (agua || rn(S.dia >> 3, 1, 1) > .5)) { g.fillStyle = "rgba(255,255,255,.8)"; for (let k = 0; k < w * h / 6500; k++) { const x = (rn(k, 1, 1) * w + (quieto ? 0 : Math.sin(ms / 900 + k) * 14 + ms * .012)) % w, y = (rn(k, 2, 2) * h + (quieto ? 0 : ms * (.03 + rn(k, 3, 3) * .04))) % h; g.fillRect(x, y, k % 3 ? 2 : 3, k % 3 ? 2 : 3); } }
   if (S.ceniza > 0) { g.fillStyle = "rgba(48,40,44," + Math.min(.34, .12 + S.ceniza / 300) + ")"; g.fillRect(0, 0, w, h); if (!quieto) { g.fillStyle = "rgba(190,184,184,.5)"; for (let k = 0; k < w * h / 9000; k++) g.fillRect((rn(k, 5, 5) * w + ms * .01) % w, (rn(k, 6, 6) * h + ms * .025) % h, 2, 2); } }
   if (c === "sequia") { g.fillStyle = "rgba(226,140,40,.1)"; g.fillRect(0, 0, w, h); }
+}
+/* una escena en el mapa. Cada persona se mueve según lo que pasa */
+const BUR = {
+  amor: ["#ff7d9c", ".#.#.", "#####", "#####", ".###.", "..#.."], pelea: ["#e2572b", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"], triste: ["#5b8fd0", "..#..", ".###.", "#####", "#####", ".###."], musica: ["#8a5cc2", "..###", "..#.#", "..#..", "###..", "###.."],
+  oro: ["#c98a1c", ".###.", "#.###", "#.###", "#####", ".###."], hambre: ["#a8652c", ".###.", "#####", "#####", "#####", "....."], risa: ["#d9822c", "#...#", ".....", "#...#", ".###.", "....."], alerta: ["#d63c2c", "..#..", "..#..", "..#..", ".....", "..#.."], duda: ["#3f7a45", ".##..", "...#.", "..#..", ".....", "..#.."]
+};
+const ROPA = ["#a5673f", "#4a6fa5", "#6d8f3c", "#b8452f", "#8a5cc2", "#d0a040", "#4f8f86"];
+function escena(g, pon, e, x, y, F, quieto) {
+  const X = raiz.QPL.ESC[e.k]; if (!X) return; const f = quieto ? 0 : F, i = X.i, c = e.p.map(id => { const p = Q.S.gente.find(p => p.id === id); return p ? D.ROLC[p.rol] : null; });
+  for (let k = X.n - 1; k >= 0; k--) { const prot = k < 2 && c.length; let dx, dy, sal = 0; if (i === "pelea" && k < 2) { dx = (k ? 3 : -3) + ((f + k) & 1 ? (k ? -1 : 1) : 0); dy = 0; } else if (e.k === "cola") { dx = k * 5 - 12; dy = k & 1; } else if (e.k === "ninos" || e.k === "perro") { dx = k * 5 - 10 + (f % 4); dy = (k + f) & 1; } else { const a = k / Math.max(1, X.n) * 6.283 + 1; dx = Math.round(Math.cos(a) * (prot ? 3 : 8)); dy = Math.round(Math.sin(a) * (prot ? 1 : 4)); } if ((i === "musica" || i === "risa" || i === "amor") && (f + k) & 1) sal = 1; pon("persona", prot && c[k] || ROPA[(e.id + k * 3) % ROPA.length], x + dx, y + dy - sal); }
+  if (e.k === "perro") pon("perro", "", x + 12 + (f % 4), y); if (i === "alerta" && (e.k === "techo" || e.k === "huelga")) { g.fillStyle = f & 1 ? "#ffb13d" : "#e2572b"; g.fillRect(x - 1, y - 1, 3, 4); }
+  const m = BUR[i], bx = Math.round(x) - 5, by = Math.round(y) - 21 + (f >> 1 & 1); g.fillStyle = "#1a1720"; g.fillRect(bx - 1, by - 1, 11, 10); g.fillRect(bx + 3, by + 9, 3, 2); g.fillStyle = "#fbf3df"; g.fillRect(bx, by, 9, 8); g.fillRect(bx + 4, by + 8, 1, 2); g.fillStyle = m[0]; for (let r = 0; r < 5; r++) for (let q = 0; q < 5; q++) if (m[r + 1][q] === "#") g.fillRect(bx + 2 + q, by + 2 + r - (r > 3 ? 0 : 0), 1, 1);
 }
 /* capas: ver el mundo por lo que normalmente no se ve */
 let capa = "";

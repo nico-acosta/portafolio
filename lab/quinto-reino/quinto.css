@@ -124,3 +124,6 @@ button { cursor: pointer; }
 .portada .bots.tt { margin-top: 1.6rem; } .portada .desc { margin-bottom: 7dvh; }
 .tuto .toast div:not(:last-child) { display: none; }
 @media (max-width: 899px) { .tuto:has(.hoja:not(:empty)) .toast { top: auto; bottom: 4.2rem; } }
+/* lo que pasa ahora en el pueblo */
+.ahora { background: var(--f2); border: 2px solid var(--f3); border-radius: 6px; padding: .1rem .7rem; margin-bottom: 1rem; } .ahora .fila { border-top-color: var(--f3); }
+.cara { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #f3ead6; background: #d9822c; } .cara.camor { background: #ff7d9c; } .cara.cpelea, .cara.calerta { background: #d63c2c; } .cara.ctriste { background: #5b8fd0; } .cara.cmusica { background: #8a5cc2; } .cara.coro, .cara.chambre { background: #c98a1c; } .cara.cduda { background: #3f7a45; }
