@@ -31,6 +31,8 @@ if (process.argv[2] === "tutorial") process.exit(0);
 /* la vida que se ve: corre en su propio proceso, con todos los módulos cargados */
 require("child_process").execFileSync(process.execPath, [__dirname + "/plaza_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "plaza") process.exit(0);
+require("child_process").execFileSync(process.execPath, [__dirname + "/compania_quinto.js"], { stdio: "inherit" });
+if (process.argv[2] === "compania") process.exit(0);
 /* reinado: se corona, declara la guerra, conquista y convence pueblos */
 function reinado(sem) {
   Q.nuevo(sem, "desertor"); const P = Q.S.P; P.oro = 30000; P.rango = 3; for (const k of Q.vivosR()) P.rep[k.id] = 30; for (let i = 0; i < 9000 && !P.base; i++) P.carga = { madera: 10, hierro: 4, pan: 12 }, Q.fundar(Q.ent(0, Q.N - 1), "Fuerte"); assert(P.base); for (const e in D.EDIF) P.base.ed[e] = Math.min(4, D.EDIF[e].max); P.base.et = 3; BA.suma(P.base, 60); P.base.caja = 5000; P.base.st = { armas: 60, pan: 300 }; P.oro = 20000; Q.entrenar(60);

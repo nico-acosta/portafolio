@@ -254,6 +254,8 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   ag(S.refugiados, (r, x, y) => { for (let k = 0; k < Math.min(4, 1 + r.n / 8); k++) pon("gente", "", x + k * 3 - 4, y + (k & 1)); });
   ag(S.inspectores, (r, x, y) => { pon("inspector", "", x, y); });
   ag(S.ejercitos, (e, x, y) => { const c = colorReino(e.k), n = Math.min(12, Math.max(3, Math.round(e.h / 7))), R = e.sitio ? 1 : 0; for (let k = 0; k < n; k++) { const a = k * 2.4, d = R ? 20 : 1.8 * Math.sqrt(k + .5) * 1.8; pon("soldado", c, x + Math.cos(a) * d * 1.1, y + Math.sin(a) * d * .7 + ((F + k) & 1 ? 0 : -1)); } g.fillStyle = "#1a1720"; g.fillRect(x, y - 13, 1, 9); g.fillStyle = c; g.fillRect(x + 1, y - 13, 6, 4); if (raiz.QCI && !e.vuelve) { const k = S.reinos[e.k], ob = R && S.pueblos[e.d], wd = ob ? Math.round(Math.max(ob.mr || 0, raiz.QZ.radio(ob)) * 1.18 + 13) : 23, seco = d => { const t = S.ter[Q.idx(Math.max(0, Math.min(W - 1, Math.floor((x + d) / TP))), Math.max(0, Math.min(H - 1, Math.floor((y + 4) / TP))))]; return t > T.COSTA && t !== T.RIO; }; if (raiz.QCI.reinoSabe(k, "trabuquete") && seco(-wd)) { pon("catapulta", "", x - wd, y + 9); if (R && !quieto && F % 9 < 4) { g.fillStyle = "#5f646e"; const t = F % 9; g.fillRect(x - wd + 5 + t * 6, y - 4 - t * (4 - t) * 3, 3, 3); } } if (raiz.QCI.reinoSabe(k, "torreA") && seco(wd)) pon("torreA", "", x + wd, y + 6); } });
+  /* lo que dejaste en el mundo */
+  if (P && raiz.QCO) for (const m of P.mar || []) { const x = (m.x + .5) * TP, y = (m.y + .5) * TP; if (ve(x, y, 30)) cosas.push([y + 2, () => marcaD(g, m, x, y, F)]); }
   /* escenas: gente reunida y una burbuja que dice de qué se trata */
   if (z >= .9 && raiz.QPL) for (const e of S.esc || []) { const x = (e.x + .5) * TP, y = (e.y + .5) * TP; if (ve(x, y, 24)) cosas.push([y + 1, () => escena(g, pon, e, x, y, F, quieto)]); }
   if (P) { ag(P.cars, (c, x, y, i) => { if (c.r) pon("mia", "#c8493a", x, y, !i); }); if (P.r) ag([P], (p, x, y, i) => { pon("mia", "#c8493a", x, y + (F & 1 ? 0 : -1), !i); if (P.cam && P.cam.perro) pon("perro", "", x + (i ? 11 : -11), y + 1 + (F & 1 ? 0 : -1), i); }, 1); }
@@ -281,11 +283,31 @@ const BUR = {
   amor: ["#ff7d9c", ".#.#.", "#####", "#####", ".###.", "..#.."], pelea: ["#e2572b", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"], triste: ["#5b8fd0", "..#..", ".###.", "#####", "#####", ".###."], musica: ["#8a5cc2", "..###", "..#.#", "..#..", "###..", "###.."],
   oro: ["#c98a1c", ".###.", "#.###", "#.###", "#####", ".###."], hambre: ["#a8652c", ".###.", "#####", "#####", "#####", "....."], risa: ["#d9822c", "#...#", ".....", "#...#", ".###.", "....."], alerta: ["#d63c2c", "..#..", "..#..", "..#..", ".....", "..#.."], duda: ["#3f7a45", ".##..", "...#.", "..#..", ".....", "..#.."]
 };
+/* árboles que crecen con los años, piedras que se juntan y bancas. Cada estado se dibuja una vez y se guarda */
+const MARS = {};
+function marcaD(g, m, x, y, F) {
+  const n = m.t === "arbol" ? raiz.QCO.nivA(m) : 0, es = Q.estacion(), k = [m.t, m.q, n, es, m.st, m.to, m.fl, m.re, m.co ? F & 1 : "", m.ni, !!m.n].join("|"); let c = MARS[k];
+  if (!c) {
+    c = MARS[k] = document.createElement("canvas"); c.width = 44; c.height = 48; const h = c.getContext("2d"), r = (col, a, b, w, z) => { h.fillStyle = col; h.fillRect(22 + a, 40 + b, w, z); };
+    if (m.t === "piedra") { r("rgba(0,0,0,.2)", -4, 3, 9, 1); if (m.st) { r("#6d7078", -6, 0, 12, 3); r("#8a8d95", -6, 0, 11, 2); r("#8a8d95", -4, -3, 8, 3); r("#a9acb3", -4, -3, 6, 2); r("#b9bcc3", -2, -6, 5, 3); r("#d8dade", -2, -6, 3, 1); r("#e6e8ea", -1, -8, 2, 2); r("#5a9a48", -5, 2, 2, 1); } else { r("#8a8d95", -2, -5, 4, 8); r("#b9bcc3", -2, -5, 2, 7); r("#d8dade", -2, -6, 3, 1); r("#5b5e66", -1, -3, 2, 1); r("#5b5e66", -1, -1, 2, 1); if (m.to) { r("#7d8088", 3, 1, 4, 2); r("#a9acb3", 4, -1, 2, 2); r("#8a8d95", -5, 1, 2, 2); } } if (m.fl) { r("#ff7d9c", -4, 2, 1, 1); r("#ffd76a", -5, 1, 1, 1); r("#fff", 3, 2, 1, 1); } }
+    else if (m.t === "banca") { r("rgba(0,0,0,.2)", -5, 3, 11, 1); r("#a5703f", -5, -5, 10, 1); r("#7a4f2c", -5, -3, 10, 1); r("#c08a50", -5, -1, 10, 1); r("#7a4f2c", -5, 0, 10, 1); r("#5a3a20", -5, -5, 1, 8); r(m.re ? "#5b8fd0" : "#5a3a20", 4, -5, 1, 8); }
+    else if (m.q === "toco") { r("rgba(0,0,0,.2)", -3, 3, 8, 1); r("#5a3a20", -2, 0, 5, 3); r("#7a4f2c", -2, 0, 2, 3); r("#d8b07a", -2, -1, 5, 1); r("#a5703f", 0, -1, 1, 1); }
+    else if (!n) { r("#5a3a20", 0, 0, 1, 3); r("#7fc05a", -2, -1, 2, 1); r("#a8dc7a", 1, -2, 2, 1); r("#7fc05a", 0, -2, 1, 2); }
+    else {
+      const v = es === 3 ? ["#f4f8fa", "#d5e0e6", "#a9b8c2"] : es === 2 ? ["#f0b04a", "#d07a2c", "#9a4a20"] : es === 0 ? ["#f7c8d8", "#8fce6a", "#5a9a48"] : ["#8fce6a", "#5a9a48", "#38703a"], R = [0, 3, 5, 8, 11][n], al = [0, 3, 6, 9, 12][n], w = [0, 1, 2, 3, 4][n]; r("rgba(0,0,0,.22)", -R + 1, 3, R * 2, 1);
+      r("#4a2f1a", -(w >> 1), 3 - al, w, al); r("#7a4f2c", -(w >> 1), 3 - al, Math.max(1, w >> 1), al); if (n > 2) { r("#4a2f1a", -(w >> 1) - 1, 2, 1, 1); r("#4a2f1a", -(w >> 1) + w, 2, 1, 1); }
+      const cy = 3 - al - R + 2, bol = n < 2 ? [[0, 0, R]] : [[0, 0, R * .82], [-R * .5, R * .22, R * .55], [R * .5, R * .22, R * .55], [0, -R * .4, R * .6], [-R * .25, -R * .2, R * .6]];
+      for (let j = -R - 1; j <= R + 1; j++) for (let i = -R - 1; i <= R + 1; i++) { if (!bol.some(b => Math.hypot(i - b[0], j - b[1]) < b[2])) continue; const l = (i * .7 + j) / R + (rn(i + 40, j + 40, n) - .5) * .7; r(l < -.55 ? v[0] : l < .3 ? v[1] : v[2], i, cy + j, 1, 1); }
+      if (m.co) { const q = F & 1; r("#d8b07a", -R + 1, cy + 3, 1, al + R - 5 - cy - al + 1 > 3 ? 2 - cy - 3 : 3); r("#d8b07a", -R + 4, cy + 3, 1, 2 - cy - 3); r("#7a4f2c", -R + (q ? 0 : 1), 0, 5, 1); } if (m.ni) { r("#7a4f2c", 2, cy - 2, 4, 2); r("#1a1720", 3, cy - 3, 1, 1); } if (m.n) { r("#ffd76a", -R - 2, 2, 1, 1); r("#ff7d9c", -R - 1, 1, 1, 1); r("#fff", -R, 2, 1, 1); }
+    }
+  }
+  g.drawImage(c, Math.round(x) - 22, Math.round(y) - 40);
+}
 const ROPA = ["#a5673f", "#4a6fa5", "#6d8f3c", "#b8452f", "#8a5cc2", "#d0a040", "#4f8f86"];
 function escena(g, pon, e, x, y, F, quieto) {
   const X = raiz.QPL.ESC[e.k]; if (!X) return; const f = quieto ? 0 : F, i = X.i, c = e.p.map(id => { const p = Q.S.gente.find(p => p.id === id); return p ? D.ROLC[p.rol] : null; });
   for (let k = X.n - 1; k >= 0; k--) { const prot = k < 2 && c.length; let dx, dy, sal = 0; if (i === "pelea" && k < 2) { dx = (k ? 3 : -3) + ((f + k) & 1 ? (k ? -1 : 1) : 0); dy = 0; } else if (e.k === "cola") { dx = k * 5 - 12; dy = k & 1; } else if (e.k === "ninos" || e.k === "perro") { dx = k * 5 - 10 + (f % 4); dy = (k + f) & 1; } else { const a = k / Math.max(1, X.n) * 6.283 + 1; dx = Math.round(Math.cos(a) * (prot ? 3 : 8)); dy = Math.round(Math.sin(a) * (prot ? 1 : 4)); } if ((i === "musica" || i === "risa" || i === "amor") && (f + k) & 1) sal = 1; pon("persona", prot && c[k] || ROPA[(e.id + k * 3) % ROPA.length], x + dx, y + dy - sal); }
-  if (e.k === "perro") pon("perro", "", x + 12 + (f % 4), y); if (i === "alerta" && (e.k === "techo" || e.k === "huelga")) { g.fillStyle = f & 1 ? "#ffb13d" : "#e2572b"; g.fillRect(x - 1, y - 1, 3, 4); }
+  if (X.an) pon(X.an === "ciervo" && e.q ? e.q : X.an, "", x, y + (f % 6 === 0 ? -1 : 0)); if (e.k === "perro") pon("perro", "", x + 12 + (f % 4), y); if (i === "alerta" && (e.k === "techo" || e.k === "huelga")) { g.fillStyle = f & 1 ? "#ffb13d" : "#e2572b"; g.fillRect(x - 1, y - 1, 3, 4); }
   const m = BUR[i], bx = Math.round(x) - 5, by = Math.round(y) - 21 + (f >> 1 & 1); g.fillStyle = "#1a1720"; g.fillRect(bx - 1, by - 1, 11, 10); g.fillRect(bx + 3, by + 9, 3, 2); g.fillStyle = "#fbf3df"; g.fillRect(bx, by, 9, 8); g.fillRect(bx + 4, by + 8, 1, 2); g.fillStyle = m[0]; for (let r = 0; r < 5; r++) for (let q = 0; q < 5; q++) if (m[r + 1][q] === "#") g.fillRect(bx + 2 + q, by + 2 + r - (r > 3 ? 0 : 0), 1, 1);
 }
 /* capas: ver el mundo por lo que normalmente no se ve */

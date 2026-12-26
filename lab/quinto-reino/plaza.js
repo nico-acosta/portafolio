@@ -38,13 +38,13 @@ const ESC = {}, MAXE = 14, MAXS = 2;
 const X = () => Q.S.esc || (Q.S.esc = []);
 const esc = (k, i, d, n, ver, w, si) => { ESC[k] = { i, d, n, ver, w, si }; };
 const PUESTO = [[-1.6, 1.5], [1.8, 1.4], [-2, .2], [2.1, .1], [.2, 2.1], [-.9, -1.5]];
-function abre(k, s, ps, q) {
-  const S = Q.S, e = ESC[k]; if (S.tuto || !e || !s || s.ruina) return null; const l = X(), aq = l.filter(x => x.s === s.id); if (aq.length >= MAXS || l.length >= MAXE || aq.some(x => x.k === k)) return null;
+function abre(k, s, ps, q, pos) {
+  const S = Q.S, e = ESC[k]; if (S.tuto || !e || !s || s.ruina) return null; const l = X(), aq = l.filter(x => x.s === s.id && x.l >= 0); if (pos ? l.filter(x => x.l < 0).length > 2 : aq.length >= MAXS || l.length >= MAXE || aq.some(x => x.k === k)) return null;
   const uso = aq.map(x => x.l); let i = (s.id * 7 + S.dia) % PUESTO.length; while (uso.includes(i)) i = (i + 1) % PUESTO.length;
-  const x = { id: Q._.nid(), k, s: s.id, l: i, x: lim(s.x + PUESTO[i][0], 1, Q.W - 2), y: lim(s.y + PUESTO[i][1], 1, Q.H - 2), p: (ps || []).map(p => p.id), d: S.dia, h: S.dia + e.d, q: q === undefined ? null : q }; l.push(x); return x;
+  const x = { id: Q._.nid(), k, s: s.id, l: pos ? -1 : i, x: pos ? pos.x : lim(s.x + PUESTO[i][0], 1, Q.W - 2), y: pos ? pos.y : lim(s.y + PUESTO[i][1], 1, Q.H - 2), p: (ps || []).map(p => p.id), d: S.dia, h: S.dia + e.d, q: q === undefined ? null : q }; l.push(x); return x;
 }
 const cierra = e => { Q.S.esc = X().filter(x => x !== e); };
-const cerca = e => { const P = Q.S.P; return !P.obs && (!P.r && P.en === e.s || Q.dist(P, e) < 4.5); };
+const cerca = e => { const P = Q.S.P; return !P.obs && (e.l >= 0 && !P.r && P.en === e.s || Q.dist(P, e) < 4.5); };
 /* lo que se lee. null si ya no tiene sentido (alguien se fue o murió) */
 function leer(e) { const s = PU(e.s), E = ESC[e.k], ps = e.p.map(per); if (!E || !s || s.ruina || ps.some(p => !p)) return null; return E.ver(s, ps, e.q, e); }
 /* de lejos no te pueden mencionar a ti */
@@ -55,7 +55,7 @@ const LEJOS = {
   banco: (s, [a]) => ["Un banco al sol", a.n + ", de " + a.edad + " años, mira pasar la gente en " + s.n + " y ensaya la primera frase de una historia."]
 };
 const mira = e => { const v = leer(e); if (!v || cerca(e) || !LEJOS[e.k]) return v; const [t, x] = LEJOS[e.k](PU(e.s), e.p.map(per)); return { t, x, op: [] }; };
-const aqui = () => { const P = Q.S.P; return P.r || P.obs || P.en === null || P.en < 0 ? [] : (Q.S.esc || []).filter(e => e.s === P.en && leer(e)); };
+const aqui = () => { const P = Q.S.P; return P.r || P.obs || P.en === null || P.en < 0 ? [] : (Q.S.esc || []).filter(e => e.l >= 0 && e.s === P.en && leer(e)); };
 const ira = (s, n) => { s.ira = lim(s.ira + n, 0, 100); };
 
 /* --- las que nacen de lo que pasa entre dos personas --- */
@@ -281,7 +281,7 @@ function llega() {
   }
   /* las canciones sobre ti */
   const c = (S.can || []).find(c => c.s[s.id] !== undefined && !(c.oi || []).includes(s.id)); if (c && abre("cantan", s, [], c.id)) c.oi = (c.oi || []).concat(s.id);
-  else if (!X().some(e => e.s === s.id) && R() < .95) nace(s);
+  else if (!X().some(e => e.l >= 0 && e.s === s.id) && R() < .95) nace(s);
 }
 /* una escena que nace de cómo está el pueblo */
 function nace(s) {
