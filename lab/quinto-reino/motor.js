@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.25.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.25.1";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -488,7 +488,7 @@ const CA = () => raiz.QJ, BA = () => raiz.QB;
 const TE = (n, v) => raiz.QT ? 1 + v * (raiz.QT.pw(n) + (raiz.QF ? raiz.QF.pw(n) : 0)) : 1;
 const HEC = (t, c) => { if (raiz.QF) raiz.QF.hecho(t, c); };
 const velocidad = d => 5 * TE("vel", 1) * (CA() ? CA().mas(d) : 1) * (1 + S.P.cab * .14) * (1 - .22 * cargaT(S.P.carga) / capac()) * (estacion() === 3 ? .88 : 1) * (VI() && VI().comp("exploradora") ? 1.15 : 1);
-function partir(d) { const P = S.P; P.px = P.x; P.py = P.y; const v = viaje(d); if (!v) return { ok: 0, m: "No hay camino por tierra." }; if (!irA(P, sitioDe(d))) return { ok: 0, m: "No hay camino." }; if (!P.r.length) { P.r = null; P.en = d; return { ok: 1, m: "Ya estás ahí." }; } if (CA()) CA().parte(); P.en = null; P.dest = d; P.disf = 0; P.st.viajes++; return { ok: 1, m: "Partes. Llegas en " + (v.dias === 1 ? "un día." : "unos " + v.dias + " días.") }; }
+function partir(d) { const P = S.P; P.px = P.x; P.py = P.y; const v = viaje(d); if (!v) return { ok: 0, m: "No hay camino por tierra." }; if (!irA(P, sitioDe(d))) return { ok: 0, m: "No hay camino." }; if (!P.r.length) { P.r = null; P.en = d; return { ok: 1, m: "Ya estás ahí." }; } if (CA()) { CA().parte(); if (d !== -3 && P.sig && P.sig.d === d) CA().C().desde = P.sig.o; } if (d !== -3) { P.sig = null; P.st.viajes++; } P.en = null; P.dest = d; P.disf = 0; return { ok: 1, m: "Partes. Llegas en " + (v.dias === 1 ? "un día." : "unos " + v.dias + " días.") }; }
 const vetado = k => !(S.reinos[k] && S.reinos[k].yo) && !tal("caras") && ((S.P.veto[k] || 0) > S.dia || (S.P.rep[k] || 0) <= -70 || (S.P.reino != null && !!S.reinos[k].guerra[S.P.reino]));
 
 /* pueblo: compras y servicios */
@@ -588,7 +588,7 @@ function culpar(id, o) { const c = S.P.casos.find(c => c.id === id), P = S.P, co
 const maxCars = () => [0, 3, 6, 10, 14][S.P.rango];
 const capCar = c => c.cap + (tal("cuentas") ? 12 : 0);
 function nuevaCar(a, b, ba, bb) { const P = S.P, c = 220 + P.cars.length * 60; if (P.cars.length >= maxCars()) return { ok: 0, m: "Tu rango no permite más caravanas." }; if (P.oro < c) return { ok: 0, m: "Cuesta " + c + "." }; if (a === b) return { ok: 0, m: "Elige dos lugares distintos." }; P.oro -= c; const s = sitioDe(a); P.cars.push({ id: nid(), a, b, ba, bb: bb || "", x: s.x, y: s.y, px: s.x, py: s.y, en: a, hacia: b, carga: {}, cap: 24, esc: 0, gan: 0, costo: 0, esp: 0, act: 1 }); return { ok: 1, m: "Caravana lista. Trabaja sola." }; }
-const sitioDe = i => i === -2 ? S.P.base : i <= -10 ? S.sitios[-10 - i] : S.pueblos[i];
+const sitioDe = i => i === -2 ? S.P.base : i === -3 ? S.P.pto :   /* -3: un punto del camino, ver QCO.ve */ i <= -10 ? S.sitios[-10 - i] : S.pueblos[i];
 function misCaravanas() {
   const P = S.P;
   for (const c of P.cars) {
@@ -757,7 +757,7 @@ function requisitos() {
     : P.rango === 2 ? [r("Tener 9.000 de fortuna", w, 9000, "Cuenta todo lo que tienes, incluida tu base"), r("Tener 25 tropas", P.tropas, 25, "Se entrenan en tu base")] : [];
 }
 function sube(r) { S.P.rango = r; cron("Ahora te llaman " + D.RANGOS[r].n.toLowerCase() + ".", "tu"); evento("rango", { r }); ofreceTalento(); }
-function llegada() { if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (raiz.QK) raiz.QK.llega(); if (raiz.QT) raiz.QT.llega(); if (raiz.QF) raiz.QF.llega(); if (raiz.QVN) raiz.QVN.llega(); if (raiz.QET) raiz.QET.llega(); if (raiz.QCI) raiz.QCI.llega(); if (raiz.QPL) raiz.QPL.llega(); if (raiz.QCO) raiz.QCO.llega(); if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
+function llegada() { if (S.P.en === -3) return raiz.QCO.alli(); if (CA()) CA().llega(); if (S.P.en <= -10) return evento("sitio", { i: -10 - S.P.en }); const s = lugar(); if (!s) return; if (s.ruina) return; visita(); S.llego = 1; if (raiz.QK) raiz.QK.llega(); if (raiz.QT) raiz.QT.llega(); if (raiz.QF) raiz.QF.llega(); if (raiz.QVN) raiz.QVN.llega(); if (raiz.QET) raiz.QET.llega(); if (raiz.QCI) raiz.QCI.llega(); if (raiz.QPL) raiz.QPL.llega(); if (raiz.QCO) raiz.QCO.llega(); if (vetado(s.k) && !S.P.disf) evento("puerta", { s: s.id }); if ((s.peste > .15 || s.mal > .45) && rnd() < .25 && !(VI() && VI().comp("medica"))) evento("fiebre", {}); }
 function terminar(como) { S.P.vivo = false; S.fin = { como, w: riqueza(), d: S.dia }; cron(como, "tu"); }
 
 /* ---------- guardar ---------- */

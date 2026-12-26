@@ -34,7 +34,7 @@ function deEvento(p, e) {
 const deEscena = x => ESC[x.k] || CARA[(raiz.QPL.ESC[x.k] || {}).i] || "evento";
 /* lo que suena al tocar un botón. Lo que no está aquí suena a madera */
 const BOTON = {
-  compra: "compra", objC: "bolsa", vende: "vende", entrega: "vende", carV: "vende", paga: "bolsa", presta: "bolsa", regala: "bolsa", dona: "bolsa", ofrenda: "bolsa", soborna: "bolsa", esc: "bolsa", graP: "bolsa", cieF: "bolsa", tributo: "bolsa", ir: "parte", carN: "parte", ritmo: "cascos", rumor: "brindis", invita: "brindis", juega: "perro",
+  compra: "compra", objC: "bolsa", vende: "vende", entrega: "vende", carV: "vende", paga: "bolsa", presta: "bolsa", regala: "bolsa", dona: "bolsa", ofrenda: "bolsa", soborna: "bolsa", esc: "bolsa", graP: "bolsa", cieF: "bolsa", tributo: "bolsa", ir: "parte", va: "parte", carN: "parte", ritmo: "cascos", rumor: "brindis", invita: "brindis", juega: "perro",
   edif: "martillo", funda: "martillo", obOk: "martillo", obF: "martillo", graOk: "martillo", mej: "martillo", amur: "martillo", bodega: "tranca", bguarda: "tranca", bsaca: "tranca", guarda: "tranca", saca: "tranca", btodoB: "tranca", bpide: "tranca", entrena: "tambor", reclu: "tambor", marcha: "tambor", guarn: "tambor", tro: "tambor", declara: "guerra", ataca: "batalla", paz: "campana", alia: "campana", predica: "campana", fundaFe: "campana",
   cieC: "papel", cieE: "papel", nombra: "gloria", destituye: "puerta", espia: "sombra", manda: "sombra", ponInf: "sombra", intriga: "sombra", culpa: "sombra", pista: "misterio", leal: "vitores", audiencia: "puerta", favorK: "puerta", subasta: "tranca", sala: "misterio", oye: "", mira: "", asun: "", marca: "", puerta: "", explora: ""
 };
@@ -57,7 +57,7 @@ function mezcla(o) {
   m.bosque = lim(bos * 1.7, 0, .85) * vida; m.campo = lim(cam * 1, 0, .7) * vida * (1 - bos * .6); m.rio = lim(de(T.RIO, T.INUNDADO) * 6, 0, .7) * (es === 3 ? .4 : 1); m.olas = lim((n[T.COSTA] || 0) / (tot || 1) * 3 + de(T.MAR) * .6, 0, .7); m.pantano = lim(de(T.PANTANO) * 3, 0, .6) * vida;
   m.viento = lim(.06 + alto * .8 + (es === 3 ? .28 : 0) + (S.clima === "tormenta" ? .3 : 0) + (z < 1 ? .2 : 0), 0, .85); if (moja && es !== 3) m.lluvia = S.clima === "tormenta" ? .85 : .6; if (es === 1 && !moja) m.cigarras = lim((cam + bos) * .45, 0, .32);
   let g = 0; for (const s of S.pueblos) if (!s.ruina) { const d = Math.hypot(s.x - cx, s.y - cy); if (d < 8) g = Math.max(g, (1 - d / 8) * lim(.35 + s.pop / 420, 0, 1) * (s.peste ? .35 : 1)); } if (P && P.base && P.base.gente) { const d = Math.hypot(P.base.x - cx, P.base.y - cy), h = Object.values(P.base.gente).reduce((a, b) => a + b, 0); if (d < 7) g = Math.max(g, (1 - d / 7) * lim(.2 + h / 60, 0, .8)); } m.pueblo = g * .8;
-  if (P && P.r && !P.obs && Math.hypot(P.x - cx, P.y - cy) < R + 2) { if (o.vel) m.ruedas = .55; else { m.fogata = .6; m.grillos = es === 3 ? 0 : .3; } }   // detenido en el camino: se acampa
+  if (P && (P.r || P.en === -3) && !P.obs && Math.hypot(P.x - cx, P.y - cy) < R + 2) { if (o.vel && P.r) m.ruedas = .55; else { m.fogata = .6; m.grillos = es === 3 ? 0 : .3; } }   // detenido en el camino: se acampa
   let f = 0; for (const q in S.fuego) if (Math.hypot(q % Q.W - cx, Math.floor(q / Q.W) - cy) < R) f++; if (f) m.fogata = Math.max(m.fogata || 0, lim(.35 + f * .05, 0, .9));
   const k = lim(.35 + z * .45, .45, 1) * (o.modal ? .6 : 1); for (const a in m) m[a] *= k; return m;
 }

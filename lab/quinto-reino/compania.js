@@ -250,8 +250,26 @@ function visitaB() { const S = Q.S, P = S.P, b = base(), c = []; for (const a of
 const animo = n => n.le > 78 ? ["te seguiría a cualquier parte", "bien"] : n.le > 52 ? ["está a gusto", ""] : n.le > 28 ? ["anda callad" + o3(n, "o", "a"), "tenue"] : ["piensa en irse", "mal"];
 const asuntos = () => (Q.S.P.cgo || []).filter(x => x.c.ba ? Q.enBase() && !Q.S.P.r && (base() || {}).car && cPor(x.a) : nPor(x.a) && (!x.b || nPor(x.b))).map(x => ({ id: x.id, n: x.c.ba ? cPor(x.a).n : nPor(x.a).n + (x.b && nPor(x.b) ? " y " + corto(nPor(x.b)) : ""), q: x.c.ba ? may(OFI(cPor(x.a).of)) : "De tu escolta", ba: !!x.c.ba }));
 const pareja = n => n.pj && nPor(n.pj);
-const apuro = () => { const P = Q.S.P; return P.r && !P.obs ? (Q.S.esc || []).filter(e => PL.ESC[e.k] && PL.ESC[e.k].an && PL.cerca(e)).map(e => ({ id: e.id, t: PL.leer(e).t }))[0] : null; };
+/* --- ir hasta algo que está en medio del camino. P.pto es ese punto (destino -3) y P.sig el viaje que quedó pendiente --- */
+const NP = { trampa: "un ruido entre las ramas", barro: "un potro atascado", cachorro: "un bulto junto al camino", nido: "un nido caído" };
+const meta_ = (k, i) => k === "e" ? (Q.S.esc || []).find(e => e.id === i && e.l < 0) : MA().find(m => m.id === i);
+function punto(o) {
+  const S = Q.S, a = Q.pos(S.P), l = []; for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const X = Math.round(o.x) + x, Y = Math.round(o.y) + y; if (X > 0 && Y > 0 && X < Q.W - 1 && Y < Q.H - 1 && dist({ x: X, y: Y }, o) < 3.1) l.push([dist({ x: X, y: Y }, o), X, Y]); }
+  for (const [, x, y] of l.sort((p, q) => p[0] - q[0])) { const q = Q.idx(x, y); if (S.ter[q] <= T.COSTA || q !== a && !Q._.rutaP(a, q)) continue; return { x, y }; } return null;
+}
+/* días hasta allá, o null si no se puede llegar */
+const lejos = (k, i) => { const P = Q.S.P, o = meta_(k, i); if (!o || P.obs || Q.S.tuto) return null; const p = punto(o), r = p && Q._.rutaP(Q.pos(P), Q.idx(p.x, p.y)); return r ? Math.max(1, Math.ceil(r.c / Q.velocidad(-3))) : null; };
+const vas = (k, i) => { const P = Q.S.P; return !!P.r && P.dest === -3 && !!P.pto && P.pto.k === k && P.pto.i === i; };
+function ve(k, i) {
+  const S = Q.S, P = S.P, o = meta_(k, i); if (!o || P.obs || S.tuto) return { ok: 0, m: "Ya no está." }; const p = punto(o), d = lejos(k, i); if (!p || !d) return { ok: 0, m: "No hay camino por tierra hasta ahí." };
+  const sig = P.r && P.dest !== -3 ? { d: P.dest, o: C().desde } : P.r || P.en === -3 ? P.sig || null : null, t = k === "e" ? NP[o.k] || "algo junto al camino" : verM(o).t; P.pto = { x: p.x, y: p.y, n: t[0].toLowerCase() + t.slice(1), k, i };
+  const r = Q.partir(-3); if (!r.ok) return r; P.sig = sig; if (!P.r) { alli(); return { ok: 1, m: "" }; } return { ok: 1, m: "Vas hacia allá. Llegas en " + (d === 1 ? "un día." : "unos " + d + " días.") };
+}
+function alli() { const p = Q.S.P.pto, o = p && meta_(p.k, p.i); C().esc = ""; if (!o) return Q.aviso("Cuando llegas, ya no queda nada que ver."); if (p.k === "e") o.h = Math.max(o.h, Q.S.dia + 6); Q.evento(p.k === "e" ? "escena" : "marca", { i: p.i }); }
+/* el viaje que dejaste a medias, si todavía tiene sentido */
+const sigue = () => { const g = Q.S.P.sig, s = g && Q.sitioDe(g.d); return s && !s.ruina && Q.viaje(g.d) ? { d: g.d, n: s.n, dias: Q.viaje(g.d).dias } : null; };
+const apuro = () => { const P = Q.S.P; return (P.r || P.en === -3) && !P.obs ? (Q.S.esc || []).filter(e => PL.ESC[e.k] && PL.ESC[e.k].an && dist(e, P) < 14).sort((a, b) => dist(a, P) - dist(b, P)).map(e => ({ id: e.id, t: (PL.leer(e) || {}).t, cerca: PL.cerca(e), vas: vas("e", e.id) })).filter(x => x.t)[0] : null; };
 
-raiz.QCO = { ANI, ASU, ASB, MUN, CH, con, sube, puedes, toca, juega, edadP, etapaP, deja, noDeja, nomM, nivA, aniosM, verM, cercaM, MA, NO, llena, nuevoN, pide, asuntos, animo, pareja, apuro, dia, llega, visitaB, toca30, anotaM, CAR };
+raiz.QCO = { ve, alli, lejos, vas, sigue, ANI, ASU, ASB, MUN, CH, con, sube, puedes, toca, juega, edadP, etapaP, deja, noDeja, nomM, nivA, aniosM, verM, cercaM, MA, NO, llena, nuevoN, pide, asuntos, animo, pareja, apuro, dia, llega, visitaB, toca30, anotaM, CAR };
 if (typeof module !== "undefined") module.exports = raiz.QCO;
 })(typeof window !== "undefined" ? window : globalThis);

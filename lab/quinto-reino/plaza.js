@@ -290,7 +290,7 @@ function nace(s) {
   const e = abre(k, s, ps, q); if (e) { S.escD = S.escD || {}; S.escD[k] = S.escD[k + s.id] = S.dia; } return e;
 }
 function dia() {
-  const S = Q.S, P = S.P; if (S.tuto) return; if (X().length) S.esc = X().filter(e => e.h > S.dia && !PU(e.s).ruina && e.p.every(i => { const p = per(i); return p && libre(p); }));
+  const S = Q.S, P = S.P; if (S.tuto) return; if (X().length) S.esc = X().filter(e => (e.h > S.dia || P.dest === -3 && (P.r || P.en === -3) && P.pto && P.pto.k === "e" && P.pto.i === e.id) && !PU(e.s).ruina && e.p.every(i => { const p = per(i); return p && libre(p); }));
   /* gente que llega huyendo */
   for (const r of S.refugiados) if (Q.dist(r, PU(r.d)) < 2.6 && !PU(r.d).ruina) abre("llegan", PU(r.d), [], PU(r.o).n);
   if (R() < .5) { const ps = vivosP(), c = ps.filter(s => Q.dist(s, P) < 20), s = elige(c.length && R() < .6 ? c : ps); if (s) nace(s); }
