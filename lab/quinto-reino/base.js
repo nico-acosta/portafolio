@@ -37,7 +37,7 @@ function aprovecha(b, le) {
   if (sirve(b, "libros", 1) && !b.mod.some(m => m.t === "Se lee en voz alta de noche")) { gasta(b, "libros", 1); mod(b, "Se lee en voz alta de noche", 7, 60); anota(b, "Alguien lee en voz alta y todos se quedan hasta el final. Mejora el ánimo."); }
   const S = Q.S, N = pob(b); if (!N) return; if (sirve(b, "herramientas", .05)) gasta(b, "herramientas", Math.min(b.st.herramientas, N * .003)); if (sirve(b, "sal", .05)) gasta(b, "sal", Math.min(b.st.sal, N * .003));
   if (b.enf > S.dia && sirve(b, "medicina", 1)) { gasta(b, "medicina", 1); b.enf -= 4; anota(b, "El capataz reparte medicina entre los enfermos."); }
-  if (Q.estacion() === 3 && b.abr !== anoB() && sirve(b, "telas", Math.ceil(N / 6))) { gasta(b, "telas", Math.ceil(N / 6)); b.abr = anoB(); anota(b, "Con las telas de la bodega hacen mantas para el invierno."); }
+  if (Q.estacion() === 3 && b.abr !== anoB() && sirve(b, "telas", Math.ceil(N / 6))) { gasta(b, "telas", Math.ceil(N / 6)); b.abr = anoB(); anota(b, "Con las telas de la despensa hacen mantas para el invierno."); }
   if (le < 60 && sirve(b, "vino", Math.ceil(N / 8)) && !b.mod.some(m => m.t === "Hubo vino para todos")) { gasta(b, "vino", Math.ceil(N / 8)); mod(b, "Hubo vino para todos", 9, 28); anota(b, "El capataz abre el vino de la bodega. Mejora el ánimo."); }
 }
 /* lo que el capataz necesita: { b, n, por, u } con u de 3 (urgente) a 0 (vendría bien). b puede ser "comida" u "oro" */
@@ -54,7 +54,7 @@ function pedidos(b, f) {
 const nomP = k => k === "comida" || k === "oro" ? k : bn(k), esCom = k => k in VALE;
 /* cuánto de un bien del mercado sirve para lo que piden */
 const pide = k => { const b = b0(); if (!b || !b.gente) return 0; const p = pedidos(b).find(p => p.b === k || p.b === "comida" && esCom(k)); return p ? p.b === "comida" ? Math.ceil(p.n / VALE[k]) : p.n : 0; };
-function dejaTodo() { const P = Q.S.P; let n = 0; for (const k of Object.keys(P.carga)) { const a = P.carga[k]; if (Q.mueveBase(k, a).ok) n += a - (P.carga[k] || 0); } return n ? { ok: 1, m: "Dejas " + n + " cosas en la bodega." + (Q.cargaT(P.carga) >= 1 ? " No cupo todo." : "") } : { ok: 0, m: Q.cargaT(P.carga) < 1 ? "Tu carreta va vacía." : "La bodega está llena." }; }
+function dejaTodo() { const P = Q.S.P; let n = 0; for (const k of Object.keys(P.carga)) { const a = P.carga[k]; if (Q.mueveBase(k, a).ok) n += a - (P.carga[k] || 0); } return n ? { ok: 1, m: "Dejas " + n + " cosas en la despensa." + (Q.cargaT(P.carga) >= 1 ? " No cupo todo." : "") } : { ok: 0, m: Q.cargaT(P.carga) < 1 ? "Tu carreta va vacía." : "La bodega está llena." }; }
 function dejaPedido() { const P = Q.S.P, d = []; for (const p of pedidos(b0())) { if (p.b === "oro") continue; let n = p.n; for (const k of p.b === "comida" ? ["trigo", "pescado", "pan"] : [p.b]) { const v = p.b === "comida" ? VALE[k] : 1, q = Math.min(P.carga[k] || 0, Math.ceil(n / v)); if (q < 1) continue; const a = P.carga[k]; if (!Q.mueveBase(k, q).ok) continue; const h = a - (P.carga[k] || 0); n -= h * v; d.push(h + " de " + bn(k)); if (n <= 0) break; } } return d.length ? { ok: 1, m: "Dejas " + d.join(", ") + "." } : { ok: 0, m: "No llevas nada de lo que piden." }; }
 function toca(k) { const b = b0(); b.res = b.res || {}; if (b.res[k]) delete b.res[k]; else b.res[k] = 1; return { ok: 1, m: b.res[k] ? "Nadie tocará " + bn(k) + " sin tu permiso." : "El capataz puede usar " + bn(k) + "." }; }
 
@@ -251,7 +251,7 @@ ev("bFiera", 4, 110, S => con(5)(S) && S.P.base.gente.cazador, S => { const b = 
   { t: "Encender fuegos y esperar", ef() { saca(b, "madera", 5); return "No vuelve. O está esperando a que se acabe la madera."; } },
   { t: "Dejarle un animal afuera", ef() { b.desp = Math.max(0, b.desp - 6); return "A la mañana siguiente no queda nada, ni huellas. Algunos empiezan a dejarle comida cada luna."; } }] }; }, 1);
 ev("bMina", 5, 160, S => con(6)(S) && S.P.base.gente.minero, S => { const b = b0(); return { t: "La veta", x: "Los mineros de " + b.n + " dieron con una veta gruesa, en una parte del túnel que cruje.", op: [
-  { t: "Apuntalar con 8 de madera y seguir", no: (b.st.madera || 0) < 8 ? "Faltan 8 de madera en la bodega" : "", ef() { saca(b, "madera", 8); b.st.hierro = (b.st.hierro || 0) + 14; return "Lento y seguro. Sacan 14 de hierro y salen todos a ver el sol."; } },
+  { t: "Apuntalar con 8 de madera y seguir", no: (b.st.madera || 0) < 8 ? "Faltan 8 de madera en la despensa" : "", ef() { saca(b, "madera", 8); b.st.hierro = (b.st.hierro || 0) + 14; return "Lento y seguro. Sacan 14 de hierro y salen todos a ver el sol."; } },
   { t: "Sacarlo rápido", ef() { if (R() < .55) { b.st.hierro = (b.st.hierro || 0) + 20; if (R() < .4) b.st.joyas = (b.st.joyas || 0) + 2; return "El túnel aguanta lo justo. Salen con 20 de hierro y la cara blanca."; } quita(b, 2, "minero"); mod(b, "El derrumbe de la mina", -13, 70); return "El túnel no aguanta. Dos no salen. Nadie dice que fue tu orden, y todos lo piensan."; } },
   { t: "Cerrar ese túnel", ef() { animo(b, 5, "minero"); return "Los mineros te dan las gracias sin decirlo. Se les nota en cómo saludan."; } }] }; }, 2);
 ev("bLadron", 5, 100, S => con(8)(S) && S.P.base.caja > 20, S => { const b = b0(); return { t: "Falta oro en la caja", x: "Pillaron a un hombre de " + b.n + " con la mano adentro. Dice que su hija está enferma. La hija tose, para ayudar.", op: [

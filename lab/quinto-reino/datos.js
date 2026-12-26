@@ -78,7 +78,7 @@ D.RANGOS = [
   { n: "Buhonero",    t: "Junta 500 de fortuna y compra tu primera bodega." },
   { n: "Comerciante", t: "Junta 2.500 de fortuna y ten una base." },
   { n: "Señor",       t: "Junta 9.000 de fortuna y mantén 25 tropas." },
-  { n: "Potencia",    t: "Proclama tu propio reino desde Negocio, en la sección Reino." },
+  { n: "Potencia",    t: "Proclama tu propio reino en Más, dentro de Mi reino." },
   { n: "Quinto reino", t: "Gana por la corona, por el oro o por la paz." }
 ];
 

@@ -127,3 +127,10 @@ button { cursor: pointer; }
 /* lo que pasa ahora en el pueblo */
 .ahora { background: var(--f2); border: 2px solid var(--f3); border-radius: 6px; padding: .1rem .7rem; margin-bottom: 1rem; } .ahora .fila { border-top-color: var(--f3); }
 .cara { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #f3ead6; background: #d9822c; } .cara.camor { background: #ff7d9c; } .cara.cpelea, .cara.calerta { background: #d63c2c; } .cara.ctriste { background: #5b8fd0; } .cara.cmusica { background: #8a5cc2; } .cara.coro, .cara.chambre { background: #c98a1c; } .cara.cduda { background: #3f7a45; }
+/* menús: principal arriba, opcional en tarjetas */
+.s4 .sub { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; } .s4 .sub button { padding-inline: .2rem; min-height: 42px; }
+.opcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .4rem 0 1rem; } .mas h3:first-child { margin-top: 0; }
+.opc { background: var(--f2); border: 2px solid var(--f3); border-radius: 6px; padding: .6rem .65rem; min-height: 64px; text-align: left; color: var(--tx); display: flex; flex-direction: column; justify-content: center; gap: .1rem; } .opc b { font-weight: 600; font-size: .98rem; } .opc small { color: var(--t2); font-size: .8rem; line-height: 1.25; } .opc:active { background: var(--f3); }
+.nue { font-style: normal; font-weight: 500; font-size: .72rem; color: var(--f0); background: var(--azul); border-radius: 3px; padding: .05rem .35rem; margin-left: .4rem; } .pun { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--mal); margin-left: .4rem; }
+.cm { display: flex; align-items: center; gap: .6rem; } .cm h2 { flex: 1; } .cm .vol { min-height: 40px; } .fij { background: none; border: 0; color: var(--t2); min-height: 40px; padding: .3rem .2rem; font-size: .9rem; } .fij[aria-pressed="true"] { color: var(--oro); }
+.tis { font-size: 1.05rem; }

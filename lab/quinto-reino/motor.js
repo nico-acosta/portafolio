@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.22.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.23.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -432,7 +432,7 @@ function dragon() {
 /* ====================== EL MERCADER ====================== */
 function jugador(or) {
   const o = D.ORIGENES[or], s = S.pueblos.filter(p => !p.cap0 && S.pueblos.filter(q => q !== p && dist(p, q) < 20).length > 2).sort((a, b) => S.pueblos.reduce((t, q) => t + dist(q, a) - dist(q, b), 0))[ent(0, 2)] || S.pueblos[5];
-  const P = S.P = { or, tal: o.tal ? [o.tal] : [], metas: 0, esp: {}, reino: null, x: s.x, y: s.y, px: s.x, py: s.y, en: s.id, dest: -1, r: null, oro: o.oro, carga: Object.assign({}, o.carga), cap: 30, cab: o.cab || 0, esc: o.escolta || 0, rep: {}, veto: {}, vis: {}, bod: {}, cars: [], base: null, tropas: 0, casos: [], deuda: o.deuda || 0, deudaH: o.deuda ? S.dia + 220 : 0, rango: 0, sig: o.sigilo, vivo: true, culpas: 0, mejor: 0, ult: {}, med: {}, uv: {}, disf: 0, st: { ventas: 0, compras: 0, ops: 0, encargos: 0, viajes: 0 } };
+  const P = S.P = { or, tal: o.tal ? [o.tal] : [], metas: 0, esp: {}, reino: null, men: {}, x: s.x, y: s.y, px: s.x, py: s.y, en: s.id, dest: -1, r: null, oro: o.oro, carga: Object.assign({}, o.carga), cap: 30, cab: o.cab || 0, esc: o.escolta || 0, rep: {}, veto: {}, vis: {}, bod: {}, cars: [], base: null, tropas: 0, casos: [], deuda: o.deuda || 0, deudaH: o.deuda ? S.dia + 220 : 0, rango: 0, sig: o.sigilo, vivo: true, culpas: 0, mejor: 0, ult: {}, med: {}, uv: {}, disf: 0, st: { ventas: 0, compras: 0, ops: 0, encargos: 0, viajes: 0 } };
   S.reinos.forEach(k => P.rep[k.id] = o.rep); if (or === "desertor") { const k = elige(S.reinos.filter(k => k.id !== s.k)); P.rep[k.id] = -45; P.busca = k.id; }
 }
 const cargaT = c => { let n = 0; for (const b in c) n += c[b]; return n; };
@@ -629,7 +629,7 @@ function fundar(q, n) { const no = puedeFundar(q); if (no) return { ok: 0, m: no
 const costoEd = e => BA().precio(e).oro;
 const construir = e => BA().obra(e);
 const costoTropa = () => tal("armero") ? 0 : mundo("merce") ? 9 : 18;
-function entrenar(n) { const P = S.P, b = P.base, ct = costoTropa(); let i = 0, af = 0; while (i < n && P.tropas < maxTropas() && (b.st.armas || 0) >= 1) { const m = BA().pob(b) > 4 ? 1 : 2; if (P.oro < ct * m) break; BA().recluta(1); if (m > 1) af++; P.oro -= ct * m; b.st.armas--; if (!(b.st.armas > .01)) delete b.st.armas; P.tropas++; i++; } return i ? { ok: 1, m: "Entrenas " + i + (i > 1 ? " soldados" : " soldado") + (af ? ", " + af + " contratados afuera al doble" : "") + "." } : { ok: 0, m: P.tropas >= maxTropas() ? "No caben más. Amplía el cuartel." : (b.st.armas || 0) < 1 ? "Faltan armas en la bodega (1 por soldado)." : "Falta oro." }; }
+function entrenar(n) { const P = S.P, b = P.base, ct = costoTropa(); let i = 0, af = 0; while (i < n && P.tropas < maxTropas() && (b.st.armas || 0) >= 1) { const m = BA().pob(b) > 4 ? 1 : 2; if (P.oro < ct * m) break; BA().recluta(1); if (m > 1) af++; P.oro -= ct * m; b.st.armas--; if (!(b.st.armas > .01)) delete b.st.armas; P.tropas++; i++; } return i ? { ok: 1, m: "Entrenas " + i + (i > 1 ? " soldados" : " soldado") + (af ? ", " + af + " contratados afuera al doble" : "") + "." } : { ok: 0, m: P.tropas >= maxTropas() ? "No caben más. Amplía el cuartel." : (b.st.armas || 0) < 1 ? "Faltan armas en la despensa (1 por soldado)." : "Falta oro." }; }
 function mueveBase(b, q) { const P = S.P, bs = P.base; if (q > 0) { q = Math.min(q, P.carga[b] || 0, Math.floor(capBase() - cargaT(bs.st))); if (q < 1) return { ok: 0, m: "No cabe más." }; pasa(P.carga, bs.st, b, q); } else { q = Math.min(-q, Math.floor(bs.st[b] || 0), libre()); if (q < 1) return { ok: 0, m: "No cabe en la carreta." }; pasa(bs.st, P.carga, b, q); } return { ok: 1, m: "Listo." }; }
 function asaltoBase(a) {
   const P = S.P, b = P.base, k = S.reinos[a.k]; if (!b) return volver(a); const A = fuerza(a) * (.75 + rnd() * .5), Df = (BA().defensa(b) * 1.4 + 2) * (.75 + rnd() * .5); efecto(b.x, b.y, "batalla");
@@ -752,8 +752,8 @@ function tick() {
 /* lo que falta para el próximo rango. La pantalla muestra esta misma lista, así nunca dice algo distinto a la regla */
 function requisitos() {
   const P = S.P, w = riqueza(), r = (t, a, z, d) => ({ t, a: Math.max(0, Math.min(a, z)), z, ok: a >= z, d }), nb = Object.keys(P.bod).length;
-  return P.rango === 0 ? [r("Tener 500 de fortuna", w, 500, "Cuenta tu oro, tu mercancía y tus bodegas"), r("Comprar una bodega", nb, 1, "Cuesta 140. En un pueblo, abre Negocio y luego Bodegas")]
-    : P.rango === 1 ? [r("Tener 2.500 de fortuna", w, 2500, "Cuenta tu oro, tu mercancía, tus bodegas y tus caravanas"), r("Tener una base", P.base ? 1 : 0, 1, "Abre Negocio y luego Base")]
+  return P.rango === 0 ? [r("Tener 500 de fortuna", w, 500, "Cuenta tu oro, tu mercancía y tus bodegas"), r("Comprar una bodega", nb, 1, "Cuesta 140. En un pueblo, toca Más aquí y luego Bodega")]
+    : P.rango === 1 ? [r("Tener 2.500 de fortuna", w, 2500, "Cuenta tu oro, tu mercancía, tus bodegas y tus caravanas"), r("Tener una base", P.base ? 1 : 0, 1, "Toca Base, abajo")]
     : P.rango === 2 ? [r("Tener 9.000 de fortuna", w, 9000, "Cuenta todo lo que tienes, incluida tu base"), r("Tener 25 tropas", P.tropas, 25, "Se entrenan en tu base")] : [];
 }
 function sube(r) { S.P.rango = r; cron("Ahora te llaman " + D.RANGOS[r].n.toLowerCase() + ".", "tu"); evento("rango", { r }); ofreceTalento(); }
@@ -765,7 +765,7 @@ function guardar() { const o = Object.assign({}, S, { ter: cod(S.ter), orig: cod
 const cod = a => a.map(v => v.toString(36)).join(""), dec = t => Array.from(t, c => parseInt(c, 36));
 function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; bienes(); S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); if (raiz.QT && !S.uni) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); return S; }
 /* listas que los módulos leen: si existen desde el comienzo, mirar una pantalla nunca cambia el guardado */
-function listas() { S.esc = S.esc || []; S.can = S.can || []; S.obras = S.obras || []; S.gra = S.gra || []; S.his = S.his || []; S.cie = S.cie || { prim: {}, per: {}, proh: {}, bie: [], fin: null, sig: 0 }; S.cau = S.cau || []; if (S.P) { S.P.bus = S.P.bus || []; S.P.pro = S.P.pro || []; S.P.hec = S.P.hec || []; S.P.vin = S.P.vin || []; S.P.pla = S.P.pla || []; S.P.re = S.P.re || {}; S.P.not = S.P.not || []; S.P.pel = S.P.pel || { vu: [], cic: 0, sig: 0 }; S.P.et = S.P.et || { caz: null, dev: null, est: null, rv: null, res: 0, sig: 0 }; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
+function listas() { S.esc = S.esc || []; S.can = S.can || []; S.obras = S.obras || []; S.gra = S.gra || []; S.his = S.his || []; S.cie = S.cie || { prim: {}, per: {}, proh: {}, bie: [], fin: null, sig: 0 }; S.cau = S.cau || []; if (S.P) { if (S.P.men === undefined) S.P.men = "todo"; S.P.bus = S.P.bus || []; S.P.pro = S.P.pro || []; S.P.hec = S.P.hec || []; S.P.vin = S.P.vin || []; S.P.pla = S.P.pla || []; S.P.re = S.P.re || {}; S.P.not = S.P.not || []; S.P.pel = S.P.pel || { vu: [], cic: 0, sig: 0 }; S.P.et = S.P.et || { caz: null, dev: null, est: null, rv: null, res: 0, sig: 0 }; S.P.vec = S.P.vec || []; S.P.hu = S.P.hu || []; } }
 
 /* las partidas de la 0.1 reciben lo nuevo sin perder nada */
 function migrar() {
