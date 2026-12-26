@@ -7,7 +7,8 @@ const K = "quinto-reino-musica", red = navigator.connection; let on = !(red && r
 try { const g = JSON.parse(localStorage.getItem(K) || "null"); if (g) { on = !!g.on; vol = Math.max(0, Math.min(1, +g.vol || 0)); } } catch (e) { /* sin almacenamiento */ }
 let au = null, act = "", ant = "", espera = 0, tocado = false, fallas = 0, donde = () => ["camino"], urge = () => "";
 const guarda = () => { try { localStorage.setItem(K, JSON.stringify({ on, vol })); } catch (e) { /* sin almacenamiento */ } };
-const nivel = () => vol * vol;   // el oído percibe el volumen en escala no lineal
+let bajo = 1, sube = 0;
+const nivel = () => vol * vol * bajo;   // el oído percibe el volumen en escala no lineal
 function funde(a, hasta, seg, fin) { clearInterval(a.fu); const de = a.volume, t0 = performance.now(); a.fu = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 1000 / seg); a.volume = Math.max(0, Math.min(1, de + (hasta - de) * k)); if (k === 1) { clearInterval(a.fu); if (fin) fin(); } }, 50); }
 function suelta(seg) { if (!au) return; const a = au; au = null; act = ""; a.onended = a.onerror = null; funde(a, 0, seg, () => { a.pause(); a.removeAttribute("src"); a.load(); }); }
 function elige() { const l = donde().filter(p => LISTA[p]), n = l.filter(p => p !== ant); const o = n.length ? n : Object.keys(LISTA).filter(p => p !== ant); return o[Math.floor(Math.random() * o.length)]; }
@@ -28,6 +29,8 @@ raiz.QM = {
   segun(f, g) { donde = f; urge = g; },
   cambia() { on = !on; guarda(); if (on) { tocado = true; fallas = 0; pon(elige()); } else { clearTimeout(espera); espera = 0; suelta(.6); } return on; },
   volumen(v) { vol = Math.max(0, Math.min(1, +v)); guarda(); if (au) { clearInterval(au.fu); au.volume = nivel(); } },
+  /* cede el paso unos segundos cuando suena algo importante */
+  baja(seg) { bajo = .3; clearTimeout(sube); if (au && !au.paused) funde(au, nivel(), .25); sube = setTimeout(() => { bajo = 1; if (au && !au.paused) funde(au, nivel(), 1.4); }, seg * 1000); },
   otra() { if (on) { tocado = true; pon(elige()); } }
 };
 })(window);
