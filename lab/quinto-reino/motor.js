@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.29.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.30.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -722,12 +722,12 @@ function aviso(t) { t = alDel(t); (S.avisos = S.avisos || []).push(t); if (S.avi
 const nuevoE = id => { const b = (S.P.vs || {})[id]; if (!b) return raiz.QAN ? raiz.QAN.peso(id) : 1; const t = (S.dia - b[1]) / 900; return t < .27 ? 0 : Math.min(1, t * t) * .3 / Math.min(4, b[0]); };
 const yaVio = id => { if (S.tuto || S.P.obs) return; if (raiz.QAN) raiz.QAN.vio(id); const v = S.P.vs || (S.P.vs = {}); v[id] = [v[id] ? v[id][0] + 1 : 1, S.dia]; };
 function azar() {
-  const P = S.P; if (P.obs || S.pend.length || S.dia < (S.proxEv || 40) || (!P.r && rnd() < .6)) return; const op = [];
+  const P = S.P; if (P.obs || S.pend.length || S.dia < (S.proxEv || 40) || (S.tuto ? !P.r && rnd() < .6 : rnd() < (P.r ? .86 : .15))) return;   /* viajando casi siempre espera a que llegues: si no, los de pueblo no saldrían nunca */ const op = [];
   for (const id in EV) { const e = EV[id]; if (!e.peso) continue; if ((S.vistos[id] || -999) > S.dia - (e.cada || 140)) continue; const c = e.si ? e.si(S, API) : {}; const w = c && e.peso * nuevoE(id); if (w) op.push([w, id, c === true ? {} : c]); } if (!op.length) return;
   let r = rnd() * op.reduce((a, o) => a + o[0], 0); const x = op.find(o => (r -= o[0]) <= 0) || op[0]; S.vistos[x[1]] = S.dia; S.proxEv = S.dia + ent(11, 22); S.pend.push({ id: x[1], c: x[2] });
 }
 function verEvento() { if (BA()) BA().capataz(); const p = S.pend[0]; if (!p) return null; const e = EV[p.id].ver(S, API, p.c); if (!e) { S.pend.shift(); return verEvento(); } e.t = alDel(e.t); e.x = alDel(e.x); for (const o of e.op) o.t = alDel(o.t); return e; }
-function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i]; if (o.no) return null; S.pend.shift(); yaVio(p.id); const t = alDel(o.ef() || ""); if (raiz.QF) raiz.QF.marca(p.id, i, p.c || {}); return raiz.QH ? raiz.QH.marca(p.id, i, p.c, t) : t; }
+function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i]; if (o.no) return null; S.pend.shift(); if (!(p.c && p.c.q)) yaVio(p.id); const t = alDel(o.ef() || ""); if (raiz.QF) raiz.QF.marca(p.id, i, p.c || {}); return raiz.QH ? raiz.QH.marca(p.id, i, p.c, t) : t; }
 
 /* ---------- día a día ---------- */
 function tick() {

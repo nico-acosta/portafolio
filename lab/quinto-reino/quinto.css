@@ -62,7 +62,7 @@ button { cursor: pointer; }
 @keyframes baja { from { transform: translateY(-10px); opacity: 0; } }
 .modal { position: fixed; inset: 0; background: rgba(10, 9, 16, .66); z-index: 8; display: grid; place-items: end center; }
 .caja { background: var(--f1); border: 3px solid var(--oro); border-bottom-width: 6px; border-radius: 8px; width: min(100% - 1rem, 34rem); max-height: 86dvh; overflow-y: auto; margin: .5rem; margin-bottom: max(.6rem, env(safe-area-inset-bottom)); padding: 1.1rem 1.1rem .8rem; }
-.caja h2 { padding-right: 4rem; font: 600 1.55rem/1.1 var(--pix); margin: 0 0 .5rem; color: var(--oro); } .caja p { margin: 0 0 1rem; }
+.caja h2 { padding-right: 4rem; font: 600 1.55rem/1.1 var(--pix); margin: 0 0 .5rem; color: var(--oro); } .caja p { margin: 0 0 1rem; } .caja p.hilo { color: var(--t2); font-size: .85rem; margin: 0 4rem .5rem 0; }
 .portada { display: none; }
 .titulo .sup, .titulo .vel, .titulo .tabs, .titulo .hoja, .titulo .toast { display: none; }
 .titulo #mapa { grid-row: 1 / -1; grid-column: 1 / -1; }
