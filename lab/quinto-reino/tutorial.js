@@ -56,7 +56,7 @@ const A = {
     Object.assign({ t: "¿Cómo saber más sin viajar? Toca <b>Pueblo</b>." }, tab("pueblo")),
     { t: "Entra a la <b>Taberna</b>.", foco: "sub:pueblo:servicios", ok: u => u.sub.pueblo === "servicios" },
     { t: "<b>Pide rumores.</b> Por unas monedas te cuentan precios de otros pueblos y algo más.", foco: "rumor", ok: u => u.h.has("rumor") },
-    aqui("En <b>Más aquí</b> está lo opcional de cada pueblo. Ábrelo y toca <b>El rey</b>.", "corte"),
+    aqui("En <b>Más aquí</b> está lo opcional de cada pueblo. Ábrelo y toca <b>La corte</b>.", "corte"),
     { t: "Quién manda, cómo es y cuánto te aprecian. Tu fama con cada reino abre puertas y también las cierra.", bot: "Seguir" },
     aqui("Ahora mira <b>Cómo viven</b>. También está en Más aquí.", "entorno"),
     { t: "La tierra, la salud, las costumbres y lo que sabe hacer este pueblo. De aquí salen los precios de mañana.", bot: "Seguir" },

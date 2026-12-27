@@ -35,8 +35,8 @@ const av = g => { const n = def(g).et; return g.e === "lista" ? 1 : lim((g.et + 
 /* las primeras etapas cuestan menos que las últimas; en total suman X.oro */
 const oroEt = (g, i) => { const X = def(g), n = X.et; return Math.round(X.oro / n * (.7 + .6 * i / (n - 1)) * (g.f || 1)); };
 function costo(g) {
-  const S = Q.S, P = S.P, X = def(g), aqui = P.en === g.s && !P.r, bo = P.bod[g.s], c = { base: oroEt(g, g.et), mat: {}, tuyo: {}, oro: 0 }; c.oro = c.base;
-  for (const b in X.mat) { const n = X.mat[b], a = aqui ? Math.min(n, Math.floor(P.carga[b] || 0)) : 0, d = bo ? Math.min(n - a, Math.floor(bo.st[b] || 0)) : 0; c.mat[b] = n; c.tuyo[b] = [a, d]; c.oro += Math.ceil((n - a - d) * B[b].base * 1.5); } return c;
+  const S = Q.S, P = S.P, X = def(g), aqui = P.en === g.s && !P.r, c = { base: oroEt(g, g.et), mat: {}, tuyo: {}, oro: 0 }; c.oro = c.base;
+  for (const b in X.mat) { const n = X.mat[b], a = aqui ? Math.min(n, Math.floor(P.carga[b] || 0)) : 0, d = 0; c.mat[b] = n; c.tuyo[b] = [a, d]; c.oro += Math.ceil((n - a - d) * B[b].base * 1.5); } return c;
 }
 function noPuede(s, t) {
   const S = Q.S, P = S.P; if (!s || s.ruina) return "Debes estar en un pueblo"; const k = K(s); if (P.rango < 1) return "Necesitas ser Comerciante"; if (!k.yo && (P.rep[k.id] || 0) < 0) return "En " + k.n + " no confían en ti";
@@ -65,7 +65,7 @@ function empieza(t, o) {
 }
 function paga(id) {
   const S = Q.S, P = S.P, g = L().find(g => g.id === id); if (!g || g.e !== "espera") return { ok: 0, m: "" }; const c = costo(g), X = def(g); if (P.oro < c.oro) return { ok: 0, m: "Cuesta " + c.oro + "." };
-  oro(-c.oro); g.gas += c.oro; for (const b in c.tuyo) { const [a, d] = c.tuyo[b]; if (a) { P.carga[b] -= a; if (P.carga[b] <= .001) delete P.carga[b]; } if (d) { const st = P.bod[g.s].st; st[b] -= d; if (st[b] <= .001) delete st[b]; } } const s = PU(g.s); s.oro += c.base * .12; s.ira = Math.max(0, s.ira - 4);
+  oro(-c.oro); g.gas += c.oro; for (const b in c.tuyo) { const [a, d] = c.tuyo[b]; if (a) { P.carga[b] -= a; if (P.carga[b] <= .001) delete P.carga[b]; } } const s = PU(g.s); s.oro += c.base * .12; s.ira = Math.max(0, s.ira - 4);
   g.e = "obra"; g.w = X.w; g.fin = S.dia + X.w; g.ev = S.dia + Math.round(X.w * (.3 + R() * .5)); return { ok: 1, m: "Etapa " + (g.et + 1) + " de " + X.et + ": lista en " + X.w + " días." };
 }
 const auto = id => { const g = L().find(g => g.id === id); if (!g) return { ok: 0, m: "" }; g.au = g.au ? 0 : 1; return { ok: 1, m: g.au ? "Se pagará cada etapa apenas te alcance, dejándote 300 de oro." : "Volverás a pagar cada etapa a mano." }; };

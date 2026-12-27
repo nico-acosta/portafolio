@@ -8,7 +8,7 @@ function partida(sem, or, malo, dias) {
     while (Q.S.pend.length && g++ < 9) { const id = Q.S.pend[0].id, e = Q.verEvento(); if (!e) break; const op = e.op.map((o, i) => i).filter(i => !e.op[i].no); assert(op.length, "evento sin salida: " + id); ev[id] = (ev[id] || 0) + 1; const r = Q.resolver(op[Math.floor(Math.random() * op.length)]); assert(typeof r === "string" && !/undefined|NaN/.test(r + e.x + e.t), id + ": " + r); if (!P.vivo) break; }
     const s = Q.lugar();
     if (P.vivo && s && !P.r && !s.ruina) {
-      if (!(Q.vetado(s.k) && !P.disf)) { Q.S.contratos.slice().forEach(c => Q.entregar(c.id)); for (const b of Object.keys(P.carga)) Q.vender(b, 99); if (malo && Math.random() < .15) Q.operar(Q.elige(Object.keys(D.OPS)), Q.elige(Object.keys(D.METODOS)), 0); if (P.oro > 250 && P.esc < 6) Q.escolta(1); if (P.oro > 450 && !Object.keys(P.bod).length) Q.compraBodega(); if (P.deuda) Q.pagarDeuda(); }
+      if (!(Q.vetado(s.k) && !P.disf)) { Q.S.contratos.slice().forEach(c => Q.entregar(c.id)); for (const b of Object.keys(P.carga)) Q.vender(b, 99); if (malo && Math.random() < .15) Q.operar(Q.elige(Object.keys(D.OPS)), Q.elige(Object.keys(D.METODOS)), 0); if (P.oro > 250 && P.esc < 6) Q.escolta(1); if (P.deuda) Q.pagarDeuda(); }
       let m = null; for (const t of Q.S.pueblos) if (t !== s && !t.ruina && Q.dist(t, s) < 32) for (const b of D.LB) { const x = (Q.precio(t, b) * .85 - Q.precio(s, b) * 1.12) / Q.dist(t, s); if (!m || x > m[0]) m = [x, t.id, b]; }
       if (m) { Q.comprar(m[2], 12); if (Math.random() < .3) CA.paso(Q.ent(0, 2)); if (CA.ofertas().length && Math.random() < .5) { CA.sube(0); const p = CA.C().pas[0]; if (p && !Q.S.pueblos[p.d].ruina && Q.viaje(p.d)) m[1] = p.d; } Q.partir(m[1]); }
     }
@@ -47,6 +47,8 @@ require("child_process").execFileSync(process.execPath, [__dirname + "/taberna_q
 if (process.argv[2] === "taberna") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/guerra_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "guerra") process.exit(0);
+require("child_process").execFileSync(process.execPath, [__dirname + "/lealtad_quinto.js"], { stdio: "inherit" });
+if (process.argv[2] === "lealtad") process.exit(0);
 /* reinado: se corona, declara la guerra, conquista y convence pueblos */
 function reinado(sem) {
   Q.nuevo(sem, "desertor"); const P = Q.S.P; P.oro = 30000; P.rango = 3; for (const k of Q.vivosR()) P.rep[k.id] = 30; for (let i = 0; i < 9000 && !P.base; i++) P.carga = { madera: 10, hierro: 4, pan: 12 }, Q.fundar(Q.ent(0, Q.N - 1), "Fuerte"); assert(P.base); for (const e in D.EDIF) P.base.ed[e] = Math.min(4, D.EDIF[e].max); P.base.et = 3; BA.suma(P.base, 60); P.base.caja = 5000; P.base.st = { armas: 60, pan: 300 }; P.oro = 20000; Q.entrenar(60);
