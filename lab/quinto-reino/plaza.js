@@ -137,10 +137,22 @@ esc("puertas", "alerta", 5, 2, s => di("Puertas marcadas", "En " + s.n + " hay c
   o("Dejar 3 de medicina en los umbrales", () => { quita(Q.S, "medicina", 3); s.mal = Math.max(0, s.mal - .08); s.peste = s.peste ? Math.max(.005, s.peste - .05) : 0; rep(s, 7); hecho("pan", s); return "Al pasar de vuelta, los frascos ya no están. En su lugar hay una piedra pintada."; }, "Se enferma menos gente", hay(Q.S, "medicina", 3)),
   o("Dejar comida (5)", () => { daC(5); rep(s, 4); s.hambre *= .9; return "La flauta se detiene un momento. Después toca otra cosa, algo más rápido."; }, "", faltaC(5)),
   o("Silbar la misma melodía al pasar", () => "Del otro lado te contestan. Es lo único que se puede hacer hoy, y no es poco.")]), 8, s => s.peste > .02 || s.mal > .35);
-esc("ninos", "risa", 3, 5, s => di("Te siguen", "Seis niños de " + s.n + " caminan detrás de tu carreta. Si te das vuelta, miran el cielo.", [
+/* tres versiones de los niños: cuál toca depende de la escena, no del azar */
+const NINOS = [
+s => di("Te siguen", "Seis niños de " + s.n + " caminan detrás de tu carreta. Si te das vuelta, miran el cielo.", [
   o("Dejarlos subir un rato", () => { rep(s, 1); ira(s, -1); return "Das dos vueltas a la plaza a cuatro monedas por hora, si alguien pagara. Uno se baja mareado y orgulloso."; }),
   o("Contarles de un lugar lejano", () => { const l = vivosP().filter(x => x !== s && Q.dist(x, s) > 25), x = l.length ? l[(Q.S.dia + s.id) % l.length] : null; return x ? "Les cuentas de " + x.n + ". Preguntan si allá la gente también tiene ombligo. Les dices que casi todos." : "Les cuentas del fin del camino. Quieren saber qué hay después."; }),
-  o("Enseñarles a contar con monedas (3)", () => { oro(Q.S, -3); rep(s, 2); return "Aprenden rapidísimo. Demasiado: las tres monedas no vuelven, y te explican por qué, con números."; }, "", paga(Q.S, 3))]), 3, s => s.hambre < .1 && !s.peste);
+  o("Enseñarles a contar con monedas (3)", () => { oro(Q.S, -3); rep(s, 2); return "Aprenden rapidísimo. Demasiado: las tres monedas no vuelven, y te explican por qué, con números."; }, "", paga(Q.S, 3))]),
+s => di("El ejército", "Los niños de " + s.n + " formaron un ejército con escobas. Tu carreta es el castillo que hay que tomar. Ya hay uno arriba, con un colador en la cabeza, declarando la victoria.", [
+  o("Defender el castillo", () => { ira(s, -3); rep(s, 1); return "Resistes con dos repollos y mucho grito. Te toman prisionero. Las condiciones son duras: tienes que decir “me rindo” en tres idiomas."; }),
+  o("Entregar el castillo con un discurso", () => { ira(s, -2); return "Te subes al saco de trigo y entregas las llaves, que son una cuchara. Se quedan mudos. Nunca les habían entregado nada con tanta seriedad."; }),
+  o("Repartir 2 de comida entre los dos bandos", () => { daC(2); rep(s, 3); return "La guerra termina en el acto. El general del colador pregunta si mañana también hay castillo."; }, "", faltaC(2))]),
+s => di("La adivinanza", "Una niña de " + s.n + " se planta frente a tu carreta. Los demás esperan detrás, muy serios. “Si contesta, pasa”, dice. “¿Qué es lo que mientras más le quitas, más grande es?”", [
+  o("“Un hoyo”", () => { rep(s, 2); return "Se miran. Deliberan. “Era ‘mi hermano’, pero está bien”, dice. Se corren todos a la vez, como una puerta."; }),
+  o("“No sé”", () => { ira(s, -3); return "Hay una fiesta. Nadie grande les había dicho nunca “no sé”. Te lo explican entre todos, a gritos, con dibujos en la tierra."; }),
+  o("Contestar con otra adivinanza", () => { rep(s, 1); return "Les dejas la del huevo. A la noche, mientras duermes, golpean la lona. “¡El huevo!”, grita una voz, y se oyen pies corriendo."; })])
+];
+esc("ninos", "risa", 3, 5, (s, ps, q, e) => NINOS[((e && e.id || 0) + s.id) % 3](s), 3, s => s.hambre < .1 && !s.peste);
 esc("mercado", "oro", 3, 6, s => di("Día de mercado", "No cabe nadie más en " + s.n + ". Hay quesos del tamaño de una rueda y una rueda que venden como queso.", [
   o("Ayudar a una vieja con sus canastos", () => { const l = vivosP().filter(x => x !== s).sort((a, b) => Q.dist(a, s) - Q.dist(b, s)).slice(0, 4).sort((a, b) => ((Q.S.P.vis[a.id] || { d: -999 }).d) - ((Q.S.P.vis[b.id] || { d: -999 }).d))[0]; if (!l) return "Pesan como piedras. Son piedras. No explica nada."; const p = {}; D.LB.forEach(b => { p[b] = +Q.precio(l, b).toFixed(1); }); Q.S.P.vis[l.id] = { d: Q.S.dia, p }; return "Viene de " + l.n + " y te cuenta el precio de absolutamente todo. Ahora sabes cuánto vale el pan allá, y cuánto ronca su marido."; }, "Quizás te cuente algo útil"),
   o("Comer lo que estén friendo (2)", () => { oro(Q.S, -2); return "No preguntas qué es. Está buenísimo. Mejor sigues sin preguntar."; }, "", paga(Q.S, 2)),
@@ -277,8 +289,8 @@ function llega() {
   /* primero lo prometido */
   for (const x of PR()) { const p = per(x.p), q = x.q && per(x.q), esta = y => y && libre(y) && !y.r && y.en === s.id; if (x.k === "carta" && esta(q)) pon("entrega", q, { x: x.id }); else if (x.k === "guarda" && S.dia - x.d > 25 && esta(p)) pon("devuelve", p, { x: x.id }); else if ((x.k === "presta" || x.k === "invento") && S.dia >= x.h && esta(p)) { if (x.ok === undefined) x.ok = x.k === "invento" ? R() < .6 : R() < (tiene(p, "mentiroso") ? .3 : tiene(p, "leal") || tiene(p, "generoso") ? .95 : .78); pon("paga", p, { x: x.id, ok: x.ok }); } }
   if (!P.bus.length && S.dia >= (P.busS || 0) && S.dia > 30 && R() < .85) {
-    const c = []; for (const p of enP(s)) for (const k in PET) { const T = PET[k]; if (!T.w || (S.busD || {})[k] > S.dia - 30) continue; const x = T.si(p, s); if (x) c.push([T.w * (p.rel > 5 || p.mem ? 1.5 : 1), k, p, x]); }
-    if (c.length) { let r = R() * c.reduce((a, x) => a + x[0], 0); const x = c.find(x => (r -= x[0]) <= 0) || c[0]; pon(x[1], x[2], x[3]); S.busD = S.busD || {}; S.busD[x[1]] = S.dia; P.busS = S.dia + ent(2, 6); }
+    const c = []; for (const p of enP(s)) for (const k in PET) { const T = PET[k]; if (!T.w || (S.busD || {})[k] > S.dia - 60) continue; const nu = Q.nuevoE("p:" + k); if (!nu) continue; const x = T.si(p, s); if (x) c.push([nu * T.w * (p.rel > 5 || p.mem ? 1.5 : 1), k, p, x]); }
+    if (c.length) { let r = R() * c.reduce((a, x) => a + x[0], 0); const x = c.find(x => (r -= x[0]) <= 0) || c[0]; pon(x[1], x[2], x[3]); S.busD = S.busD || {}; S.busD[x[1]] = S.dia; Q.yaVio("p:" + x[1]); P.busS = S.dia + ent(2, 6); }
   }
   /* las canciones sobre ti */
   const c = (S.can || []).find(c => c.s[s.id] !== undefined && !(c.oi || []).includes(s.id)); if (c && abre("cantan", s, [], c.id)) c.oi = (c.oi || []).concat(s.id);

@@ -304,7 +304,7 @@ function dia() {
   if (S.pend.length || S.dia < c.prox || P.r.length - P.i < 3) return; const pa = c.pas.find(p => !p.ev);
   if (pa && R() < .3) { pa.ev = 1; c.prox = S.dia + 4; Q.evento("p_" + pa.t, {}); return; }
   if (R() > .3) return; const op = [];
-  for (const id in E) { const e = E[id]; if (!e.w || (c.v[id] || -9999) > S.dia - e.cada) continue; const x = e.si(S, Q); if (!x) continue; let w = e.w; if (e.tipo === "mal") w *= c.paso === 1 ? 1.8 : c.paso === 2 ? .6 : suerte() ? .6 : 1; if (e.tipo === "bien") w *= (c.paso === 2 ? 1.6 : 1) * (suerte() ? 1.5 : 1); op.push([w, id, x === true || x === 1 ? {} : x]); }
+  for (const id in E) { const e = E[id]; if (!e.w || (c.v[id] || -9999) > S.dia - e.cada) continue; const x = e.si(S, Q); if (!x) continue; let w = e.w * Q.nuevoE(id); if (!w) continue; if (e.tipo === "mal") w *= c.paso === 1 ? 1.8 : c.paso === 2 ? .6 : suerte() ? .6 : 1; if (e.tipo === "bien") w *= (c.paso === 2 ? 1.6 : 1) * (suerte() ? 1.5 : 1); op.push([w, id, x === true || x === 1 ? {} : x]); }
   if (!op.length) return; let r = R() * op.reduce((a, o) => a + o[0], 0); const x = op.find(o => (r -= o[0]) <= 0) || op[0]; c.v[x[1]] = S.dia; c.prox = S.dia + Q.ent(4, 8); S.proxEv = Math.max(S.proxEv || 0, S.dia + 4); Q.evento(x[1], x[2]);
 }
 /* al llegar se cierran las cuentas que quedaron abiertas */

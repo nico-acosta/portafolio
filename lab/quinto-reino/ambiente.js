@@ -27,7 +27,7 @@ const ESC = { boda: "boda", funeral: "duelo", torneo: "vitores", separa: "triste
 const ASUN = { amor: "amor", pelea: "espada", casa: "triste", paga: "bolsa", sueno: "laud", dados: "bolsa", miedo: "buho", regalo: "amor", verdad: "sombra", huerto: "tierra", oficio: "martillo", echa: "triste", teatro: "aplauso", gato: "gato", escuela: "papel", ruido: "duda", piedra: "duda", fiesta: "fiesta" };
 const ANI = { lobo: "lobo", oso: "oso", ciervo: "hojas", conejo: "hojas", oveja: "oveja", caballo: "caballo", castor: "castor", zorro: "zorro", jabali: "jabali", cuervo: "cuervo" };
 function deEvento(p, e) {
-  const c = p.c || {}, S = Q.S; let n = ID[p.id]; if (n) return VALE[n] || n;
+  const c = p.c || {}, S = Q.S; const B = (raiz.QBU || {}).SO || {}, x0 = p.id === "busca" ? (S.P.bus || []).find(x => x.id === c.i) : p.id === "asunto" ? (S.P.cgo || []).find(x => x.id === c.i) : null; let n = ID[p.id] || B[p.id] || x0 && B[(p.id === "busca" ? "p:" : "a:") + x0.k]; if (n) return VALE[n] || n;
   if (p.id === "escena") { const x = (S.esc || []).find(x => x.id === c.i); if (x) return deEscena(x); } if (p.id === "animal") { const a = S.fauna.find(a => a.id === c.i); if (a && ANI[a.t]) return ANI[a.t]; } if (p.id === "marca") return "pajaro"; if (p.id === "asunto") { const x = (S.P.cgo || []).find(x => x.id === c.i); if (x && ASUN[x.k]) return ASUN[x.k]; }
   const t = DICE.find(d => d[0].test(e.t)) || DICE.find(d => !d[2] && d[0].test(e.x.replace(/ del? [A-ZÁÉÍÓÚÑ][a-zñáéíóú]+/g, ""))); return t ? t[1] : "evento";
 }

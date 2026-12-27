@@ -234,7 +234,7 @@ function dia() {
   if (P.r && l.length && S.dia % 4 === 1 && R() < .8) { if (l.length > 1) { const a = elige(l), b = elige(l.filter(x => x !== a)), c = CH.filter(x => x[0](a, b)), x = elige(c); sien(a, b, x[1] + ent(-1, 2)); C().esc = x[2](a, b); } else C().esc = elige(SOLO)(l[0]); J.H.anota(C().esc); }
   /* asuntos que te traen */
   P.cgo = CG().filter(x => S.dia - x.d < 26 && (x.c.ba ? cPor(x.a) : nPor(x.a) && (!x.b || nPor(x.b))));
-  if (l.length && S.dia >= (P.cgS || 0) && !CG().some(x => !x.c.ba)) { const c = []; for (const a of l) for (const k in ASU) { if ((P.cgD || {})[k] > S.dia - 120) continue; const s2 = ASU[k].si.length > 1; for (const b of s2 ? l.filter(x => x !== a) : [null]) if (ASU[k].si(a, b)) c.push([ASU[k].w, k, a, b]); } if (c.length && R() < .2) { let r = R() * c.reduce((a, x) => a + x[0], 0); const x = c.find(x => (r -= x[0]) <= 0) || c[0]; pide(x[1], x[2], x[3]); P.cgD = P.cgD || {}; P.cgD[x[1]] = S.dia; P.cgS = S.dia + ent(9, 20); } }
+  if (l.length && S.dia >= (P.cgS || 0) && !CG().some(x => !x.c.ba)) { const c = []; for (const a of l) for (const k in ASU) { if ((P.cgD || {})[k] > S.dia - 120) continue; const s2 = ASU[k].si.length > 1; for (const b of s2 ? l.filter(x => x !== a) : [null]) if (ASU[k].si(a, b)) c.push([ASU[k].w * Math.max(.02, Q.nuevoE("a:" + k)), k, a, b]); } if (c.length && R() < .2) { let r = R() * c.reduce((a, x) => a + x[0], 0); const x = c.find(x => (r -= x[0]) <= 0) || c[0]; pide(x[1], x[2], x[3]); P.cgD = P.cgD || {}; P.cgD[x[1]] = S.dia; Q.yaVio("a:" + x[1]); P.cgS = S.dia + ent(9, 20); } }
   /* la base */
   const b = base(); if (b) {
     const cs = CAR(); if (S.dia % 12 === 0 && cs.length < Math.min(5, Math.floor(BA.pob(b) / 3))) { const f = R() < .5, r = elige(Object.keys(b.gente).filter(r => r !== "libre" && b.gente[r] > 0).concat("libre")); cs.push({ id: Q._.nid(), n: elige(f ? D.REYES_F : D.REYES_M) + " " + elige(APO), f, of: r, ca: elige(vP()).id }); } if (cs.length > BA.pob(b)) cs.length = Math.max(0, BA.pob(b));
@@ -244,14 +244,14 @@ function dia() {
   if (P.r && S.dia >= (P.anE || 0) && R() < .16) { const k = delCamino(), q = P.r[Math.min(P.r.length - 1, P.i + 4)]; if (k && q !== undefined && P.r.length - P.i > 6 && S.ter[q] > T.COSTA && S.ter[q] !== T.RIO) { const s = cerca(vP(), { x: q % Q.W, y: Math.floor(q / Q.W) }), e = PL.abre(k, s, [], k === "trampa" ? elige(["ciervo", "zorro", "lobo"]) : undefined, { x: lim(q % Q.W + elige([-1.6, 1.6]), 1, Q.W - 2), y: Math.floor(q / Q.W) + 1 }); if (e) { P.anE = S.dia + ent(11, 24); PL.visto(e); } } }
 }
 /* al llegar a la base alguien quiere contarte algo */
-function visitaB() { const S = Q.S, P = S.P, b = base(), c = []; for (const a of CAR()) for (const k in ASB) { if ((b.cgD || {})[k] > S.dia - 200) continue; const x = ASB[k].si(a, b); if (x) c.push([ASB[k].w, k, a, x === true || x === 1 ? {} : x]); } if (!c.length) return; let r = R() * c.reduce((a, x) => a + x[0], 0); const x = c.find(x => (r -= x[0]) <= 0) || c[0]; pide(x[1], x[2], null, Object.assign({ ba: 1 }, x[3])); b.cgD = b.cgD || {}; b.cgD[x[1]] = S.dia; b.cgS = S.dia + ent(14, 30); P.cgo = CG(); }
+function visitaB() { const S = Q.S, P = S.P, b = base(), c = []; for (const a of CAR()) for (const k in ASB) { if ((b.cgD || {})[k] > S.dia - 200) continue; const x = ASB[k].si(a, b); if (x) c.push([ASB[k].w * Math.max(.02, Q.nuevoE("a:" + k)), k, a, x === true || x === 1 ? {} : x]); } if (!c.length) return; let r = R() * c.reduce((a, x) => a + x[0], 0); const x = c.find(x => (r -= x[0]) <= 0) || c[0]; pide(x[1], x[2], null, Object.assign({ ba: 1 }, x[3])); b.cgD = b.cgD || {}; b.cgD[x[1]] = S.dia; Q.yaVio("a:" + x[1]); b.cgS = S.dia + ent(14, 30); P.cgo = CG(); }
 
 /* ---------- para la pantalla: solo leen ---------- */
 const animo = n => n.le > 78 ? ["te seguiría a cualquier parte", "bien"] : n.le > 52 ? ["está a gusto", ""] : n.le > 28 ? ["anda callad" + o3(n, "o", "a"), "tenue"] : ["piensa en irse", "mal"];
 const asuntos = () => (Q.S.P.cgo || []).filter(x => x.c.ba ? Q.enBase() && !Q.S.P.r && (base() || {}).car && cPor(x.a) : nPor(x.a) && (!x.b || nPor(x.b))).map(x => ({ id: x.id, n: x.c.ba ? cPor(x.a).n : nPor(x.a).n + (x.b && nPor(x.b) ? " y " + corto(nPor(x.b)) : ""), q: x.c.ba ? may(OFI(cPor(x.a).of)) : "De tu escolta", ba: !!x.c.ba }));
 const pareja = n => n.pj && nPor(n.pj);
 const delCamino = () => { const l = Object.keys(PL.ESC).filter(k => PL.ESC[k].cam && (!PL.ESC[k].csi || PL.ESC[k].csi())).map(k => [PL.ESC[k].cam * PL.nuevo(k), k]).filter(x => x[0]); let r = R() * l.reduce((a, x) => a + x[0], 0); const x = l.find(x => (r -= x[0]) <= 0); return x && x[1]; };
-/* --- ir hasta algo que está en medio del camino. P.pto es ese punto (destino -3) y P.sig el viaje que quedó pendiente --- */
+/* --- ir hasta algo que está en medio del camino. P.pto es ese punto (destino -3) y P.via el viaje que quedó pendiente --- */
 const NP = { trampa: "un ruido entre las ramas", barro: "un potro atascado", cachorro: "un bulto junto al camino", nido: "un nido caído" };
 const meta_ = (k, i) => k === "e" ? (Q.S.esc || []).find(e => e.id === i && e.l < 0) : MA().find(m => m.id === i);
 function punto(o) {
@@ -263,14 +263,14 @@ const lejos = (k, i) => { const P = Q.S.P, o = meta_(k, i); if (!o || P.obs || Q
 const vas = (k, i) => { const P = Q.S.P; return !!P.r && P.dest === -3 && !!P.pto && P.pto.k === k && P.pto.i === i; };
 function ve(k, i) {
   const S = Q.S, P = S.P, o = meta_(k, i); if (!o || P.obs || S.tuto) return { ok: 0, m: "Ya no está." }; const p = punto(o), d = lejos(k, i); if (!p || !d) return { ok: 0, m: "No hay camino por tierra hasta ahí." };
-  const sig = P.r && P.dest !== -3 ? { d: P.dest, o: C().desde } : P.r || P.en === -3 ? P.sig || null : null, t = k === "e" ? NP[o.k] || PL.ESC[o.k].np || "algo junto al camino" : verM(o).t; P.pto = { x: p.x, y: p.y, n: t[0].toLowerCase() + t.slice(1), k, i };
-  const r = Q.partir(-3); if (!r.ok) return r; P.sig = sig; if (!P.r) { alli(); return { ok: 1, m: "" }; } return { ok: 1, m: "Vas hacia allá. Llegas en " + (d === 1 ? "un día." : "unos " + d + " días.") };
+  const sig = P.r && P.dest !== -3 ? { d: P.dest, o: C().desde } : P.r || P.en === -3 ? P.via || null : null, t = k === "e" ? NP[o.k] || PL.ESC[o.k].np || "algo junto al camino" : verM(o).t; P.pto = { x: p.x, y: p.y, n: t[0].toLowerCase() + t.slice(1), k, i };
+  const r = Q.partir(-3); if (!r.ok) return r; P.via = sig; if (!P.r) { alli(); return { ok: 1, m: "" }; } return { ok: 1, m: "Vas hacia allá. Llegas en " + (d === 1 ? "un día." : "unos " + d + " días.") };
 }
 function alli() { const p = Q.S.P.pto, o = p && meta_(p.k, p.i); C().esc = ""; if (!o) return Q.aviso("Cuando llegas, ya no queda nada que ver."); if (p.k === "e") o.h = Math.max(o.h, Q.S.dia + 6); Q.evento(p.k === "e" ? "escena" : "marca", { i: p.i }); }
 /* el viaje que dejaste a medias, si todavía tiene sentido */
-const sigue = () => { const g = Q.S.P.sig, s = g && Q.sitioDe(g.d); return s && !s.ruina && Q.viaje(g.d) ? { d: g.d, n: s.n, dias: Q.viaje(g.d).dias } : null; };
+const sigue = () => { const g = Q.S.P.via, s = g && Q.sitioDe(g.d); return s && !s.ruina && Q.viaje(g.d) ? { d: g.d, n: s.n, dias: Q.viaje(g.d).dias } : null; };
 const apuro = () => { const P = Q.S.P; return (P.r || P.en === -3) && !P.obs ? (Q.S.esc || []).filter(e => PL.ESC[e.k] && PL.ESC[e.k].cam && e.l < 0 && dist(e, P) < 14).sort((a, b) => dist(a, P) - dist(b, P)).map(e => ({ id: e.id, i: PL.ESC[e.k].i, t: (PL.leer(e) || {}).t, cerca: PL.cerca(e), vas: vas("e", e.id) })).filter(x => x.t)[0] : null; };
 
-raiz.QCO = { ve, alli, lejos, vas, sigue, ANI, ASU, ASB, MUN, CH, con, sube, puedes, toca, juega, edadP, etapaP, deja, noDeja, nomM, nivA, aniosM, verM, cercaM, MA, NO, llena, nuevoN, pide, asuntos, animo, pareja, apuro, dia, llega, visitaB, toca30, anotaM, CAR };
+raiz.QCO = { H: { opi, sien, tn, le: (n, x) => { n.le = lim(n.le + x, 0, 100); }, base, CAR, OFI }, ve, alli, lejos, vas, sigue, ANI, ASU, ASB, MUN, CH, con, sube, puedes, toca, juega, edadP, etapaP, deja, noDeja, nomM, nivA, aniosM, verM, cercaM, MA, NO, llena, nuevoN, pide, asuntos, animo, pareja, apuro, dia, llega, visitaB, toca30, anotaM, CAR };
 if (typeof module !== "undefined") module.exports = raiz.QCO;
 })(typeof window !== "undefined" ? window : globalThis);

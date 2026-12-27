@@ -62,7 +62,7 @@ const AP = {
 };
 const apodo = () => { const a = Q.S.P && Q.S.P.ap; return a && AP[a.id] ? a : null; }, nomA = a => a ? a.n || AP[a.id].n : "", pw = x => { const a = Q.S && Q.S.P ? apodo() : null; return a && x !== "riesgo" ? AP[a.id].pw[x] || 0 : 0; }, riesgo = () => { const a = apodo(); return a ? AP[a.id].pw.riesgo || 1 : 1; };
 function revisa() {
-  const S = Q.S, P = S.P, a = apodo(), l = Object.keys(AP).map(id => [id, AP[id].p()]).sort((x, y) => y[1] - x[1]), m = l[0], ac = a ? AP[a.id].p() : 0; if (m[1] < 1 || a && m[0] === a.id || a && m[1] < Math.max(1, ac) * 1.2 || P.apN && P.apN[m[0]] > S.dia || S.pend.length) return;
+  const S = Q.S, P = S.P, a = apodo(), l = Object.keys(AP).map(id => [id, AP[id].p()]).sort((x, y) => y[1] - x[1]), m = l[0], ac = a ? AP[a.id].p() : 0; if (m[1] < 1 || a && m[0] === a.id || a && m[1] < Math.max(1, ac) * 1.2 || P.apN && P.apN[m[0]] > S.dia || P.apD > S.dia || S.pend.length) return; P.apD = S.dia + 480;   /* un apodo dura: a lo más uno cada cuatro años */
   const h = m[0] === "volvio" ? H().filter(h => h.t === "reliquia").pop() : null; Q.evento("vApodo", { id: m[0], n: h ? "Quien Devolvió " + M(h.x) : AP[m[0]].n });
 }
 
