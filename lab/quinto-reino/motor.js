@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.34.1";
+const W = 112, H = 112, N = W * H, VERSION = "0.34.2";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -455,9 +455,10 @@ const pVenta = (s, b, m) => (m || precio(s, b)) * (.97 - impuesto(s)) * TE("vend
 function tengo(b) { const P = S.P; let n = P.carga[b] || 0; if (P.base) n += P.base.st[b] || 0; return n; }
 const malPueblo = s => s.hambre > .12 || s.peste > 0 || S.ejercitos.some(e => e.sitio && e.d === s.id);
 /* recorre unidad por unidad: comprar mucho encarece, vender mucho abarata */
+const dec1 = n => n.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 function cotiza(s, b, q, compra) { const o = objetivo(s, b), im = impuesto(s); let st = s.st[b], t = 0, n = 0; for (; n < q; n++) { if (compra && st < 1) break; const p = B[b].base * lim(Math.pow(o / (st + (compra ? -1 : 1) * .5 + o * .12), .75), .3, B[b].nu ? 2.4 : 6); const u = compra ? p * (1.03 + im) : p * (.97 - im) * (tal("buitre") && malPueblo(s) ? 1.2 : 1); if (!compra && t + u > s.oro) break; t += u; st += compra ? -1 : 1; } return { t: Math.round(t * 10) / 10, n }; }
 function comprable(s, b) { let q = Math.min(libre(), Math.floor(s.st[b])), n = 0, t = 0; const o = objetivo(s, b), im = impuesto(s); let st = s.st[b]; while (n < q) { const p = B[b].base * lim(Math.pow(o / (st - .5 + o * .12), .75), .3, B[b].nu ? 2.4 : 6) * (1.03 + im); if (t + p > S.P.oro) break; t += p; st--; n++; } return n; }
-function comprar(b, q) { const s = lugar(), P = S.P; q = Math.min(q, comprable(s, b)); if (q < 1) return { ok: 0, m: "No te alcanza el oro, el espacio o no queda." }; const c = cotiza(s, b, q, true), ya = P.med[b] ? tengo(b) : 0; P.med[b] = ((P.med[b] || 0) * ya + c.t) / (ya + c.n); P.oro -= c.t; s.oro += c.t; s.st[b] -= c.n; P.carga[b] = (P.carga[b] || 0) + c.n; P.st.compras += c.t; P.ult[b] = c.t / c.n; visita(); return { ok: 1, m: "Compras " + c.n + " de " + B[b].n.toLowerCase() + " por " + Math.round(c.t) + "." }; }
+function comprar(b, q) { const s = lugar(), P = S.P; q = Math.min(q, comprable(s, b)); if (q < 1) return { ok: 0, m: "No te alcanza el oro, el espacio o no queda." }; const c = cotiza(s, b, q, true), ya = P.med[b] ? tengo(b) : 0; P.med[b] = ((P.med[b] || 0) * ya + c.t) / (ya + c.n); P.oro -= c.t; s.oro += c.t; s.st[b] -= c.n; P.carga[b] = (P.carga[b] || 0) + c.n; P.st.compras += c.t; P.ult[b] = c.t / c.n; visita(); return { ok: 1, m: "Compras " + c.n + " de " + B[b].n.toLowerCase() + " por " + dec1(c.t) + "." }; }
 /* deshacer: solo compras y ventas, de la última a la primera. Cada trato guarda cómo estaba todo lo que toca (también el azar, para que
    repetirlo dé lo mismo) y una huella de cómo quedó. Si pasa un día o haces cualquier otra cosa, la huella no calza y ya no se puede */
 let tratos = [];
@@ -476,7 +477,7 @@ function deshacer() {
 function casoDe(s, b) { return S.P.casos.find(c => !c.cerrado && c.k === s.k && S.dia - c.d < 50 && c.bienes.includes(b)); }
 function vender(b, q) {
   const s = lugar(), P = S.P; q = Math.min(q, P.carga[b] || 0); const c = cotiza(s, b, q, false); if (c.n < 1) return { ok: 0, m: "A " + s.n + " no le queda oro para comprarte." };
-  P.oro += c.t; s.oro -= c.t; s.st[b] += c.n; P.carga[b] -= c.n; if (P.carga[b] <= 0) delete P.carga[b]; P.st.ventas += c.t; let m = "Vendes " + c.n + " de " + B[b].n.toLowerCase() + " por " + Math.round(c.t) + "."; const gan = P.med[b] ? Math.round(c.t - P.med[b] * c.n) : 0; if (gan) m += gan > 0 ? " Ganas " + gan + "." : " Pierdes " + -gan + "."; P.uv[b] = { u: c.t / c.n, s: s.id, d: S.dia };
+  P.oro += c.t; s.oro -= c.t; s.st[b] += c.n; P.carga[b] -= c.n; if (P.carga[b] <= 0) delete P.carga[b]; P.st.ventas += c.t; let m = "Vendes " + c.n + " de " + B[b].n.toLowerCase() + " por " + dec1(c.t) + "."; const gan = P.med[b] ? Math.round((c.t - P.med[b] * c.n) * 10) / 10 : 0; if (gan) m += gan > 0 ? " Ganas " + dec1(gan) + "." : " Pierdes " + dec1(-gan) + "."; P.uv[b] = { u: c.t / c.n, s: s.id, d: S.dia };
   const k = S.reinos[s.k]; masRep(k.id, .02 * c.n); if (D.COMIDA.includes(b) && s.hambre > .12) { masRep(k.id, (tal("pueblo") ? .5 : .22) * c.n); m += " La gente te lo agradece."; }
   if (b === "medicina" && s.peste) masRep(k.id, .5 * c.n);
   if (b === "armas" && enGuerra(k)) { (s.culpaArmas = s.culpaArmas || {}); S.pueblos.forEach(o => { if (k.guerra[o.k]) (o.culpaArmas = o.culpaArmas || {})[k.id] = S.dia; }); masRep(k.id, .25 * c.n); for (const e in k.guerra) if (rnd() < .5) { masRep(+e, -.55 * c.n); m += " Espías de " + S.reinos[e].n + " tomaron nota."; } }
