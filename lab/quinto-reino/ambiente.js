@@ -34,7 +34,7 @@ function deEvento(p, e) {
 const deEscena = x => ESC[x.k] || (x.q || {}).so || (raiz.QPL.ESC[x.k] || {}).so || CARA[(raiz.QPL.ESC[x.k] || {}).i] || "evento";
 /* lo que suena al tocar un botón. Lo que no está aquí suena a madera */
 const BOTON = {
-  compra: "compra", objC: "bolsa", vende: "vende", entrega: "vende", carV: "vende", paga: "bolsa", presta: "bolsa", regala: "bolsa", dona: "bolsa", ofrenda: "bolsa", soborna: "bolsa", esc: "bolsa", graP: "bolsa", cieF: "bolsa", tributo: "bolsa", ir: "parte", va: "parte", carN: "parte", ritmo: "cascos", rumor: "brindis", invita: "brindis", juega: "perro",
+  compra: "compraS", objC: "bolsa", vende: "vendeS", entrega: "vende", carV: "vende", paga: "bolsa", presta: "bolsa", regala: "bolsa", dona: "bolsa", ofrenda: "bolsa", soborna: "bolsa", esc: "bolsa", graP: "bolsa", cieF: "bolsa", tributo: "bolsa", ir: "parte", va: "parte", carN: "parte", ritmo: "cascos", rumor: "brindis", invita: "brindis", juega: "perro",
   edif: "martillo", funda: "martillo", obOk: "martillo", obF: "martillo", graOk: "martillo", mej: "martillo", amur: "martillo", bodega: "tranca", bguarda: "tranca", bsaca: "tranca", guarda: "tranca", saca: "tranca", btodoB: "tranca", bpide: "tranca", entrena: "tambor", reclu: "tambor", marcha: "tambor", guarn: "tambor", tro: "tambor", declara: "guerra", ataca: "batalla", paz: "campana", alia: "campana", predica: "campana", fundaFe: "campana",
   cieC: "papel", cieE: "papel", nombra: "gloria", destituye: "puerta", espia: "sombra", manda: "sombra", ponInf: "sombra", intriga: "sombra", culpa: "sombra", pista: "misterio", leal: "vitores", audiencia: "puerta", favorK: "puerta", subasta: "tranca", sala: "misterio", oye: "", mira: "", asun: "", marca: "", puerta: "", explora: ""
 };

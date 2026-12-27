@@ -14,8 +14,15 @@ function listo() {
 }
 const baja = ruta => fetch("sonidos/" + ruta + V).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((si, no) => { const p = ctx.decodeAudioData(b, si, no); if (p && p.catch) p.catch(no); }));
 function carga() { if (banco || pide || !listo()) return; pide = baja("efectos.mp3").then(b => { banco = b; }).catch(() => { setTimeout(() => { pide = null; }, 20000); }); }
+/* lo que se toca muchas veces seguidas (comprar y vender) suena corto y apagado, y cada repetición baja un poco más: [desde dónde del efecto, cuánto dura, cuándo, tono, fuerza] */
+const LEVE = { compraS: [["compra", .2, .08, 0, .95, .6]], vendeS: [["compra", .06, .09, 0, .95, .6], ["compra", .015, .09, .085, 1.12, .45]] }; let seg = 0, tL = -9e9;
+function leve(n, v) {
+  const t = performance.now(); if (!ve || !listo()) return false; carga(); if (!banco || vivos > 9 || t - tL < 60) return false; seg = t - tL < 2500 ? Math.min(seg + 1, 4) : 0; tL = t; const k = (v === undefined ? 1 : lim(v)) * Math.pow(.78, seg);
+  try { for (const [de, a, d, en, tono, f] of LEVE[n]) { const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(), t0 = ctx.currentTime + en; s.buffer = banco; s.playbackRate.value = tono * (.97 + Math.random() * .06); q.type = "lowpass"; q.frequency.value = 3000; q.Q.value = .4; g.gain.setValueAtTime(f * k, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + d * 1.6); s.connect(q); q.connect(g); g.connect(gE); vivos++; s.onended = () => { vivos--; g.disconnect(); }; s.start(t0, M.E[de][0] + a, d * 1.8); } return true; } catch (e) { return false; }
+}
 /* n: nombre; v: fuerza de 0 a 1; pan: de -1 a 1 */
 function suena(n, v, pan) {
+  if (LEVE[n]) return leve(n, v);
   const m = M.E[n], t = performance.now(); if (!m || !ve || !listo()) return false; carga(); if (!banco || vivos > 9 || t - (ult[n] || -9e9) < 90) return false; ult[n] = t;
   try {
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = banco; s.playbackRate.value = .96 + Math.random() * .08; g.gain.value = v === undefined ? 1 : lim(v); s.connect(g); let f = g;
