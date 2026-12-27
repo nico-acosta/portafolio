@@ -3,7 +3,7 @@
 "use strict";
 const AN = raiz.QAN || require("./antes.js"), B = raiz.QBU, { Q, R, lim, OR, P_, g_, K, RP, I, SO, CM, ST, G, H_, X, F_, daC, precios, otroP, suerte } = B.H, { animo, sube } = B.H2, SOE = B.SO, REG = {}, VAN = {};
 const o = (t, ef, n, no) => ({ t, n, no: no || "", ef }), di = (t, x, op) => ({ t, x, op }), DE = [30, 300, 800], sig = n => { const P = Q.S.P; P.sig = lim((P.sig || 0) + n, 0, .35); };
-const O = (or, k, so, ver) => { const l = VAN[or] = VAN[or] || [], i = l.length; l.push(k); SOE[k] = so; REG[k] = { peso: 70, cada: 400, or, i, si: S => { const P = S.P, s = Q.lugar(); return !S.tuto && P.or === or && s && !s.ruina && !P.r && !Q.vetado(s.k) && !(P.vs || {})[k] && (!i || (P.vs || {})[l[i - 1]]) && S.dia > DE[i] + 37 ? { s: s.id } : null; }, ver: (S, q, c) => { const s = S.pueblos[c.s]; return s && !s.ruina ? ver(s, S) : null; } }; };
+const O = (or, k, so, ver) => { const l = VAN[or] = VAN[or] || [], i = l.length; l.push(k); SOE[k] = so; REG[k] = { peso: 300, cada: 400, or, i, si: S => { const P = S.P, s = Q.lugar(); return !S.tuto && P.or === or && s && !s.ruina && !P.r && !Q.vetado(s.k) && !(P.vs || {})[k] && (!i || (P.vs || {})[l[i - 1]]) && S.dia > DE[i] + 37 ? { s: s.id } : null; }, ver: (S, q, c) => { const s = S.pueblos[c.s]; return s && !s.ruina ? ver(s, S) : null; } }; };
 
 O("panadera", "opan1", "fuego", s => di("Ese pan lo conozco", "Una panadera de " + s.n + " huele tu carreta, se detiene y te mira las manos. “Tú eres de la casa del horno azul”, dice. “Tu abuela me enseñó a trenzar.”", [
   o("Trenzar un pan con ella", () => { RP(s, 5); suerte(8); return "Las manos se acuerdan solas. Le quedan iguales, trenza por trenza. " + G("pan", 6); }, "Te llevarás algo"),
