@@ -31,7 +31,7 @@ function deEvento(p, e) {
   if (p.id === "escena") { const x = (S.esc || []).find(x => x.id === c.i); if (x) return deEscena(x); } if (p.id === "animal") { const a = S.fauna.find(a => a.id === c.i); if (a && ANI[a.t]) return ANI[a.t]; } if (p.id === "marca") return "pajaro"; if (p.id === "asunto") { const x = (S.P.cgo || []).find(x => x.id === c.i); if (x && ASUN[x.k]) return ASUN[x.k]; }
   const t = DICE.find(d => d[0].test(e.t)) || DICE.find(d => !d[2] && d[0].test(e.x.replace(/ del? [A-ZÁÉÍÓÚÑ][a-zñáéíóú]+/g, ""))); return t ? t[1] : "evento";
 }
-const deEscena = x => ESC[x.k] || CARA[(raiz.QPL.ESC[x.k] || {}).i] || "evento";
+const deEscena = x => ESC[x.k] || (raiz.QPL.ESC[x.k] || {}).so || CARA[(raiz.QPL.ESC[x.k] || {}).i] || "evento";
 /* lo que suena al tocar un botón. Lo que no está aquí suena a madera */
 const BOTON = {
   compra: "compra", objC: "bolsa", vende: "vende", entrega: "vende", carV: "vende", paga: "bolsa", presta: "bolsa", regala: "bolsa", dona: "bolsa", ofrenda: "bolsa", soborna: "bolsa", esc: "bolsa", graP: "bolsa", cieF: "bolsa", tributo: "bolsa", ir: "parte", va: "parte", carN: "parte", ritmo: "cascos", rumor: "brindis", invita: "brindis", juega: "perro",

@@ -46,7 +46,8 @@ function abre(k, s, ps, q, pos) {
 const cierra = e => { Q.S.esc = X().filter(x => x !== e); };
 const cerca = e => { const P = Q.S.P; return !P.obs && (e.l >= 0 && !P.r && P.en === e.s || Q.dist(P, e) < 4.5); };
 /* lo que se lee. null si ya no tiene sentido (alguien se fue o murió) */
-function leer(e) { const s = PU(e.s), E = ESC[e.k], ps = e.p.map(per); if (!E || !s || s.ruina || ps.some(p => !p)) return null; return E.ver(s, ps, e.q, e); }
+function leer(e) { const s = PU(e.s), E = ESC[e.k], ps = e.p.map(per); if (!E || !s || s.ruina || ps.some(p => !p)) return null; const v = E.ver(s, ps, e.q, e); if (v) { v.t = junta(v.t); v.x = junta(v.x); } return v; }
+const junta = t => t.replace(/(^|\s)([Aa]|[Dd]e) el (?=\S)/g, "$1$2l ");
 /* de lejos no te pueden mencionar a ti */
 const LEJOS = {
   ninos: s => ["Una procesión pequeña", "Seis niños de " + s.n + " siguen a un afilador imitándole el paso. Si él se da vuelta, miran el cielo."],
@@ -54,7 +55,7 @@ const LEJOS = {
   nieve: s => ["Guerra de nieve", "En " + s.n + " hay dos bandos, dos trincheras y un gato que cambia de lado."],
   banco: (s, [a]) => ["Un banco al sol", a.n + ", de " + a.edad + " años, mira pasar la gente en " + s.n + " y ensaya la primera frase de una historia."]
 };
-const mira = e => { const v = leer(e); if (!v || cerca(e) || !LEJOS[e.k]) return v; const [t, x] = LEJOS[e.k](PU(e.s), e.p.map(per)); return { t, x, op: [] }; };
+const mira = e => { const v = leer(e); if (v && !cerca(e) && ESC[e.k].lj) { const w = ESC[e.k].lj(PU(e.s), e.p.map(per)); return { t: junta(w.t), x: junta(w.x), op: [] }; } if (!v || cerca(e) || !LEJOS[e.k]) return v; const [t, x] = LEJOS[e.k](PU(e.s), e.p.map(per)); return { t, x, op: [] }; };
 const aqui = () => { const P = Q.S.P; return P.r || P.obs || P.en === null || P.en < 0 ? [] : (Q.S.esc || []).filter(e => e.l >= 0 && e.s === P.en && leer(e)); };
 const ira = (s, n) => { s.ira = lim(s.ira + n, 0, 100); };
 
@@ -281,12 +282,16 @@ function llega() {
   }
   /* las canciones sobre ti */
   const c = (S.can || []).find(c => c.s[s.id] !== undefined && !(c.oi || []).includes(s.id)); if (c && abre("cantan", s, [], c.id)) c.oi = (c.oi || []).concat(s.id);
-  else if (!X().some(e => e.l >= 0 && e.s === s.id) && R() < .95) nace(s);
+  else { const h = raiz.QBU && raiz.QBU.sigue(s); if (h && R() < .8) abre(h, s, []); if (!X().some(e => e.l >= 0 && e.s === s.id) && R() < .95) nace(s); }
+  aqui().forEach(visto);
 }
+/* lo que ya viste vuelve muy de a poco: P.bv = { tipo: [veces, último día] }. Lo nuevo siempre gana */
+const visto = e => { const P = Q.S.P; if (e.v || P.obs || Q.S.tuto) return; e.v = 1; const b = (P.bv = P.bv || {})[e.k] || [0, 0]; P.bv[e.k] = [b[0] + 1, Q.S.dia]; };
+const nuevo = k => { const b = (Q.S.P.bv || {})[k]; if (!b) return 1; const t = (Q.S.dia - b[1]) / 1000; return t < .4 ? 0 : Math.min(1, t * t) * .12 / b[0]; };
 /* una escena que nace de cómo está el pueblo */
 function nace(s) {
-  const S = Q.S, l = []; for (const k in ESC) { const e = ESC[k]; if (!e.w || (S.escD || {})[k + s.id] > S.dia - 60 || (S.escD || {})[k] > S.dia - 7 || !e.si(s)) continue; l.push([e.w, k]); } if (!l.length) return null;
-  let r = R() * l.reduce((a, x) => a + x[0], 0); const k = (l.find(x => (r -= x[0]) <= 0) || l[0])[1], ps = k === "banco" ? enP(s).filter(p => p.edad > 50).slice(0, 1) : []; let q; if (k === "pelota") { const o = vivosP().filter(o => o !== s && Q.dist(o, s) < 14)[0]; q = o ? o.n : undefined; }
+  const S = Q.S, l = []; for (const k in ESC) { const e = ESC[k]; if (!e.w || (S.escD || {})[k + s.id] > S.dia - 200 || (S.escD || {})[k] > S.dia - 25) continue; const w = e.w * nuevo(k); if (w && e.si(s)) l.push([w, k]); } if (!l.length) return null;
+  let r = R() * l.reduce((a, x) => a + x[0], 0); const k = (l.find(x => (r -= x[0]) <= 0) || l[0])[1], ps = ESC[k].pe ? ESC[k].pe(s) : k === "banco" ? enP(s).filter(p => p.edad > 50).slice(0, 1) : []; let q; if (k === "pelota") { const o = vivosP().filter(o => o !== s && Q.dist(o, s) < 14)[0]; q = o ? o.n : undefined; }
   const e = abre(k, s, ps, q); if (e) { S.escD = S.escD || {}; S.escD[k] = S.escD[k + s.id] = S.dia; } return e;
 }
 function dia() {
@@ -295,11 +300,11 @@ function dia() {
   for (const r of S.refugiados) if (Q.dist(r, PU(r.d)) < 2.6 && !PU(r.d).ruina) abre("llegan", PU(r.d), [], PU(r.o).n);
   if (R() < .5) { const ps = vivosP(), c = ps.filter(s => Q.dist(s, P) < 20), s = elige(c.length && R() < .6 ? c : ps); if (s) nace(s); }
   if (S.dia % 30 === 17 && !P.obs) viajan();
-  if (P.obs) return;
+  if (P.obs) return; if (!P.r) aqui().forEach(visto);
   for (const x of PR().slice()) { const p = per(x.p); if (x.k === "carta" && (S.dia > x.h || !per(x.q))) { cumple(x); if (per(x.q)) { mem(p, "prometiste llevar una carta y nunca llegó", -16); Q.aviso("La carta para " + x.qn + " nunca llegó. " + x.n + " se enterará."); } else { Q.aviso(x.qn + " ya no podrá leer la carta que llevabas."); if (p) mem(p, "guardaste una carta que ya no tenía a quién llegar", 4); } } else if (!p) { cumple(x); Q.aviso(x.k === "guarda" ? x.n + " ya no está. " + may(x.ob.n) + " se queda contigo." : x.n + " ya no está. Lo que te debía se fue con " + "su nombre" + "."); } }
   if (P.bus && P.bus.length && P.r) P.bus = [];
 }
 
-raiz.QPL = { ESC, PET, abre, leer, mira, cierra, cerca, aqui, pasa, buscan, promesas, mem, boca, canta, letra, viajan, suenan, llega, dia, nace, enP, MAXE };
+raiz.QPL = { nuevo, visto, ESC, PET, abre, leer, mira, cierra, cerca, aqui, pasa, buscan, promesas, mem, boca, canta, letra, viajan, suenan, llega, dia, nace, enP, MAXE };
 if (typeof module !== "undefined") module.exports = raiz.QPL;
 })(typeof window !== "undefined" ? window : globalThis);
