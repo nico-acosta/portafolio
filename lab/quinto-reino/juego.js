@@ -616,9 +616,9 @@ addEventListener("keydown", e => { if (tut && !/^Arrow|^[+-]$/.test(e.key)) retu
 /* ---------- ciclo ---------- */
 function ajusta() { const d = Math.min(devicePixelRatio || 1, 2), w = mapa.clientWidth, h = mapa.clientHeight; if (mapa.width !== Math.round(w * d) || mapa.height !== Math.round(h * d)) { mapa.width = Math.round(w * d); mapa.height = Math.round(h * d); } g.setTransform(d, 0, 0, d, 0, 0); return [w, h]; }
 function dia() {
-  Q.tick(); const S = Q.S; if (tut) { S.pend = []; S.avisos = []; } if (S.avisos && jugando && !obs) { S.avisos.forEach(toast); S.avisos = []; } if (!jugando || obs) { S.pend = []; S.llego = 0; S.avisos = []; if (obs) S.P.oro = 0; return; } if (!S.P.vivo) return fin();
+  const venia = !!Q.S.P.r; Q.tick(); const S = Q.S; if (tut) { S.pend = []; S.avisos = []; } if (S.avisos && jugando && !obs) { S.avisos.forEach(toast); S.avisos = []; } if (!jugando || obs) { S.pend = []; S.llego = 0; S.avisos = []; if (obs) S.P.oro = 0; return; } if (!S.P.vivo) return fin();
   for (const c of S.cambios) if (["fuego", "batalla", "rayo", "guerra", "peste"].includes(c.t) ) AM.en(c.x, c.y, c.t, c.t === "rayo" ? 1 : .8, c.t === "rayo" ? 2.2 : 1.05);
-  if (S.llego) { S.llego = 0; aparecen(); AU.suena("llega"); velocidad(0); tab = "pueblo"; sub.pueblo = "mercado"; ficha = null; sel = null; pinta(true); guarda(); } if (Q.enBase() && !S.P.r && tab === "" && !dia.b) { dia.b = 1; velocidad(0); abre("base"); guarda(); } if (S.P.r) dia.b = dia.p = 0; if (S.P.en === -3 && !S.P.r && !dia.p) { dia.p = 1; velocidad(0); if (!S.pend.length) { abre("pueblo"); guarda(); } }
+  if (S.llego) { S.llego = 0; aparecen(); AU.suena("llega"); velocidad(0); tab = "pueblo"; sub.pueblo = "mercado"; ficha = null; sel = null; pinta(true); guarda(); } else if (venia && !S.P.r && S.P.en !== -3) { velocidad(0); if (Q.enBase()) { AU.suena("llega"); abre("base"); } guarda(); } /* al llegar a cualquier parte el tiempo se detiene, aunque haya un panel abierto */ if (S.P.r) dia.p = 0; if (S.P.en === -3 && !S.P.r && !dia.p) { dia.p = 1; velocidad(0); if (!S.pend.length) { abre("pueblo"); guarda(); } }
   if (S.pend.length) return muestraEv(); if (S.dia % 5 === 0) aparecen(); if (S.dia % 12 === 0) guarda();
 }
 function cuadro(t) {
@@ -642,7 +642,7 @@ const paso = () => tut && !tut.listo && tut.g.pasos[tut.i], focoT = p => typeof 
 const parr = l => l.map(x => `<p>${x}</p>`).join("");
 function empiezaT(k) {
   toast("Preparando el mundo…"); clearTimeout(gP); gP = null; setTimeout(() => {
-    const g = TU[k]; obs = false; ficha = sel = null; pg = plan = null; filtro = ""; masD = false; sub = { pueblo: "mercado", mas: "", base: "resumen", viajar: "destinos" }; cant = 1; velV = 1; dia.b = 0; DB.capa = ""; g.prepara();
+    const g = TU[k]; obs = false; ficha = sel = null; pg = plan = null; filtro = ""; masD = false; sub = { pueblo: "mercado", mas: "", base: "resumen", viajar: "destinos" }; cant = 1; velV = 1; DB.capa = ""; g.prepara();
     tut = { k, g, i: 0, h: new Set(), listo: 1 }; DB.reiniciar(); entrar(); tab = ""; app.classList.add("tuto"); pinta(true);
     modal(g.ini.t, parr(g.ini.x), [{ t: "Empezar", c: "pri", f() { cierraM(); ponPaso(0); } }, { t: "Volver al inicio", f: saleT }]);
   }, 60);
