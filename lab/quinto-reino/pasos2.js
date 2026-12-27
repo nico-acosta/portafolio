@@ -1,7 +1,7 @@
 /* Quinto Reino: eventos de dos toques del camino, de tu gente, de tu base y de los reyes. Ver pasos.js. */
 (function (raiz) {
 "use strict";
-const PS = raiz.QPS || require("./pasos.js"), B = raiz.QBU, { Q, R, lim, OR, P_, g_, K, RP, I, SO, CM, ST, G, H_, X, corto, NO, F_, daC, demora, precios, otroP, sitio, suerte, C, QT } = B.H, { rapido, sube, animo } = B.H2, { o, p, T, Z, di, arma, z, at, SOE } = PS.H, BA = raiz.QB, CO = raiz.QCO, RY = raiz.QK, { sien, le } = CO.H, REG = {};
+const PS = raiz.QPS || require("./pasos.js"), B = raiz.QBU, { Q, R, lim, OR, P_, g_, K, RP, I, SO, CM, ST, G, H_, X, corto, NO, F_, daC, demora, precios, otroP, sitio, suerte, C, QT } = B.H, { rapido, sube, animo } = B.H2, { o, p, T, Z, di, arma, z, at, SOE } = PS.H, BA = raiz.QB, CO = raiz.QCO, RY = raiz.QK, { sien, le } = CO.H, REG = PS.REG;
 const pierdeAlgo = f => B.H.pierde(Q.S, f) ? "Pierdes parte de la carga." : "Por suerte no se cae nada más.";
 const M = t => t[0].toUpperCase() + t.slice(1);
 
@@ -331,6 +331,6 @@ RZ("princognito", 9, "misterio", (s, k, h) => di("Alguien con capucha", "En la t
   p("Hacer como que no sabes", "“¿Y a usted cómo le va?”, le preguntas. Abre la boca. Se demora mucho.", [
     o("Escuchar", () => { fa(k, 9); suerte(9); return "Te cuenta, sin nombres, de una casa demasiado grande. Al final te da las gracias por la conversación, y la voz ya no le suena a corona."; }),
     o("Presentarl" + ge(k, "o", "a") + " a la mesa", () => { fa(k, 6); I(s, -8); return "Le enseñan a jugar a las cartas. Pierde todo. Un carpintero le presta dos monedas. Al otro día, en el palacio, buscan a un carpintero."; })])]));
-Object.assign(PS.REG, REG); Q.registrar(PS.REG);
+Q.registrar(PS.REG); Object.assign(PS.H, { N, BZ, RZ, md, g3, rey, fv, ge, fa, M, pierdeAlgo });
 if (typeof module !== "undefined") module.exports = PS;
 })(typeof window !== "undefined" ? window : globalThis);

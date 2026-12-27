@@ -12,11 +12,13 @@ const letras = k => { let n = 0; for (const x of k) n = n * 31 + x.charCodeAt(0)
 const arma = (k, raizEv) => (S, q, c) => {
   const h = n => hash(c.z || 0, letras(k), n), v = raizEv(S, h, c); if (!v) return null; let op = v.op, x = v.x; const hi = [];
   for (const i of c.q || []) { const m = op[i]; if (!m || !m.op) return null; hi.push(m.t.replace(/ \(.*?\)$/, "")); x = m.x; op = m.op; }
-  return { t: v.t, x, hi: hi.length ? hi : null, op: op.map((m, i) => m.op ? { t: m.t, n: m.n, no: m.no, ef() { if (m.ef) m.ef(); Q.S.pend.unshift({ id: k, c: Object.assign({}, c, { q: (c.q || []).concat(i) }) }); return ""; } } : { t: m.t, n: m.n, no: m.no, ef: m.ef }) };
+  return { t: v.t, x, hi: hi.length ? hi : null, op: op.map((m, i) => m.op ? { t: m.t, n: m.n, no: m.no, ef() { if (m.ef) m.ef(); Q.S.pend.unshift({ id: k, c: Object.assign({}, c, { q: (c.q || []).concat(i) }) }); return ""; } } : { t: m.t, n: m.n, no: m.no, ef() { const t = m.ef(), P = Q.S.P; if (!Q.S.tuto) (P.ps || (P.ps = {}))[k] = [(c.q || []).concat(i).join(""), Q.S.dia, c.s === undefined ? -1 : c.s, 0]; return t; } }) };
 };
+/* lo que elegiste vuelve: P.ps[id] = [camino, día, pueblo, ya volvió]. hizo() dice si pasó hace más de n días por un camino que calza, y en este pueblo si se da s */
+const hizo = (k, re, s, n) => { const a = (Q.S.P.ps || {})[k]; return !!a && !a[3] && Q.S.dia - a[1] > (n || 300) && (!re || re.test(a[0])) && (!s || a[2] === s.id); }, cam = k => ((Q.S.P.ps || {})[k] || [""])[0], usa = k => { const a = (Q.S.P.ps || {})[k]; if (a) a[3] = 1; }, CON = {};
 const z = S => (S.dia * 8191 + (S.semilla || 0)) % 1000003;
-const T = (k, peso, so, si, ver) => { SOE[k] = so; REG[k] = { peso: peso * 3, cada: 200, si: S => { const s = Q.lugar(); return !S.tuto && s && !s.ruina && !S.P.r && !Q.vetado(s.k) && (!si || si(s, S)) ? { s: s.id, z: z(S) } : null; }, ver: arma(k, (S, h, c) => { const s = S.pueblos[c.s]; return s && !s.ruina ? ver(s, h, S) : null; }) }; };
-const Z = (k, w, tipo, so, si, ver) => { SOE[k] = so; J.ev(k, w * 1.6, 200, tipo, S => !S.tuto && (!si || si(S)) ? { z: z(S) } : null, arma(k, (S, h, c) => ver(cerca(vivos(), S.P), h, S, c))); REG[k] = J.E[k]; };
+const T = (k, peso, so, si, ver) => { SOE[k] = so; REG[k] = { peso: peso * 4.5, cada: 200, si: S => { const s = Q.lugar(); return !S.tuto && s && !s.ruina && !S.P.r && !Q.vetado(s.k) && (!si || si(s, S)) ? { s: s.id, z: z(S) } : null; }, ver: arma(k, (S, h, c) => { const s = S.pueblos[c.s]; return s && !s.ruina ? ver(s, h, S) : null; }) }; };
+const Z = (k, w, tipo, so, si, ver) => { SOE[k] = so; J.ev(k, w * 2.2, 200, tipo, S => !S.tuto && (!si || si(S)) ? { z: z(S) } : null, arma(k, (S, h, c) => ver(cerca(vivos(), S.P), h, S, c))); REG[k] = J.E[k]; };
 const di = (t, x, op) => ({ t, x, op }), at = n => Q.S.P.r ? "Te atrasa " + (n > 1 ? n + " días" : "1 día") : "";
 
 /* ---------- en los pueblos ---------- */
@@ -321,6 +323,6 @@ T("pzcampana", 6, "campana", s => s.pop > 70, (s, h) => { const f = h(1) < .5; r
     o("Acompañar a la viuda a su casa", () => { suerte(11); I(s, -3); return "“Él tocaba tres para avisarme que ya bajaba”, dice. En la puerta deja el farol encendido. Que sea lo que sea, dice, pero que no llegue a oscuras."; }),
     o("Proponer un campanero nuevo", () => { RP(s, 5); I(s, -2); return "Se ofrece una muchacha. Toca al alba, al mediodía y a la noche. La de las tres de la mañana no la toca nadie, y sigue sonando."; })])]); });
 Q.registrar(REG);
-raiz.QPS = { REG, H: { o, p, T, Z, di, arma, z, at, SOE } };
+raiz.QPS = { REG, hizo, cam, usa, CON, H: { o, p, T, Z, di, arma, z, at, SOE } };
 if (typeof module !== "undefined") module.exports = raiz.QPS;
 })(typeof window !== "undefined" ? window : globalThis);
