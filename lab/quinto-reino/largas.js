@@ -3,17 +3,20 @@
    P.lar[id] = { c: próximo capítulo, d: día del último, v }. Nunca hay más de dos abiertas a la vez, y los textos no dependen del pueblo: la gente también viaja. */
 (function (raiz) {
 "use strict";
-const PS = raiz.QPS || require("./pasos3.js"), B = raiz.QBU, { Q, OR, P_, g_, K, RP, I, SO, CM, ST, G, H_, X, F_, daC, suerte, C } = B.H, { animo: animo2 } = B.H2, { o: fin, p, di, arma, z } = PS.H, SOE = B.SO, REG = {}, LI = {};
+const PS = raiz.QPS || require("./pasos3.js"), B = raiz.QBU, { Q, OR, P_, g_, K, RP, I, SO, CM, ST, G, H_, X, F_, daC, suerte, C, vivos, cerca } = B.H, { animo: animo2 } = B.H2, { o: fin, p, di, arma, z } = PS.H, SOE = B.SO, REG = {}, LI = {};
 const C0 = n => { C().brio = Math.max(C().brio || 0, Q.S.dia + n); };
 const lar = () => Q.S.P.lar || (Q.S.P.lar = {}), ver0 = k => (Q.S.P.lar || {})[k] || { c: 0, d: -999, v: { a: 0, b: 0, t: "" } };
 /* un final con su marca: q(texto, marca, efecto, nota, por qué no) */
 const q = (t, m, ef, n, no) => Object.assign(fin(t, ef, n, no), { m });
 const marca = (k, l) => l.map(x => x.op ? Object.assign({}, x, { op: marca(k, x.op) }) : Object.assign({}, x, { ef: () => { const w = lar(), a = w[k] || (w[k] = { c: 0, d: 0, v: { a: 0, b: 0, t: "" } }), t = x.ef(); a.c++; a.d = Q.S.dia; a.v.t += x.m || "-"; if (x.m) a.v[x.m]++; if (a.c === 4) Q.cron(LI[k].n + ": terminó una historia que empezó hace años.", "tu"); return t; } }));
-const abiertas = () => Object.keys(LI).filter(k => { const c = ver0(k).c; return c > 0 && c < 4; }).length;
+/* una que quedó esperando años (por ejemplo, porque perdiste la base) ya no ocupa lugar */
+const abiertas = () => Object.keys(LI).filter(k => { const a = ver0(k); return a.c > 0 && a.c < 4 && Q.S.dia - a.d < 900; }).length;
+const LUGAR = { p: S => { const s = Q.lugar(); return s && !s.ruina && !S.P.r && !Q.vetado(s.k) ? s : null; }, c: S => S.P.r ? cerca(vivos(), S.P) : null, b: S => { const b = S.P.base; return b && b.gente && Q.enBase() && !S.P.r && raiz.QB.pob(b) > 3 ? cerca(vivos(), S.P) : null; } }, DONDE = {};
 /* entre capítulos pasan de año y medio a tres años, fijo por partida para no gastar azar: una historia dura unos siete años */
 const espera = (k, c) => 150 + c * 40 + ((Q.S.semilla || 0) * 31 + k.length * 57 + c * 89) % 90;
 const toca = (k, c) => { const a = ver0(k); return a.c === c && (c ? Q.S.dia - a.d > espera(k, c) : Q.S.dia > 150 && abiertas() < 2); };
-const L = (k, n, so, caps) => { LI[k] = { n, caps }; caps.forEach((f, c) => { const id = "lg" + k + "abcd"[c]; if (REG[id]) throw new Error("repetido " + id); SOE[id] = so[c]; REG[id] = { peso: c ? 420 : 26, cada: 100, si: S => { const s = Q.lugar(); return !S.tuto && s && !s.ruina && !S.P.r && !Q.vetado(s.k) && toca(k, c) ? { s: s.id, z: z(S) } : null; }, ver: arma(id, (S, h, x) => { const s = S.pueblos[x.s]; if (!s || s.ruina) return null; const y = f(s, h, ver0(k).v); return Object.assign(y, { op: marca(k, y.op) }); }) }; }); };
+/* don: dónde pasa cada capítulo. "p" en un pueblo, "c" en el camino, "b" en tu base */
+const L = (k, n, so, caps, don) => { LI[k] = { n, caps }; caps.forEach((f, c) => { const id = "lg" + k + "abcd"[c]; if (REG[id]) throw new Error("repetido " + id); SOE[id] = so[c]; const w = DONDE[id] = (don || "pppp")[c]; REG[id] = { peso: c ? 420 : w === "p" ? 14 : 60, cada: 100, si: S => { if (S.tuto || S.P.obs || !toca(k, c)) return null; const s = LUGAR[w](S); return s ? { s: s.id, z: z(S) } : null; }, ver: arma(id, (S, h, x) => { const s = S.pueblos[x.s]; if (!s || s.ruina) return null; if (w === "b" && !(S.P.base && S.P.base.gente)) return null; const y = f(s, h, ver0(k).v); return Object.assign(y, { op: marca(k, y.op) }); }) }; }); };
 /* hacia dónde se inclinó: "a", "b" o "" si quedó en el medio */
 const lado = v => v.a > v.b ? "a" : v.b > v.a ? "b" : "";
 
@@ -276,6 +279,6 @@ L("libro", "El libro sobre ti", ["papel", "duda", "fuego", "papel"], [
       q("Inventar el dragón entre los dos", "b", () => { suerte(15); I(s, -3); return "Tiene escamas de colores y le teme al queso. Se ríen tanto que hay que parar la carreta. Lo escribe un niño que los oyó. Ése, dicen, es el libro bueno."; })])]); }]);
 
 Q.registrar(REG);
-raiz.QLG = { REG, LI, toca, espera, lado, ver0 };
+raiz.QLG = { REG, LI, DONDE, toca, espera, lado, ver0, H: { L, q } };
 if (typeof module !== "undefined") module.exports = raiz.QLG;
 })(typeof window !== "undefined" ? window : globalThis);

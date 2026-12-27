@@ -229,7 +229,7 @@ MC("tcmapa", "pzmapero", null, true, "papel", "El de los mapas volvió", "Tiene 
 /* ---------- quién está hoy ---------- */
 const libre = k => { const n = Q.nuevoE(k); return (Q.S.dia - ((Q.S.P.tbD || {})[k] || -999)) > 90 ? n : 0; };
 function llega() {
-  const S = Q.S, P = S.P, s = Q.lugar(); if (S.tuto || P.obs || !s || s.ruina) return; P.tab = null; if (Q.vetado(s.k) && !P.disf) return; const cs = Object.keys(REG).filter(k => CON[k] && REG[k].va(s) && libre(k)); if (!cs.length && R() > .5) return;
+  const S = Q.S, P = S.P, s = Q.lugar(); if (S.tuto || P.obs || !s || s.ruina) return; P.tab = null; if (Q.vetado(s.k) && !P.disf) return; const cs = Object.keys(REG).filter(k => (CON[k] || REG[k].hb) && REG[k].va(s) && libre(k)); if (!cs.length && R() > .5) return;
   const l = (cs.length ? cs : Object.keys(REG)).map(k => [k, REG[k].va(s) ? REG[k].w * libre(k) : 0]).filter(x => x[1] > 0); if (!l.length) return; let r = R() * l.reduce((a, x) => a + x[1], 0); const k = (l.find(x => (r -= x[1]) <= 0) || l[0])[0];
   P.tab = { s: s.id, k, z: z(S) }; (P.tbD = P.tbD || {})[k] = S.dia;
 }
@@ -237,6 +237,6 @@ function llega() {
 function mesa() { const S = Q.S, P = S.P, t = P.tab, s = Q.lugar(); return t && s && t.s === s.id && !P.r && REG[t.k] && REG[t.k].va(s) ? { k: t.k, bo: REG[t.k].bo, de: REG[t.k].de } : null; }
 function sienta() { const m = mesa(), P = Q.S.P; if (!m) return false; const t = P.tab; P.tab = null; Q.evento(m.k, { s: t.s, z: t.z }); return true; }
 Q.registrar(REG);
-raiz.QTB = { REG, llega, mesa, sienta };
+raiz.QTB = { REG, llega, mesa, sienta, H: { M, MC, nota } };
 if (typeof module !== "undefined") module.exports = raiz.QTB;
 })(typeof window !== "undefined" ? window : globalThis);
