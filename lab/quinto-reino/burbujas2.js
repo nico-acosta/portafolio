@@ -157,9 +157,10 @@ const H = () => Q.S.P.his || {}, HI = {};
 const vez = (k, s, dias, x) => { const P = Q.S.P, h = (P.his = P.his || {})[k] || { p: 0 }; P.his[k] = Object.assign(h, { p: h.p + 1, d: Q.S.dia + dias, s: s.id }, x === undefined ? {} : { x }); if (P.his[k].p >= HI[k].length) P.his[k].fin = 1; };
 const cierre = (k, s, t) => { vez(k, s, 0); HE("historia", s, HI[k].dicho); Q.cron(t, "tu"); };
 const activas = () => Object.values(H()).filter(h => !h.fin).length;
-function S_(k, i, n, w, si, so, dicho, partes) { HI[k] = partes; HI[k].dicho = dicho; E(k, i, 5, n, w, s => !H()[k] && activas() < 5 && (!si || si(s)), { so, his: 1, lj: s => H()[k] ? di("Alguien que ya conoces", "En " + s.n + " hay alguien cuya historia empezó hace tiempo. Hay que estar ahí para saber cómo sigue.") : di("Alguien en " + s.n, "Hay alguien en " + s.n + " que vale la pena conocer.") }, (s, p, q, e) => { const h = H()[k]; if (h && (h.fin || Q.S.dia < h.d)) return null; return partes[h ? h.p : 0](s, h && h.x); }); }
+function S_(k, i, n, w, si, so, dicho, partes, anda) { HI[k] = partes; HI[k].dicho = dicho; HI[k].anda = !!anda;   /* anda: alguien que viaja y aparece en cualquier pueblo */
+  E(k, i, 5, n, w, s => !H()[k] && activas() < 7 && (!si || si(s)), { so, his: 1, lj: s => H()[k] ? di("Alguien que ya conoces", "En " + s.n + " hay alguien cuya historia empezó hace tiempo. Hay que estar ahí para saber cómo sigue.") : di("Alguien en " + s.n, "Hay alguien en " + s.n + " que vale la pena conocer.") }, (s, p, q, e) => { const h = H()[k]; if (h && (h.fin || Q.S.dia < h.d)) return null; return partes[h ? h.p : 0](s, h && h.x); }); }
 /* la parte que toca al llegar a un pueblo, si hay alguna */
-function sigue(s) { const l = Object.keys(H()).filter(k => { const h = H()[k]; return !h.fin && Q.S.dia >= h.d && Q.S.dia >= (h.o || 0) && (h.s === s.id || Q.S.dia > h.d + 200 || Q.S.pueblos[h.s].ruina) && !(Q.S.esc || []).some(e => e.k === k); }); return l[0]; }
+function sigue(s) { const l = Object.keys(H()).filter(k => { const h = H()[k]; return !h.fin && Q.S.dia >= h.d && Q.S.dia >= (h.o || 0) && (h.s === s.id || HI[k].anda || Q.S.dia > h.d + 200 || Q.S.pueblos[h.s].ruina) && !(Q.S.esc || []).some(e => e.k === k); }); return l[0]; }
 
 S_("hpiedras", "oro", 1, 3, null, "piedra", "le compró una piedra a un niño que después tuvo una tienda", [
   s => di("Vendo piedras", "Un niño muy serio tiene un puesto en " + s.n + ". Vende piedras. Son piedras comunes, ordenadas por tamaño. Hoy no ha vendido ninguna.", [
@@ -293,6 +294,6 @@ S_("hjardin", "amor", 1, 2.6, null, "hojas", "regó un jardín que no era suyo",
   s => di("El jardín", "Donde estaba la casa quemada de " + s.n + " hay un jardín tan grande que tiene gente adentro. Novios, viejos, un perro. La viuda ya no ve bien. Reconoce las flores por el olor, y a ti por los pasos.", [
     o("Caminarlo con ella del brazo", () => { I(s, -14); RP(s, 9); s.mal = Math.max(0, s.mal - .05); CM(s, "p", 4); suerte(25); cierre("hjardin", s, "El jardín de " + s.n + " crece donde se quemó una casa. Hay una taza al lado del pozo, y todos riegan con ella."); return "“Aquí estaba la cocina”, dice, entre jazmines. “Aquí, la cama.” Son amapolas. Se detiene al fondo, donde nadie plantó nada. “Aquí, la puerta. Pase, pase.”"; }),
     o("Regar con la taza", () => { I(s, -12); RP(s, 8); CM(s, "p", 4); suerte(35); cierre("hjardin", s, "El jardín de " + s.n + " crece donde se quemó una casa. Hay una taza al lado del pozo, y todos riegan con ella."); return "Tienes que ir y volver muchas veces. Nadie te apura. Al terminar notas que hay una fila detrás de ti, esperando la taza."; })])]);
-raiz.QBU.HI = HI; raiz.QBU.sigue = sigue;
+raiz.QBU.HI = HI; raiz.QBU.sigue = sigue; raiz.QBU.H2 = { V, S_, vez, cierre, rapido, sube, animo, agua, llueve, guerra };
 if (typeof module !== "undefined") module.exports = raiz.QBU;
 })(typeof window !== "undefined" ? window : globalThis);
