@@ -2,7 +2,8 @@
 :root { --f0: #14131d; --f1: #1d1c29; --f2: #292838; --f3: #3a394d; --tx: #f3ead6; --t2: #b9b2a6; --t3: #918b85; --oro: #e9b94f; --bien: #8fce7a; --mal: #ff8a6b; --azul: #8cb8e8; --pix: "Pixelify Sans", "IBM Plex Sans", system-ui, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; background: var(--f0); color: var(--tx); font: 400 15px/1.45 "IBM Plex Sans", system-ui, sans-serif; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--f0); color: var(--tx); font: 400 15px/1.45 "IBM Plex Sans", system-ui, sans-serif; font-variant-ligatures: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, button, .bt { font-variant-ligatures: none !important; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }

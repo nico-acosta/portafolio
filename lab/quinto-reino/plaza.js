@@ -298,8 +298,8 @@ function llega() {
   aqui().forEach(visto);
 }
 /* lo que ya viste vuelve muy de a poco: P.bv = { tipo: [veces, último día] }. Lo nuevo siempre gana */
-const visto = e => { const P = Q.S.P; if (e.v || P.obs || Q.S.tuto) return; e.v = 1; const b = (P.bv = P.bv || {})[e.k] || [0, 0]; P.bv[e.k] = [b[0] + 1, Q.S.dia]; };
-const nuevo = k => { const b = (Q.S.P.bv || {})[k]; if (!b) return 1; const t = (Q.S.dia - b[1]) / 1000; return t < .4 ? 0 : Math.min(1, t * t) * .12 / b[0]; };
+const visto = e => { const P = Q.S.P; if (e.v || P.obs || Q.S.tuto) return; e.v = 1; const b = (P.bv = P.bv || {})[e.k] || [0, 0]; P.bv[e.k] = [b[0] + 1, Q.S.dia]; if (raiz.QAN) raiz.QAN.vio("b:" + e.k); };
+const nuevo = k => { const b = (Q.S.P.bv || {})[k]; if (!b) return raiz.QAN ? raiz.QAN.peso("b:" + k) : 1; const t = (Q.S.dia - b[1]) / 1000; return t < .4 ? 0 : Math.min(1, t * t) * .12 / b[0]; };
 /* una escena que nace de cómo está el pueblo */
 function nace(s) {
   const S = Q.S, l = []; for (const k in ESC) { const e = ESC[k]; if (!e.w || (S.escD || {})[k + s.id] > S.dia - 200 || (S.escD || {})[k] > S.dia - 25) continue; const w = e.w * nuevo(k); if (w && e.si(s)) l.push([w, k]); } if (!l.length) return null;

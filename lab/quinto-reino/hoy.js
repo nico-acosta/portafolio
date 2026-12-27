@@ -37,7 +37,7 @@ function negocios() {
   }
   return r.sort((a, b) => b.pd - a.pd).slice(0, 3);
 }
-const IMP = { tu: 3, desastre: 3, rebelion: 3, guerra: 2, paz: 2, rey: 2, dragon: 2, caida: 3, peste: 2, causa: 1, bestia: 1, pueblo: 1 };
+const IMP = { tu: 3, desastre: 3, rebelion: 3, guerra: 2, paz: 2, rey: 2, dragon: 2, caida: 3, peste: 2, vida: 2, causa: 1, bestia: 1, pueblo: 1 };
 function novedades(n) { const S = Q.S, l = S.cronica.filter(c => (IMP[c.c] || c.u) && S.dia - c.d < 45); return l.map((c, i) => [c.u ? 3 : IMP[c.c], i, c]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, n || 5).sort((a, b) => b[1] - a[1]).map(x => x[2]); }
 const API = { vende, urgente, negocios, novedades }; raiz.QHY = API; if (typeof module !== "undefined") module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);

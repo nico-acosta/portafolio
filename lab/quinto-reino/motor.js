@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.28.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.29.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -128,7 +128,7 @@ function nuevo(semilla, origen, rasgos) {
   for (let i = 0; i < (mundo("bandas") ? 7 : 3); i++) nuevaBanda();
   if (mundo("dragon")) nacerDragon();
   for (const a of S.reinos) for (const b of S.reinos) if (a.id < b.id) setRel(a, b, ent(-30, 30) - (mundo("rencor") ? 38 : 0));
-  sitios(isla); jugador(origen || "panadera"); rivales(); if (VI()) VI().iniciar(); if (CU()) CU().iniciar(); if (raiz.QT) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas();
+  sitios(isla); jugador(origen || "panadera"); rivales(); if (VI()) VI().iniciar(); if (CU()) CU().iniciar(); if (raiz.QT) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); if (raiz.QAN) raiz.QAN.iniciar();
   crear.precalentar();
   /* al partir ya oíste los precios de los tres pueblos más cercanos */
   S.pueblos.filter(s => s.id !== S.P.en).sort((a, b) => dist(a, S.P) - dist(b, S.P)).slice(0, 3).forEach(s => { const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); S.P.vis[s.id] = { d: S.dia, p }; });
@@ -719,8 +719,8 @@ let EV = {}; const registrar = e => { EV = Object.assign({}, EV, e); };
 function evento(id, c) { if (S.P.obs) return; if (S.pend.length < 4 && EV[id]) S.pend.push({ id, c: c || {} }); }
 function aviso(t) { t = alDel(t); (S.avisos = S.avisos || []).push(t); if (S.avisos.length > 6) S.avisos.shift(); }
 /* lo que ya viste vuelve de a poco: P.vs = { id: [veces, último día] }. Lo nuevo siempre pesa más. Lo usan todos los eventos sin burbuja */
-const nuevoE = id => { const b = (S.P.vs || {})[id]; if (!b) return 1; const t = (S.dia - b[1]) / 900; return t < .27 ? 0 : Math.min(1, t * t) * .3 / Math.min(4, b[0]); };
-const yaVio = id => { if (S.tuto || S.P.obs) return; const v = S.P.vs || (S.P.vs = {}); v[id] = [v[id] ? v[id][0] + 1 : 1, S.dia]; };
+const nuevoE = id => { const b = (S.P.vs || {})[id]; if (!b) return raiz.QAN ? raiz.QAN.peso(id) : 1; const t = (S.dia - b[1]) / 900; return t < .27 ? 0 : Math.min(1, t * t) * .3 / Math.min(4, b[0]); };
+const yaVio = id => { if (S.tuto || S.P.obs) return; if (raiz.QAN) raiz.QAN.vio(id); const v = S.P.vs || (S.P.vs = {}); v[id] = [v[id] ? v[id][0] + 1 : 1, S.dia]; };
 function azar() {
   const P = S.P; if (P.obs || S.pend.length || S.dia < (S.proxEv || 40) || (!P.r && rnd() < .6)) return; const op = [];
   for (const id in EV) { const e = EV[id]; if (!e.peso) continue; if ((S.vistos[id] || -999) > S.dia - (e.cada || 140)) continue; const c = e.si ? e.si(S, API) : {}; const w = c && e.peso * nuevoE(id); if (w) op.push([w, id, c === true ? {} : c]); } if (!op.length) return;
@@ -733,7 +733,7 @@ function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e
 function tick() {
   const P = S.P; if (!P.vivo) return; S.dia++; clima(); economia(); caravanasNPC();
   S.refugiados = S.refugiados.filter(r => { if (!mover(r, 2.6)) return true; const d = S.pueblos[r.d]; if (!d.ruina) { if (CU()) CU().llegan(S.pueblos[r.o], d, r.n); d.pop += r.n; d.ira += 3; if (r.pe && rnd() < .5) contagiar(d, S.pueblos[r.o].n); } return false; });
-  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); if (raiz.QY) raiz.QY.dia(); if (raiz.QTP) raiz.QTP.dia(); if (raiz.QCI) raiz.QCI.dia(); if (raiz.QMU) raiz.QMU.dia(); if (raiz.QPE) raiz.QPE.dia(); if (raiz.QPL) raiz.QPL.dia(); if (raiz.QRE) raiz.QRE.dia(); if (raiz.QCO) raiz.QCO.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
+  ejercitos(); bandas(); fauna(); dragon(); if (S.dia % 5 === 0) planes(); if (S.dia % 30 === 0) mensual(); if (CU()) CU().dia(); if (raiz.QU) raiz.QU.dia(); if (raiz.QI) raiz.QI.dia(); if (raiz.QO) raiz.QO.dia(); if (raiz.QK) raiz.QK.dia(); if (raiz.QT) raiz.QT.dia(); if (raiz.QX) raiz.QX.dia(); if (raiz.QF) raiz.QF.dia(); if (raiz.QW) raiz.QW.dia(); if (raiz.QZ) raiz.QZ.dia(); if (raiz.QY) raiz.QY.dia(); if (raiz.QTP) raiz.QTP.dia(); if (raiz.QCI) raiz.QCI.dia(); if (raiz.QMU) raiz.QMU.dia(); if (raiz.QPE) raiz.QPE.dia(); if (raiz.QPL) raiz.QPL.dia(); if (raiz.QRE) raiz.QRE.dia(); if (raiz.QAC) raiz.QAC.dia(); if (raiz.QAN) raiz.QAN.dia(); if (raiz.QCO) raiz.QCO.dia(); encargos(); misRivales(); if (S.moda && S.moda.h < S.dia) S.moda = null;
   if (S.dia % 5 === 0) for (const i in P.esp) { const s = S.pueblos[i]; if (s.ruina) { delete P.esp[i]; continue; } const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); P.vis[i] = { d: S.dia, p }; }
   if (S.P.r) {
     if (CA() && CA().quieto()) { P.px = P.x; P.py = P.y; } else if (mover(P, velocidad(P.dest))) { P.en = P.dest; P.r = null; llegada(); }
@@ -766,7 +766,7 @@ function terminar(como) { S.P.vivo = false; S.fin = { como, w: riqueza(), d: S.d
 /* ---------- guardar ---------- */
 function guardar() { const o = Object.assign({}, S, { ter: cod(S.ter), orig: cod(S.orig), sobre: cod(S.sobre), fert: S.fert ? cod(S.fert) : null, dom: S.dom.join(), repinta: null, cambios: [] }); return JSON.stringify(o); }
 const cod = a => a.map(v => v.toString(36)).join(""), dec = t => Array.from(t, c => parseInt(c, 36));
-function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; bienes(); S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); if (raiz.QT && !S.uni) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); return S; }
+function cargar(t) { const o = JSON.parse(t); if (o.v !== 1) throw new Error("versión"); const vieja = !o.rivales, sinVida = !o.fert; o.ter = dec(o.ter); o.orig = dec(o.orig); o.sobre = dec(o.sobre); o.dom = o.dom.split(",").map(Number); S = o; bienes(); S.sucio = true; cacheR = {}; if (S.fert && typeof S.fert === "string") S.fert = dec(S.fert); if (vieja) migrar(); if (S.P && !S.P.med) { S.P.med = Object.assign({}, S.P.ult); S.P.uv = {}; } if (S.P && S.P.base && !S.P.base.gente && BA()) BA().completa(S.P.base); if (VI()) { if (sinVida) VI().iniciar(); else VI().alCargar(); } if (raiz.QL && S.gente && (!S.social || !S.planes)) raiz.QL.iniciar(); if (CU() && !S.fes) CU().iniciar(); if (raiz.QT && !S.uni) raiz.QT.iniciar(); if (raiz.QZ) raiz.QZ.iniciar(); listas(); if (raiz.QAN) raiz.QAN.suma(); return S; }
 /* listas que los módulos leen: si existen desde el comienzo, mirar una pantalla nunca cambia el guardado */
 /* hasta la 0.27.0 el viaje pendiente compartía nombre con el sigilo y lo borraba: se devuelve lo del origen y lo que lleva a mano */
 function sigilo0() { const P = S.P, u = S.uni || {}, N = raiz.QN; let b = (D.ORIGENES[P.or] || {}).sigilo || 0; for (const id of u.mano || []) if (N && N.L[id] && N.L[id].pw) b += N.L[id].pw.sig || 0; P.via = P.sig && typeof P.sig === "object" ? P.sig : null; P.sig = Math.max(typeof P.sig === "number" && isFinite(P.sig) ? P.sig : 0, b); }
