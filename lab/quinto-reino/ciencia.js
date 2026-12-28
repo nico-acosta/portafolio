@@ -66,7 +66,7 @@ function mensual() {
 }
 
 /* ---------- lo que puedes hacer tú ---------- */
-const PL = () => Q.S.P.pla || (Q.S.P.pla = []), recuerda = i => ((Q.S.P.re || {})[i] || 0) >= 4, MAXPL = 4;
+const PL = () => Array.isArray(Q.S.P.pla) ? Q.S.P.pla : (Q.S.P.pla = []), recuerda = i => ((Q.S.P.re || {})[i] || 0) >= 4, MAXPL = 4;
 const cPlano = i => Math.round((50 + 75 * nv(i)) * (I[i].g ? 1.6 : 1)), pVende = i => Math.round((90 + 130 * nv(i)) * (I[i].g ? 1.8 : 1)), cFin = i => Math.round((140 + 170 * nv(i)) * (G().prim[i] ? .7 : 1)), tFin = i => 45 + 30 * nv(i);
 const aqui = () => { const s = Q.lugar(); return s && !Q.S.P.r && !s.ruina ? s : null; };
 const noPlano = i => { const s = aqui(); return !s || !sabe(s, i) ? "Aquí no saben hacerlo" : PL().includes(i) ? "Ya llevas los planos" : PL().length >= MAXPL ? "Llevas muchos planos" : (Q.S.P.rep[s.k] || 0) < -15 && !K(s).yo ? "No confían en ti" : falta(cPlano(i)); };

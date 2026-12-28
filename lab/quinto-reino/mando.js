@@ -173,7 +173,7 @@ function dia() {
   const S = Q.S, P = S.P; if (P.obs || S.tuto) return;
   if (S.dia % 30 === 0) { if (P.enc) mesE(); const m = Q.miReino(); if (m) { if (P.rum && RUM[P.rum.k] && mios().length) { const c = costoRum(); if (P.oro >= c) { ORO(-c); T(RUM[P.rum.k].f); } } for (const k of Q.vivosR()) { if (m.guerra[k.id]) k.rec = 0; else if (!k.rec && (P.rep[k.id] || 0) >= 20) { k.rec = 1; Q.cron(k.n + " reconoce a " + m.n + " como reino.", "paz"); Q.aviso(k.n + " reconoce tu reino."); } } } }
   const co = toca(); if (co) { if (!P.coD) P.coD = S.dia + 12; else { P.coD = S.dia + Q.ent(18, 30); S.vistos[co.id] = S.dia; S.proxEv = Math.max(S.proxEv || 0, S.dia + Q.ent(9, 16)); S.pend.push(co); return; } }
-  if (S.dia % 10 || S.pend.length || P.r) return; const x = P.encX || 0; if (P.base && P.reino == null && !Q.puedeProclamar() && S.dia >= (P.pla || 0)) { P.pla = S.dia + 300; return Q.evento("mPlaza", {}); }
+  if (S.dia % 10 || S.pend.length || P.r) return; const x = P.encX || 0; if (P.base && P.reino == null && !Q.puedeProclamar() && S.dia >= (P.pzR || 0)) { P.pzR = S.dia + 300; return Q.evento("mPlaza", {}); }
   if (S.dia > x) { const e = E_(), l = Object.keys(e).filter(k => e[k].rob > 60); if (l.length && R() < .3) { P.encX = S.dia + 240; return Q.evento("mCaja", { k: l[0] }); } const o = Object.keys(e).filter(k => S.dia - e[k].d > 300); if (o.length && Q.vivosR().length && R() < .03) { P.encX = S.dia + 360; return Q.evento("mOferta", { k: Q.elige(o), r: Q.elige(Q.vivosR()).id }); } }
 }
 raiz.QMA = { E, C, ROL, TR, TOPES, RUM, IDEAL, CORONA, de, nivel, edad, pago, abierto, busca, toma, deja, tope, responde, rumbo, costoRum, faltaRum, funda, reconocen, pw, toca, dia, mesE, HACE };

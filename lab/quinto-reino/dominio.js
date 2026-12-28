@@ -11,8 +11,8 @@ const NIVEL = [[0, "Apenas te conocen", ""], [25, "Te compran seguido", "Pagas u
 const dp = s => s.dp || 0, nivel = s => { let n = 0; NIVEL.forEach((x, i) => { if (dp(s) >= x[0]) n = i; }); return n; };
 /* por qué dependen de ti. La usan la simulación y la pantalla */
 function motivos(s) {
-  const S = Q.S, P = S.P, k = K(s.k), l = [], x = (t, v) => { v = Math.round(v); if (v) l.push({ t, v }); }, U = raiz.QRU, r = U && P.base && U.L(P.base).find(r => r.s === s.id);
-  if (r && r.via) x("Tu ruta comercial", [12, 18, 26, 34][U.nivel(r)]); const o = (S.obras || []).filter(o => o.s === s.id && o.de === undefined && o.e === "lista").length; if (o) x(o > 1 ? "Las " + o + " obras que hiciste" : "La obra que hiciste", Math.min(27, o * 9));
+  const S = Q.S, P = S.P, k = K(s.k), l = [], x = (t, v) => { v = Math.round(v); if (v) l.push({ t, v }); }, U = raiz.QRU, CB = raiz.QCB, r = U && (CB ? CB.todas() : [P.base]).reduce((a, b) => a || b && U.L(b).find(r => r.s === s.id), null);
+  if (r && r.via) x("Tu ruta comercial", [12, 18, 26, 34][U.nivel(r)]); if (CB) { const c = CB.cerca(s); if (c.v) x(c.n + " está cerca", c.v); } const o = (S.obras || []).filter(o => o.s === s.id && o.de === undefined && o.e === "lista").length; if (o) x(o > 1 ? "Las " + o + " obras que hiciste" : "La obra que hiciste", Math.min(27, o * 9));
   if (s.deu) x("Te deben oro", Math.min(28, s.deu / (s.pop * 2 + 1) * 28)); if (s.cv) x("Comercias aquí", Math.min(18, s.cv / (s.pop * 1.2 + 1) * 18)); if (s.adm) x("Tienes un administrador", 8); x("Lo que sienten por ti", lim((QZ.afecto(s) - 20) * .25, -8, 10));
   if (s.hambre > .1) x("Necesitan ayuda", 6); if (s.le > 72) x("Quieren mucho a su corona", -5); if (k.tra > S.dia) x("Su corona les pone trabas", -16); return l;
 }
