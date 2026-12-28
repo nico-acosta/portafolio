@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.34.3";
+const W = 112, H = 112, N = W * H, VERSION = "0.35.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -442,7 +442,7 @@ const lugar = () => S.P.en >= 0 && S.P.en !== null ? S.pueblos[S.P.en] : null;
 const enBase = () => S.P.en === -2;
 const masRep = (k, d) => { const P = S.P; P.rep[k] = lim((P.rep[k] || 0) + d, -100, 100); };
 function valor(st) { let v = 0; for (const b in st) v += st[b] * B[b].base * .8; return v; }
-function riqueza() { const P = S.P; let v = P.oro + valor(P.carga) + (P.cap - 30) * 6 + P.cars.length * 200 - P.deuda; for (const c of P.cars) v += valor(c.carga); if (P.base) { v += 100 + (P.base.caja || 0) + valor(P.base.st) + P.tropas * 20; for (const e in P.base.ed) v += D.EDIF[e].costo * P.base.ed[e] * .7; } if (raiz.QT) v += raiz.QT.riqueza(); return Math.round(v); }
+function riqueza() { const P = S.P; let v = P.oro + valor(P.carga) + (P.cap - 30) * 6 + P.cars.length * 200 - P.deuda; for (const c of P.cars) v += valor(c.carga); if (P.base) { v += 100 + (raiz.QRU ? raiz.QRU.riqueza(P.base) : 0) + (P.base.caja || 0) + valor(P.base.st) + P.tropas * 20; for (const e in P.base.ed) v += D.EDIF[e].costo * P.base.ed[e] * .7; } if (raiz.QT) v += raiz.QT.riqueza(); return Math.round(v); }
 function visita() { const s = lugar(); if (!s) return; const p = {}; LB.forEach(b => p[b] = +precio(s, b).toFixed(1)); S.P.vis[s.id] = { d: S.dia, p }; }
 const tal = t => !!(S.P && S.P.tal && S.P.tal.includes(t));
 function impuesto(s) { const k = S.reinos[s.k], re = raiz.QET ? raiz.QET.recargo(s) : 0; if (k.yo) return 0; if (re) return Math.max(0, impB(s, k) + re); return impB(s, k); }

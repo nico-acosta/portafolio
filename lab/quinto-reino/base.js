@@ -7,7 +7,7 @@ const R = Q.rnd, lim = (v, a, b) => v < a ? a : v > b ? b : v, bn = b => B[b].n.
 const COME = .2, COMES = .1, PAGO = [.08, .14, .25], PAGOS = .13;       // lo que come y cobra cada uno por día; S: soldados
 const VALE = { trigo: .7, pan: 1.1, pescado: 1 };                       // cuánto alimenta cada unidad
 const RACION = { poca: .65, normal: 1, mucha: 1.35 }, SUELDO = { bajo: .6, normal: 1, alto: 1.5 };
-const ORDEN = { racion: "auto", sueldo: "auto", puertas: "auto", obras: "auto", venta: "auto", fragua: "auto", tropas: "auto", asuntos: "yo" };
+const ORDEN = { racion: "auto", sueldo: "auto", puertas: "auto", obras: "auto", venta: "auto", fragua: "auto", tropas: "auto", caja: "auto", asuntos: "yo" };
 const SIEMBRA = [.8, 1.15, 1.65, .4];                                  // cuánto rinde el trigo en cada estación
 const b0 = () => Q.S.P.base, tal = t => Q.S.P.tal && Q.S.P.tal.includes(t);
 const pob = b => { let n = 0; for (const r in b.gente) n += b.gente[r]; return n; };
@@ -44,7 +44,7 @@ function aprovecha(b, le) {
 function pedidos(b, f) {
   f = f || flujo(b); const N = pob(b), l = [], x = (k, n, por, u) => { n = Math.ceil(n); if (n > 0) l.push({ b: k, n, por, u }); }, e = Q.estacion(), P = Q.S.P; if (!N) return l;
   const me = e === 2 ? 25 : 15; if (f.dias < 14 || f.sin < 8) x("comida", f.co * me - f.hay, "para llegar a " + me + " días", f.dias < 5 ? 3 : 2);
-  const id = !b.obra && (b.want || b.or.obras === "auto" && idea(b, f)), c = id && precio(id), nm = id && ED[id].n.toLowerCase(), su = f.pa * 15 - b.caja; if (f.oro < 8) x("oro", su, "para los sueldos", f.oro < 3 ? 3 : 2); else if (c) x("oro", c.oro + f.pa * (b.want ? 0 : 4) - b.caja, "para la próxima obra: " + nm, 1);
+  const id = !b.obra && (b.want || b.or.obras === "auto" && idea(b, f)), c = id && precio(id), nm = id && ED[id].n.toLowerCase(), su = f.pa * 15 - b.caja; if (f.oro < 8) x("oro", su, "para los sueldos", f.oro < 3 ? 3 : 2); else if (c && (b.want || b.et < 2 || !cuentas(b).sola)) x("oro", c.oro + f.pa * (b.want ? 0 : 4) - b.caja, "para la próxima obra: " + nm, 1);
   if (c) for (const k of ["madera", "hierro"]) x(k, c[k] - (b.res && b.res[k] && !b.want ? 0 : b.st[k] || 0), "para la próxima obra: " + nm, 2);
   if (b.ed.cuartel && b.or.tropas === "auto") x("armas", Math.min(5, Math.min(Q.maxTropas(), N * .3) - P.tropas) - (b.st.armas || 0), "para nuevos soldados", 1);
   if (b.enf > Q.S.dia) x("medicina", 3 - (b.st.medicina || 0), "hay enfermos", 2); if (N > 4 && e > 1 && b.abr !== anoB()) x("telas", Math.ceil(N / 6) - (b.st.telas || 0), "para las mantas de invierno", 1);
@@ -59,7 +59,7 @@ function dejaPedido() { const P = Q.S.P, d = []; for (const p of pedidos(b0())) 
 function toca(k) { const b = b0(); b.res = b.res || {}; if (b.res[k]) delete b.res[k]; else b.res[k] = 1; return { ok: 1, m: b.res[k] ? "Nadie tocará " + bn(k) + " sin tu permiso." : "El capataz puede usar " + bn(k) + "." }; }
 
 /* ---------- puestos, producción y gasto ---------- */
-const puestos = (b, r) => { const o = OF[r]; if (o.zona && !hayZona(b, o.zona)) return 0; return o.lib + (o.etapa || 0) * b.et + (o.ed ? (b.ed[o.ed] || 0) * o.sl : 0); };
+const puestos = (b, r) => { const o = OF[r]; if (o.zona && !hayZona(b, o.zona)) return 0; return o.lib + (o.etapa || 0) * b.et + (o.ed ? (b.ed[o.ed] || 0) * o.sl : 0) + (r === "carretero" && b.et > 2 && b.ed.establo ? 1 : 0); };
 const rinde = (b, r) => lim(.42 + (b.L[r] === undefined ? 60 : b.L[r]) / 110, .4, 1.25) * (1 + .07 * (b.gente.maestro || 0)) * (tal("tierra") ? 1.5 : 1) * (b.enf > Q.S.dia ? .6 : 1) * (sirve(b, "herramientas", .05) ? 1.1 : 1) * (Q.S.gente && Q.S.gente.some(p => p.comp && p.rol === "inventora") ? 1.25 : 1) * (racion(b) === "poca" ? .9 : 1) * (b.voc === "campo" && OF[r].g === "comida" || b.voc === "oficio" && (OF[r].g === "oficio" || OF[r].g === "material") ? 1.2 : 1);
 /* lo que da una persona de ese oficio en un día: { bien: cantidad }. "desp" es comida de despensa, que no se vende */
 function da(b, r) {
@@ -101,7 +101,7 @@ function reparte(b) {
   /* primero comer: se eligen los oficios que más alimentan aquí y ahora, hasta cubrir el gasto con holgura */
   const al = k => { const x = da(b, k); return (x.desp || 0) + (x.trigo || 0) * VALE.trigo + (x.pescado || 0) * VALE.pescado; }, me = comen(b, 1) * (f.sin < 12 ? 1.6 : f.sin < 30 ? 1.25 : f.sin < 60 ? .95 : .45); let s = 0; for (const k in q) s += al(k) * q[k];
   const l = ["granjero", "cazador", "pescador", "recolector"].sort((x, y) => al(y) - al(x)); for (const k of l) { const u = al(k); if (u < .03) continue; while (s < me && r > 0 && pon(k, 1)) s += u; }
-  const ob = b.obra || b.or.obras === "auto"; const po = f.oro < 9 && ingreso(b, f) < f.pa * 1.15; if (ob) pon("albanil", N < 6 || po ? 1 : Math.ceil(N / 10)); pon("cocinero", N > 7 ? 2 : 0); pon("lenador", 1 + (N > 11 ? 1 : 0)); pon("guardia", po ? 0 : N / 14); pon("curandero", N / 20); pon("musico", N / 14); pon("tendero", 1); pon("carretero", f.sin < 20 ? 1 : 0); pon("vigia", 1); pon("maestro", N / 22);
+  const ob = b.obra || b.or.obras === "auto"; const po = f.oro < 9 && ingreso(b, f) < f.pa * 1.15; if (ob) pon("albanil", N < 6 || po ? 1 : Math.ceil(N / 10)); pon("cocinero", N > 7 ? 2 : 0); pon("lenador", 1 + (N > 11 ? 1 : 0)); pon("guardia", po ? 0 : N / 14); pon("curandero", N / 20); pon("musico", N / 14); pon("tendero", b.or.venta === "todo" || (b.ed.mercado || 0) > 2 ? b.ed.mercado : 1); pon("carretero", Math.max(f.sin < 20 ? 1 : 0, (b.rut || []).length)); pon("vigia", 1); pon("maestro", N / 22);
   if (po) for (const k of dinero(b)) pon(k, r);
   if ((b.st.trigo || 0) > 6) pon("panadero", Math.min(3, b.st.trigo / 8)); if ((b.st.hierro || 0) > 6 && (b.st.madera || 0) > 6) pon("herrero", 2); pon("minero", Math.ceil(N / 14)); pon("lenador", Math.ceil(N / 9));
   for (const k of dinero(b).concat(["albanil", "guardia"], l)) pon(k, r); if (r) q.libre = r;
@@ -119,21 +119,27 @@ function suma(b, n) { b.L.libre = ((b.L.libre === undefined ? 62 : b.L.libre) * 
 const precio = e => { const n = b0().ed[e] || 0, E = ED[e], g = e === "casa" ? 1.2 : 1.55; return { oro: Math.round(E.costo * Math.pow(g, n)), madera: Math.round(E.m * Math.pow(e === "casa" ? 1.12 : 1.35, n)), hierro: Math.round(E.h * Math.pow(1.35, n)), w: Math.round(E.w * Math.pow(e === "casa" ? 1.08 : 1.3, n)) }; };
 /* devuelve por qué no se puede, o "" */
 function noObra(e) { const b = b0(), E = ED[e], c = precio(e); return (b.ed[e] || 0) >= E.max ? "Al máximo" : E.et > b.et ? "Se abre al ser " + D.ETAPAS[E.et].n : !hayZona(b, E.zona) ? E.zona === "costa" ? "Necesita mar cerca" : "Necesita agua cerca" : b.obra ? "Ya hay una obra en marcha" : b.caja < c.oro ? "Faltan " + Math.ceil(c.oro - b.caja) + " de oro en la caja" : (b.st.madera || 0) < c.madera ? "Faltan " + Math.ceil(c.madera - (b.st.madera || 0)) + " de madera" : (b.st.hierro || 0) < c.hierro ? "Faltan " + Math.ceil(c.hierro - (b.st.hierro || 0)) + " de hierro" : ""; }
-function obra(e, auto) { const b = b0(), no = noObra(e), c = precio(e); if (no) return { ok: 0, m: no + "." }; b.caja -= c.oro; for (const k of ["madera", "hierro"]) if (c[k]) { b.st[k] -= c[k]; if (b.st[k] < .01) delete b.st[k]; } b.obra = { e, w: c.w, f: c.w }; if (b.want === e) b.want = ""; reparte(b); anota(b, (auto ? "El capataz empieza: " : "Empieza la obra: ") + ED[e].n.toLowerCase() + "."); return { ok: 1, m: "Empieza la obra: " + ED[e].n.toLowerCase() + "." }; }
+function obra(e, auto) { const b = b0(), no = noObra(e), c = precio(e); if (no) return { ok: 0, m: no + "." }; b.caja -= c.oro; apunta(b, "obras", c.oro); for (const k of ["madera", "hierro"]) if (c[k]) { b.st[k] -= c[k]; if (b.st[k] < .01) delete b.st[k]; } b.obra = { e, w: c.w, f: c.w }; if (b.want === e) b.want = ""; reparte(b); anota(b, (auto ? "El capataz empieza: " : "Empieza la obra: ") + ED[e].n.toLowerCase() + "."); return { ok: 1, m: "Empieza la obra: " + ED[e].n.toLowerCase() + "." }; }
 const manos = b => Math.max(.4, (b.gente.albanil || 0) * rinde(b, "albanil"));
 /* lo próximo que haría el capataz */
 function idea(b, f) {
   if (b.want) return b.want; const n = b.ed, N = pob(b), sg = D.ETAPAS[b.et + 1], ok = e => (n[e] || 0) < ED[e].max && ED[e].et <= b.et && hayZona(b, ED[e].zona), l = [];
   const co = [["granjero", "granja"], ["cazador", "caza"], ["pescador", "muelle"]].filter(x => ok(x[1])).sort((x, y) => { const v = r => { const d = da(b, r); return (d.desp || 0) + (d.trigo || 0) * .7 / SIEMBRA[Q.estacion()] + (d.pescado || 0); }; return v(y[0]) - v(x[0]); })[0];
   if (co && (N + 4 > techo(b) || f.al < f.co * 1.1 && puestos(b, co[0]) <= (b.gente[co[0]] || 0))) l.push(co[1]); const pp = N > 7 && ingreso(b, f) < f.pa * 1.2 && dinero(b).map(r => OF[r].ed).find(e => ok(e) && (n[e] || 0) < 1 + b.et); if (pp) l.push(pp); if (casas(b) - N < 2) l.push("casa"); if (Q.cargaT(b.st) > Q.capBase() * .8) l.push("almacen");
-  if (sg) for (const e in sg.ed) if ((n[e] || 0) < sg.ed[e]) l.push(e); if (N > 8 && !n.granja) l.push("granja"); if (!n.cocina) l.push("cocina");
+  if (b.et > 1 && !n.establo) l.push("establo"); if (sg) for (const e in sg.ed) if ((n[e] || 0) < sg.ed[e]) l.push(e); if (N > 8 && !n.granja) l.push("granja"); if (!n.cocina) l.push("cocina");
   for (const e of ["taller", "botica", "telar", "vina", "salina", "establo", "torre", "molino", "plaza", "herreria", "casa"]) if ((n[e] || 0) < 1 + (b.et > 2 ? 1 : 0)) l.push(e); for (const e in ED) l.push(e); return l.find(ok) || "";
 }
+
+/* ---------- cuentas: qué entra y qué sale de la caja. Se guardan los últimos tres meses ---------- */
+const apunta = (b, k, n) => { if (n > 0) { const c = b.cu || (b.cu = { d: Q.S.dia, m: {} }); c.m[k] = (c.m[k] || 0) + n; } };
+function mes(b) { if (Q.S.tuto) return; const c = b.cu || (b.cu = { d: Q.S.dia, m: {} }); if (Q.S.dia - c.d < 30) return; (b.cuM = b.cuM || []).push(c.m); if (b.cuM.length > 3) b.cuM.shift(); b.cu = { d: Q.S.dia, m: {} }; }
+const ENTRA = { rutas: "Rutas comerciales", ventas: "Ventas en la base", compradores: "Compradores que llegan", museo: "Visitas al museo" }, SALE = { sueldos: "Sueldos", compras: "Comida y materiales", guardias: "Guardias de las rutas", obras: "Obras y rutas nuevas" };
+function cuentas(b) { const l = b.cuM || [], n = l.length, t = k => l.reduce((a, m) => a + (m[k] || 0), 0) / Math.max(1, n), x = o => Object.keys(o).map(k => ({ k, n: o[k], v: t(k) })).filter(x => x.v >= .5), e = x(ENTRA), s = x(SALE), en = e.reduce((a, x) => a + x.v, 0), sa = s.reduce((a, x) => a + (x.k === "obras" ? 0 : x.v), 0); return { n, e, s, en, sa, sola: n > 0 && en >= sa && (b.debe || 0) < .12 }; }
 
 /* ---------- el día ---------- */
 function defensa(b) { const P = Q.S.P; return (P.tropas * (tal("general") ? 1.3 : 1) + (b.gente.guardia || 0) * 1.3 + pob(b) * .3) * (1 + .4 * (b.ed.muralla || 0)) * (b.voc === "armas" ? 1.2 : 1) + 2; }
 function dia() {
-  const S = Q.S, P = S.P, b = P.base; if (!b) return; if (!b.gente) completa(b); const e = b.ed, N0 = pob(b); if (Q.enBase()) b.vis = S.dia; if (S.dia % 10 === 0) tierra(b); b.mod = b.mod.filter(m => m.h > S.dia);
+  const S = Q.S, P = S.P, b = P.base; if (!b) return; if (!b.gente) completa(b); const e = b.ed, N0 = pob(b); if (Q.enBase()) b.vis = S.dia; if (S.dia % 10 === 0) tierra(b); b.mod = b.mod.filter(m => m.h > S.dia); mes(b);
   for (const k in b.sat = b.sat || {}) if ((b.sat[k] *= .965) < .1) delete b.sat[k];   /* vender mucho de lo mismo baja su precio */
   const f = flujo(b), cap = Q.capBase(), mete = (k, q) => { q = Math.min(q, cap - Q.cargaT(b.st)); if (q > 0) b.st[k] = (b.st[k] || 0) + q; };
   for (const k in f.p) if (k === "desp") b.desp = Math.min(40 + 60 * (e.granero || 0) + 20 * b.et, b.desp + f.p.desp); else mete(k, f.p[k]);
@@ -144,7 +150,7 @@ function dia() {
   let c = f.co; const usa = Math.min(c, b.desp); b.desp -= usa; c -= usa; for (const k of ["trigo", "pescado", "pan"]) { const q = Math.min(c / VALE[k], b.st[k] || 0); if (q > 0) { b.st[k] -= q; c -= q * VALE[k]; } }
   const pu = (e.granero ? .001 : .005) * (sirve(b, "sal", .05) ? .4 : 1); b.desp *= 1 - pu * 2; for (const k in VALE) if (b.st[k]) b.st[k] *= 1 - pu; for (const k in b.st) if (!(b.st[k] > .01)) delete b.st[k];
   b.hambre = c > f.co * .2 ? (b.hambre || 0) + 1 : 0;
-  const im = f.pa > .01 ? lim(1 - b.caja / f.pa, 0, 1) : 0; b.debe = (b.debe || 0) * .85 + im * .15; b.caja = Math.max(0, b.caja - f.pa);   /* debe: qué parte del sueldo quedó sin pagar últimamente */
+  const im = f.pa > .01 ? lim(1 - b.caja / f.pa, 0, 1) : 0; b.debe = (b.debe || 0) * .85 + im * .15; apunta(b, "sueldos", Math.min(b.caja, f.pa)); b.caja = Math.max(0, b.caja - f.pa);   /* debe: qué parte del sueldo quedó sin pagar últimamente */
   /* lealtad */
   const mo = motivos(b, f); for (const r in b.gente) { const m = meta(mo, r), a = b.L[r] === undefined ? 60 : b.L[r]; b.L[r] = a + (m - a) * (m < a ? .06 : .04); }
   if (P.tropas) { const m = meta(mo, "herrero"), a = b.L.soldado === undefined ? 60 : b.L.soldado; b.L.soldado = a + (m - a) * .05; if (b.L.soldado < 22 && R() < .12) { P.tropas--; anota(b, "Un soldado deserta."); } } else delete b.L.soldado;
@@ -156,26 +162,32 @@ function dia() {
   /* obra */
   if (b.obra && pob(b)) { b.obra.f -= manos(b); if (b.obra.f <= 0) { const k = b.obra.e; b.ed[k] = (b.ed[k] || 0) + 1; b.obra = null; b.fin = S.dia; anota(b, "Terminan: " + ED[k].n.toLowerCase() + (b.ed[k] > 1 ? ", nivel " + b.ed[k] : "") + ".", 1); Q.S.sucio = true; reparte(b); } }
   const id = b.or.obras === "auto" || b.want ? idea(b, f) : "", pr = id && precio(id), col = f.pa * (ingreso(b, f) < f.pa && f.oro > 3 ? 4 : 10);
-  if (id && !b.obra && pob(b) && !noObra(id) && (b.want || !(b.res && (b.res.madera && pr.madera || b.res.hierro && pr.hierro)) && b.caja - pr.oro >= col && S.dia - (b.fin || 0) > 7 + b.et * 3)) obra(id, !b.want);   /* el capataz va sin apuro: lo que pides tú parte de inmediato */
+  if (id && !b.obra && pob(b) && !noObra(id) && (b.want || !(b.res && (b.res.madera && pr.madera || b.res.hierro && pr.hierro)) && b.caja - pr.oro >= Math.max(col, +b.or.caja || 0) && S.dia - (b.fin || 0) > 7 + b.et * 3)) obra(id, !b.want);   /* el capataz va sin apuro: lo que pides tú parte de inmediato */
   vende(b, f, id && !b.obra ? pr : null, col); if (id && !b.obra && S.dia % 4 === 0 && b.or.venta !== "no") compraMat(b, f, pr);
+  if (raiz.QRU) raiz.QRU.dia(b, f);
   if (b.gente.carretero && f.sin < 10 && S.dia % 6 === 0) compraComida(b, f);
   if (S.dia % 5 === 0 || !b.gente.granjero && f.sin < 8) reparte(b);
   llegan(b, f, le); tropas(b, f); etapa(b, f); avisos(b, f); mandaPedir(b, f); bandidos(b);
   if (e.posada && R() < .02 * e.posada) Q.aviso("Rumor en tu taberna: " + Q.rumor(true).m);
 }
+/* lo que nunca se vende: la próxima obra, los soldados, las mantas y un poco de todo */
+const reserva = (b, f, pr, ap) => ({ madera: ap * Math.max(16, pr ? pr.madera * 1.2 : 0), hierro: ap * Math.max(6, pr ? pr.hierro * 1.2 : 0), armas: ap && b.or.tropas === "auto" && b.ed.cuartel ? 6 : 0, herramientas: ap * Math.ceil(pob(b) / 12), telas: ap * (Q.estacion() > 1 && b.abr !== anoB() ? Math.ceil(pob(b) / 6) : 0), medicina: ap * 2, vino: ap * Math.ceil(pob(b) / 8), sal: ap });
+/* lo que puede salir en una carreta sin que nadie lo eche de menos */
+function sobra(b, f) { const id = (b.want || b.or.obras === "auto") && !b.obra && idea(b, f), gu = reserva(b, f, id ? precio(id) : null, 1), o = {}; if (b.or.venta === "no") return o; let co = f.hay - f.co * 30; for (const k of ["trigo", "pescado", "pan"].concat(Object.keys(b.st).filter(k => !VALE[k]))) { if (b.res && b.res[k]) continue; let n = (b.st[k] || 0) - (gu[k] || 0); if (VALE[k]) { n = Math.min(n, co / VALE[k]); if (n > 0) co -= n * VALE[k]; } if (n >= 1) o[k] = n; } return o; }
 /* vender lo que sobra. En automático, solo lo necesario para sueldos y para la próxima obra */
 function vende(b, f, pr, col) {
-  if (b.or.venta === "no") return; const te = b.gente.tendero || 0, si = b.or.venta === "todo", falta = Math.max(f.pa * 18, pr ? pr.oro + col : 0) - b.caja; if (!si && falta <= 0) return; let q = 1.2 + pob(b) * .16 + te * 6, g = 0; const v = te ? .9 : .7;
+  if (b.or.venta === "no") return; const te = b.gente.tendero || 0, ru = (b.rut || []).length, si = b.or.venta === "todo" && (!ru || Q.cargaT(b.st) > Q.capBase() * .6), falta = Math.max(f.pa * 18, pr ? pr.oro + col : 0) - b.caja; if (!si && falta <= 0) return; let q = 1.2 + pob(b) * .16 + te * 6, g = 0; const v = te ? .9 : .7;
   /* si la caja está por vaciarse, se vende hasta la reserva */
-  const ap = b.caja < f.pa * 7 ? 0 : 1, gu = { madera: ap * Math.max(16, pr ? pr.madera * 1.2 : 0), hierro: ap * Math.max(6, pr ? pr.hierro * 1.2 : 0), armas: ap && b.or.tropas === "auto" && b.ed.cuartel ? 6 : 0, herramientas: ap * Math.ceil(pob(b) / 12), telas: ap * (Q.estacion() > 1 && b.abr !== anoB() ? Math.ceil(pob(b) / 6) : 0), medicina: ap * 2, vino: ap * Math.ceil(pob(b) / 8), sal: ap };
-  for (const k of ["relojes", "lentes", "libros", "vidrio", "vino", "telas", "sal", "medicina", "joyas", "herramientas", "armas", "madera", "hierro", "pan", "pescado", "trigo"]) { if (b.res && b.res[k]) continue; let n = (b.st[k] || 0) - (gu[k] || 0); if (VALE[k]) n = Math.min(n, (f.hay - f.co * 22) / VALE[k]); n = Math.min(n, q); if (n < .05) continue; b.st[k] -= n; q -= n; g += n * B[k].base * v * lim(1 - (b.sat[k] || 0) / 45, .3, 1); b.sat[k] = (b.sat[k] || 0) + n; if (q <= .01 || !si && g > falta) break; }
-  if (g) { b.caja += g; b.gan = (b.gan || 0) + g; }
+  const gu = reserva(b, f, pr, b.caja < f.pa * 7 ? 0 : 1);
+  const l = ["relojes", "lentes", "libros", "vidrio", "vino", "telas", "sal", "medicina", "joyas", "herramientas", "armas", "madera", "hierro", "pan", "pescado", "trigo"]; if (ru) l.reverse();   /* lo más caro se guarda para las rutas */
+  for (const k of l) { if (b.res && b.res[k]) continue; let n = (b.st[k] || 0) - (gu[k] || 0); if (VALE[k]) n = Math.min(n, (f.hay - f.co * 22) / VALE[k]); n = Math.min(n, q); if (n < .05) continue; b.st[k] -= n; q -= n; g += n * B[k].base * v * lim(1 - (b.sat[k] || 0) / 45, .3, 1); b.sat[k] = (b.sat[k] || 0) + n; if (q <= .01 || !si && g > falta) break; }
+  if (g) { b.caja += g; b.gan = (b.gan || 0) + g; apunta(b, "ventas", g); }
 }
 /* lo que falta para la próxima obra se lo compran a los pueblos cercanos, un poco más caro */
 function compraMat(b, f, pr) {
-  for (const k of ["madera", "hierro"]) { const n = Math.ceil(pr[k] - (b.st[k] || 0)); if (n < 1) continue; const s = Q.S.pueblos.filter(s => !s.ruina && s.st[k] > 4 && Q.dist(s, b) < 34).sort((x, y) => Q.precio(x, k) - Q.precio(y, k))[0]; if (!s) continue; const p = Q.precio(s, k) * 1.25, q = Math.min(n, 5, s.st[k] - 2, (b.caja - f.pa * 9) / p); if (q < 1) continue; s.st[k] -= q; s.oro += q * p; b.caja -= q * p; b.st[k] = (b.st[k] || 0) + q; }
+  for (const k of ["madera", "hierro"]) { const n = Math.ceil(pr[k] - (b.st[k] || 0)); if (n < 1) continue; const s = Q.S.pueblos.filter(s => !s.ruina && s.st[k] > 4 && Q.dist(s, b) < 34).sort((x, y) => Q.precio(x, k) - Q.precio(y, k))[0]; if (!s) continue; const p = Q.precio(s, k) * 1.25, q = Math.min(n, 5, s.st[k] - 2, (b.caja - f.pa * 9) / p); if (q < 1) continue; s.st[k] -= q; s.oro += q * p; b.caja -= q * p; apunta(b, "compras", q * p); b.st[k] = (b.st[k] || 0) + q; }
 }
-function compraComida(b, f) { const s = Q.S.pueblos.filter(s => !s.ruina && !Q.vetado(s.k)).sort((x, y) => Q.dist(x, b) - Q.dist(y, b))[0]; if (!s) return; const k = ["trigo", "pescado", "pan"].filter(k => s.st[k] > 6).sort((x, y) => Q.precio(s, x) / VALE[x] - Q.precio(s, y) / VALE[y])[0]; if (!k) return; const p = Q.precio(s, k) * 1.15, n = Math.min(14, s.st[k] - 4, (b.caja - f.pa * 5) / p, Q.capBase() - Q.cargaT(b.st)); if (n < 1) return; s.st[k] -= n; s.oro += n * p; b.caja -= n * p; b.st[k] = (b.st[k] || 0) + n; anota(b, "El carretero trae " + Math.round(n) + " de " + bn(k) + " desde " + s.n + "."); }
+function compraComida(b, f) { const s = Q.S.pueblos.filter(s => !s.ruina && !Q.vetado(s.k)).sort((x, y) => Q.dist(x, b) - Q.dist(y, b))[0]; if (!s) return; const k = ["trigo", "pescado", "pan"].filter(k => s.st[k] > 6).sort((x, y) => Q.precio(s, x) / VALE[x] - Q.precio(s, y) / VALE[y])[0]; if (!k) return; const p = Q.precio(s, k) * 1.15, n = Math.min(14, s.st[k] - 4, (b.caja - f.pa * 5) / p, Q.capBase() - Q.cargaT(b.st)); if (n < 1) return; s.st[k] -= n; s.oro += n * p; b.caja -= n * p; apunta(b, "compras", n * p); b.st[k] = (b.st[k] || 0) + n; anota(b, "El carretero trae " + Math.round(n) + " de " + bn(k) + " desde " + s.n + "."); }
 function llegan(b, f, le) {
   const S = Q.S, o = b.or.puertas; if (o === "cerradas" || b.enf > S.dia) return; const N = pob(b), hu = casas(b) - N; if (hu < 1 && o !== "abiertas" || hu < -6) return; if (o === "auto" && (f.sin < 6 && f.dias < 25 || N > 7 && (f.oro < 30 && ingreso(b, f) < f.pa * .95 || le < 46 || N >= techo(b) || (b.gente.libre || 0) > 1))) return;
   if (R() > (.065 + N * .004) * lim((le - 38) / 30, 0, 1.5) * (f.sin < 6 ? .3 : 1) * (o === "abiertas" ? 1.6 : 1) * (S.dia - b.dia < 60 ? 1.4 : 1)) return; const s = S.pueblos.filter(s => !s.ruina && s.pop > 30 && Q.dist(s, b) < 30).sort((x, y) => y.ira + y.hambre * 90 - Q.dist(y, b) - (x.ira + x.hambre * 90 - Q.dist(x, b)))[0], n = Math.min(Math.max(1, hu), 1 + (R() < .3 ? 1 : 0) + (N > 25 ? ent(0, 2) : 0)); if (s) s.pop -= n; suma(b, n); b.lleg = (b.lleg || 0) + n; anota(b, (n > 1 ? "Llegan " + n + " personas" : "Llega una persona") + (s ? " desde " + s.n : "") + "."); 
@@ -208,6 +220,10 @@ function todoAuto() { const b = b0(); b.or = Object.assign({}, ORDEN); b.fijo = 
 function quiere(e) { const b = b0(); b.want = b.want === e ? "" : e; return { ok: 1, m: b.want ? "Será lo próximo que construyan, en cuanto alcance." : "Quitado de la lista." }; }
 function cancela() { const b = b0(), o = b.obra; if (!o) return { ok: 0, m: "" }; const c = precio(o.e); b.caja += Math.round(c.oro * .6); b.st.madera = (b.st.madera || 0) + Math.round(c.madera * .6); if (c.hierro) b.st.hierro = (b.st.hierro || 0) + Math.round(c.hierro * .6); b.obra = null; reparte(b); return { ok: 1, m: "Obra cancelada. Recuperas más de la mitad." }; }
 function caja(n) { const P = Q.S.P, b = b0(); n = n > 0 ? Math.min(n, Math.floor(P.oro)) : -Math.min(-n, Math.floor(b.caja)); if (!n) return { ok: 0, m: n === 0 && P.oro < 1 ? "No tienes oro." : "La caja está vacía." }; P.oro -= n; b.caja += n; return { ok: 1, m: n > 0 ? "Dejas " + n + " en la caja." : "Sacas " + -n + " de la caja." }; }
+/* lo que pasa de lo que la caja tiene que guardar. En automático guarda un mes de sueldos y la próxima obra */
+const guardaC = (b, f) => { const n = +b.or.caja; if (n) return n; const id = !b.obra && (b.want || b.or.obras === "auto") && idea(b, f); return Math.ceil(f.pa * 30 + (id ? precio(id).oro : 0)); };
+const excede = b => Math.max(0, Math.floor(b.caja - guardaC(b, flujo(b))));
+function retira() { const b = b0(), n = excede(b); if (n < 1) return { ok: 0, m: "La caja no tiene oro de sobra." }; b.caja -= n; Q.S.P.oro += n; return { ok: 1, m: "Retiras " + n + " de oro. La caja guarda " + Math.floor(b.caja) + "." }; }
 /* invitar gente desde un pueblo */
 const costoInv = () => 10; function invita(n) { const P = Q.S.P, b = P.base, s = Q.lugar(); if (!b || !s || s.ruina) return { ok: 0, m: "Debes estar en un pueblo." }; n = Math.min(n, casas(b) - pob(b), Math.floor(s.pop * .04)); if (n < 1) return { ok: 0, m: casas(b) - pob(b) < 1 ? "En " + b.n + " no hay casas para nadie más." : "Nadie quiere irse de " + s.n + "." }; if (P.oro < n * costoInv()) return { ok: 0, m: "Cuesta " + n * costoInv() + "." }; P.oro -= n * costoInv(); s.pop -= n; suma(b, n); anota(b, "Llegan " + n + " personas de " + s.n + ", invitadas por ti."); return { ok: 1, m: n + (n > 1 ? " personas parten" : " persona parte") + " hacia " + b.n + "." }; }
 /* entrenar: se usan vecinos; si no alcanzan, se contrata gente de afuera al doble */
@@ -292,6 +308,6 @@ function pierdeBase(b, bien) {
 function capataz() { const S = Q.S, b = S.P.base; if (!b || !b.or || b.or.asuntos !== "auto") return; const i = S.pend.findIndex(p => E[p.id] && E[p.id].peso); if (i < 0) return; const p = S.pend[i], e = E[p.id].ver(S, Q, p.c); S.pend.splice(i, 1); if (!e) return; let o = e.op[E[p.id].au]; if (!o || o.no) o = e.op.find(o => !o.no); if (o) anota(b, e.t + ". " + o.t + ": " + o.ef()); }
 
 Q.registrar(E);
-raiz.QB = { E, nueva, completa, dia, flujo, motivos, reparte, puestos, da, racion, sueldo, pob, casas, comida, lealtad, pon, suelta, orden, todoAuto, precio, noObra, obra, quiere, cancela, idea, manos, caja, invita, costoInv, recluta, reqEtapa, arrasa, defensa, animo, mod, anota, quita, suma, capataz, hayZona, pierdeBase, pedidos, nomP, pide, dejaTodo, dejaPedido, toca, ORDEN, VALE };
+raiz.QB = { E, nueva, completa, dia, flujo, motivos, reparte, puestos, da, racion, sueldo, pob, casas, comida, lealtad, pon, suelta, orden, todoAuto, precio, noObra, obra, quiere, cancela, idea, manos, caja, invita, costoInv, recluta, reqEtapa, arrasa, defensa, animo, mod, anota, quita, suma, capataz, hayZona, pierdeBase, pedidos, nomP, pide, dejaTodo, dejaPedido, toca, ORDEN, VALE, sobra, apunta, cuentas, guardaC, excede, retira };
 if (typeof module !== "undefined") module.exports = raiz.QB;
 })(typeof window !== "undefined" ? window : globalThis);

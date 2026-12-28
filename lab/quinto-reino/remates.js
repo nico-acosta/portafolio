@@ -82,7 +82,7 @@ function cuentas() {
   const gu = b ? (b.gente.guardia || 0) + (b.gente.vigia || 0) * 2 + (Q.S.P.vec || []).filter(x => ["general", "cazadora"].includes(x.p.rol)).length * 2 : 0; return { l, v, cat, ser, vis, oro: Math.round(vis * .9), rob: l.length ? Math.min(.2, v / 15000) * Math.pow(.82, gu) : 0, gu };
 }
 function mes() {
-  const S = Q.S, b = S.P.base; if (!b || !b.gente) return; const c = cuentas(); if (!c.l.length) return; b.caja += c.oro; const d = c.l.map(TS.def), hay = x => d.some(y => y.c === x); BA.anota(b, "Vienen " + c.vis + " personas a ver la sala. Dejan " + c.oro + " de oro.");
+  const S = Q.S, b = S.P.base; if (!b || !b.gente) return; const c = cuentas(); if (!c.l.length) return; b.caja += c.oro; BA.apunta(b, "museo", c.oro); const d = c.l.map(TS.def), hay = x => d.some(y => y.c === x); BA.anota(b, "Vienen " + c.vis + " personas a ver la sala. Dejan " + c.oro + " de oro.");
   if (hay("arte")) BA.mod(b, "Hay cosas bonitas que mirar", 5, 35); if (hay("artefacto") && R() < .12) { const k = Q.elige(["trigo", "madera", "hierro"]); b.fe[k] = Math.min(1.7, (b.fe[k] || 1) + .06); BA.anota(b, "Alguien copia el mecanismo de un artefacto. Rinde más el trabajo."); } if (hay("reliquia")) for (const x of d) if (x.cr) { const f = S.fes.find(f => f.cr === x.cr && !f.fin); if (f) for (const k of Q.vivosR()) if (k.fe === f.id) Q.masRep(k.id, 2); } if (hay("rareza") && R() < .2) BA.suma(b, 1);
   if (S.pend.length > 1) return; if (R() < c.rob) return Q.evento("wRobo", { u: Q.elige(c.l) }); const fa = c.l.filter(i => TS.def(i).fa); if (fa.length && R() < .2) return Q.evento("wCritica", { u: Q.elige(fa) }); if (R() < .22) Q.evento("wVisita", { u: Q.elige(c.l), v: ent(0, 3), k: (Q.elige(Q.vivosR()) || { id: 0 }).id });
 }

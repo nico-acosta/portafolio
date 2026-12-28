@@ -260,9 +260,9 @@ D.EDIF = {
   taller:   { n: "Aserradero y mina", costo: 80, m: 12, h: 6, w: 9, max: 4, et: 1, t: "Trabajan 3 leñadores y 3 mineros más por nivel." },
   posada:   { n: "Taberna",    costo: 80,  m: 12, h: 2,  w: 8,  max: 2,  et: 1, t: "Trabaja un músico que sube el ánimo. Llegan rumores." },
   botica:   { n: "Botica",     costo: 80,  m: 8,  h: 3,  w: 8,  max: 2,  et: 1, t: "Los curanderos hacen medicina y frenan enfermedades." },
-  establo:  { n: "Establo",    costo: 70,  m: 12, h: 3,  w: 8,  max: 1,  et: 1, t: "Un carretero compra comida en el pueblo más cercano si falta." },
+  establo:  { n: "Establo",    costo: 70,  m: 12, h: 3,  w: 8,  max: 3,  et: 1, t: "Cada nivel da un carretero. Traen comida si falta y, desde que eres pueblo, trabajan una ruta comercial." },
   torre:    { n: "Torre de vigía", costo: 70, m: 14, h: 4, w: 8, max: 1, et: 1, t: "Un vigía hace más difícil que los bandidos sorprendan." },
-  mercado:  { n: "Mercado",    costo: 120, m: 16, h: 4,  w: 12, max: 2,  et: 1, t: "Los tenderos venden lo que sobra a buen precio." },
+  mercado:  { n: "Mercado",    costo: 120, m: 16, h: 4,  w: 12, max: 4,  et: 1, t: "Los tenderos venden lo que sobra a buen precio. Desde el nivel 3 llegan compradores a tu puerta." },
   salina:   { n: "Salina",     costo: 90,  m: 10, h: 6,  w: 9,  max: 2,  et: 1, zona: "costa", t: "Trabajan 2 salineros por nivel." },
   telar:    { n: "Telar",      costo: 110, m: 12, h: 6,  w: 10, max: 3,  et: 1, t: "Trabajan 2 tejedores por nivel." },
   vina:     { n: "Viña",       costo: 110, m: 14, h: 3,  w: 10, max: 3,  et: 1, t: "Trabajan 2 viñateros por nivel." },
@@ -292,7 +292,7 @@ D.OFICIOS = {
   musico:      { n: "Músico",      p: "Músicos",      g: "servicio", pago: 1, lib: 0, ed: "posada",  sl: 1, t: "Sube el ánimo de todos." },
   maestro:     { n: "Maestro",     p: "Maestros",     g: "servicio", pago: 2, lib: 0, ed: "escuela", sl: 2, t: "Todos rinden un 7% más por cada uno." },
   tendero:     { n: "Tendero",     p: "Tenderos",     g: "servicio", pago: 1, lib: 0, ed: "mercado", sl: 1, t: "Vende lo que sobra a buen precio." },
-  carretero:   { n: "Carretero",   p: "Carreteros",   g: "servicio", pago: 1, lib: 0, ed: "establo", sl: 1, t: "Compra comida afuera cuando falta, con oro de la caja." },
+  carretero:   { n: "Carretero",   p: "Carreteros",   g: "servicio", pago: 1, lib: 0, ed: "establo", sl: 1, t: "Lleva una ruta comercial, y compra comida afuera cuando falta." },
   guardia:     { n: "Guardia",     p: "Guardias",     g: "defensa",  pago: 1, lib: 2, ed: "muralla", sl: 3, t: "Cuida de ladrones y pelea si atacan." },
   vigia:       { n: "Vigía",       p: "Vigías",       g: "defensa",  pago: 1, lib: 0, ed: "torre",   sl: 1, t: "Ve venir a los bandidos." }
 };
