@@ -1,6 +1,6 @@
 /* Quinto Reino: rutas comerciales de la base. Una carreta por ruta lleva lo que sobra a un pueblo, lo vende al precio real de ahí y vuelve con el oro.
    Todo vive en P.base.rut. en: -2 en la base o el id del pueblo; r: el camino que falta (como cualquiera que viaja); via: viajes completos; g: con guardia.
-   Cada ruta ocupa a un carretero. Si faltan, las últimas de la lista esperan. No corre en el tutorial. */
+   Cada ruta ocupa a un carretero. Si faltan, las últimas de la lista esperan. En el tutorial solo corre cuando se muestra la base ya crecida (S.tuto 2). */
 (function (raiz) {
 "use strict";
 const Q = raiz.QR || require("./motor.js"), D = raiz.QD || require("./datos.js"), BA = raiz.QB || require("./base.js"), B = D.BIENES;
@@ -57,7 +57,7 @@ function asalto(b, r, s) {
     const v = Math.round(r.oro + Q.valor(r.carga)); if (v < 1) return; r.oro = 0; r.carga = {}; r.ven = 0; r.com = 0; BA.anota(b, "Bandidos asaltan la ruta con " + s.n + ". Se pierden unos " + v + " de oro." + (r.g ? "" : " Iba sin guardia."), 1); return; }
 }
 function dia(b, f) {
-  if (Q.S.tuto) return; const l = L(b); if (l.length) for (const r of l.slice()) { const s = PU(r.s); if (s.ruina) { cierra(r.id, s.n + " ya no existe. Se cierra esa ruta."); Q.aviso("Se cierra la ruta con " + s.n + ": ya no existe."); continue; }
+  if (Q.S.tuto === 1) return; const l = L(b); if (l.length) for (const r of l.slice()) { const s = PU(r.s); if (s.ruina) { cierra(r.id, s.n + " ya no existe. Se cierra esa ruta."); Q.aviso("Se cierra la ruta con " + s.n + ": ya no existe."); continue; }
     r.px = r.x; r.py = r.y; if (r.g) { const c = Math.min(b.caja, GUARDIA); b.caja -= c; BA.apunta(b, "guardias", c); }
     if (r.r) { if (Q._.mover(r, VEL)) { r.en = r.va; r.va = 0; if (r.en === -2) { r.x = r.px = b.x; r.y = r.py = b.y; vuelve(b, r, s); } else trata(b, f, r, s); } else asalto(b, r, s); continue; }
     if (r.en === -2) { if (detenida(b, r) || !carga(b, f, r, s)) continue; r.va = r.s; if (!Q._.irA(r, s)) { guarda(b, r); continue; } } else { r.va = -2; if (!Q._.irA(r, b)) continue; } r.en = null; if (!r.r.length) { r.r = null; r.en = r.va; } }

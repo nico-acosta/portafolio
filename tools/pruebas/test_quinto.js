@@ -21,11 +21,12 @@ function partida(sem, or, malo, dias) {
 { const T = require("../../lab/quinto-reino/tutorial.js"), S = () => Q.S, foto = () => { const o = JSON.parse(Q.guardar()); delete o.sucio; return JSON.stringify(o); };
   const pu = n => S().pueblos.find(s => s.n === n), espera = () => { for (let i = 0; i < 20 && S().P.r; i++) { S().pend = []; S().avisos = []; Q.tick(); } S().pend = []; S().avisos = []; };
   const dos = f => { f(); const a = foto(); Q.nuevo(5, "noble"); for (let i = 0; i < 90; i++) { Q.S.pend = []; Q.tick(); } f(); assert(foto() === a, "el tutorial cambia de una vez a otra"); };
-  dos(() => { T.basico.prepara(); assert.strictEqual(Q.lugar().n, T.DESDE); const oro = S().P.oro;
+  dos(() => { T.guia.prepara(); assert.strictEqual(Q.lugar().n, T.DESDE); const oro = S().P.oro;
     Q.comprar("telas", 5); assert.strictEqual(S().P.carga.telas, 5); Q.partir(pu(T.HASTA).id); espera(); assert.strictEqual(Q.lugar().n, T.HASTA); Q.vender("telas", 5); assert(S().P.oro > oro + 50, "el primer negocio no deja ganancia");
     Q.comprar("madera", 10); Q.comprar("hierro", 4); const r = Q.fundar(T.SITIO.x + T.SITIO.y * 112, "Mi base"); assert(S().P.base, "no se pudo fundar: " + JSON.stringify(r)); Q.comprar("pan", 5); assert(S().P.carga.pan >= 7); });
-  dos(() => { T.avanzado.prepara(); assert.strictEqual(Q.lugar().n, T.HASTA); assert(S().cronica.some(c => c.c === "causa"), "la crónica Por qué está vacía"); T.asalto(); const e = Q.verEvento(); assert(e && e.op.filter(o => !o.no).length >= 2); });
-  for (const g of [T.basico, T.avanzado]) for (const p of g.pasos) assert(p.t && (p.ok || p.bot || p.decide), "paso sin salida: " + p.t);
+  /* la base crecida: igual siempre, se mantiene sola, tiene una ruta andando y oro que retirar */
+  dos(() => { T.crece(); const b = S().P.base, BA = globalThis.QB, c = BA.cuentas(b); assert(Q.enBase() && b.et === 2 && b.rut.length === 1 && b.rut[0].via > 3); assert(c.sola && c.en > c.sa * 1.3, "la base crecida no se mantiene sola"); assert(BA.excede(b) > 200, "no hay nada que retirar"); assert(BA.flujo(b).dias > 20, "le falta comida"); assert(!S().pend.length); });
+  for (const p of T.guia.pasos) assert(p.t && (p.ok || p.bot), "paso sin salida: " + p.t); assert.strictEqual(T.guia.etapas.l.length, 3);
   console.log("tutorial OK"); }
 if (process.argv[2] === "tutorial") process.exit(0);
 /* la vida que se ve: corre en su propio proceso, con todos los módulos cargados */

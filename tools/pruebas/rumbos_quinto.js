@@ -26,7 +26,7 @@ for (const k in BU.SO) assert(["viento", "guardias"].includes(BU.SO[k]) || son.i
   const rep = m => { let r = 0, t = 0; for (const s of [101, 201, 301]) { if (m) AN.prende({}); const v = juega(s), x = juega(s + 1); for (const k of x) { t++; if (v.has(k)) r++; } } AN.apaga(); return r / t; }; const sin = rep(0), con = rep(1); console.log("burbujas de la segunda partida que ya salieron en la primera:", Math.round(sin * 100) + "% sin memoria,", Math.round(con * 100) + "% con memoria"); assert(con < sin * .6, sin + " " + con);
   AN.prende({ yronca: 2, "b:rfila": 1 }); Q.nuevo(3, "noble"); assert(Q.nuevoE("yronca") < .1 && Q.nuevoE("ynota") === 1 && PL.nuevo("rfila") < .2 && PL.nuevo("rcabra") === 1); const x = JSON.parse(Q.guardar()); x.P.vs = { zpan: [1, 20] }; Q.cargar(JSON.stringify(x)); assert(AN.todo().zpan === 1); Q.cargar(JSON.stringify(x)); assert(AN.todo().zpan === 1);
   /* el tutorial es igual aunque hayas jugado mucho */
-  globalThis.QTU.avanzado.prepara(); const a = Q.guardar(); AN.apaga(); globalThis.QTU.avanzado.prepara(); assert.strictEqual(Q.guardar(), a, "la memoria cambia el tutorial"); assert(!Q.S.acD && !Q.S.P.des); }
+  globalThis.QTU.crece(); const a = Q.guardar(); AN.apaga(); globalThis.QTU.crece(); assert.strictEqual(Q.guardar(), a, "la memoria cambia el tutorial"); assert(!Q.S.acD && !Q.S.P.des); }
 /* partidas de antes: sin rasgos nuevos, y siguen */
 { Q.nuevo(9, "noble"); const x = JSON.parse(Q.guardar()); delete x.ani; delete x.acD; Q.cargar(JSON.stringify(x)); assert(!Q.S.ani); for (let i = 0; i < 200; i++) { llena(); Q.tick(); Q.S.pend = []; } sano("antigua"); assert(!Q.S.ani); }
 console.log("rumbos OK");

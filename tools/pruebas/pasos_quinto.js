@@ -28,4 +28,4 @@ for (const k of IDS) assert([...fin].filter(x => x.replace(/\d+$/, "") === k).le
   console.log("dos toques:", nOp, "elecciones probadas,", fin.size, "finales,", tres.size, "eventos con tercer toque, texto más largo", mx, ",", (n / dias * 120).toFixed(1), "al año de", (tot / dias * 120).toFixed(1), "decisiones,", Object.keys(c).length, "distintos en 24 años"); assert(tot / dias * 120 < 46 && n / dias * 120 > 3 && Object.keys(c).length > 40); }
 assert(tres.size > 15, "pocos con tercer toque");
 /* el tutorial no los tiene */
-globalThis.QTU.avanzado.prepara(); for (const k of IDS) assert(!PS.REG[k].si(Q.S, Q), k + " sale en el tutorial"); console.log("dos toques OK");
+globalThis.QTU.crece(); for (const k of IDS) assert(!PS.REG[k].si(Q.S, Q), k + " sale en el tutorial"); console.log("dos toques OK");

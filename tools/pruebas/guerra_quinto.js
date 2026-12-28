@@ -25,4 +25,4 @@ Q.cargar(g0); for (const k in GU.BUR) assert(!PL.ESC[k].si(Q.lugar()), k + " en 
   console.log("guerra:", nOp, "elecciones probadas,", fin.size, "finales, texto más largo", mx, ". En 60 años:", at, "ejércitos,", av, "viajes por un aviso,", lle, "fases vividas,", war, "decisiones,", bur, "burbujas y", tab, "charlas de guerra,", vis.size, "de 62 distintas,", (tot / dias * 120).toFixed(1), "decisiones al año, máximo por ataque", Math.max(...Object.values(nA))); assert(war > 15 && vis.size > 25 && Math.max(...Object.values(nA)) <= 4 && tot / dias * 120 < 46); }
 /* partidas de antes y tutorial */
 { const x = JSON.parse(Q.guardar()); delete x.gue; x.ejercitos.forEach(e => delete e.junta); Q.cargar(JSON.stringify(x)); for (let i = 0; i < 120; i++) { llena(); Q.tick(); Q.S.pend = []; } sano("antigua"); }
-globalThis.QTU.avanzado.prepara(); assert(!GU.avisos().length && !Q.S.gue && !Q.S.ejercitos.some(e => e.junta), "guerra nueva en el tutorial"); console.log("guerra OK");
+globalThis.QTU.crece(); assert(!GU.avisos().length && !Q.S.gue && !Q.S.ejercitos.some(e => e.junta), "guerra nueva en el tutorial"); console.log("guerra OK");

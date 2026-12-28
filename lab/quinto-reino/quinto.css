@@ -126,7 +126,8 @@ button { cursor: pointer; }
 .foco { outline: 3px solid var(--oro); outline-offset: 2px; animation: foco 1.1s ease-in-out infinite; } .tabs .foco, .sub .foco { outline-offset: -3px; } @keyframes foco { 50% { outline-color: #fff6da; box-shadow: 0 0 0 7px rgba(233, 185, 79, .28); } }
 .guia.ojo { animation: ojo .35s; } @keyframes ojo { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .foco, .guia.ojo { animation: none; } }
-.portada .bots.tt { margin-top: 1.6rem; } .portada .desc { margin-bottom: 7dvh; }
+.etp { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .8rem; } .etp li { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: start; } .etp i { width: 2rem; height: 2rem; display: grid; place-items: center; background: var(--oro); color: var(--f0); border-radius: 5px; font: 600 1.2rem var(--pix); } .etp b { font: 600 1.15rem var(--pix); color: var(--oro); } .caja .etp p { margin: .1rem 0 0; }
+.portada .desc { margin-bottom: 7dvh; }
 .tuto .toast div:not(:last-child) { display: none; }
 @media (max-width: 899px) { .tuto:has(.hoja:not(:empty)) .toast { top: auto; bottom: 4.2rem; } }
 /* lo que pasa ahora en el pueblo */

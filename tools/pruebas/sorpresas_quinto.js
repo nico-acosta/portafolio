@@ -28,4 +28,4 @@ assert(tot / dias * 120 < 46 && tot / dias * 120 > 22 && rap < hue.length * .06 
 { Q.nuevo(9, "noble"); const x = JSON.parse(Q.guardar()); delete x.P.vs; delete x.P.bv; x.P.st.viajes = 30; Q.cargar(JSON.stringify(x)); assert(Q.S.P.bv.ninos && PL.nuevo("ninos") === 0); for (let i = 0; i < 60; i++) { Q.tick(); Q.S.pend = []; } }
 /* el sigilo no se borra al viajar, y las partidas que lo perdieron lo recuperan */
 { Q.nuevo(5, "contraband"); assert.strictEqual(Q.S.P.sig, .18); const l = Q.S.pueblos.find(o => !o.ruina && o.id !== Q.S.P.en && Q.viaje(o.id)); Q.partir(l.id); assert.strictEqual(Q.S.P.sig, .18); for (const v of [null, { d: l.id, o: 0 }]) { const x = JSON.parse(Q.guardar()); delete x.P.via; x.P.sig = v; Q.cargar(JSON.stringify(x)); assert.strictEqual(Q.S.P.sig, .18); assert.deepStrictEqual(Q.S.P.via, v); } }
-globalThis.QTU.avanzado.prepara(); assert(!Object.keys(Q.S.P.vs || {}).length && !Q.S.P.bv, "la memoria se metió en el tutorial"); console.log("sorpresas OK");
+globalThis.QTU.crece(); assert(!Object.keys(Q.S.P.vs || {}).length && !Q.S.P.bv, "la memoria se metió en el tutorial"); console.log("sorpresas OK");

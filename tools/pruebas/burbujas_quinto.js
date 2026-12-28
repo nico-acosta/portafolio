@@ -30,5 +30,5 @@ console.log("burbujas nuevas", NUEVAS.length, "de", Object.keys(PL.ESC).length, 
 assert(Math.min(...rep) > 90 && hist > 25 && fines > 3);
 /* una partida antigua sigue, y el tutorial no tiene nada de esto */
 { Q.nuevo(9, "noble"); const x = JSON.parse(Q.guardar()); delete x.P.bv; delete x.P.his; Q.cargar(JSON.stringify(x)); for (let i = 0; i < 100; i++) { Q.tick(); Q.S.pend = []; } sano("antigua"); }
-globalThis.QTU.avanzado.prepara(); assert(!Q.S.esc.length && !Q.S.P.his && !Q.S.P.bv, "las burbujas se metieron en el tutorial");
+globalThis.QTU.crece(); assert(!Q.S.esc.length && !Q.S.P.his && !Q.S.P.bv, "las burbujas se metieron en el tutorial");
 console.log("burbujas OK");

@@ -36,5 +36,5 @@ const falta = Object.keys(PL.ESC).filter(k => !esc.has(k) && !PL.ESC[k].so && !P
 console.log("escenas", esc.size, "de", Object.keys(PL.ESC).length, falta.join(" ")); console.log("gente que busca", pet.size, "de", Object.keys(PL.PET).length, faltaP.join(" ")); console.log("reacciones", re.size, "de", Object.keys(RE.RE).length, faltaR.join(" ")); console.log("máximo de escenas a la vez", maxE, "por llegada", (porA / lleg).toFixed(2), "días con canción", can.join(" / "));
 assert(!falta.length && maxE <= PL.MAXE); assert(!faltaP.length && faltaR.length <= 3);
 /* el tutorial no tiene nada de esto */
-globalThis.QTU.avanzado.prepara(); assert(!Q.S.esc.length && !Q.S.can.length && !Q.S.reD, "la vida nueva se metió en el tutorial");
+globalThis.QTU.crece(); assert(!Q.S.esc.length && !Q.S.can.length && !Q.S.reD, "la vida nueva se metió en el tutorial");
 console.log("plaza OK");

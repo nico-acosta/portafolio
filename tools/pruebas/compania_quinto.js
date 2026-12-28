@@ -38,5 +38,5 @@ console.log("asuntos cada", Math.round(cu.dias / cu.asu), "días, animales en ap
   console.log("escenas del camino", nat, "visitadas", llegan, "viajes retomados", sigs, "marcas", marcas); assert(llegan > 15 && sigs > 10 && marcas > 10); }
 /* una partida antigua, sin nada de esto, sigue */
 { Q.nuevo(9, "noble"); const x = JSON.parse(Q.guardar()); for (const k of ["mar", "cgo", "pe", "not"]) delete x.P[k]; x.P.esc = 5; Q.cargar(JSON.stringify(x)); for (let i = 0; i < 200; i++) { Q.S.P.oro = 500; Q.tick(); Q.S.pend = []; } assert(Q.S.P.not.length); }
-globalThis.QTU.avanzado.prepara(); assert(!Q.S.P.not.length && !Q.S.P.mar.length && !Q.S.P.cgo.length, "tu gente se metió en el tutorial");
+globalThis.QTU.crece(); assert(!Q.S.P.not.length && !Q.S.P.mar.length && !Q.S.P.cgo.length, "tu gente se metió en el tutorial");
 console.log("compañía OK");
