@@ -39,7 +39,7 @@ const B = {
     { t: "¡Ya tienes base! Cuatro personas van a vivir ahí y comen todos los días. <b>Compra 5 de pan</b> para llevarles.", foco: "compra:pan", cant: 5, tab: "pueblo", sub: ["pueblo", "mercado"], ok: () => P().carga.pan >= 7 },
     { t: "Listo. Ahora ve a conocerla.", foco: "ir:-2", tab: "base", sub: ["base", "resumen"], ok: () => !!P().r || Q.enBase() },
     { t: "Está cerca. Mientras viajas, tu gente ya está trabajando.", foco: "#vel", deja: ["vel"], ok: () => Q.enBase() && !P().r },
-    { t: "Esta es tu gente. Abre la <b>Despensa</b> para dejarles lo que trajiste.", foco: "sub:base:almacen", tab: "base", ok: u => u.sub.base === "almacen" },
+    { t: "Esta es tu gente. Abre el <b>Almacén</b> para dejarles lo que trajiste.", foco: "sub:base:almacen", tab: "base", ok: u => u.sub.base === "almacen" },
     { t: "<b>Deja toda la carga.</b> El capataz decide en qué usar cada cosa.", foco: "btodoB", ok: () => Q.cargaT(P().carga) < 1 },
     { t: "Aquí ves siempre para cuánto les alcanza la comida y el oro. El capataz se encarga del resto, y tú puedes dar órdenes cuando quieras. Pasa a verlos seguido.", bot: "Terminar", foco: "#cbase button" }
   ]

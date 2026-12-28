@@ -41,7 +41,7 @@ function carga(b, f, r, s) {
 }
 /* vende lo que lleva y, de vuelta, trae lo que el capataz necesita */
 function trata(b, f, r, s) {
-  if (Q.vetado(s.k) || asedio(s) || Q.S.reinos[s.k].exp > Q.S.dia) return; const x = 1 + NIVEL[nivel(r)].x; let t = 0;
+  if (Q.vetado(s.k) || asedio(s) || Q.S.reinos[s.k].exp > Q.S.dia) return; const x = 1 + NIVEL[nivel(r)].x + (raiz.QMA ? raiz.QMA.pw("rutas") : 0); let t = 0;
   for (const k of Object.keys(r.carga)) { const c = Q.cotiza(s, k, r.carga[k], false); if (c.n < 1) continue; const g = Math.min(c.t * x, s.oro); t += g; s.oro -= g; s.st[k] += c.n; r.carga[k] -= c.n; if (r.carga[k] < 1) delete r.carga[k]; }
   r.oro += t; r.ven = t; if (t) { Q.masRep(s.k, .15); if (raiz.QDO) raiz.QDO.comercio(s, t * .5); } let li = t * .4;
   for (const p of BA.pedidos(b, f)) { if (p.b === "oro" || li < 5) continue; const ks = (p.b === "comida" ? Object.keys(BA.VALE) : [p.b]).filter(k => (s.st[k] || 0) > 12).sort((a, c) => Q.precio(s, a) / (BA.VALE[a] || 1) - Q.precio(s, c) / (BA.VALE[c] || 1)), k = ks[0]; if (!k) continue;

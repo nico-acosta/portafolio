@@ -53,6 +53,8 @@ require("child_process").execFileSync(process.execPath, [__dirname + "/rutas_qui
 if (process.argv[2] === "rutas") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/dominio_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "dominio") process.exit(0);
+require("child_process").execFileSync(process.execPath, [__dirname + "/mando_quinto.js"], { stdio: "inherit" });
+if (process.argv[2] === "mando") process.exit(0);
 /* reinado: se corona, declara la guerra, conquista y convence pueblos */
 function reinado(sem) {
   Q.nuevo(sem, "desertor"); const P = Q.S.P; P.oro = 30000; P.rango = 3; for (const k of Q.vivosR()) P.rep[k.id] = 30; for (let i = 0; i < 9000 && !P.base; i++) P.carga = { madera: 10, hierro: 4, pan: 12 }, Q.fundar(Q.ent(0, Q.N - 1), "Fuerte"); assert(P.base); for (const e in D.EDIF) P.base.ed[e] = Math.min(4, D.EDIF[e].max); P.base.et = 3; BA.suma(P.base, 60); P.base.caja = 5000; P.base.st = { armas: 60, pan: 300 }; P.oro = 20000; Q.entrenar(60);
@@ -155,7 +157,7 @@ if (process.argv[2] === "ciencia") process.exit(0);
 { Q.nuevo(63, "noble"); const N8 = globalThis.QN.IDS; for (let i = 0; i < 60; i++) { const f = RM.copia(N8[i % 8], { w: "fuera" }); RM.copia(N8[8 + i % 8], { w: "pueblo", s: 1 }); RM.mundoFalso(); assert(!RM.falsos().includes(f)); for (const x of RM.falsos().slice(1)) RM.borra(x); } console.log("copias retiradas: OK"); }
 if (process.argv[2] === "vida") process.exit(0);
 /* grandes proyectos, resumen de hoy e inmortalidad */
-{ const Y = require("../../lab/quinto-reino/grandes.js"), DO = require("../../lab/quinto-reino/dominio.js"), HY = require("../../lab/quinto-reino/hoy.js"), T = Q.T, mal = /undefined|NaN|\bde el |\ba el /; let nd = 0;
+{ const Y = require("../../lab/quinto-reino/grandes.js"), DO = require("../../lab/quinto-reino/dominio.js"), MA = require("../../lab/quinto-reino/mando.js"), HY = require("../../lab/quinto-reino/hoy.js"), T = Q.T, mal = /undefined|NaN|\bde el |\ba el /; let nd = 0;
   const junto = sem => { Q.nuevo(sem, "noble"); const S = Q.S, P = S.P; P.rango = 2; P.oro = 2e5; const s = S.pueblos.find(s => !s.ruina && Y.vecinosC(s).length); P.en = s.id; P.x = s.x; P.y = s.y; for (const k of Q.vivosR()) P.rep[k.id] = 10; return s; };
   for (const t in Y.G) for (const v of t === "maravilla" ? Object.keys(Y.MARAV) : [""]) { const s = junto(41 + t.length), S = Q.S, P = S.P; const bos0 = S.ter.filter(x => x === T.BOSQUE).length; let r = null; for (const o of t === "canal" ? Y.vecinosC(s) : [s]) { r = Y.empieza(t, { v, d: o.id }); if (r.ok) break; } assert(r.ok, t + ": " + r.m); const g = Y.L()[0]; assert(!Y.empieza(t, { v }).ok, "repetido"); let ant = 0, o0; Y.auto(g.id);
     for (let d = 0; d < 1500 && g.e !== "lista"; d++) { S.pend = []; P.oro = 1e5; if (s.ruina) break; s.pop = Math.max(s.pop, 60); Q.tick(); const a = Y.av(g); assert(a >= ant - .12 && a <= 1, t + " retrocede"); ant = a; if (d === 90) { const x = Q.guardar(); Q.cargar(x); assert.strictEqual(Q.guardar(), x); } }

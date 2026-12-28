@@ -24,19 +24,21 @@ const comercio = (s, n) => { if (!Q.S.tuto && !K(s.k).yo) s.cv = (s.cv || 0) + n
 /* ---------- préstamos: pagan un 6% de lo que deben cada mes, y la deuda crece un 2,5% ---------- */
 const tope = s => Math.max(0, Math.round((s.pop * 3 - (s.deu || 0)) / 10) * 10), montos = s => [.7, 2].map(x => Math.round(s.pop * x / 10) * 10).filter(n => n > 0 && n <= tope(s));
 const aqui = () => { const s = Q.lugar(); return s && !s.ruina && !K(s.k).yo ? s : null; };
-function presta(n) { const s = aqui(), P = Q.S.P; n = +n; if (!s) return { ok: 0, m: "" }; if (!(n > 0) || n > tope(s)) return { ok: 0, m: s.n + " no puede deber más." }; if (P.oro < n) return { ok: 0, m: "Te faltan " + Math.ceil(n - P.oro) + "." }; ORO(-n); s.oro += n; s.deu = (s.deu || 0) + n; s.ira = Math.max(0, s.ira - 4); return { ok: 1, m: s.n + " te debe " + f0(s.deu) + ". Te pagan cada mes." }; }
+const presta = n => prestaA(aqui(), n);
+function prestaA(s, n) { const P = Q.S.P; n = +n; if (!s) return { ok: 0, m: "" }; if (!(n > 0) || n > tope(s)) return { ok: 0, m: s.n + " no puede deber más." }; if (P.oro < n) return { ok: 0, m: "Te faltan " + Math.ceil(n - P.oro) + "." }; ORO(-n); s.oro += n; s.deu = (s.deu || 0) + n; s.ira = Math.max(0, s.ira - 4); return { ok: 1, m: s.n + " te debe " + f0(s.deu) + ". Te pagan cada mes." }; }
 function perdona() { const s = aqui(); if (!s || !s.deu) return { ok: 0, m: "" }; const n = s.deu; s.deu = 0; s.dp = lim(dp(s) + 6, 0, 100); s.ira = Math.max(0, s.ira - 15); QZ.mod(s, "Tú les perdonaste, la corona no", -10, 360); QF.hecho("pan", { s: s.id }); return { ok: 1, m: "Rompes el papel frente a todos. Eran " + f0(n) + " de oro. Nadie sabe qué hacer con las manos." + QZ.sube(s, -5) }; }
 function cobra() { const s = aqui(); if (!s || !s.deu) return { ok: 0, m: "" }; const n = Math.round(Math.min(s.deu, s.oro * .6)); if (n < 1) return { ok: 0, m: "No tienen con qué pagar." }; s.oro -= n; ORO(n); s.deu -= n; if (s.deu < 1) s.deu = 0; s.ira = Math.min(100, s.ira + 12); s.dp = lim(dp(s) - 10, 0, 100); return { ok: 1, m: "Pagan " + f0(n) + " de una vez, sin mirarte." + (s.deu ? " Todavía deben " + f0(s.deu) + "." : "") }; }
 
 /* ---------- tu administrador: te manda una parte de lo que gana el pueblo ---------- */
 const costoAdm = s => Math.round((60 + s.pop * .4) / 10) * 10, renta = s => Math.round(Math.min(s.oro * .06, s.pop * .12) * dp(s) / 60);
-function admin() { const s = aqui(), P = Q.S.P, c = s && costoAdm(s); if (!s) return { ok: 0, m: "" }; if (s.adm) { s.adm = 0; return { ok: 1, m: "Tu administrador deja las cuentas ordenadas y se va." }; } if (dp(s) < 45) return { ok: 0, m: "Todavía no confían tanto en ti." }; if (P.oro < c) return { ok: 0, m: "Te faltan " + Math.ceil(c - P.oro) + "." }; ORO(-c); s.adm = Q.S.dia; return { ok: 1, m: "Tu administrador abre una oficina en " + s.n + ". Te mandará unos " + renta(s) + " de oro al mes." }; }
+const admin = () => adminA(aqui());
+function adminA(s) { const P = Q.S.P, c = s && costoAdm(s); if (!s) return { ok: 0, m: "" }; if (s.adm) { s.adm = 0; return { ok: 1, m: "Tu administrador deja las cuentas ordenadas y se va." }; } if (dp(s) < 45) return { ok: 0, m: "Todavía no confían tanto en ti." }; if (P.oro < c) return { ok: 0, m: "Te faltan " + Math.ceil(c - P.oro) + "." }; ORO(-c); s.adm = Q.S.dia; return { ok: 1, m: "Tu administrador abre una oficina en " + s.n + ". Te mandará unos " + renta(s) + " de oro al mes." }; }
 
 /* ---------- comprar un pueblo: el precio no tiene azar y se explica ---------- */
 const CAR = { avaro: .85, borracho: .9, pacifico: .95, justo: 1, piadoso: 1.05, cruel: 1.1, paranoico: 1.2, belicoso: 1.25 }, mios = () => { const m = Q.miReino(); return m ? Q.pueblosDe(m).length : 0; };
-function precio(s) { const k = K(s.k); return Math.round((s.pop * 13 * (.55 + (s.le === undefined ? 50 : s.le) / 75) * (1 - dp(s) * .0068) * (k.cap === s.id ? 1.6 : 1) * (CAR[k.rey.rasgo] || 1) * (1 + .04 * mios()) + s.muro * 60) / 10) * 10; }
+function precio(s) { const k = K(s.k); return Math.round((s.pop * 13 * (.55 + (s.le === undefined ? 50 : s.le) / 75) * (1 - dp(s) * .0068) * (k.cap === s.id ? 1.6 : 1) * (CAR[k.rey.rasgo] || 1) * (1 + .04 * mios()) * (k.rec === 0 ? 1.12 : 1) + s.muro * 60) / 10) * 10; }
 /* qué sube y qué baja el precio, con palabras */
-function porque(s) { const k = K(s.k), l = [], x = (t, v) => l.push({ t, v }), le = s.le === undefined ? 50 : s.le; if (le > 60) x("Quieren a su corona", 1); if (le < 40) x("Ya no quieren a su corona", -1); if (dp(s) >= 25) x("Dependen de ti", -1); if (k.cap === s.id) x("Es la capital", 1); if ((CAR[k.rey.rasgo] || 1) > 1.1) x(M(rey(k)) + " no quiere soltar nada", 1); if ((CAR[k.rey.rasgo] || 1) < .92) x(M(rey(k)) + " necesita el oro", -1); if (mios() > 4) x("Ya tienes " + mios() + " pueblos", 1); return l; }
+function porque(s) { const k = K(s.k), l = [], x = (t, v) => l.push({ t, v }), le = s.le === undefined ? 50 : s.le; if (le > 60) x("Quieren a su corona", 1); if (le < 40) x("Ya no quieren a su corona", -1); if (dp(s) >= 25) x("Dependen de ti", -1); if (k.cap === s.id) x("Es la capital", 1); if ((CAR[k.rey.rasgo] || 1) > 1.1) x(M(rey(k)) + " no quiere soltar nada", 1); if ((CAR[k.rey.rasgo] || 1) < .92) x(M(rey(k)) + " necesita el oro", -1); if (k.rec === 0) x(k.n + " no reconoce tu reino", 1); if (mios() > 4) x("Ya tienes " + mios() + " pueblos", 1); return l; }
 /* por qué no se puede, o "" */
 function noVende(s) {
   const S = Q.S, k = K(s.k), m = Q.miReino(); return k.yo ? "Ya es tuyo" : !m ? "Para ser dueño de un pueblo primero necesitas tener un reino" : m.guerra[k.id] ? "Estás en guerra con " + k.n : (S.ejercitos || []).some(e => e.sitio && e.d === s.id) ? "Está bajo asedio" : k.cap === s.id && Q.pueblosDe(k).length > 1 ? "Es la capital. Se vende cuando sea el último pueblo de " + k.n
@@ -88,7 +90,7 @@ function dia() {
   }
   if (S.dia % 30 === 0) mes(l);
   if (S.dia % 10 === 0) for (const k of Q.vivosR()) { const ps = Q.pueblosDe(k); let n = -1.5; for (const s of ps) n += dp(s) >= 65 ? 1.8 : dp(s) >= 45 ? .9 : 0; const pa = mios() / l.length; n += pa > .6 ? 2.2 : pa > .35 ? 1.3 : pa > .2 ? .5 : 0; alarma(k, k.ali ? Math.min(0, n) : n); }
-  if (S.pend.length || P.r && S.dia % 10) return; if (S.dia >= g.sig) { const k = Q.vivosR().filter(k => (k.al || 0) > 34 && !k.ali && !(k.nov > S.dia) && Q.pueblosDe(k).length).sort((a, b) => b.al - a.al)[0]; if (k) { g.sig = S.dia + Q.ent(130, 200); Q.evento("doRey", { k: k.id }); return; } }
+  if (S.pend.length || P.r && S.dia % 10) return; if (S.dia >= g.sig) { const k = Q.vivosR().filter(k => (k.al || 0) > 34 && !k.ali && !(k.nov > S.dia) && Q.pueblosDe(k).length).sort((a, b) => b.al - a.al)[0]; if (k) { g.sig = S.dia + Q.ent(130, 200); if (raiz.QMA && raiz.QMA.responde(k)) return; Q.evento("doRey", { k: k.id }); return; } }
   if (Q.miReino() && S.dia >= g.ped) { const s = l.find(s => !s.ruina && !K(s.k).yo && dp(s) >= 80 && (s.le === undefined || s.le < 66) && K(s.k).cap !== s.id && !(K(s.k).nov > S.dia) && !(s.dpP > S.dia)); if (s) { g.ped = S.dia + 60; s.dpP = S.dia + 300; Q.evento("doUnirse", { s: s.id }); } }
 }
 function mes(l) {
@@ -97,6 +99,6 @@ function mes(l) {
 }
 /* pueblos que conoces, del que más depende al que menos */
 const lista = () => Q.S.pueblos.filter(s => !s.ruina && !K(s.k).yo && dp(s) >= 1).sort((a, b) => dp(b) - dp(a));
-raiz.QDO = { E, NIVEL, dp, nivel, motivos, meta, desc, recargo, comercio, tope, montos, presta, perdona, cobra, costoAdm, renta, admin, precio, porque, noVende, compra, toma, alarma, duro, AMENAZA, castiga, dia, lista, G };
+raiz.QDO = { E, NIVEL, dp, nivel, motivos, meta, desc, recargo, comercio, tope, montos, presta, prestaA, adminA, perdona, cobra, costoAdm, renta, admin, precio, porque, noVende, compra, toma, alarma, duro, AMENAZA, castiga, dia, lista, G };
 if (typeof module !== "undefined") module.exports = raiz.QDO;
 })(typeof window !== "undefined" ? window : globalThis);

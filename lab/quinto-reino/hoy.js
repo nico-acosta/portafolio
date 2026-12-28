@@ -3,7 +3,7 @@
 (function (raiz) {
 "use strict";
 const Q = raiz.QR || require("./motor.js"), D = raiz.QD || require("./datos.js"), Y = raiz.QY || require("./grandes.js");
-const dias = n => n === 1 ? "1 día" : n + " días", f0 = n => Math.round(n).toLocaleString("es-CL");
+const m0 = () => Q.miReino(), dias = n => n === 1 ? "1 día" : n + " días", f0 = n => Math.round(n).toLocaleString("es-CL");
 /* cada aviso: t título, x detalle, a acción de pantalla, b texto del botón, g gravedad (3 es lo peor) */
 function urgente() {
   const S = Q.S, P = S.P, l = [], BA = raiz.QB, RY = raiz.QK; const pon = (g, t, x, a, b) => l.push({ g, t, x, a, b });
@@ -19,8 +19,9 @@ function urgente() {
   for (const g of Y.marcha()) if (g.e === "espera") { const c = Y.costo(g).oro; pon(P.oro >= c ? 2 : 1, Y.nom(g) + " espera un pago", "Etapa " + (g.et + 1) + " de " + Y.def(g).et + ", " + f0(c) + " de oro.", "veGra", "Ver"); }
   const VN = raiz.QVN, ET = raiz.QET; if (VN && P.vin) for (const v of VN.vivos()) { const d = VN.donde(v); if (typeof d !== "number" || d === P.en && !P.r) continue; if (v.ago) pon(3, v.n + " se está muriendo en " + S.pueblos[d].n, "Le quedan unos " + dias(Math.max(1, v.ago - S.dia)) + ". Quiere verte.", "ver:" + d, "Ver"); else if (VN.espera(v)) pon(1, VN.corto(v) + " quiere verte", "Está en " + S.pueblos[d].n + ".", "ver:" + d, "Ver"); }
   { const n = raiz.QI ? raiz.QI.R().nue : 0; if (n) pon(1, n === 1 ? "Tienes un informe sin leer" : "Tienes " + n + " informes sin leer", "Escribieron tus espías o informantes.", "mas:red", "Leer"); }
-  if (raiz.QRU && P.base && P.base.gente && P.base.et > 1 && !S.tuto) { const U = raiz.QRU, b = P.base, x = U.noPuede(b) ? null : U.opciones(b)[0]; if (x && !x.no && x.g > 40) pon(1, "Tu base puede abrir una ruta", "Con " + x.s.n + " dejaría unos " + f0(x.g) + " de oro al mes.", "veRutas", "Ver");
-    const d = U.L(b).find(r => U.detenida(b, r)); if (d) pon(1, "Una ruta está detenida", U.detenida(b, d) + ".", "veRutas", "Ver"); const n = BA.excede(b); if (n > 400) pon(1, "Tu base juntó oro para ti", "Hay " + f0(n) + " de sobra en la caja.", "irbase", "Ver"); }
+  if (raiz.QRU && P.base && P.base.gente && P.base.et > 1 && !S.tuto) { const U = raiz.QRU, b = P.base, ma = raiz.QMA, de = k => ma && ma.de(k), x = de("rutas") || U.noPuede(b) ? null : U.opciones(b)[0]; if (x && !x.no && x.g > 40) pon(1, "Tu base puede abrir una ruta", "Con " + x.s.n + " dejaría unos " + f0(x.g) + " de oro al mes.", "veRutas", "Ver");
+    const d = U.L(b).find(r => U.detenida(b, r)); if (d && !de("rutas")) pon(1, "Una ruta está detenida", U.detenida(b, d) + ".", "veRutas", "Ver"); const n = BA.excede(b); if (n > 400 && !de("base")) pon(1, "Tu base juntó oro para ti", "Hay " + f0(n) + " de sobra en la caja.", "irbase", "Ver"); }
+  if (raiz.QMA && !S.tuto) { const ma = raiz.QMA; if (m0() && !P.rum && Q.pueblosDe(m0()).length) pon(1, "Tu reino no tiene rumbo", "Elige una dirección para todos tus pueblos.", "veReino", "Elegir"); const li = Object.keys(ma.ROL).filter(k => ma.abierto(k) && !ma.de(k)); if (li.length && P.oro > 600) pon(1, "Puedes dejarle algo a otra persona", ma.ROL[li[0]].n + (li.length > 1 ? " y " + (li.length - 1) + (li.length > 2 ? " cosas" : " cosa") + " más" : "") + ". Lo pequeño se hace solo.", "veEnc", "Ver"); }
   const z = ET && P.et && P.et.caz; if (z && z.g.some(g => Q.dist(g, P) < 14)) pon(3, z.n + " andan cerca", "Te buscan a ti. Están a poco camino.", "veVida", "Ver");
   const m = Q.miReino(); if (m) { const p = Q.pueblosDe(m).filter(s => s.le !== undefined && s.le < 30 || s.ira > 60)[0]; if (p) pon(2, p.n + " está por perderse", p.ira > 60 ? "El descontento es alto." : "Ya casi no quiere a tu corona.", "ver:" + p.id, "Ver"); }
   if (raiz.QDO && m) { const x = raiz.QDO.lista().filter(s => !raiz.QDO.noVende(s) && raiz.QDO.precio(s) <= P.oro).sort((a, b) => raiz.QDO.precio(a) - raiz.QDO.precio(b))[0]; if (x) pon(1, "Puedes comprar " + x.n, "Cuesta " + f0(raiz.QDO.precio(x)) + ". Pasa a tu reino sin pelear.", "ver:" + x.id, "Ver"); }

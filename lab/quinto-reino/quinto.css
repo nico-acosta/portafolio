@@ -140,3 +140,4 @@ button { cursor: pointer; }
 .via .bt { pointer-events: auto; margin-top: .4rem; }
 .sup .oro i { font-style: normal; font-size: .78em; opacity: .85; }
 .ruta { padding: .65rem 0; border-top: 1px solid var(--f2); } .ruta:first-of-type { border-top: 0; } .ruta .par2 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .ruta .bt small { display: block; font-weight: 400; } .ruta p { margin: .15rem 0 .4rem; } .hoja .s5 .sub:has(button:nth-child(7)) { grid-template-columns: repeat(4, 1fr); }
+.fila.enc { grid-template-columns: minmax(0, 1fr) auto; } .opc.si { border-color: var(--oro); }
