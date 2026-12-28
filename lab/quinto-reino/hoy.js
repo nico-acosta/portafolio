@@ -23,6 +23,7 @@ function urgente() {
     const d = U.L(b).find(r => U.detenida(b, r)); if (d) pon(1, "Una ruta está detenida", U.detenida(b, d) + ".", "veRutas", "Ver"); const n = BA.excede(b); if (n > 400) pon(1, "Tu base juntó oro para ti", "Hay " + f0(n) + " de sobra en la caja.", "irbase", "Ver"); }
   const z = ET && P.et && P.et.caz; if (z && z.g.some(g => Q.dist(g, P) < 14)) pon(3, z.n + " andan cerca", "Te buscan a ti. Están a poco camino.", "veVida", "Ver");
   const m = Q.miReino(); if (m) { const p = Q.pueblosDe(m).filter(s => s.le !== undefined && s.le < 30 || s.ira > 60)[0]; if (p) pon(2, p.n + " está por perderse", p.ira > 60 ? "El descontento es alto." : "Ya casi no quiere a tu corona.", "ver:" + p.id, "Ver"); }
+  if (raiz.QDO && m) { const x = raiz.QDO.lista().filter(s => !raiz.QDO.noVende(s) && raiz.QDO.precio(s) <= P.oro).sort((a, b) => raiz.QDO.precio(a) - raiz.QDO.precio(b))[0]; if (x) pon(1, "Puedes comprar " + x.n, "Cuesta " + f0(raiz.QDO.precio(x)) + ". Pasa a tu reino sin pelear.", "ver:" + x.id, "Ver"); }
   if (P.oro > 6000 && !Y.marcha().length) pon(1, "Tienes mucho oro quieto", "Cuidarlo cuesta " + f0(Y.cuidado()) + " al mes. Alcanza para una gran obra.", "veGra", "Ver");
   return l.sort((a, b) => b.g - a.g).slice(0, 6);
 }

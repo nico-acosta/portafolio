@@ -11,7 +11,7 @@ const cabe = r => 24 + 4 * nivel(r), cupo = b => b.et < 2 ? 0 : BA.puestos(b, "c
 const camino = (b, s) => { const r = Q._.rutaP(Q.pos(b), Q.pos(s)); return r ? Math.max(1, Math.ceil(r.c / VEL)) : 0; };
 const costo = b => 150 + 150 * L(b).length;
 /* por qué está detenida, o "" */
-function detenida(b, r) { const s = PU(r.s); return Q.vetado(s.k) ? "No dejan entrar a tu gente en " + s.n : asedio(s) ? "Hay un asedio en " + s.n : !r.r && r.en === -2 && L(b).indexOf(r) >= (b.gente.carretero || 0) ? "Falta un carretero" : ""; }
+function detenida(b, r) { const s = PU(r.s), ex = (Q.S.reinos[s.k].exp || 0) - Q.S.dia; return Q.vetado(s.k) ? "No dejan entrar a tu gente en " + s.n : ex > 0 ? Q.S.reinos[s.k].n + " echó a tus carretas. Pueden volver en " + ex + " días" : asedio(s) ? "Hay un asedio en " + s.n : !r.r && r.en === -2 && L(b).indexOf(r) >= (b.gente.carretero || 0) ? "Falta un carretero" : ""; }
 function donde(b, r) { const no = detenida(b, r), s = PU(r.s); return r.r ? (r.va === -2 ? "Vuelve a la base" : "Va hacia " + s.n) + (no ? ". " + no : "") : no || (r.en === -2 ? "Carga en la base" : "Vende en " + s.n); }
 /* cuánto dejaría al mes, con los precios que conoces de ese pueblo y lo que hoy le sobra a la base */
 function estima(b, s, f, dentro) {
@@ -20,7 +20,7 @@ function estima(b, s, f, dentro) {
   let c = (dentro ? cabe(dentro) : 24) / (2 * d + 3), t = 0; for (const [p, q] of l.sort((x, y) => y[0] - x[0])) { const x = Math.min(q, c); t += x * p * .6; c -= x; if (c <= 0) break; } return Math.round(t * 30 * Math.min(1, (2 * d + 3) / 11));   /* un pueblo muy cerca se llena luego de lo mismo */
 }
 /* pueblos a los que se podría abrir una ruta, del que más deja al que menos */
-function opciones(b) { const f = BA.flujo(b), P = Q.S.P; return Q.S.pueblos.filter(s => !s.ruina && P.vis[s.id] && !L(b).some(r => r.s === s.id) && Q.dist(s, b) < 45).map(s => ({ s, d: camino(b, s), no: Q.vetado(s.k) ? "No te dejan entrar" : asedio(s) ? "Está bajo asedio" : "" })).filter(o => o.d && o.d <= LEJOS).map(o => (o.g = estima(b, o.s, f), o)).sort((x, y) => !!x.no - !!y.no || y.g - x.g); }
+function opciones(b) { const f = BA.flujo(b), P = Q.S.P; return Q.S.pueblos.filter(s => !s.ruina && P.vis[s.id] && !L(b).some(r => r.s === s.id) && Q.dist(s, b) < 45).map(s => ({ s, d: camino(b, s), no: Q.vetado(s.k) ? "No te dejan entrar" : Q.S.reinos[s.k].exp > Q.S.dia ? "Echaron a tus carretas" : asedio(s) ? "Está bajo asedio" : "" })).filter(o => o.d && o.d <= LEJOS).map(o => (o.g = estima(b, o.s, f), o)).sort((x, y) => !!x.no - !!y.no || y.g - x.g); }
 /* por qué no se puede abrir otra */
 function noPuede(b) { const c = costo(b), n = L(b).length; return b.et < 2 ? "Se abre al ser Pueblo" : !b.ed.establo ? "Necesitas un establo" : n >= cupo(b) ? b.ed.establo < D.EDIF.establo.max ? "Mejora el establo para tener otra" : "No caben más" : b.caja + Q.S.P.oro < c ? "Faltan " + Math.ceil(c - b.caja - Q.S.P.oro) + " de oro" : ""; }
 function abre(id) {
@@ -41,9 +41,9 @@ function carga(b, f, r, s) {
 }
 /* vende lo que lleva y, de vuelta, trae lo que el capataz necesita */
 function trata(b, f, r, s) {
-  if (Q.vetado(s.k) || asedio(s)) return; const x = 1 + NIVEL[nivel(r)].x; let t = 0;
+  if (Q.vetado(s.k) || asedio(s) || Q.S.reinos[s.k].exp > Q.S.dia) return; const x = 1 + NIVEL[nivel(r)].x; let t = 0;
   for (const k of Object.keys(r.carga)) { const c = Q.cotiza(s, k, r.carga[k], false); if (c.n < 1) continue; const g = Math.min(c.t * x, s.oro); t += g; s.oro -= g; s.st[k] += c.n; r.carga[k] -= c.n; if (r.carga[k] < 1) delete r.carga[k]; }
-  r.oro += t; r.ven = t; if (t) Q.masRep(s.k, .15); let li = t * .4;
+  r.oro += t; r.ven = t; if (t) { Q.masRep(s.k, .15); if (raiz.QDO) raiz.QDO.comercio(s, t * .5); } let li = t * .4;
   for (const p of BA.pedidos(b, f)) { if (p.b === "oro" || li < 5) continue; const ks = (p.b === "comida" ? Object.keys(BA.VALE) : [p.b]).filter(k => (s.st[k] || 0) > 12).sort((a, c) => Q.precio(s, a) / (BA.VALE[a] || 1) - Q.precio(s, c) / (BA.VALE[c] || 1)), k = ks[0]; if (!k) continue;
     const ya = L(b).reduce((a, o) => a + (o !== r && o.va === -2 && o.carga[k] || 0), 0); let n = Math.min(Math.ceil(p.n / (BA.VALE[k] || 1)) - ya, cabe(r) - Q.cargaT(r.carga), Math.floor(s.st[k] - 8)); if (n < 1) continue; let c = Q.cotiza(s, k, n, true); while (n > 1 && c.t > li) { n = Math.floor(n * .7); c = Q.cotiza(s, k, n, true); } if (c.n < 1 || c.t > li) continue;
     li -= c.t; r.oro -= c.t; s.oro += c.t; s.st[k] -= c.n; r.carga[k] = (r.carga[k] || 0) + c.n; r.com = (r.com || 0) + c.t; }

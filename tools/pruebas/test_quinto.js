@@ -51,6 +51,8 @@ require("child_process").execFileSync(process.execPath, [__dirname + "/lealtad_q
 if (process.argv[2] === "lealtad") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/rutas_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "rutas") process.exit(0);
+require("child_process").execFileSync(process.execPath, [__dirname + "/dominio_quinto.js"], { stdio: "inherit" });
+if (process.argv[2] === "dominio") process.exit(0);
 /* reinado: se corona, declara la guerra, conquista y convence pueblos */
 function reinado(sem) {
   Q.nuevo(sem, "desertor"); const P = Q.S.P; P.oro = 30000; P.rango = 3; for (const k of Q.vivosR()) P.rep[k.id] = 30; for (let i = 0; i < 9000 && !P.base; i++) P.carga = { madera: 10, hierro: 4, pan: 12 }, Q.fundar(Q.ent(0, Q.N - 1), "Fuerte"); assert(P.base); for (const e in D.EDIF) P.base.ed[e] = Math.min(4, D.EDIF[e].max); P.base.et = 3; BA.suma(P.base, 60); P.base.caja = 5000; P.base.st = { armas: 60, pan: 300 }; P.oro = 20000; Q.entrenar(60);
@@ -62,7 +64,7 @@ function reinado(sem) {
     Q.tick(); mx = Math.max(mx, Q.pueblosDe(m).length); assert(isFinite(P.oro));
   } return mx;
 }
-function reinado2(sem, id, mx) { for (let d = 0; d < 600; d++) { Q.S.pend = []; Q.tick(); mx = Math.max(mx, Q.pueblosDe(Q.S.reinos[id]).length); } console.log("reinado", sem, "máximo de pueblos", mx, "al final", Q.pueblosDe(Q.S.reinos[id]).length, "victoria", Q.S.P.gano || "no", "reinos", Q.vivosR().length, "rivales", Q.S.rivales.map(r => Math.round(r.oro)).join()); return mx; }
+function reinado2(sem, id, mx) { for (let d = 0; d < 600; d++) { Q.S.pend = []; Q.tick(); mx = Math.max(mx, Q.pueblosDe(Q.S.reinos[id]).length); } console.log("reinado", sem, "máximo de pueblos", mx, "al final", Q.pueblosDe(Q.S.reinos[id]).length, "victoria", Q.S.P.gano || Object.keys(Q.S.P.hit || {}).join() || "no", "reinos", Q.vivosR().length, "rivales", Q.S.rivales.map(r => Math.round(r.oro)).join()); return mx; }
 for (let i = 1; i <= 2; i++) reinado(i * 411);
 /* deshacer: volver exactamente atrás, en orden, y nunca después de otra acción o de un día */
 { Q.nuevo(77, "panadera"); const S = Q.S, P = S.P, g = () => Q.guardar(), e0 = []; P.oro = 900; for (let i = 0; i < 9; i++) { const b = i % 3 === 2 ? "pan" : ["trigo", "madera", "armas"][i % 3 === 0 ? 0 : 1 + i % 2], a = g(), r = i % 3 === 2 || (P.carga[b] && i % 2) ? Q.vender(b, 3) : Q.comprar(b, 2); if (r.ok) e0.push(a); }
@@ -153,7 +155,7 @@ if (process.argv[2] === "ciencia") process.exit(0);
 { Q.nuevo(63, "noble"); const N8 = globalThis.QN.IDS; for (let i = 0; i < 60; i++) { const f = RM.copia(N8[i % 8], { w: "fuera" }); RM.copia(N8[8 + i % 8], { w: "pueblo", s: 1 }); RM.mundoFalso(); assert(!RM.falsos().includes(f)); for (const x of RM.falsos().slice(1)) RM.borra(x); } console.log("copias retiradas: OK"); }
 if (process.argv[2] === "vida") process.exit(0);
 /* grandes proyectos, resumen de hoy e inmortalidad */
-{ const Y = require("../../lab/quinto-reino/grandes.js"), HY = require("../../lab/quinto-reino/hoy.js"), T = Q.T, mal = /undefined|NaN|\bde el |\ba el /; let nd = 0;
+{ const Y = require("../../lab/quinto-reino/grandes.js"), DO = require("../../lab/quinto-reino/dominio.js"), HY = require("../../lab/quinto-reino/hoy.js"), T = Q.T, mal = /undefined|NaN|\bde el |\ba el /; let nd = 0;
   const junto = sem => { Q.nuevo(sem, "noble"); const S = Q.S, P = S.P; P.rango = 2; P.oro = 2e5; const s = S.pueblos.find(s => !s.ruina && Y.vecinosC(s).length); P.en = s.id; P.x = s.x; P.y = s.y; for (const k of Q.vivosR()) P.rep[k.id] = 10; return s; };
   for (const t in Y.G) for (const v of t === "maravilla" ? Object.keys(Y.MARAV) : [""]) { const s = junto(41 + t.length), S = Q.S, P = S.P; const bos0 = S.ter.filter(x => x === T.BOSQUE).length; let r = null; for (const o of t === "canal" ? Y.vecinosC(s) : [s]) { r = Y.empieza(t, { v, d: o.id }); if (r.ok) break; } assert(r.ok, t + ": " + r.m); const g = Y.L()[0]; assert(!Y.empieza(t, { v }).ok, "repetido"); let ant = 0, o0; Y.auto(g.id);
     for (let d = 0; d < 1500 && g.e !== "lista"; d++) { S.pend = []; P.oro = 1e5; if (s.ruina) break; s.pop = Math.max(s.pop, 60); Q.tick(); const a = Y.av(g); assert(a >= ant - .12 && a <= 1, t + " retrocede"); ant = a; if (d === 90) { const x = Q.guardar(); Q.cargar(x); assert.strictEqual(Q.guardar(), x); } }
@@ -167,7 +169,7 @@ if (process.argv[2] === "vida") process.exit(0);
   /* materiales propios abaratan la etapa, y la cuenta coincide con lo cobrado */
   { junto(78); const P = Q.S.P; Y.empieza("graneros"); const g = Q.S.gra[0]; g.e = "espera"; g.et = 1; P.carga = {}; const a = Y.costo(g).oro; P.carga = { madera: 30, sal: 3 }; const c = Y.costo(g).oro, o0 = P.oro; assert(c < a); assert(Y.paga(g.id).ok); assert(Math.abs(o0 - c - P.oro) < .01); assert.strictEqual(P.carga.madera, 12); assert(!P.carga.sal); }
   /* legado: gana sin tener reino, y solo si hay una maravilla */
-  { const s = junto(79), S = Q.S, li = t => ({ id: Q._.nid(), t, s: s.id, d: 0, d3: 0, e: "lista", et: 9, lu: 0, f: 1, vi: [], gas: 1, v: t === "maravilla" ? "reloj" : undefined, to: [], via: [], des: 0 }); S.gra = ["bosque", "graneros", "salud", "senales"].map(li); assert(!Y.legado().ok); S.gra[3] = li("maravilla"); assert(Y.legado().ok); for (let i = 0; i < 11; i++) { S.pend = []; Q.tick(); } assert.strictEqual(S.P.gano, "legado"); }
+  { const s = junto(79), S = Q.S, li = t => ({ id: Q._.nid(), t, s: s.id, d: 0, d3: 0, e: "lista", et: 9, lu: 0, f: 1, vi: [], gas: 1, v: t === "maravilla" ? "reloj" : undefined, to: [], via: [], des: 0 }); S.gra = ["bosque", "graneros", "salud", "senales"].map(li); assert(!Y.legado().ok); S.gra[3] = li("maravilla"); assert(Y.legado().ok); for (let i = 0; i < 11; i++) { S.pend = []; Q.tick(); } assert(S.P.hit.legado && !S.P.gano); }
   /* sin reino propio, ser muy querido no rompe nada ni gana solo */
   { junto(80); for (const k of Q.vivosR()) Q.S.P.rep[k.id] = 100; for (let i = 0; i < 11; i++) { Q.S.pend = []; Q.tick(); } assert(!Q.S.P.gano); }
   /* mirar Hoy no cambia nada, y lo que dice existe */

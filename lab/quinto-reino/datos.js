@@ -79,7 +79,7 @@ D.RANGOS = [
   { n: "Comerciante", t: "Junta 2.500 de fortuna y ten una base." },
   { n: "Señor",       t: "Junta 9.000 de fortuna y mantén 25 tropas." },
   { n: "Potencia",    t: "Proclama tu propio reino en Más, dentro de Mi reino." },
-  { n: "Quinto reino", t: "Gana por la corona, por el oro o por la paz." }
+  { n: "Quinto reino", t: "Haz tuyo todo el mapa, con oro, con acuerdos o por la fuerza." }
 ];
 
 /* dif: dificultad · pista: rastro que deja · afecta: bienes que se encarecen */
@@ -124,7 +124,7 @@ D.TALENTOS = {
   saqueo:   { n: "Botín de guerra",   t: "Cada batalla o conquista ganada trae el triple de oro." }
 };
 D.METAS = [1500, 5000, 14000, 30000];
-/* Tres maneras de ganar siendo rey */
+/* Hitos: se celebran una vez y el juego sigue. Solo termina si todo el mapa es tuyo */
 D.VICT = { pueblos: 8, oro: 80000, paz: 65, legado: 4 };
 D.SITIOS = {
   torre:     { n: "Torre de vigía" },
