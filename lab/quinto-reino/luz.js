@@ -3,7 +3,7 @@
    Lo que cuenta algo del mundo (peste, hambre, asedios, fiestas, obras) se dibuja siempre; en nivel 0 queda quieto. No hay día ni noche, por pedido de Nicolás. */
 (function (raiz) {
 "use strict";
-const Q = raiz.QR, W = Q.W, H = Q.H, T = Q.T, TP = 8;
+const Q = raiz.QR, W = Q.W, H = Q.H, T = Q.T, TP = 8, TE = raiz.QTE;
 let rn, pon, pref = 2, tope = 2, bandada = null;
 const mezcla = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), rgba = c => "rgba(" + c.slice(0, 3).map(Math.round).join() + "," + c[3].toFixed(3) + ")";
 /* luz de cada estación: de dónde viene el sol y de qué color cae la sombra */
@@ -15,16 +15,19 @@ const nivel = quieto => quieto ? 0 : Math.min(pref, tope);
 /* 0 a 4: la estación con su avance, para que un color pase al otro de a poco */
 function fecha(alfa) { const S = Q.S, d = S.dia % Q.ANIO + (alfa || 0), e = Math.floor(d / 30) % 4, r = d - e * 30, t = S.dia < 30 ? 1 : Math.min(1, r / 10); return [e, t]; }
 
+function orilla(g, i, F, col) { if (muda) return; for (const [x, y, k] of TE.orilla(i)) if ((F + k) % 6 < 3) { col("rgba(222,242,242,.55)"); g.fillRect(x, y, 1, 1); } }
+let muda = false;
 /* ---------- suelo: viento en bosques y trigo, agua que corre, espuma ---------- */
 function suelo(g, v, ms, F, z, est, quieto) {
-  const n = nivel(quieto); if (!n || z < 1) return; const S = Q.S, x0 = Math.max(1, v.x / TP | 0), y0 = Math.max(1, v.y / TP | 0), x1 = Math.min(W - 1, (v.x + v.w) / TP + 1), y1 = Math.min(H - 1, (v.y + v.h) / TP + 1); let ult = ""; const col = c => { if (c !== ult) g.fillStyle = ult = c; }, a = ms / 430, b = ms / 2900, muchos = (x1 - x0) * (y1 - y0) > 3600;
+  const n = nivel(quieto); if (!n || z < 1) return; const S = Q.S, x0 = Math.max(1, v.x / TP | 0), y0 = Math.max(1, v.y / TP | 0), x1 = Math.min(W - 1, (v.x + v.w) / TP + 1), y1 = Math.min(H - 1, (v.y + v.h) / TP + 1); let ult = ""; const col = c => { if (c !== ult) g.fillStyle = ult = c; }, a = ms / 430, b = ms / 2900, muchos = (x1 - x0) * (y1 - y0) > 3600; muda = muchos;
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const i = y * W + x, t = S.ter[i], X = x * TP, Y = y * TP;
     if (t === T.BOSQUE || t === T.TRIGO) { if (n < 2 || S.sobre[i] || muchos && (x + y & 1)) continue; const e = est[i]; if (e === 3) continue; if (Math.sin(x * .13 + y * .07 - b) < .1 || Math.sin(x * .55 + y * .35 - a) < .55) continue;
-      if (t === T.BOSQUE) { col(VIENTO[e]); const o = rn(x, y, 1) > .5 ? 1 : 0; g.fillRect(X + 1 + o, Y + 1, 2, 1); g.fillRect(X + 5 + o, Y, 2, 1); g.fillRect(X + 3 + o, Y + 4, 2, 1); } else { col(ESPIGA[e]); g.fillRect(X, Y + 1, 8, 1); g.fillRect(X + 1, Y + 4, 7, 1); } }
-    else if (t === T.RIO) { if (est[i] === 3) { if (rn(x, y, 40 + (F >> 3)) > .94) { col("#f4fbff"); g.fillRect(X + 3, Y + 3, 2, 1); } continue; } if (rn(x, y, 12) > .38) continue; const ver = S.ter[i - W] === T.RIO || S.ter[i + W] === T.RIO, p = (F + (rn(x, y, 9) * 8 | 0)) % 8; col("#9fd2e0"); if (ver) g.fillRect(X + 2 + (x + y & 1) * 2, Y + p, 1, 2); else g.fillRect(X + p, Y + 2 + (x + y & 1) * 2, 2, 1); }
+      if (t === T.BOSQUE) { col(VIENTO[e]); for (const [a, b, p, c] of TE.arboles(i)) if (p) g.fillRect(a - 1, b - (c ? 3 : 5), 1, 1); else g.fillRect(a - 1, b - (c ? 3 : 5), 2, 1); } else { col(ESPIGA[e]); g.fillRect(X, Y + 1, 8, 1); g.fillRect(X + 1, Y + 4, 7, 1); } }
+    else if (t === T.RIO) { if (est[i] === 3) { if (rn(x, y, 40 + (F >> 3)) > .94) { col("#f4fbff"); g.fillRect(X + 3, Y + 3, 2, 1); } continue; } if (rn(x, y, 12) > .38) continue; const ver = S.ter[i - W] === T.RIO || S.ter[i + W] === T.RIO, p = (F + (rn(x, y, 9) * 8 | 0)) % 8; col("#9fd2e0"); const A = ver ? X + 2 + (x + y & 1) * 2 : X + p, B = ver ? Y + p : Y + 2 + (x + y & 1) * 2; if (TE.marca(A, B) === 1 && TE.marca(A + (ver ? 0 : 1), B + (ver ? 1 : 0)) === 1) g.fillRect(A, B, ver ? 1 : 2, ver ? 2 : 1); }
     else if (t === T.INUNDADO) { if ((F + x * 3 + y) % 7 === 0) { col("#a9c0ba"); g.fillRect(X + 2, Y + 3, 4, 1); } }
-    else if (t === T.COSTA) { if ((F + x * 2 + y * 3) % 8 > 3) continue; const L = k => S.ter[k] > T.COSTA && S.ter[k] !== T.RIO; col("rgba(214,240,240,.6)"); if (L(i + 1)) g.fillRect(X + 5, Y + 1, 1, 6); if (L(i - 1)) g.fillRect(X + 2, Y + 1, 1, 6); if (L(i + W)) g.fillRect(X + 1, Y + 5, 6, 1); if (L(i - W)) g.fillRect(X + 1, Y + 2, 6, 1); }
+    else if (t !== T.MAR && t !== T.COSTA) { /* la ola entra y sale siguiendo la orilla */ if (S.ter[i - 1] > 1 && S.ter[i + 1] > 1 && S.ter[i - W] > 1 && S.ter[i + W] > 1) continue; orilla(g, i, F, col); }
+    else if (t === T.COSTA) orilla(g, i, F, col);
     else if (t === T.MAR) { if (rn(x, y, 50 + (F >> 2) % 40) > .988) { col("#e6f6f8"); g.fillRect(X + 3, Y + 3, 1, 1); g.fillRect(X + 2, Y + 4, 3, 1); g.fillRect(X + 3, Y + 5, 1, 1); } }
   }
   /* de vez en cuando salta un pez */
@@ -77,10 +80,10 @@ function junta(g, e, x, y, F) { if (!(e.junta > 0)) return; for (const [a, b] of
 
 /* ---------- por encima de todo: nubes, aves, hojas y luz ---------- */
 let nube = null;
-function haceNube() { nube = document.createElement("canvas"); nube.width = 90; nube.height = 48; const h = nube.getContext("2d"); h.fillStyle = "#14203a"; const B = [[24, 28, 15], [42, 20, 18], [62, 26, 16], [36, 33, 13], [54, 34, 13]]; for (let y = 0; y < 48; y += 2) for (let x = 0; x < 90; x += 2) if (B.some(b => Math.hypot((x - b[0]) * .8, y - b[1]) < b[2])) h.fillRect(x, y, 2, 2); }
+function haceNube() { nube = document.createElement("canvas"); nube.width = 180; nube.height = 96; const h = nube.getContext("2d"); for (const [x, y, r] of [[48, 56, 34], [84, 42, 40], [124, 52, 36], [72, 66, 28], [108, 68, 28]]) { const d = h.createRadialGradient(x, y, r * .35, x, y, r); d.addColorStop(0, "rgba(20,32,58,.8)"); d.addColorStop(1, "rgba(20,32,58,0)"); h.fillStyle = d; h.fillRect(x - r, y - r, r * 2, r * 2); } }
 function encima(g, v, ms, F, z, quieto) {
-  if (nivel(quieto) < 2) return; if (!nube) haceNube(); const S = Q.S, nub = S.clima === "despejado" || S.clima === "sequia" ? 3 : 6; g.globalAlpha = .11;
-  for (let k = 0; k < nub; k++) { const an = W * TP + 360, X = (rn(k, 2, 60) * an + ms * (.0045 + k * .0007)) % an - 220, Y = rn(k, 9, 61) * H * TP * .95 - 40, f = 1.7 + rn(k, 4, 62); if (X + 90 * f < v.x || X > v.x + v.w || Y + 48 * f < v.y || Y > v.y + v.h) continue; g.drawImage(nube, X, Y, 90 * f, 48 * f); } g.globalAlpha = 1;
+  if (nivel(quieto) < 2) return; if (!nube) haceNube(); const S = Q.S, nub = S.clima === "despejado" || S.clima === "sequia" ? 3 : 6; g.globalAlpha = .15; const liso = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true;
+  for (let k = 0; k < nub; k++) { const an = W * TP + 360, X = (rn(k, 2, 60) * an + ms * (.0045 + k * .0007)) % an - 220, Y = rn(k, 9, 61) * H * TP * .95 - 40, f = 1.7 + rn(k, 4, 62); if (X + 90 * f < v.x || X > v.x + v.w || Y + 48 * f < v.y || Y > v.y + v.h) continue; g.drawImage(nube, X, Y, 90 * f, 48 * f); } g.imageSmoothingEnabled = liso; g.globalAlpha = 1;
   /* una bandada que cruza: al sur en otoño, de vuelta en primavera */
   const c = Math.floor(ms / 19000), e = Math.floor(S.dia % Q.ANIO / 30); if (!bandada || bandada.c !== c) bandada = { c, x: v.x + v.w / 2, y: v.y + v.h / 2, r: Math.max(v.w, v.h) * .62 + 20, d: e === 2 ? [.35, 1] : e === 0 ? [-.35, -1] : rn(c, 1, 63) > .5 ? [1, .3] : [-1, -.25], n: e === 3 ? 3 : 5 + (rn(c, 2, 64) * 4 | 0), l: (rn(c, 3, 65) - .5) * .9 };
   const u = ms % 19000 / 9500; if (u < 1) { const b = bandada, L = Math.hypot(b.d[0], b.d[1]), dx = b.d[0] / L, dy = b.d[1] / L, q = (u * 2 - 1) * b.r, X = b.x + dx * q - dy * b.l * b.r, Y = b.y + dy * q + dx * b.l * b.r; for (let k = 0; k < b.n; k++) { const s = k & 1 ? 1 : -1, m = (k + 1 >> 1) * 6, px = Math.round(X - dx * m - dy * s * m * .8), py = Math.round(Y - dy * m + dx * s * m * .8), al = (Math.floor(ms / 170) + k) % 3; g.fillStyle = "rgba(10,14,30,.16)"; g.fillRect(px + 7, py + 15, 4, 1); g.fillStyle = e === 3 ? "#23202c" : "#f4f1e8"; g.fillRect(px, py, 2, 1); g.fillRect(px - 2, py + (al ? -1 : 1), 2, 1); g.fillRect(px + 2, py + (al ? -1 : 1), 2, 1); } }
