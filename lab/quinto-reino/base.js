@@ -59,7 +59,9 @@ function dejaPedido() { const P = Q.S.P, d = []; for (const p of pedidos(b0())) 
 function toca(k) { const b = b0(); b.res = b.res || {}; if (b.res[k]) delete b.res[k]; else b.res[k] = 1; return { ok: 1, m: b.res[k] ? "Nadie tocará " + bn(k) + " sin tu permiso." : "El capataz puede usar " + bn(k) + "." }; }
 
 /* ---------- puestos, producción y gasto ---------- */
-const puestos = (b, r) => { const o = OF[r]; if (o.zona && !hayZona(b, o.zona)) return 0; return o.lib + (o.etapa || 0) * b.et + (o.ed ? (b.ed[o.ed] || 0) * o.sl : 0) + (r === "carretero" && b.et > 2 && b.ed.establo ? 1 : 0); };
+/* carreteros que se suman a los del establo mientras más grande es lo tuyo: 2 al ser ciudad, 1 con reino y 1 más por cada 4 pueblos, hasta 3 */
+const masRutas = b => { const m = Q.miReino(); return (b.et > 2 ? 2 : 0) + (m ? 1 + Math.min(3, Math.floor(Q.pueblosDe(m).length / 4)) : 0); };
+const puestos = (b, r) => { const o = OF[r]; if (o.zona && !hayZona(b, o.zona)) return 0; return o.lib + (o.etapa || 0) * b.et + (o.ed ? (b.ed[o.ed] || 0) * o.sl : 0) + (r === "carretero" && b.ed.establo ? masRutas(b) : 0); };
 const rinde = (b, r) => lim(.42 + (b.L[r] === undefined ? 60 : b.L[r]) / 110, .4, 1.25) * (1 + .07 * (b.gente.maestro || 0)) * (tal("tierra") ? 1.5 : 1) * (b.enf > Q.S.dia ? .6 : 1) * (sirve(b, "herramientas", .05) ? 1.1 : 1) * (Q.S.gente && Q.S.gente.some(p => p.comp && p.rol === "inventora") ? 1.25 : 1) * (racion(b) === "poca" ? .9 : 1) * (b.voc === "campo" && OF[r].g === "comida" || b.voc === "oficio" && (OF[r].g === "oficio" || OF[r].g === "material") ? 1.2 : 1);
 /* lo que da una persona de ese oficio en un día: { bien: cantidad }. "desp" es comida de despensa, que no se vende */
 function da(b, r) {

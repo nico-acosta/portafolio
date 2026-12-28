@@ -20,10 +20,8 @@ Todo está hecho desde cero con HTML, CSS y JavaScript, sin dependencias ni paso
 | Proyecto | Tipo |
 | --- | --- |
 | [Quinto Reino](https://nicolasacosta.cl/lab/quinto-reino/) | Juego |
-| [Taller de Éter](https://nicolasacosta.cl/lab/eter-taller/) | Herramienta |
 | [Directorio de anexos](https://nicolasacosta.cl/lab/anexos/) | Herramienta |
 | [Sudoku](https://nicolasacosta.cl/lab/sudoku/) | Juego |
-| [Éter — Crónicas de las Minas](https://nicolasacosta.cl/lab/eter/) | Juego |
 | [Herramientas PDF](https://nicolasacosta.cl/lab/pdf/) | Herramienta |
 | [Bar en casa](https://nicolasacosta.cl/lab/bar/) | Herramienta |
 | [Brazo robótico](https://nicolasacosta.cl/lab/brazo/) | Simulador |

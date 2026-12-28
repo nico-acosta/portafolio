@@ -32,7 +32,7 @@ function tope(k, n) { const e = de(k); if (e && TOPES.includes(+n)) e.to = +n; r
 const roba = (e, n) => { const r = TR[e.tr].r || 0, x = n * r; e.rob = (e.rob || 0) + x; return n - x; };
 
 const HACE = {
-  base(e, P) { const b = P.base; if (!b || !b.gente) return ""; b.or.asuntos = "auto"; if (!b.want && b.or.obras === "auto" && b.caja > 350) for (const [x, m] of [["establo", b.et], ["mercado", b.et + 1]]) if ((b.ed[x] || 0) < Math.min(m, D.EDIF[x].max)) { b.want = x; break; } const n = BA.excede(b); if (n < 20) return ""; b.caja -= n; const g = roba(e, n); ORO(g); return "Te manda " + f0(g) + " de oro desde " + b.n + "."; },
+  base(e, P) { const b = P.base; if (!b || !b.gente) return ""; b.or.asuntos = "auto"; if (!b.want && b.or.obras === "auto" && b.caja > 350) for (const [x, m] of [["establo", b.et > 2 ? 5 : 2], ["mercado", b.et + 1]]) if ((b.ed[x] || 0) < Math.min(m, D.EDIF[x].max)) { b.want = x; break; } const n = BA.excede(b); if (n < 20) return ""; b.caja -= n; const g = roba(e, n); ORO(g); return "Te manda " + f0(g) + " de oro desde " + b.n + "."; },
   rutas(e, P) {
     const b = P.base, l = []; if (!b || !b.gente) return ""; for (const r of RU.L(b).slice()) { if (!r.g && b.caja > 60) r.g = 1; r.nd = RU.detenida(b, r) ? (r.nd || 0) + 1 : 0; if (r.nd > 2) { const s = PU(r.s).n; RU.cierra(r.id); l.push("Cierra la ruta con " + s + ", que llevaba meses detenida"); } }
     if (!RU.noPuede(b) && b.caja >= RU.costo(b) + 40) { const o = RU.opciones(b)[0]; if (o && !o.no && o.g > 40 && RU.abre(o.s.id).ok) l.push("Abre una ruta con " + o.s.n); } return l.length ? l.join(". ") + "." : "";

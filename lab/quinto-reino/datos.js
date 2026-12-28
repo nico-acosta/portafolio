@@ -260,7 +260,7 @@ D.EDIF = {
   taller:   { n: "Aserradero y mina", costo: 80, m: 12, h: 6, w: 9, max: 4, et: 1, t: "Trabajan 3 leñadores y 3 mineros más por nivel." },
   posada:   { n: "Taberna",    costo: 80,  m: 12, h: 2,  w: 8,  max: 4,  et: 1, t: "Los viajeros pagan por comer y dormir, más si tienes rutas. Un músico sube el ánimo y llegan rumores." },
   botica:   { n: "Botica",     costo: 80,  m: 8,  h: 3,  w: 8,  max: 2,  et: 1, t: "Los curanderos hacen medicina y frenan enfermedades." },
-  establo:  { n: "Establo",    costo: 70,  m: 12, h: 3,  w: 8,  max: 3,  et: 1, t: "Cada nivel da un carretero. Traen comida si falta y, desde que eres pueblo, trabajan una ruta comercial." },
+  establo:  { n: "Establo",    costo: 70,  m: 12, h: 3,  w: 8,  max: 6,  et: 1, t: "Cada nivel da un carretero. Traen comida si falta y, desde que eres pueblo, cada uno trabaja una ruta comercial." },
   torre:    { n: "Torre de vigía", costo: 70, m: 14, h: 4, w: 8, max: 1, et: 1, t: "Un vigía hace más difícil que los bandidos sorprendan." },
   mercado:  { n: "Mercado",    costo: 120, m: 16, h: 4,  w: 12, max: 8,  et: 1, t: "Se arriendan puestos: cada nivel deja oro todos los días, y más mientras más gente viva aquí. Desde el nivel 3 llegan compradores." },
   salina:   { n: "Salina",     costo: 90,  m: 10, h: 6,  w: 9,  max: 2,  et: 1, zona: "costa", t: "Trabajan 2 salineros por nivel." },

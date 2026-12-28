@@ -48,7 +48,7 @@ P=[ # id, n, fecha, tipo, tags, disp, titulo, desc
 TIPOS=[("juego","Juego"),("simulador","Simulador"),("herramienta","Herramienta"),("curiosidad","Curiosidad"),("audio","Audio")]
 NOM=dict(TIPOS)
 # Proyectos que siguen en lab/<id>/ pero no muestran tarjeta en el índice (para volver a mostrarlos, quita el id de aquí).
-OCULTOS={"torre","sudoku","firewall","matatenas","artilleria","orbes","botellas","sopa","eter-taller"}
+OCULTOS={"torre","sudoku","firewall","matatenas","artilleria","orbes","botellas","sopa","eter-taller","eter"}
 P=[x for x in P if x[0] not in OCULTOS]
 cards=[]
 assert all(p[0] in REL for p in P), [p[0] for p in P if p[0] not in REL]
@@ -77,6 +77,7 @@ doc=f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab · Nicolás Acosta</title>
 <meta name="description" content="Laboratorio de Nicolás Acosta: juegos, simuladores de ingeniería, herramientas y curiosidades hechas desde cero con HTML, CSS y JavaScript.">
+<link rel="canonical" href="https://nicolasacosta.cl/lab/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lab · Nicolás Acosta">
 <meta property="og:description" content="Juegos, simuladores de ingeniería, herramientas y curiosidades hechas desde cero con HTML, CSS y JavaScript.">
@@ -132,4 +133,7 @@ doc=f'''<!DOCTYPE html>
 </html>
 '''
 open(__import__('pathlib').Path(__file__).resolve().parent.parent/'lab'/'index.html','w').write(doc)
+# Mapa del sitio para los buscadores: solo lo que tiene tarjeta. Los anexos llevan noindex.
+urls=["","lab/"]+[f"lab/{p[0]}/" for p in sorted(P,key=lambda p:p[0]!="quinto-reino") if p[0]!="anexos"]
+open(__import__('pathlib').Path(__file__).resolve().parent.parent/'sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>https://nicolasacosta.cl/{u}</loc></url>\n" for u in urls)+"</urlset>\n")
 print(len(doc))

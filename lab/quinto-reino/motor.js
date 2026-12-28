@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.42.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.43.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -687,7 +687,7 @@ const HITOS = { corona: "Ocho pueblos viven bajo tu bandera.", oro: "Eres la per
 function victoria() {
   const v = ventasV(), P = S.P, V = D.VICT, h = P.hit || {}, m = miReino(), ok = { corona: v.pueblos >= V.pueblos, legado: raiz.QY && raiz.QY.legado().ok, oro: m && v.oro >= V.oro, paz: m && v.reinos > 0 && v.paz === v.reinos && v.pueblos >= 3 && S.dia - m.nac > 360 };
   if (!P.gano && m && v.total > 0 && v.pueblos === v.total) { P.gano = "todo"; const g = pueblosDe(m).filter(s => s.por !== "guerra").length; cron("Todo el mapa vive bajo tu bandera.", "tu"); evento("victoria", { c: g * 2 >= v.total ? "oro" : "guerra" }); return; }
-  for (const k in HITOS) if (ok[k] && !h[k]) { (P.hit = h)[k] = S.dia; cron(HITOS[k], "tu"); aviso("Un hito: " + HITOS[k][0].toLowerCase() + HITOS[k].slice(1)); if (S.pend.length < 3) ofreceTalento(); return; }
+  for (const k in HITOS) if (ok[k] && !h[k]) { (P.hit = h)[k] = S.dia; cron(HITOS[k], "tu"); aviso(HITOS[k]); if (S.pend.length < 3) ofreceTalento(); return; }
 }
 
 /* ---------- talentos ---------- */
