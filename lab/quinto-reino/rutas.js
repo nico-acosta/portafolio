@@ -65,8 +65,8 @@ function dia(b, f) {
 }
 /* desde el mercado nivel 3, a veces llega alguien a comprar a tu puerta. Paga con el oro de su pueblo y se lleva la mercancía para allá */
 function compradores(b, f) {
-  const n = b.ed.mercado || 0; if (n < 3 || !b.gente.tendero || b.or.venta === "no" || R() > (n > 3 ? .16 : .1)) return; const l = Q.S.pueblos.filter(s => !s.ruina && s.oro > 80 && !Q.vetado(s.k) && !asedio(s) && Q.dist(s, b) < 45); if (!l.length) return;
-  const s = Q.elige(l), so = BA.sobra(b, f), k = Object.keys(so).filter(k => so[k] >= 3).sort((x, y) => Q.precio(s, y) - Q.precio(s, x))[0]; if (!k) return; const p = Math.max(B[k].base, Q.precio(s, k)) * .95, q = Math.floor(Math.min(so[k], n > 3 ? 26 : 16, s.oro * .3 / p)); if (q < 1) return;
+  const n = b.ed.mercado || 0; if (n < 3 || !b.gente.tendero || b.or.venta === "no" || R() > .1 + (n - 3) * .045) return; const l = Q.S.pueblos.filter(s => !s.ruina && s.oro > 80 && !Q.vetado(s.k) && !asedio(s) && Q.dist(s, b) < 45); if (!l.length) return;
+  const s = Q.elige(l), so = BA.sobra(b, f), k = Object.keys(so).filter(k => so[k] >= 3).sort((x, y) => Q.precio(s, y) - Q.precio(s, x))[0]; if (!k) return; const p = Math.max(B[k].base, Q.precio(s, k)) * .95, q = Math.floor(Math.min(so[k], 16 + (n - 3) * 9, s.oro * .3 / p)); if (q < 1) return;
   b.st[k] -= q; if (!(b.st[k] > .01)) delete b.st[k]; s.oro -= q * p; s.st[k] += q; b.caja += q * p; BA.apunta(b, "compradores", q * p); BA.anota(b, "Llega gente de " + s.n + " y compra " + q + " de " + bn(k) + " por " + Math.round(q * p) + ".");
 }
 const riqueza = b => L(b).reduce((a, r) => a + r.oro + Q.valor(r.carga), 0);
