@@ -46,7 +46,7 @@ function noVende(s) {
 }
 function toma(s, como, txt) {
   const S = Q.S, m = Q.miReino(), v = K(s.k), cap = v.cap === s.id; QF.explica(s, "cambio"); QF.pasa(s, "cambio"); s.vol = 1; s.por = como; s.k = m.id; if (m.cap < 0) m.cap = s.id; s.ira = Math.min(s.ira, 15); s.deu = 0; s.adm = 0; if (cap) Q._.mudarCapital(v); else if (!Q.pueblosDe(v).length) Q._.mudarCapital(v);
-  S.sucio = true; Q.efecto(s.x, s.y, "guerra"); Q.cron(txt, "tu"); for (const k of Q.vivosR()) alarma(k, k === v ? 24 : 10);
+  S.sucio = true; Q.efecto(s.x, s.y, "bandera"); Q.cron(txt, "tu"); for (const k of Q.vivosR()) alarma(k, k === v ? 24 : 10);
 }
 function compra() {
   const s = aqui(), P = Q.S.P; if (!s) return { ok: 0, m: "" }; const no = noVende(s), c = precio(s), v = K(s.k); if (no) return { ok: 0, m: no + "." }; if (P.oro < c) return { ok: 0, m: "Te faltan " + f0(Math.ceil(c - P.oro)) + "." };

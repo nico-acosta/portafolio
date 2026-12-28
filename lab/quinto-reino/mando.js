@@ -87,7 +87,7 @@ const CORONA = {
 };
 /* quién reconoce tu reino. Quien no, se preocupa más y vende más caro */
 function reconocen() { const P = Q.S.P, l = []; for (const k of Q.vivosR()) { k.rec = (P.rep[k.id] || 0) >= 10 ? 1 : 0; if (!k.rec) DO.alarma(k, 12); l.push(k); } return l; }
-function funda(x) { const P = Q.S.P; P.idr = IDEAL[x.id] ? x.id : "caminos"; const t = (CORONA[x.c] || CORONA.oro).f(); reconocen(); return t; }
+function funda(x) { const P = Q.S.P; P.idr = IDEAL[x.id] ? x.id : "caminos"; const t = (CORONA[x.c] || CORONA.oro).f(); reconocen(); if (P.base) Q.efecto(P.base.x, P.base.y, "bandera"); return t; }
 const pw = k => { const P = Q.S.P; if (!P || Q.S.tuto) return 0; if (k === "rutas") return (P.idr === "caminos" ? .08 : 0) + (P.rum && P.rum.k === "caminos" && P.reino != null ? .08 : 0) + (de("rutas") ? .05 * nivel(de("rutas")) : 0); if (k === "leal") return P.idr === "pan" ? 7 : 0; if (k === "tropas") return P.idr === "muros" ? 20 : 0; return 0; };
 
 /* ---------- decisiones ---------- */
