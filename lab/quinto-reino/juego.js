@@ -769,13 +769,15 @@ function sigueT() {
 }
 /* crecer dura unos tres segundos: los días pasan de verdad y la base va apareciendo */
 function creceT(dt) { const c = tut.cre; c.t = quieto ? 1 : Math.min(1, c.t + Math.min(dt, 60) / 2800); c.f(c.t); if (c.t < 1) return; tut.cre = null; DB.reiniciar(); AU.suena("vitores"); pinta(true); ponPaso(c.i); }
-/* al terminar, la cámara pasea por el mundo antes de despedirse. Se salta con un toque */
+/* al terminar, la cámara se aleja despacio y en línea recta desde la base hasta que se ve todo el mapa. Un solo movimiento, por pedido de Nicolás. Se salta con un toque */
 function vuelaT() {
   if (quieto) return finT(); tut.listo = 1; tab = ""; ficha = sel = null; sigue = false; seg = null; pinta(true); app.classList.add("vuelo"); $("guia").innerHTML = bt("tutSalta", "Saltar"); $("guia").hidden = false;
-  const S = Q.S, c = { x: TU.SITIO.x, y: TU.SITIO.y }, d = a => Q.dist(a, c), pt = (o, z) => ({ x: (o.x + .5) * 8, y: (o.y + .5) * 8, z }), lej = (l, a, b) => l.filter(o => d(o) > a && d(o) < b).sort((x, y) => d(x) - d(y))[0], pu = window.QMR.puertos().filter(p => p.id < 900).sort((a, b) => b.et - a.et || d(a.o) - d(b.o))[0], ci = S.pueblos.filter(s => !s.ruina && d(s) > 14).sort((a, b) => b.et - a.et || b.pop - a.pop)[0], lu = lej(LP.lista(), 8, 60);
-  tut.vue = { t: 0, l: [{ x: cam.x, y: cam.y, z: cam.z }, pu && { x: pu.t.fx, y: pu.t.fy, z: 2.6 }, lu && pt(lu, 2.6), ci && pt(ci, 2.4), { x: 448, y: 448, z: Math.max(.46, Math.min(mapa.clientWidth, mapa.clientHeight) / 896) }].filter(Boolean) }; velocidad(1);
+  cam.x = (TU.SITIO.x + .5) * 8; cam.y = (TU.SITIO.y + .5) * 8 + 10; cam.z = 3.2; tut.vue = { t: 0, x: cam.x, y: cam.y, z: cam.z }; velocidad(1);
 }
-function vuela(dt) { const v = tut.vue, n = v.l.length - 1; v.t = Math.min(n, v.t + Math.min(dt, 60) / 2100); const i = Math.min(n - 1, Math.floor(v.t)), u = v.t - i, k = u * u * (3 - 2 * u), a = v.l[i], b = v.l[i + 1], h = Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 500) * Math.sin(u * Math.PI) * .9; cam.x = a.x + (b.x - a.x) * k; cam.y = a.y + (b.y - a.y) * k; cam.z = Math.max(.42, (a.z + (b.z - a.z) * k) * (i < n - 1 ? 1 - h * .45 : 1)); if (v.t >= n) finT(); }
+function vuela(dt) {
+  const v = tut.vue, z1 = Math.max(.42, Math.min(mapa.clientWidth, mapa.clientHeight) / 896); v.t += Math.min(dt, 60); const u = Math.min(1, v.t / 9000), k = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), z = v.z * Math.pow(z1 / v.z, k), f = (1 / z - 1 / v.z) / (1 / z1 - 1 / v.z);
+  cam.z = z; cam.x = v.x + (448 - v.x) * f; cam.y = v.y + (448 - v.y) * f; if (v.t > 10500) finT();   /* un momento quieta con el mapa entero */
+}
 /* la flecha salta junto a lo que hay que tocar, en el panel o en el mapa. Se acomoda sola para no tapar el botón */
 function flechaT() {
   const f = $("flecha"), p = paso(); if (!p || !$("modal").hidden) { f.hidden = true; return; } let r, d = "ab"; const e = document.querySelector(".foco"), m = mapa.getBoundingClientRect();
