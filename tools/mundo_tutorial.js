@@ -1,0 +1,12 @@
+/* Escribe lab/quinto-reino/tutorial.json: el mundo del tutorial ya con años, con murallas, molinos, caminos de piedra y lugares con globo.
+   Se guarda hecho porque simular tantos años en un teléfono tarda. Úsalo solo si cambia la generación del mundo: node tools/mundo_tutorial.js [día], y después la prueba del tutorial.
+   El día se eligió para que el primer negocio (telas de Belgal a Penquequén) sea bueno, haga buen tiempo y no haya guerra ni peste cerca. */
+const fs = require("fs"), d = "../lab/quinto-reino/"; for (const m of "motor vida gente lazos cultura red sucesos eventos camino base rutas obras reyes camino2 objetos tesoros cruces fama remates ciudad grandes dominio conquista colonias mando hoy vinculos eterno tiempo ciencia cambios pelea ecos plaza reacciones compania burbujas burbujas2 burbujas3 burbujas4 acercan sorpresas reyes2 burbujas5 antes origenes acontece pasos pasos2 burbujas6 pasos3 diario taberna largas burbujas7 taberna2 pasos4 largas2 cadenas burbujas8 guerra guerra2 toques lugares lugares2 tutorial".split(" ")) require(d + m + ".js");
+const Q = globalThis.QR, LP = globalThis.QLP, T = globalThis.QTU, DIA = +process.argv[2] || 2149; Q.nuevo(T.SEM, "panadera"); Q.S.tuto = 1; const P0 = JSON.stringify(Q.S.P);
+for (let i = 0; i < DIA; i++) { Q.tick(); Q.S.pend = []; Q.S.avisos = []; }
+const S = Q.S, dif = Object.keys(S.P).filter(k => JSON.stringify(S.P[k]) !== JSON.stringify(JSON.parse(P0)[k])); console.log("cambió en el jugador:", dif.join());
+S.P = JSON.parse(P0); const P = S.P, en = P.en, ve = s => { P.en = s.id; Q.visita(); }; P.vis = {}; S.pueblos.filter(s => !s.ruina && s.id !== en).sort((a, b) => Q.dist(a, P) - Q.dist(b, P)).slice(0, 3).forEach(ve); ve(S.pueblos[en]);
+S.lug = []; S.tuto = 0; const base = { x: T.SITIO.x, y: T.SITIO.y }; for (let i = 0; i < 60 && S.lug.length < 9; i++) { const l = LP.brota(i > 2); if (l && Q.dist(l, base) < 4) S.lug = S.lug.filter(x => x !== l); } S.tuto = 1;
+S.his = []; S.cronica = S.cronica.slice(0, 25); S.pend = []; S.avisos = []; S.llego = 0; const o = Q.guardar();
+console.log(Object.entries(JSON.parse(o)).map(([k, v]) => [k, (JSON.stringify(v) || "").length]).sort((a, b) => b[1] - a[1]).slice(0, 14).join(" ")); fs.writeFileSync(d.startsWith(".") ? __dirname + "/" + d + "tutorial.json" : d, o);
+console.log(o.length, S.dia, Q.estacion(), S.clima, S.lug.map(l => l.k + " " + l.x + "," + l.y).join("; "));

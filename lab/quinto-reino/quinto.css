@@ -127,6 +127,10 @@ button { cursor: pointer; }
 .guia.ojo { animation: ojo .35s; } @keyframes ojo { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .foco, .guia.ojo { animation: none; } }
 .etp { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .8rem; } .etp li { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: start; } .etp i { width: 2rem; height: 2rem; display: grid; place-items: center; background: var(--oro); color: var(--f0); border-radius: 5px; font: 600 1.2rem var(--pix); } .etp b { font: 600 1.15rem var(--pix); color: var(--oro); } .caja .etp p { margin: .1rem 0 0; }
+.guia.sube { margin-bottom: 2.7rem; } @keyframes saltaI { from { transform: rotate(90deg); } to { transform: rotate(90deg) translateY(-3px); } } .flecha { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; } .flecha[hidden] { display: none; } .flecha g { transform-origin: 5.5px 5.5px; animation: salta .7s steps(3) infinite alternate; } .flecha.ar g { transform: rotate(180deg); animation-name: saltaR; } .flecha.iz g { transform: rotate(90deg); animation-name: saltaI; } .flecha.de g { transform: rotate(-90deg); animation-name: saltaD; }
+@keyframes salta { to { transform: translateY(-3px); } } @keyframes saltaR { from { transform: rotate(180deg); } to { transform: rotate(180deg) translateY(-3px); } } @keyframes saltaD { from { transform: rotate(-90deg); } to { transform: rotate(-90deg) translateY(-3px); } } .flecha svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .flecha g { animation: none; } }
+.vuelo .vel, .vuelo #cbase, .vuelo .tabs, .vuelo .sup .mn { visibility: hidden; } .vuelo .guia { width: auto; padding: .4rem; } .vuelo .guia .bt { margin: 0; width: auto; padding-inline: 1.6rem; }
 .portada .desc { margin-bottom: 7dvh; }
 .tuto .toast div:not(:last-child) { display: none; }
 @media (max-width: 899px) { .tuto:has(.hoja:not(:empty)) .toast { top: auto; bottom: 4.2rem; } }

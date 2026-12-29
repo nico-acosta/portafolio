@@ -667,7 +667,7 @@ const A = {
   audiencia() { const r = RY.audiencia(); if (r.ev) setTimeout(muestraEv, 60); return r; }, favorK() { const r = RY.pideFavor(); if (r.ev) setTimeout(muestraEv, 60); return r; }, pedido(i) { const r = RY.hazlo(+i); if (r.ev) setTimeout(muestraEv, 60); return r; }, pedidoNo(i) { modal("¿Renunciar a este pedido?", "<p>Tu fama con ese reino baja.</p>", [{ t: "Sí, renunciar", f() { const r = RY.deja(+i); cierraM(); toast(r.m); pinta(); guarda(); } }, { t: "Volver", c: "pri", f: cierraM }]); },
   ritmo: n => { CA.paso(+n); }, subeP: i => CA.sube(+i), bajaP: i => CA.baja(+i),
   gm() { ventanaGuardar(muestraEv); },
-  tuto() { modal("¿Quieres jugar el tutorial?", "<p>Aprendes a comerciar, a viajar y a levantar tu base, y ves hasta dónde puedes llegar. Dura unos 7 minutos.</p><p class=\"tenue\">Es una partida aparte: no se guarda y puedes repetirla cuando quieras.</p>", [{ t: "Sí, empezar", c: "pri", f: empiezaT }, { t: "Ahora no", f: cierraM }]); }, tutSig: sigueT, tutSal() { modal("¿Salir del tutorial?", "<p>Puedes volver a hacerlo cuando quieras.</p>", [{ t: "Seguir aquí", c: "pri", f: cierraM }, { t: "Salir", f: saleT }]); },
+  tuto() { modal("¿Quieres jugar el tutorial?", "<p>Aprendes a comerciar, a viajar y a levantar tu base, y ves hasta dónde puedes llegar. Dura unos 7 minutos.</p><p class=\"tenue\">Es una partida aparte: no se guarda y puedes repetirla cuando quieras.</p>", [{ t: "Sí, empezar", c: "pri", f: empiezaT }, { t: "Ahora no", f: cierraM }]); }, tutSig: sigueT, tutSalta() { if (tut && tut.vue) finT(); }, tutSal() { modal("¿Salir del tutorial?", "<p>Puedes volver a hacerlo cuando quieras.</p>", [{ t: "Seguir aquí", c: "pri", f: cierraM }, { t: "Salir", f: saleT }]); },
   nueva() { pagina = "nueva"; pintaPortada(); $("portada").scrollTop = 0; }, cargar() { listaCarga(); }, portada() { pagina = ""; pintaPortada(); $("portada").scrollTop = 0; },
   async abreG(id) { const t = await GU.trae(id); if (!t) return toast("Esa partida ya no está."); try { cierraM(); nuevos.clear(); Q.cargar(t); if (id === "auto-v1") Q.S.pid = Q.S.pid || "v1"; DB.reiniciar(); obs = !!Q.S.P.obs; entrar(); if (obs) { tab = innerWidth < 900 ? "" : "mas"; sigue = false; cam.x = cam.y = 448; cam.z = 1.4; pinta(true); } if (Q.S.pend.length) muestraEv(); } catch (e) { toast("Esa partida está dañada y no se puede abrir."); inicio(); } },
   borraG(id) { const f = listaCarga.l.find(f => f.id === id), v = listaCarga.v; modal("¿Borrar esta partida?", `<p>${esc(f.n || "Guardado automático")}. No se puede recuperar.</p>`, [{ t: "Sí, borrarla", c: "pel", async f() { await GU.borra(id); await listaCarga(v); if (!jugando) cuentaG(); } }, { t: "Volver", c: "pri", f: () => listaCarga(v) }]); },
@@ -682,7 +682,7 @@ async function listaCarga(v) { const l = await GU.lista(); listaCarga.l = l; lis
 const misS = {};
 /* estas acciones van a la base que estás mirando */
 const DE_BASE = ["edif", "bwant", "bcanc", "bpon", "bsuel", "bauto", "bord", "btodo", "bcaja", "bret", "btoca", "btodoB", "bpide", "bsaca", "bguarda", "rabre", "rcie", "rguar", "entrena", "tro"], enVb = f => { const o = tab === "base" && !tut && OT.de(vb); return o ? OT.con(o, f) : f(); };
-const LIBRES = ["veBase", "colV", "colF", "colT", "repa", "veEnc", "veReino", "cere", "domC", "veRutas", "rcie", "asun", "marca", "verMar", "mas", "fija", "todoM", "mira", "lug", "oye", "tuto", "tutSig", "tutSal", "vin", "histo", "veVida", "masC", "masD", "veGra", "vePueblo", "verPed", "graM", "obj", "objV", "pedidoNo", "comp", "vistaR", "tab", "sub", "vel", "cant", "ver", "cierra", "menu", "m", "met", "otro", "empezar", "puerta", "explora", "gm", "nueva", "cargar", "portada", "abreG", "borraG", "red", "per", "bes", "capa", "filtro", "observar"];
+const LIBRES = ["veBase", "colV", "colF", "colT", "repa", "veEnc", "veReino", "cere", "domC", "veRutas", "rcie", "asun", "marca", "verMar", "mas", "fija", "todoM", "mira", "lug", "oye", "tuto", "tutSig", "tutSal", "tutSalta", "vin", "histo", "veVida", "masC", "masD", "veGra", "vePueblo", "verPed", "graM", "obj", "objV", "pedidoNo", "comp", "vistaR", "tab", "sub", "vel", "cant", "ver", "cierra", "menu", "m", "met", "otro", "empezar", "puerta", "explora", "gm", "nueva", "cargar", "portada", "abreG", "borraG", "red", "per", "bes", "capa", "filtro", "observar"];
 app.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.getAttribute("aria-disabled") === "true") { const s = b.querySelector("small"); if (b.dataset.no || s) toast(b.dataset.no || s.textContent); return; } if (tut && !permiteT(b)) return pistaT(); const p = b.dataset.a.split(":"); if (tut) { tut.h.add(p[0]); setTimeout(revisaT, 0); } if (jugando && (EN_PUEBLO.includes(p[0]) && (!Q.lugar() || Q.S.P.r) || EN_BASE.includes(p[0]) && !enVb(() => Q.enBase()))) return pinta(); const r = DE_BASE.includes(p[0]) ? enVb(() => A[p[0]](...p.slice(1))) : A[p[0]](...p.slice(1)); if (LIBRES.includes(p[0])) { if (p[0] !== "m" && AM.BOTON[p[0]] !== "") AU.suena("toca", .5); return; } if (r && r.m) toast(r.m); AM.toca(AM.deBoton(p, r)); const h = $("hoja"), y0 = h.contains(b) ? b.parentElement.getBoundingClientRect().top : null; pinta(); if (y0 !== null) { const n = h.querySelector(`[data-a="${b.dataset.a}"]`); if (n) h.scrollTop += n.parentElement.getBoundingClientRect().top - y0; } guarda(); });   /* el botón tocado no se mueve bajo el dedo */
 app.addEventListener("change", e => { if (e.target.dataset.ag) { misS[e.target.dataset.ag] = e.target.value; e.target.blur(); pinta(); } if (e.target.id === "ocu") oculto = +e.target.value; });
 
@@ -695,7 +695,7 @@ mapa.addEventListener("pointermove", e => { const p = punt.get(e.pointerId); if 
 const suelta = e => { if (!punt.delete(e.pointerId)) return; pin = 0; if (e.type === "pointerup" && movio < 9 && jugando) toca(e.offsetX, e.offsetY); }; mapa.addEventListener("pointerup", suelta); mapa.addEventListener("pointercancel", suelta);
 mapa.addEventListener("wheel", e => { e.preventDefault(); zoom(cam.z * Math.exp(-e.deltaY * .0016), e.offsetX, e.offsetY); }, { passive: false });
 function toca(px, py) {
-  if (tut) { const p = paso(), q = tut.p; if (!p || !q) return p && !p.bot ? pistaT() : 0; if (Math.hypot(((q.x + .5) * 8 - cam.x) * cam.z + mapa.clientWidth / 2 - px, ((q.y + .5) * 8 - cam.y) * cam.z + mapa.clientHeight / 2 - py) > Math.max(34, 16 * cam.z)) return pistaT(); ficha = q.f; tab = "ficha"; pinta(true); return revisaT(); }
+  if (tut) { if (tut.vue) return finT(); const p = paso(), q = tut.p; if (!p || !q) return p && !p.bot ? pistaT() : 0; if (Math.hypot(((q.x + .5) * 8 - cam.x) * cam.z + mapa.clientWidth / 2 - px, ((q.y + .5) * 8 - cam.y) * cam.z + mapa.clientHeight / 2 - py) > Math.max(34, 16 * cam.z)) return pistaT(); ficha = q.f; tab = "ficha"; pinta(true); return revisaT(); }
   const S = Q.S, x = (cam.x + (px - mapa.clientWidth / 2) / cam.z) / 8 - .5, y = (cam.y + (py - mapa.clientHeight / 2) / cam.z) / 8 - .5, p = { x, y }, R = Math.max(1.3, 16 / cam.z / 8), c = [], al = Math.min(1, ac), dv = o => o.px === undefined ? o : { x: o.px + (o.x - o.px) * al, y: o.py + (o.y - o.py) * al };
   /* lo que se mueve se toca donde se ve, no donde terminará el día */
   { const u = S.P.r && cam.z >= .9 && CO.asuntos()[0], v = dv(S.P); if (u && Math.abs(v.x - p.x) < Math.max(1.1, R * .8) && p.y < v.y + .8 && p.y > v.y - 4.6) return A.asun(u.id); }
@@ -731,6 +731,7 @@ function cuadro(t) {
   requestAnimationFrame(cuadro); const dt = Math.min(200, t - ult); ult = t; if (document.hidden || !Q.S) return; QLU.mide(dt); const v = jugando ? ($("modal").hidden ? vel : 0) : 2;
   /* ac es la fracción del día ya dibujada. En pausa el último paso termina de dibujarse y todos quedan quietos en su sitio */
   if (tut && !tut.listo && t - (tut.t || 0) > 160) { tut.t = t; revisaT(); }
+  if (tut && tut.cre) creceT(dt); if (tut && tut.vue) vuela(dt); if (tut) flechaT();
   if (!v) ac = Math.min(1, ac + dt / 450);
   if (v) { ac += dt / MS[v]; let n = 0; while (ac >= 1 && n++ < 3) { ac -= 1; dia(); if (jugando && !vel) break; } if (jugando && t - verT > 700) { verT = t; const a = document.activeElement; if (!(a && $("hoja").contains(a) && /INPUT|SELECT/.test(a.tagName)) && punt.size === 0 && !pulsa) pinta(); } }
   const al = Math.min(1, ac), P = Q.S.P, [w, h] = ajusta(); if (!w || !h) return;
@@ -746,15 +747,15 @@ const uT = () => ({ tab, sub, ficha, cant, filtro, capa: DB.capa, h: tut.h, moda
 const paso = () => tut && !tut.listo && tut.g.pasos[tut.i], focoT = p => typeof p.foco === "function" ? p.foco(uT()) : p.foco;
 const parr = l => l.map(x => `<p>${x}</p>`).join("");
 function empiezaT() {
-  cierraM(); toast("Preparando el mundo…"); clearTimeout(gP); gP = null; setTimeout(() => {
+  cierraM(); toast("Preparando el mundo…"); clearTimeout(gP); gP = null; const de = Q.S; TU.trae().then(() => setTimeout(() => { if (Q.S !== de || jugando) return;
     const g = TU.guia; obs = false; ficha = sel = null; pg = plan = null; filtro = ""; masD = false; sub = { pueblo: "mercado", mas: "", base: "resumen", viajar: "destinos" }; cant = 1; velV = 1; DB.capa = ""; g.prepara();
     tut = { g, i: 0, h: new Set(), listo: 1 }; DB.reiniciar(); entrar(); tab = ""; app.classList.add("tuto"); ponPaso(0);
-  }, 60);
+  }, 60));
 }
 function saleT() { cierraM(); quitaT(); inicio(); }
-function quitaT() { tut = tutF = null; app.classList.remove("tuto"); $("guia").hidden = true; for (const e of document.querySelectorAll(".foco")) e.classList.remove("foco"); }
+function quitaT() { tut = tutF = null; TU.k = 1; $("flecha").hidden = true; app.classList.remove("tuto", "vuelo"); $("guia").hidden = true; for (const e of document.querySelectorAll(".foco")) e.classList.remove("foco"); }
 function ponPaso(i) {
-  tut.i = i; tut.h = new Set(); tut.listo = 0; tutF = null; const p = paso(); if (!p) return finT();
+  tut.i = i; tut.h = new Set(); tut.listo = 0; tutF = null; const p = paso(); if (!p) return vuelaT();
   if (p.sub) sub[p.sub[0]] = p.sub[1]; if (p.cant) cant = p.cant; if (p.capa !== undefined) DB.capa = p.capa; if (p.tab !== undefined) { tab = p.tab; ficha = sel = null; } if (!Q.S.P.r) velocidad(0);
   if (p.punto) { const q = tut.p = p.punto(); sel = { x: q.x, y: q.y, r: 14 }; sigue = false; seg = null; cam.x = (q.x + .5) * 8; cam.y = (q.y + .5) * 8 + 14; cam.z = Math.max(cam.z, 2); } else tut.p = null; if (p.mira) { const q = p.mira(); sigue = false; seg = null; cam.x = (q.x + .5) * 8; cam.y = (q.y + .5) * 8 + 10; cam.z = q.z; }
   $("guia").innerHTML = `<div class="ga"><span>${i + 1} de ${tut.g.pasos.length}</span><button type="button" data-a="tutSal">Salir</button></div><p>${p.t}</p>${p.bot ? bt("tutSig", p.bot, { c: "pri" }) : ""}`; $("guia").hidden = false; pinta(p.tab !== undefined || !!p.sub); resalta();
@@ -762,11 +763,27 @@ function ponPaso(i) {
 /* avanza con el botón. Dos pasos hacen algo más: mostrar la base ya crecida y contar las tres etapas */
 function sigueT() {
   const p = paso(), i = tut.i + 1; if (!p) return;
-  if (p.crece) { tut.listo = 1; $("guia").hidden = true; tab = ""; pinta(true); toast("Pasa el tiempo…"); return setTimeout(() => { if (!tut) return; TU.crece(); ficha = sel = null; DB.reiniciar(); AU.suena("vitores"); ponPaso(i); }, 90); }
+  if (p.crece) { tut.listo = 1; $("guia").hidden = true; tab = ""; ficha = sel = null; pinta(true); toast("Pasa el tiempo…"); return setTimeout(() => { if (!tut) return; const q = TU.SITIO; tut.cre = { f: TU.siembra(), t: 0, i }; TU.k = 0; DB.reiniciar(); sigue = false; seg = null; cam.x = (q.x + .5) * 8; cam.y = (q.y + .5) * 8 + 10; cam.z = 3.2; }, 90); }
   if (p.etapas) { tut.listo = 1; $("guia").hidden = true; const E = tut.g.etapas; AU.suena("gloria"); return modal(E.t, `<ol class="etp">${E.l.map((x, n) => `<li><i>${n + 1}</i><div><b>${x[0]}</b><p>${x[1]}</p></div></li>`).join("")}</ol><p class="tenue">${E.x}</p>`, [{ t: E.bot, c: "pri", f() { cierraM(); ponPaso(i); } }]); }
   ponPaso(i);
 }
-function finT() { const g = tut.g; tut.listo = 1; velocidad(0); $("guia").hidden = true; AU.suena("gloria"); modal(g.fin.t, parr(g.fin.x), [{ t: "Partida nueva", c: "pri", f() { saleT(); A.nueva(); } }, { t: "Volver al inicio", f: saleT }]); }
+/* crecer dura unos tres segundos: los días pasan de verdad y la base va apareciendo */
+function creceT(dt) { const c = tut.cre; c.t = quieto ? 1 : Math.min(1, c.t + Math.min(dt, 60) / 2800); c.f(c.t); if (c.t < 1) return; tut.cre = null; DB.reiniciar(); AU.suena("vitores"); pinta(true); ponPaso(c.i); }
+/* al terminar, la cámara pasea por el mundo antes de despedirse. Se salta con un toque */
+function vuelaT() {
+  if (quieto) return finT(); tut.listo = 1; tab = ""; ficha = sel = null; sigue = false; seg = null; pinta(true); app.classList.add("vuelo"); $("guia").innerHTML = bt("tutSalta", "Saltar"); $("guia").hidden = false;
+  const S = Q.S, c = { x: TU.SITIO.x, y: TU.SITIO.y }, d = a => Q.dist(a, c), pt = (o, z) => ({ x: (o.x + .5) * 8, y: (o.y + .5) * 8, z }), lej = (l, a, b) => l.filter(o => d(o) > a && d(o) < b).sort((x, y) => d(x) - d(y))[0], pu = window.QMR.puertos().filter(p => p.id < 900).sort((a, b) => b.et - a.et || d(a.o) - d(b.o))[0], ci = S.pueblos.filter(s => !s.ruina && d(s) > 14).sort((a, b) => b.et - a.et || b.pop - a.pop)[0], lu = lej(LP.lista(), 8, 60);
+  tut.vue = { t: 0, l: [{ x: cam.x, y: cam.y, z: cam.z }, pu && { x: pu.t.fx, y: pu.t.fy, z: 2.6 }, lu && pt(lu, 2.6), ci && pt(ci, 2.4), { x: 448, y: 448, z: Math.max(.46, Math.min(mapa.clientWidth, mapa.clientHeight) / 896) }].filter(Boolean) }; velocidad(1);
+}
+function vuela(dt) { const v = tut.vue, n = v.l.length - 1; v.t = Math.min(n, v.t + Math.min(dt, 60) / 2100); const i = Math.min(n - 1, Math.floor(v.t)), u = v.t - i, k = u * u * (3 - 2 * u), a = v.l[i], b = v.l[i + 1], h = Math.min(1, Math.hypot(b.x - a.x, b.y - a.y) / 500) * Math.sin(u * Math.PI) * .9; cam.x = a.x + (b.x - a.x) * k; cam.y = a.y + (b.y - a.y) * k; cam.z = Math.max(.42, (a.z + (b.z - a.z) * k) * (i < n - 1 ? 1 - h * .45 : 1)); if (v.t >= n) finT(); }
+/* la flecha salta junto a lo que hay que tocar, en el panel o en el mapa. Se acomoda sola para no tapar el botón */
+function flechaT() {
+  const f = $("flecha"), p = paso(); if (!p || !$("modal").hidden) { f.hidden = true; return; } let r, d = "ab"; const e = document.querySelector(".foco"), m = mapa.getBoundingClientRect();
+  if (e) { r = e.getBoundingClientRect(); const h = $("hoja"); if (h.contains(e)) { const b = h.getBoundingClientRect(), c = h.querySelector(".cab"); if (r.bottom < b.top + (c && !c.contains(e) ? c.offsetHeight : 0) + 8 || r.top > b.bottom - 8) { f.hidden = true; return; } if (r.width < 200 && r.left - b.left > b.width * .5) d = "de"; else if (r.width >= 200 && e.tagName === "BUTTON") d = "iz"; } else if (r.top < 110) d = "ar"; }
+  else if (tut.p) { const x = m.x + m.width / 2 + ((tut.p.x + .5) * 8 - cam.x) * cam.z, y = m.y + m.height / 2 + ((tut.p.y + .5) * 8 - cam.y) * cam.z, k = 9 * cam.z; if (y < m.y + 40 || y > m.bottom || x < m.x || x > m.right) { f.hidden = true; return; } r = { left: x - k, right: x + k, top: y - k, bottom: y + k, width: k * 2, height: k * 2 }; } else { f.hidden = true; return; }
+  $("guia").classList.toggle("sube", !!(e && e.closest(".tabs") && !$("hoja").innerHTML)); const x = d === "de" ? r.left - 34 : d === "iz" ? r.right - 44 : r.left + Math.min(r.width / 2, 150) - 14, y = d === "de" || d === "iz" ? r.top + r.height / 2 - 14 : d === "ar" ? r.bottom + 6 : r.top - 34; f.hidden = false; f.setAttribute("class", "flecha " + d); f.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+function finT() { const g = tut.g; tut.vue = null; app.classList.remove("vuelo"); tut.listo = 1; velocidad(0); $("guia").hidden = true; AU.suena("gloria"); modal(g.fin.t, parr(g.fin.x), [{ t: "Partida nueva", c: "pri", f() { saleT(); A.nueva(); } }, { t: "Volver al inicio", f: saleT }]); }
 /* resalta lo que hay que tocar. Se llama después de cada pintada, porque el panel se vuelve a dibujar */
 function resalta() {
   if (!tut) return; const p = paso(), f = p && focoT(p), e = f && document.querySelector(/^[#.]/.test(f) ? f : `[data-a="${f}"]`); for (const x of document.querySelectorAll(".foco")) if (x !== e) x.classList.remove("foco");
@@ -774,7 +791,7 @@ function resalta() {
 }
 function revisaT() { const p = paso(); if (p && p.ok && p.ok(uT())) ponPaso(tut.i + 1); }
 /* durante el tutorial solo sirve lo que pide el paso, así todos hacen el mismo camino */
-function permiteT(b) { const a = b.dataset.a, k = a.split(":")[0]; if (["tutSig", "tutSal", "menu", "m"].includes(k)) return true; const p = paso(); if (!p) return false; const f = focoT(p); return f === a || (p.deja || []).includes(k); }
+function permiteT(b) { const a = b.dataset.a, k = a.split(":")[0]; if (["tutSig", "tutSal", "tutSalta", "menu", "m"].includes(k)) return true; const p = paso(); if (!p) return false; const f = focoT(p); return f === a || (p.deja || []).includes(k); }
 function pistaT() { const g = $("guia"); g.classList.remove("ojo"); void g.offsetWidth; g.classList.add("ojo"); AU.suena("no"); }
 
 /* ---------- portada ---------- */

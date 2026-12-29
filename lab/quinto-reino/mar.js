@@ -71,10 +71,10 @@ function traza(l, L) {
     if (!m || v > m.v) m = { x: Math.round(x), y: Math.round(y), a, b, n, v, q, L: z }; } if (!m) return null; m.fx = m.x + m.a * m.L; m.fy = m.y + m.b * m.L; return m;
 }
 function puertos() {
-  const S = Q.S, w = mundo(), k = Math.floor(S.dia / 6) + ":" + S.pueblos.length + ":" + (raiz.QCB && S.P ? raiz.QCB.todas().map(b => (b.ed.muelle || 0) + "" + b.x).join() : ""); if (w.pk === k && w.pto) return w.pto; w.pk = k; const l = [];
+  const S = Q.S, w = mundo(), k = Math.floor(S.dia / 6) + ":" + S.pueblos.length + ":" + (raiz.QCB && S.P ? raiz.QCB.todas().map(raiz.QTU.vista).map(b => (b.ed.muelle || 0) + "" + b.x).join() : ""); if (w.pk === k && w.pto) return w.pto; w.pk = k; const l = [];
   const pon = (o, id, et, pe, col, k) => { const t = traza(busca(o.x, o.y, 6), 9 + et * 7); if (t) l.push({ id, o, q: t.q, t, et, pe, col, k, sem: Math.abs(o.sem || id * 77) % 9973 }); };
   for (const s of S.pueblos) if (!s.ruina && (s.pr.pescado || 0) > .25) pon(s, s.id, s.et || 0, s.pr.pescado || 0, s.k, 0);
-  if (S.P && raiz.QCB) raiz.QCB.todas().forEach((b, i) => { if ((b.ed.muelle || 0) > 0) pon(b, 900 + i, Math.min(3, b.ed.muelle), .4 + (b.gente && b.gente.pescador || 0) * .25, -1, 1); });
+  if (S.P && raiz.QCB) raiz.QCB.todas().map(raiz.QTU.vista).forEach((b, i) => { if ((b.ed.muelle || 0) > 0) pon(b, 900 + i, Math.min(3, b.ed.muelle), .4 + (b.gente && b.gente.pescador || 0) * .25, -1, 1); });
   /* cada puerto se une con los dos más cercanos por el mismo mar */
   w.rutas = []; const ya = new Set(); for (const a of l) if (a.et > 0) for (const b of l.filter(b => b !== a && b.et > 0 && w.c[b.q] === w.c[a.q]).sort((x, y) => Q.dist(x.o, a.o) - Q.dist(y.o, a.o)).slice(0, 2)) { const n = Math.min(a.id, b.id) + "-" + Math.max(a.id, b.id); if (ya.has(n)) continue; ya.add(n); w.rutas.push({ n, a, b }); }
   w.rutas = w.rutas.slice(0, 14); const bor = []; for (const q of w.hondo[1]) { const x = q % W, y = q / W | 0; if (x < 2 || y < 2 || x > W - 3 || y > H - 3) bor.push(q); }

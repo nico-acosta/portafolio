@@ -7,18 +7,26 @@
 (function (raiz) {
 "use strict";
 const Q = raiz.QR || require("./motor.js"), D = raiz.QD || require("./datos.js");
-const SEM = 64, OR = "panadera", DESDE = "Belgal", HASTA = "Penquequén", SITIO = { x: 74, y: 43 }, RUTA = "Bravia", DIAS = 150;
+const SEM = 64, OR = "panadera", DESDE = "Belgal", HASTA = "Penquequén", SITIO = { x: 78, y: 45 }, RUTA = "Bravia", DIAS = 150;
 const P = () => Q.S.P, pu = n => Q.S.pueblos.find(s => s.n === n), tab = t => ({ foco: "tab:" + t, ok: u => u.tab === t });
-function prepara() { Q.nuevo(SEM, OR); Q.S.tuto = 1; }
+/* el mundo parte ya con años (tutorial.json, hecho con tools/mundo_tutorial.js) para que el mapa se vea como en una partida avanzada. Si el archivo no llega, sirve el mundo recién hecho */
+let hecho = null; const NODO = typeof module !== "undefined";
+const trae = () => hecho ? Promise.resolve() : fetch("tutorial.json?v=" + Q.VERSION).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { hecho = t; }).catch(() => {});
+function mundo() { if (NODO && !hecho) hecho = require("fs").readFileSync(__dirname + "/tutorial.json", "utf8"); if (hecho) Q.cargar(hecho); else Q.nuevo(SEM, OR); }
+function prepara() { mundo(); Q.S.tuto = 1; }
 /* la misma base, un tiempo después: se rehace desde cero para que sea igual para todos, y sus cuentas salen de las reglas de siempre */
-function crece() {
-  const n = Q.S && Q.S.tuto && P().base ? P().base.n : "Mi base", BA = raiz.QB || require("./base.js"), RU = raiz.QRU || require("./rutas.js"); Q.nuevo(SEM, OR); const S = Q.S, p = S.P, va = s => { p.r = null; p.en = s.id; p.x = p.px = s.x; p.y = p.py = s.y; Q.visita(); };
+function siembra() {
+  const n = Q.S && Q.S.tuto && P().base ? P().base.n : "Mi base", BA = raiz.QB || require("./base.js"), RU = raiz.QRU || require("./rutas.js"); mundo(); const S = Q.S, p = S.P, va = s => { p.r = null; p.en = s.id; p.x = p.px = s.x; p.y = p.py = s.y; Q.visita(); };
   S.tuto = 2; p.oro = 400; p.carga = { madera: 20, hierro: 10, pan: 20 }; Q.fundar(Q.idx(SITIO.x, SITIO.y), n); const b = p.base; for (const s of S.pueblos) if (!s.ruina && Q.dist(s, b) < 26) va(s);
   b.et = 2; b.ed = { casa: 6, granja: 4, almacen: 2, granero: 1, mercado: 3, posada: 2, establo: 1, telar: 2, muelle: 3, cocina: 1, molino: 1, taller: 1 }; BA.suma(b, 24); b.caja = 500; Object.assign(b.st, { pan: 80, madera: 60, hierro: 20, trigo: 30 });
   Object.assign(p, { en: -2, r: null, x: b.x, y: b.y, px: b.x, py: b.y, esc: 0, carga: {} }); b.or.obras = "no";
-  for (let i = 0; i < DIAS; i++) { if (i === 5) RU.abre(pu(RUTA).id); if (i === DIAS - 75) b.caja = BA.guardaC(b, BA.flujo(b)); Q.tick(); S.pend = []; S.avisos = []; }   /* lo que sobra es lo ganado en los últimos meses */
-  p.oro = 120; p.carga = {}; p.men = "todo"; S.llego = 0; b.log = b.log.filter(l => /ruta/i.test(l.t)).slice(0, 4);
-}
+  let i = 0; const pasa = () => { if (i === 5) RU.abre(pu(RUTA).id); if (i === DIAS - 75) b.caja = BA.guardaC(b, BA.flujo(b)); Q.tick(); S.pend = []; S.avisos = []; i++; };   /* lo que sobra es lo ganado en los últimos meses */
+  /* avanza hasta la parte k (0 a 1) del tiempo, para verlo pasar; al llegar a 1 deja todo listo */
+  return k => { while (i < DIAS * k) pasa(); API.k = k; if (k < 1) return;
+  p.oro = 120; p.carga = {}; p.men = "todo"; S.llego = 0; b.log = b.log.filter(l => /ruta/i.test(l.t)).slice(0, 4); }; }
+const crece = () => siembra()(1);
+/* cómo se dibuja la base mientras crece: menos gente y edificios de los que ya tiene. Fuera de ese momento no cambia nada */
+function vista(b) { const k = API.k; if (k >= 1 || !Q.S.tuto) return b; const ed = {}, l = Object.keys(b.ed); l.forEach((e, i) => { if (i < l.length * k * 1.15) ed[e] = b.ed[e]; }); return Object.assign({}, b, { et: k < .22 ? 0 : k < .7 ? 1 : b.et, gente: { a: 4 + (Object.values(b.gente).reduce((a, v) => a + v, 0) - 4) * k }, ed }); }
 const G = {
   n: "Tutorial", prepara,
   fin: { t: "Listo para empezar", x: ["Hay <b>muchísimo por explorar</b>: gente, historias, objetos, inventos, espías, grandes obras. Y muchos detalles que puedes ajustar a tu gusto.", "Todo eso es <b>opcional</b>. Con lo principal, que es comerciar, cuidar tu base y hacerla crecer, ya se avanza muy bien."] },
@@ -61,5 +69,5 @@ const G = {
     { t: "Y cuando tengas que decidir algo, lee la letra chica de cada opción: dice lo que cuesta o lo que puede pasar.", bot: "Terminar", tab: "" }
   ]
 };
-const API = { SEM, DESDE, HASTA, SITIO, RUTA, DIAS, guia: G, crece }; raiz.QTU = API; if (typeof module !== "undefined") module.exports = API;
+const API = { SEM, DESDE, HASTA, SITIO, RUTA, DIAS, guia: G, crece, siembra, vista, trae, k: 1 }; raiz.QTU = API; if (typeof module !== "undefined") module.exports = API;
 })(typeof window !== "undefined" ? window : globalThis);
