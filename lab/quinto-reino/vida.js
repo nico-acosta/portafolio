@@ -88,7 +88,7 @@ function crecida() {
     S.inund[v] = S.dia + ent(9, 22); delete S.quemas[v]; delete S.fuego[v]; cambia(v, T.INUNDADO); if (s) toc.add(s);
   }
   if (!toc.size) return; for (const s of toc) { s.suc *= .4; s.ratas *= .6; s.mal = Math.min(1, s.mal + .12); s.porMal = "la crecida del río"; const m = s.pop * .012; s.pop -= m; muertos(s.x, s.y, m, "la crecida", s); }
-  if (raiz.QX) raiz.QX.crecida([...toc]);
+  if (raiz.QX) raiz.QX.crecida([...toc]); if (raiz.QLP) raiz.QLP.tras("crecida", [...toc][0]);
   cron("El río se desborda en " + [...toc].map(s => s.n).slice(0, 3).join(" y ") + ". Se pierde la siembra, pero queda buen barro.", "natura");
 }
 
@@ -220,7 +220,7 @@ function volcan() {
   const fr = []; for (const q of v.fr) { if (!S.lava[q]) { S.lava[q] = S.dia + ent(20, 45); delete S.fuego[q]; delete S.inund[q]; delete S.quemas[q]; S.sobre[q] = 0; vuelve(q, T.LAVA); I.estorba(q); } const c = []; vec(q, u => { if (!S.lava[u] && S.ter[u] > T.COSTA && S.ter[u] !== T.RIO && !S.pueblos.some(s => idx(s.x, s.y) === u)) { c.push(u); I.encender(u, 5); } }); if (c.length) { fr.push(elige(c)); if (rnd() < .35) fr.push(elige(c)); } }
   v.fr = [...new Set(fr)].slice(0, 7);
   for (const s of vivosP()) if (v.fr.some(q => dist(P2(q), s) < 2.5)) { v.fr = v.fr.filter(u => dist(P2(u), s) >= 2.5); const m = s.pop * .2; s.pop -= m; muertos(s.x, s.y, m, "la lava", s); s.muro = Math.max(0, s.muro - 1); cron("La lava alcanza las casas de " + s.n + ".", "desastre"); Q.refugiar(s, .3); }
-  if (--v.act <= 0) { v.act = 0; v.fr = []; v.t = mundo("volcan") ? ent(380, 800) : ent(1500, 3200); }
+  if (--v.act <= 0) { v.act = 0; if (raiz.QLP) raiz.QLP.tras("volcan", v); v.fr = []; v.t = mundo("volcan") ? ent(380, 800) : ent(1500, 3200); }
 }
 
 /* ---------- tornados y bestias ---------- */
@@ -253,6 +253,7 @@ function bestias() {
     if (S.dragon && S.dragon.est !== "duerme" && dist(S.dragon, b) < 3) { b.vida -= 20; S.dragon.vida -= 15; } if (S.fuego[q]) b.vida -= 2;
   }
   for (const b of S.bestias) if (b.vida <= 0 && !b.ido) {
+    if (raiz.QLP && (b.t === "coloso" || b.t === "ciervo")) raiz.QLP.tras("bestia", b, { n: b.n });
     muertos(b.x, b.y, b.t === "coloso" ? 5 : 30, "una bestia enorme"); abonaRonda(b, 5, 12); if (!b.dicho) cron(b.t === "coloso" ? b.n + " se sienta y no se vuelve a levantar. Donde cayó queda una colina verde." : b.t === "ciervo" ? "Muere el ciervo de musgo. Alrededor brota un jardín." : b.n + " queda varada en la orilla. Se huele desde lejos.", "bestia");
     const q = idx(b.x, b.y); if (b.t === "coloso" && !S.sobre[q] && S.ter[q] !== T.RIO && S.ter[q] !== T.TRIGO) vuelve(q, T.COLINA);
   }

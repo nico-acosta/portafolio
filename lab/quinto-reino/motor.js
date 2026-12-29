@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.48.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.49.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -246,7 +246,7 @@ function economia() {
     for (const b of ["madera", "herramientas", "armas", "telas", "medicina", "vino", "sal", "joyas"]) s.st[b] = Math.max(0, s.st[b] - s.pop / 100 * B[b].dem * (s.dC ? s.dC[b] || 1 : 1) * (b === "medicina" ? 1 + s.peste * 9 : 1));
     for (const b of LB) { const m = objetivo(s, b) * 5; if (s.st[b] > m) s.st[b] -= (s.st[b] - m) * .05; if (D.COMIDA.includes(b)) s.st[b] *= s.st.sal > 2 ? .9985 : .996; }
     /* gente */
-    if (s.peste > 0) { const med = Math.min(s.st.medicina, .4); s.peste += .012 - med * .05 - (s.st.medicina > 2 ? .016 : 0) + (rnd() - .55) * .015; const m = s.pop * s.peste * .0035 * (mundo("peste") ? 1.5 : 1); s.pop -= m; caen(s.x, s.y, m, "la peste", s); if (s.peste <= .01) { s.peste = 0; s.inm = S.dia + 240; cron("La peste abandona " + s.n + ".", "peste"); } s.peste = Math.min(s.peste, 1); }
+    if (s.peste > 0) { const med = Math.min(s.st.medicina, .4); s.peste += .012 - med * .05 - (s.st.medicina > 2 ? .016 : 0) + (rnd() - .55) * .015; const m = s.pop * s.peste * .0035 * (mundo("peste") ? 1.5 : 1); s.pop -= m; caen(s.x, s.y, m, "la peste", s); if (s.peste <= .01) { s.peste = 0; TRAS("peste", s, { s: s.n }); s.inm = S.dia + 240; cron("La peste abandona " + s.n + ".", "peste"); } s.peste = Math.min(s.peste, 1); }
     const muere = s.pop * s.hambre * .005; s.pop -= muere; caen(s.x, s.y, muere, "el hambre", s);
     if (s.hambre < .05 && !s.peste && precio(s, "pan") < 12) s.pop += s.pop * .0009 * (mundo("fertil") ? 1.5 : 1) * lim(3 * (techoP(s) - s.pop / s.pop0), 0, 1);
     if (s.hambre > .3 && !s.avisoH && (s.avisoD || 0) < S.dia) { s.avisoH = 1; s.avisoD = S.dia + 100; cron("Hay hambre en " + s.n + ".", "hambre", S.dia - (s.culpaComida || -999) < 120); } if (s.hambre < .08) s.avisoH = 0;
@@ -258,10 +258,12 @@ function economia() {
     if (s.pop < 18 && !s.ruina) arruinar(s);
   }
 }
-function arruinar(s) { s.ruina = 1; s.pop = 0; s.gar = 0; cron(s.n + " queda abandonado. Solo se escucha el viento.", "caida"); S.stats.caidos++; const k = S.reinos[s.k]; if (k.cap === s.id) mudarCapital(k); S.contratos = S.contratos.filter(c => c.s !== s.id); S.sucio = true; }
+function arruinar(s) { s.ruina = 1; s.pop = 0; s.gar = 0; cron(s.n + " queda abandonado. Solo se escucha el viento.", "caida"); S.stats.caidos++; const k = S.reinos[s.k]; if (k.cap === s.id) mudarCapital(k); S.contratos = S.contratos.filter(c => c.s !== s.id); S.sucio = true; TRAS("caido", s, { s: s.n }); }
+/* lugares.js: lo que pasa en el mundo puede dejar un lugar */
+function TRAS(t, p, c) { if (raiz.QLP) raiz.QLP.tras(t, p, c); }
 const pueblosDe = k => S.pueblos.filter(s => s.k === k.id && !s.ruina);
 function mudarCapital(k) { if (k.yo && !pueblosDe(k).length) { k.cap = -1; return; } const p = pueblosDe(k).sort((a, b) => b.pop - a.pop)[0]; if (p) { k.cap = p.id; p.muro = Math.max(p.muro, 1); } else caer(k); }
-function caer(k) { if (!k.vivo) return; k.vivo = false; for (const o of S.reinos) { delete o.guerra[k.id]; } k.guerra = {}; S.ejercitos = S.ejercitos.filter(e => e.k !== k.id); cron(k.n + " deja de existir.", "caida"); }
+function caer(k) { if (!k.vivo) return; k.vivo = false; for (const o of S.reinos) { delete o.guerra[k.id]; } k.guerra = {}; TRAS("reino", S.pueblos[k.cap], { g: k.n }); S.ejercitos = S.ejercitos.filter(e => e.k !== k.id); cron(k.n + " deja de existir.", "caida"); }
 
 /* ---------- caravanas del mundo ---------- */
 const amigos = (a, b) => a === b || !S.reinos[a].guerra[b];
@@ -287,7 +289,7 @@ const masRel = (a, b, d) => setRel(a, b, rel(a, b) + d);
 const enGuerra = k => Object.keys(k.guerra).length > 0;
 const vivosR = () => S.reinos.filter(k => k.vivo);
 function guerra(a, b, porque, culpa) { if (a.guerra[b.id] || !a.vivo || !b.vivo) return; a.guerra[b.id] = b.guerra[a.id] = S.dia || 1; setRel(a, b, Math.min(rel(a, b), -60)); S.stats.guerras++; cron(a.n + " declara la guerra a " + b.n + (porque ? " " + porque : "") + ".", "guerra", culpa); const c = S.pueblos[a.cap] || S.pueblos[b.cap]; if (c) efecto(c.x, c.y, "guerra"); if (a.yo) masRep(b.id, -45); if (b.yo) { masRep(a.id, -30); aviso(a.n + " te declara la guerra."); } }
-function paz(a, b, txt) { if (!a.guerra[b.id]) return; delete a.guerra[b.id]; delete b.guerra[a.id]; a.tregua[b.id] = b.tregua[a.id] = S.dia + 260; setRel(a, b, -15); cron(txt || (a.n + " y " + b.n + " firman la paz."), "paz"); S.ejercitos.forEach(e => { if ((e.k === a.id || e.k === b.id) && !e.vuelve && e.d >= 0 && [a.id, b.id].includes(S.pueblos[e.d].k)) volver(e); }); }
+function paz(a, b, txt) { if (!a.guerra[b.id]) return; delete a.guerra[b.id]; delete b.guerra[a.id]; a.tregua[b.id] = b.tregua[a.id] = S.dia + 260; setRel(a, b, -15); { const p = S.pueblos[a.cap], q = S.pueblos[b.cap]; if (p && q) TRAS("paz", { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, { g: a.n, n: b.n }); } cron(txt || (a.n + " y " + b.n + " firman la paz."), "paz"); S.ejercitos.forEach(e => { if ((e.k === a.id || e.k === b.id) && !e.vuelve && e.d >= 0 && [a.id, b.id].includes(S.pueblos[e.d].k)) volver(e); }); }
 const poder = k => pueblosDe(k).reduce((a, s) => a + s.pop, 0);
 const MOTIVOS = ["por un viejo mapa mal dibujado", "por los impuestos de un puente", "tras un banquete que terminó en insultos", "por unas tierras de pastoreo", "por una boda cancelada", "por una vaca robada", "diciendo que se lo pidió un sueño"];
 /* las guerras se preparan con semanas de anticipación: por eso un buen espía vale lo que cuesta */
@@ -324,7 +326,7 @@ function mensual() {
   const cap = S.P && S.P.casos; if (cap) cap.forEach(c => { if (c.inv && !S.reinos[c.k].vivo) c.cerrado = 1; });
 }
 function sucesion(k, txt, culpa) {
-  cron(txt, "rey", culpa); const viejo = k.rey; k.rey = monarca(ent(17, 40)); cron((k.rey.f ? "Coronan a la reina " : "Coronan al rey ") + k.rey.n + " en " + k.n + ". Dicen que es " + genero(D.RASGOS[k.rey.rasgo].n, k.rey.f) + ".", "rey");
+  cron(txt, "rey", culpa); const viejo = k.rey; TRAS("rey", S.pueblos[k.cap], { n: viejo.n, g: k.n }); k.rey = monarca(ent(17, 40)); cron((k.rey.f ? "Coronan a la reina " : "Coronan al rey ") + k.rey.n + " en " + k.n + ". Dicen que es " + genero(D.RASGOS[k.rey.rasgo].n, k.rey.f) + ".", "rey");
   if (S.P) S.P.rep[k.id] = (S.P.rep[k.id] || 0) * .6; if (k.ali) { k.ali = 0; aviso("La alianza con " + k.n + " murió con su monarca."); }
   const m = pueblosDe(k).filter(s => s.id !== k.cap).sort((a, b) => b.ira - a.ira)[0]; if (m && (rnd() < .22 || m.ira > 45 || culpa && rnd() < .5)) independizar(m, m.n + " no reconoce a " + titulo(k) + " y proclama su independencia.", culpa); return viejo;
 }

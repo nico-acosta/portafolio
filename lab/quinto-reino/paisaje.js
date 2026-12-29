@@ -84,11 +84,13 @@ const SP = {
 };
 /* lo que se mueve: humo, vapor, luz que tiembla, gente que pasa */
 const HUMO = { minaviva_humo: [12, 8], molinosolo_vive: [2, 8], posadasola_luz: [8, 9], ermitana: [6, 8], ermitana_flores: [6, 8], ermitana_luz: [3, 9], fuerte_vive: [1, 8], termas: [0, 4], termas_bancas: [0, 6] }, VAPOR = { termas: 1, termas_bancas: 1, estrella: 1 }, LUZ = { bodega_farol: [5, -5], campana_farol: [0, -8], arbolhueco_farol: [-5, -3], faro_luz: [0, -10], posadasola_luz: [0, -4], ermitana_luz: [-4, -3], excavacion_templo: [0, -3], minaviva_humo: [-1, -4], mercadillo: [0, -1], circo_carpa: [0, -2] };
+/* el dibujo que le toca a un lugar: su aspecto, su capítulo o el de siempre */
+const cual = l => l.e && SP["l_" + l.k + "_" + l.e] ? l.k + "_" + l.e : l.p && SP["l_" + l.k + "_p" + l.p] ? l.k + "_p" + l.p : l.k;
 function pinta(g, o) {
   const { sprite, globo, cosas, encima, ve, F, z, nv, quieto, menos } = o, LP = raiz.QLP, TP = 8; if (!LP) return;
   const blit = (n, x, y) => { const s = sprite(n, "", nv); g.fillStyle = "rgba(16,14,34,.2)"; g.fillRect(Math.round(x - s.width / 2) + 1, Math.round(y) + 3, s.width, 2); g.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height + 4)); };
   if (z >= .8) for (const a of LP.adornos()) { const x = (a.x + .5) * TP, y = (a.y + .5) * TP; if (ve(x, y, 14)) cosas.push([y, () => { blit("a_" + a.k, x, y); }]); }
-  for (const l of LP.L()) { const x = (l.x + .5) * TP, y = (l.y + .5) * TP; if (!ve(x, y, 26)) continue; const k = l.e && SP["l_" + l.k + "_" + l.e] ? l.k + "_" + l.e : l.k; cosas.push([y + 1, () => {
+  for (const l of LP.L()) { const x = (l.x + .5) * TP, y = (l.y + .5) * TP; if (!ve(x, y, 26)) continue; const k = cual(l); cosas.push([y + 1, () => {
     blit("l_" + k, x, y); if (quieto || menos) return; const H = HUMO[k];
     if (H) for (let i = 0; i < 3; i++) { const f = (F + l.id + i * 3) % 9; g.fillStyle = (VAPOR[k] ? "rgba(244,248,250," : "rgba(80,76,82,") + (.55 - f * .055) + ")"; g.fillRect(Math.round(x + (H[0] ? H[0] - 6 : (i * 5 - 5)) + f * .5), Math.round(y - H[1] - f * 1.6), 2 + (f > 4 ? 1 : 0), 2); }
     const L = LUZ[k]; if (L) { const t = (F + l.id) % 5; g.fillStyle = "rgba(255,216,110," + (.13 + t * .015) + ")"; for (const r of [8, 5]) g.fillRect(Math.round(x + L[0] - r), Math.round(y + L[1] - r * .7), r * 2, Math.round(r * 1.4)); }
@@ -97,5 +99,5 @@ function pinta(g, o) {
   }]);
     if (z >= .7 && LP.activo(l)) encima.push(() => globo(g, LP.KI[l.k].ic, x, y - sprite("l_" + k, "", nv).height - 9, F + l.id)); }
 }
-raiz.QPA = { PAL, SP, pinta };
+raiz.QPA = { PAL, SP, pinta, cual, humo: o => Object.assign(HUMO, o), luz: o => Object.assign(LUZ, o) };
 })(window);

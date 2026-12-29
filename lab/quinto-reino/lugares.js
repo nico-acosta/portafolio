@@ -7,9 +7,14 @@
 (function (raiz) {
 "use strict";
 const PS = raiz.QPS || require("./pasos.js"), B = raiz.QBU, { Q, D, R, ent, elige, lim, dist, T, OR, P_, g_, K: RE, RP, I, ST, CM, G, H_, X, vivos, cerca, F_, daC, precios, otroP, sitio, suerte, pierde, C } = B.H, { animo, sube } = B.H2, { o, p, di, arma } = PS.H, SO = B.SO;
-const KI = {}, MAXG = 6, MAXL = 34, L = () => Q.S.lug || [], por = i => L().find(l => l.id === i), PU = i => Q.S.pueblos[i], bn = b => D.BIENES[b].n.toLowerCase(), nota = s => { precios(s); return "Anotas los precios de " + s.n + "."; };
-const K = (k, f, partes) => { KI[k] = Object.assign({ k, partes }, f); SO["lu_" + k] = f.so; };
-let tocado = 0; const luego = (l, parte, dias, e, tx) => { tocado = 1; l.p = parte; l.vu = Q.S.dia + dias; if (e) l.e = e; l.tx = tx; }, listo = (l, e, tx) => { tocado = 1; l.fin = Q.S.dia; l.vu = 0; if (e) l.e = e; l.tx = tx; };
+const KI = {}, MAXG = 6, MAXL = 44, MAXN = 4, L = () => Q.S.lug || [], por = i => L().find(l => l.id === i), PU = i => Q.S.pueblos[i], bn = b => D.BIENES[b].n.toLowerCase(), nota = s => { precios(s); return "Anotas los precios de " + s.n + "."; };
+let tocado = 0;
+const registra = k => { const REG = {}; const a = arma("lu_" + k, (S, h, c) => { const l = por(c.i); if (!l || l.fin || l.vu > S.dia) return null; const s = cerca(vivos(), l), v = KI[k].partes[l.p || 0](l, s, h); return { t: v.t, x: v.x, op: c.q && c.q.length ? v.op : v.op.concat(o("Dejarlo para otro día", () => { tocado = 1; return ""; })) }; });
+  REG["lu_" + k] = { ver(S, q, c) { const e = a(S, q, c); if (!e) return null; if (e.op.every(x => x.no)) e.op.push(o("Dejarlo para otro día", () => { tocado = 1; return ""; })); e.op.forEach(x => { const f = x.ef; x.ef = () => { const n0 = S.pend.length, l = por(c.i); tocado = 0; const t = f(); if (S.pend.length <= n0) { l.n = (l.n || 0) + 1; if (!tocado) listo(l, "", ""); } if (S.P.ps) delete S.P.ps["lu_" + k]; return t; }; }); return e; } };  Q.registrar(REG); };
+const K = (k, f, partes) => { KI[k] = Object.assign({ k, partes }, f); SO["lu_" + k] = f.so; registra(k); };
+const luego = (l, parte, dias, e, tx) => { tocado = 1; l.p = parte; l.vu = Q.S.dia + dias; if (e) l.e = e; l.tx = tx; }, listo = (l, e, tx) => { tocado = 1; l.fin = Q.S.dia; l.vu = 0; if (e) l.e = e; l.tx = tx; };
+/* la historia sigue en otro punto del mapa: este lugar se cierra y la parte que viene aparecerá más adelante, en otra parte */
+const sigue = (l, parte, dias, e, tx, rec) => { l.v = (l.v || "") + (rec || ""); listo(l, e, tx); (Q.S.lugE = Q.S.lugE || []).push({ k: l.k, p: parte, d: Q.S.dia + dias, v: l.v }); };
 const pr = (s, b, n) => { s.pr[b] = (s.pr[b] || 0) + n; }, cr = t => Q.cron(t, "tu"), esc = n => { Q.S.P.esc = Math.min(24, Q.S.P.esc + n); }, lleno = () => Q.S.P.esc >= 24 ? "No puedes llevar a más gente" : "", PIEDRA = [T.COLINA, T.MONTE, T.NIEVE, T.PASTO], VERDE = [T.PASTO, T.BOSQUE, T.TALADO], TODO = [T.PASTO, T.BOSQUE, T.COLINA, T.NIEVE, T.TALADO, T.SECO, T.DESIERTO];
 
 /* ---------- bajo tierra ---------- */
@@ -67,7 +72,7 @@ K("molinosolo", { n: "Molino sin dueño", ic: "triste", ter: VERDE, so: "viento"
     o("Quedarte a comer", () => { animo(5); G("pan", 4); pr(s, "trigo", .15); listo(l, "vive", "Una pareja vive en el molino que arreglaste."); cr("Una familia vive en el molino que arreglaste cerca de " + s.n + "."); return "Les cuentas del gato. “¿Qué gato?”, preguntan. El gato, sobre la mesa, se hace el que no sabe. Te llevas pan para el viaje."; }),
     o("Regalarles 2 de trigo", () => { X("trigo", 2); RP(s, 8); pr(s, "trigo", .2); listo(l, "vive", "El molino da harina a todo " + s.n + ". Le pusieron el nombre de tu carreta."); return "Es la primera molienda de verdad. Le ponen nombre al molino. Es el de tu carreta. No sabías que tu carreta tenía nombre."; }, s.n + " tendrá más grano", H_("trigo", 2)),
     o("Cobrarles un arriendo (" + g_(34) + ")", () => { OR(g_(34)); RP(s, -2); listo(l, "vive", "Una pareja arrienda el molino que arreglaste."); return "Pagan. Tienen razón en pagar. Igual el pan te sabe distinto."; }, "Ganas " + g_(34))])]);
-K("posadasola", { n: "Posada cerrada", ic: "triste", ter: TODO, so: "tranca" }, [(l, s, h) => di("Posada cerrada", "El letrero dice “Cerrado”. Debajo, con otra letra: “por un ratito”. La hierba llega a las ventanas.", [
+K("posadasola", { n: "Posada cerrada", nn: [0, "La posada del camino"], ic: "triste", ter: TODO, so: "tranca" }, [(l, s, h) => di("Posada cerrada", "El letrero dice “Cerrado”. Debajo, con otra letra: “por un ratito”. La hierba llega a las ventanas.", [
   p("Forzar la puerta", "Todo está en su lugar: los vasos, las llaves, un delantal. En el libro de cuentas, la última página dice: “Hoy no vino nadie. Mañana sí”.", [
     o("Dejar una reserva en el libro", () => { luego(l, 1, 280, "", "Dejaste una reserva a tu nombre en el libro."); suerte(8); return "Escribes tu nombre, la fecha de hoy y “una pieza con ventana”. Cierras despacio. Es una tontería. Te sientes muy bien."; }, "Nunca se sabe"),
     o("Llevarte lo que sirva", () => { RP(s, -2); G("telas", 3); return G("vino", 1) + " También hay sábanas buenas. Te llevas todo menos las llaves. Las llaves suenan cuando sales."; }, "Hay telas y vino")]),
@@ -209,7 +214,7 @@ K("ermitana", { n: "La ermitaña", ic: "duda", ter: [T.MONTE, T.COLINA, T.BOSQUE
     o("Quedarte al final de la fila", () => { suerte(40); animo(6); listo(l, "luz", "La gente sube a que la ermitaña la escuche. Hay turnos."); cr("Cerca de " + s.n + " vive una mujer que escucha. La gente sube días enteros para verla."); return "Cuando te toca ya es de noche. “¿Y tú?”, pregunta. Hablas. Ella escucha. Afuera, los que esperan hacen silencio sin que nadie se los pida."; }),
     o("Construir una banca para la espera (2 de madera)", () => { X("madera", 2); RP(s, 9); I(s, -7); listo(l, "luz", "Hay una banca en el sendero de la ermitaña. Ahí la gente empezó a escucharse entre sí."); return "Sentados juntos, los que esperan empiezan a conversar. Muchos ya no necesitan subir. Ella lo nota y sonríe: “Por fin sola”."; }, "Para los que esperan", H_("madera", 2)),
     o("Preguntarle si quiere que los eches", () => { suerte(24); listo(l, "luz", "La ermitaña ya no está sola. Dice que es temporal."); return "Los mira. Mira su choza. “El jueves”, dice. El jueves dice lo mismo. Todos los jueves dice lo mismo."; })])]);
-K("circo", { n: "Circo varado", ic: "musica", ter: [T.PASTO, T.SECO, T.TALADO, T.COLINA], so: "fiesta", dura: 150 }, [(l, s, h) => di("Circo varado", "A un circo se le rompieron las tres carretas el mismo día. El forzudo lee, la trapecista cuelga ropa de un árbol y un oso con sombrero espera sentado en una maleta.", [
+K("circo", { n: "Circo varado", nn: [0, "La carpa del circo"], ic: "musica", ter: [T.PASTO, T.SECO, T.TALADO, T.COLINA], so: "fiesta", dura: 150 }, [(l, s, h) => di("Circo varado", "A un circo se le rompieron las tres carretas el mismo día. El forzudo lee, la trapecista cuelga ropa de un árbol y un oso con sombrero espera sentado en una maleta.", [
   p("Preguntar qué necesitan", "“Ruedas, público y ganas”, dice la directora. “En ese orden, o en cualquier otro.”", [
     o("Darles 4 de madera", () => { X("madera", 4); RP(s, 5); luego(l, 1, 140, "carpa", "Ayudaste al circo a seguir. Dejaron una carpa armada."); return "Arreglan una rueda haciendo malabares con las otras dos. Parten al amanecer. El oso se saca el sombrero."; }, "Podrán seguir", H_("madera", 4)),
     o("Pedirles una función aquí mismo", () => { animo(9); I(s, -4); luego(l, 1, 140, "carpa", "El circo hizo una función en medio del campo."); return "Sin carpa, sin luces, para ustedes. El forzudo levanta tu carreta contigo arriba. Llega gente de " + s.n + " por el ruido. A la noche tienen público y ruedas."; }, "Tu gente lo recordará")]),
@@ -249,7 +254,7 @@ K("faro", { n: "Faro sin mar", ic: "duda", ter: [T.COLINA, T.PASTO, T.DESIERTO, 
     o("Nombrarla farera", () => { RP(s, 9); I(s, -4); C().brio = Math.max(C().brio || 0, Q.S.dia + 60); listo(l, "luz", "Una farera cuida el faro sin mar. Nadie se pierde cerca de " + s.n + "."); cr("Un faro sin mar guía las carretas cerca de " + s.n + "."); return "No tienes ningún derecho a nombrar a nadie. Lo haces con voz solemne. Ella se cuadra. Es el nombramiento más legítimo que se ha hecho en este reino."; }, "Viajarás más rápido 60 días"),
     o("Dejarle " + n + " para leña", () => { OR(-n); RP(s, 14); listo(l, "luz", "El faro sin mar no se ha apagado ni una noche."); suerte(20); return "“Con esto dura diez inviernos.” Cumple. Años después, los mapas nuevos lo dibujan. Alrededor pintan un mar chiquito, por cortesía."; }, "Se notará en " + s.n, P_(n)),
     o("Preguntarle por los barcos", () => { suerte(26); listo(l, "luz", "La farera espera un barco. Anota las carretas."); return "Te muestra el diario. “Una carreta. Llegó bien.” Es tu letra. Debajo hay cuarenta renglones con la suya, y todos dicen lo mismo."; })]); }]);
-K("estatua", { n: "Estatua sin cara", ic: "duda", ter: [T.PASTO, T.COLINA, T.SECO, T.DESIERTO], so: "martillo" }, [(l, s, h) => { const n = g_(22); return di("Estatua sin cara", "Una estatua enorme, con capa, espada y botas detalladísimas. Donde va la cara, la piedra está lisa. El andamio sigue puesto. En la base dice: “A nuestro querido”.", [
+K("estatua", { n: "Estatua sin cara", nn: [0, "La estatua"], ic: "duda", ter: [T.PASTO, T.COLINA, T.SECO, T.DESIERTO], so: "martillo" }, [(l, s, h) => { const n = g_(22); return di("Estatua sin cara", "Una estatua enorme, con capa, espada y botas detalladísimas. Donde va la cara, la piedra está lisa. El andamio sigue puesto. En la base dice: “A nuestro querido”.", [
   p("Pagarle a un escultor de " + s.n + " (" + n + ")", "Llega con cincel y sombrero de papel. “¿Qué cara le pongo?”, pregunta. No lo habías pensado.", [
     o("La de una panadera de " + s.n, () => { RP(s, 8); luego(l, 1, 200, "cara", "La estatua tiene la cara de una panadera de " + s.n + "."); return "La panadera pasa por ahí a la semana. Se detiene. Mira a los lados. Se arregla el pelo y sigue, tres centímetros más alta."; }),
     o("La de nadie en particular", () => { suerte(16); luego(l, 1, 200, "cara", "La estatua tiene una cara que todos creen reconocer."); return "Le queda una cara tranquila. Desde ese día, todos los que pasan juran que se parece a alguien de su familia."; }),], "Alguien tiene que terminarla", P_(n), () => OR(-n)),
@@ -268,28 +273,42 @@ K("jardin", { n: "Jardín con llave", ic: "amor", ter: [T.PASTO, T.BOSQUE, T.TAL
 
 /* ---------- registro ---------- */
 /* c.i es el lugar. z cambia con cada visita: lo escondido queda fijo mientras decides y es otro la próxima vez */
-const REG = {}; for (const k in KI) { const a = arma("lu_" + k, (S, h, c) => { const l = por(c.i); if (!l || l.fin || l.vu > S.dia) return null; const s = cerca(vivos(), l), v = KI[k].partes[l.p || 0](l, s, h); return { t: v.t, x: v.x, op: c.q && c.q.length ? v.op : v.op.concat(o("Dejarlo para otro día", () => { tocado = 1; return ""; })) }; });
-  REG["lu_" + k] = { ver(S, q, c) { const e = a(S, q, c); if (!e) return null; if (e.op.every(x => x.no)) e.op.push(o("Dejarlo para otro día", () => { tocado = 1; return ""; })); e.op.forEach(x => { const f = x.ef; x.ef = () => { const n0 = S.pend.length, l = por(c.i); tocado = 0; const t = f(); if (S.pend.length <= n0) { l.n = (l.n || 0) + 1; if (!tocado) listo(l, "", ""); } if (S.P.ps) delete S.P.ps["lu_" + k]; return t; }; }); return e; } }; }
-Q.registrar(REG);
+
 
 /* ---------- aparecen, vuelven y se los lleva el tiempo ---------- */
-const activo = l => !l.fin && !((l.vu || 0) > Q.S.dia), nuevosG = () => L().filter(l => !l.fin && !l.p && !(l.vu > Q.S.dia));
+const activo = l => !l.fin && !((l.vu || 0) > Q.S.dia), nuevosG = () => L().filter(l => !l.fin && !l.p && !KI[l.k].de && !(l.vu > Q.S.dia));
 function cabe(x, y, ter) {
   const S = Q.S, q = Q.idx(x, y), a = { x, y }; if (S.sobre[q] || !ter.includes(S.ter[q]) || S.diques[q]) return false;
   return !S.pueblos.some(s => dist(s, a) < (s.ruina ? 3 : 5.2)) && !S.sitios.some(s => dist(s, a) < 4) && !L().some(l => dist(l, a) < 7) && !(S.P.base && dist(S.P.base, a) < 5) && !(S.P.otras || []).some(b => dist(b, a) < 5) && !(S.volcan && dist(S.volcan, a) < 4) && !(S.P.mar || []).some(m => dist(m, a) < 2) && dist(S.P, a) > 3;
 }
-function nace(k, lejos) {
-  const S = Q.S, f = KI[k]; for (let i = 0; i < 260; i++) { const x = ent(2, Q.W - 3), y = ent(2, Q.H - 3); if (!lejos && i < 200 && dist({ x, y }, S.P) > 24) continue; if (!cabe(x, y, f.ter)) continue; const s = cerca(vivos(), { x, y }); if (!s || dist(s, { x, y }) > 22 || !Q._.rutaP(Q.idx(s.x, s.y), Q.idx(x, y)) || !Q._.rutaP(Q.pos(S.P), Q.idx(x, y))) continue;
-    const l = { id: Q._.nid(), k, x, y, d: S.dia, p: 0, vu: 0, fin: 0, e: "", tx: "", h: f.dura ? S.dia + f.dura : 0, n: 0 }; S.lug.push(l); return l; } return null;
+function nace(k, lejos, pt, mas) {
+  const S = Q.S, f = KI[k]; for (let i = 0; i < 260; i++) { const x = pt ? lim(Math.round(pt.x) + ent(-11, 11), 2, Q.W - 3) : ent(2, Q.W - 3), y = pt ? lim(Math.round(pt.y) + ent(-11, 11), 2, Q.H - 3) : ent(2, Q.H - 3); if (!lejos && !pt && i < 200 && dist({ x, y }, S.P) > 24) continue; if (!cabe(x, y, f.ter)) continue; const s = cerca(vivos(), { x, y }); if (!s || dist(s, { x, y }) > 22 || !Q._.rutaP(Q.idx(s.x, s.y), Q.idx(x, y)) || !Q._.rutaP(Q.pos(S.P), Q.idx(x, y))) continue;
+    const l = { id: Q._.nid(), k, x, y, d: S.dia, p: 0, vu: 0, fin: 0, e: "", tx: "", h: f.dura ? S.dia + f.dura : 0, n: 0 }; Object.assign(l, mas); S.lug.push(l); return l; } return null;
 }
-function brota(lejos) { const S = Q.S, ya = new Set(L().filter(l => !l.fin || S.dia - l.fin < 1500).map(l => l.k)), c = Object.keys(KI).filter(k => !ya.has(k)).map(k => [Math.max(.05, Q.nuevoE("lu_" + k)), k]); if (!c.length) return null; let r = R() * c.reduce((a, x) => a + x[0], 0); return nace((c.find(x => (r -= x[0]) <= 0) || c[0])[1], lejos); }
+function brota(lejos) { const S = Q.S, ya = new Set(L().filter(l => !l.fin || S.dia - l.fin < 1500).map(l => l.k).concat((S.lugE || []).map(e => e.k))), c = Object.keys(KI).filter(k => !ya.has(k) && !KI[k].de).map(k => [Math.max(.05, Q.nuevoE("lu_" + k)), k]); if (!c.length) return null; let r = R() * c.reduce((a, x) => a + x[0], 0); return nace((c.find(x => (r -= x[0]) <= 0) || c[0])[1], lejos); }
 /* de vez en cuando también aparece otro lugar de los de siempre (torre, cueva, mina…), para que nunca se acaben */
 function viejo() { const S = Q.S, li = S.sitios.filter(s => s.t !== "marca" && !s.visto); if (li.length > 5) return; const t = elige(Object.keys(D.SITIOS).filter(t => !li.some(s => s.t === t))); for (let i = 0; i < 160; i++) { const x = ent(2, Q.W - 3), y = ent(2, Q.H - 3); if (cabe(x, y, TODO) && Q._.rutaP(Q.pos(S.P), Q.idx(x, y))) { S.sitios.push({ x, y, t, n: D.SITIOS[t].n, visto: 0 }); return S.sitios[S.sitios.length - 1]; } } }
 const SE_VA = { circo: "El circo arregló sus ruedas y siguió viaje.", excavacion: "La excavación se quedó sin dinero.", mercadillo: "El mercado escondido se cambió de lugar.", carruaje: "Alguien se llevó lo que quedaba de un carruaje." };
+/* algo pasó en el mundo: dentro de unas semanas puede quedar un lugar ahí. No más de uno por tipo cada dos años ni más de MAXN esperando */
+function tras(t, pt, c) {
+  const S = Q.S; if (S.tuto || !S.lug || !pt) return; const k = Object.keys(KI).find(k => KI[k].de === t), u = S.lugU || (S.lugU = {}); if (!k || (u[k] || -9999) > S.dia - 260 || (S.lugT || 0) > S.dia && /^(sequia|banda|crecida|batalla|peste)$/.test(t) || L().filter(l => KI[l.k].de && !l.fin && !l.p).length + (S.lugQ || []).length >= MAXN || L().some(l => l.k === k && !l.fin)) return;
+  u[k] = S.dia; S.lugT = S.dia + 24; (S.lugQ = S.lugQ || []).push({ k, x: pt.x, y: pt.y, d: S.dia + ent(12, 40), c: Object.assign({ a: Q.anio() }, c) });
+}
+/* lo que no tiene un momento claro en el motor se mira cada pocos días: bandas que se deshacen, dragones, incendios y sequías */
+function mundo() {
+  const S = Q.S, b = {}; for (const x of S.bandas) b[x.id] = [x.n, x.x, x.y]; for (const i in S.lugB || {}) if (!b[i]) tras("banda", { x: S.lugB[i][1], y: S.lugB[i][2] }, { n: S.lugB[i][0] }); S.lugB = b;
+  if (S.dragon) S.lugD = [S.dragon.n, S.dragon.x, S.dragon.y]; else if (S.lugD) { tras("dragon", { x: S.lugD[1], y: S.lugD[2] }, { n: S.lugD[0] }); S.lugD = null; }
+  const f = Object.keys(S.fuego); if (f.length > 9) S.lugF = +f[0]; else if (!f.length && S.lugF) { tras("fuego", { x: S.lugF % Q.W, y: Math.floor(S.lugF / Q.W) }); S.lugF = 0; }
+  if (S.clima === "sequia" && S.climaD < 6 && R() < .25) { const s = cerca(vivos(), S.P); if (s) tras("sequia", s); }
+}
 function dia() {
   const S = Q.S, P = S.P; if (S.tuto) return; if (!S.lug) { S.lug = []; for (let i = 0; i < 3; i++) brota(i > 1); S.lugS = S.dia + ent(20, 40); S.lugV = S.dia + ent(200, 320); return; }
   const aca = l => P.pto && P.pto.k === "l" && P.pto.i === l.id && (P.en === -3 || P.dest === -3), enV = l => S.pend.some(e => e.c && e.c.i === l.id && /^lu_/.test(e.id));
-  if (S.dia % 5 === 0) S.lug = S.lug.filter(l => { if (aca(l) || enV(l)) return true; if (S.pueblos.some(s => !s.ruina && dist(s, l) < 2.6) || [P.base].concat(P.otras || []).some(b => b && dist(b, l) < 2.6)) return false; if (l.h && l.h < S.dia && !l.p && !l.fin && !l.n) { Q.cron(SE_VA[l.k] || "Se cerró un lugar perdido.", "vida"); return false; } return true; });
+  if (S.dia % 5 === 0) mundo();
+  if ((S.lugE || []).length) S.lugE = S.lugE.filter(e => { if (e.d > S.dia) return true; const l = nace(e.k, 0, null, { p: e.p, v: e.v, n: 1, tx: "La historia sigue aquí.", h: 0 }); if (!l) { e.d = S.dia + 9; return true; } Q.cron("Algo que empezaste sigue cerca de " + cerca(vivos(), l).n + ": " + mira(l).t.toLowerCase() + ".", "tu"); return false; });
+  if ((S.lugQ || []).length) S.lugQ = S.lugQ.filter(e => { if (e.d > S.dia) return true; const l = nace(e.k, 0, e, { c: e.c }); if (!l) { e.v = (e.v || 0) + 1; e.d = S.dia + 5; return e.v < 4; } Q.cron("Cerca de " + cerca(vivos(), l).n + " quedó un lugar: " + KI[l.k].n.toLowerCase() + ". " + KI[l.k].por(l.c), "vida"); return false; });
+  if (S.dia % 5 === 0) S.lug = S.lug.filter(l => { if (aca(l) || enV(l)) return true; if (S.pueblos.some(s => !s.ruina && dist(s, l) < 2.6) || [P.base].concat(P.otras || []).some(b => b && dist(b, l) < 2.6)) return false; if (l.h && l.h < S.dia && !l.p && !l.fin && !l.n) { Q.cron(SE_VA[l.k] || "El tiempo borró un lugar: " + KI[l.k].n.toLowerCase() + ".", "vida"); return false; } return true; });
+  if (S.dia % 5 === 0 && S.lug.length > MAXL) { const v = S.lug.filter(l => l.fin && !aca(l) && !enV(l)).sort((a, b) => !!a.e - !!b.e || a.fin - b.fin).slice(0, S.lug.length - MAXL); if (v.length) S.lug = S.lug.filter(l => !v.includes(l)); }
   for (const l of S.lug) if (l.vu === S.dia && l.p && !l.fin) { const s = cerca(vivos(), l); if (s) Q.cron("Algo cambió en un lugar que conoces, cerca de " + s.n + ": " + KI[l.k].n.toLowerCase() + ".", "tu"); }
   if (S.dia >= S.lugS) { S.lugS = S.dia + ent(28, 56); if (nuevosG().length < MAXG) { if (S.lug.length >= MAXL) { const v = S.lug.filter(l => l.fin && !aca(l) && !enV(l)).sort((a, b) => !!a.e - !!b.e || a.fin - b.fin)[0]; if (v) S.lug = S.lug.filter(l => l !== v); } const l = S.lug.length < MAXL && brota(); if (l) Q.cron("Se habla de un lugar cerca de " + cerca(vivos(), l).n + ": " + KI[l.k].n.toLowerCase() + ".", "vida"); } }
   if (S.dia >= S.lugV) { S.lugV = S.dia + ent(200, 320); viejo(); }
@@ -298,7 +317,7 @@ function dia() {
 /* ---------- para la pantalla: solo leen ---------- */
 const cercaL = l => dist(l, Q.S.P) < 4.5 && !Q.S.P.obs, z = l => (l.id * 7919 + (l.n || 0) * 104729 + (l.p || 0) * 1299709) % 1000003;
 function entra(i) { const l = por(i); if (!l || !activo(l) || !cercaL(l) || Q.S.tuto) return false; Q.evento("lu_" + l.k, { i: l.id, z: z(l) }); return true; }
-const mira = l => { const f = KI[l.k], s = cerca(vivos(), l); return { t: f.n, x: l.fin ? l.tx || "Ya pasaste por aquí. Queda como lo dejaste." : l.p ? (activo(l) ? l.tx + " Algo cambió desde entonces." : l.tx + " Dale tiempo.") : "Nadie sabe bien qué hay aquí." + (l.h ? " No va a estar para siempre." : ""), s }; };
+const mira = l => { const f = KI[l.k], s = cerca(vivos(), l); return { t: f.nn && f.nn[l.p || 0] || f.n, x: l.fin ? l.tx || "Ya pasaste por aquí. Queda como lo dejaste." : l.p ? (activo(l) ? l.tx + (l.tx === "La historia sigue aquí." ? "" : " Algo cambió desde entonces.") : l.tx + " Dale tiempo.") : (f.de ? f.por(Object.assign({ s: "un pueblo", n: "alguien", g: "un reino" }, l.c)) : "Nadie sabe bien qué hay aquí.") + (l.h ? " No va a estar para siempre." : ""), s }; };
 const lista = () => L().filter(activo);
 
 /* ---------- adornos: uno por cada rincón de 6x6, siempre los mismos en cada mundo; algunos aparecen con los años ---------- */
@@ -311,6 +330,6 @@ function adornos() {
     if (S.pueblos.some(s => dist(s, a) < 4.2) || S.sitios.some(s => dist(s, a) < 2.5) || L().some(l => dist(l, a) < 2.6) || [S.P.base].concat(S.P.otras || []).some(b => b && dist(b, a) < 4)) continue; r.push({ x, y, q, k, n: NA[k], x0: DA[k] }); }
   memo = { c, S, l: r }; return r;
 }
-raiz.QLP = { KI, NA, AD, L, por, activo, dia, entra, mira, lista, cerca: cercaL, adornos, nace, brota, viejo, MAXG, MAXL };
+raiz.QLP = { H: { K, luego, listo, sigue, pr, cr, esc, lleno, nota, bn, PU, o, p, di, Q, D, R, T, OR, P_, g_, RE, RP, I, ST, CM, G, H_, X, vivos, cerca, F_, daC, otroP, sitio, suerte, pierde, C, animo, sube, PIEDRA, VERDE, TODO }, tras, MAXN, KI, NA, AD, L, por, activo, dia, entra, mira, lista, cerca: cercaL, adornos, nace, brota, viejo, MAXG, MAXL };
 if (typeof module !== "undefined") module.exports = raiz.QLP;
 })(typeof window !== "undefined" ? window : globalThis);

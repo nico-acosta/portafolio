@@ -701,7 +701,7 @@ function toca(px, py) {
   { const u = S.P.r && cam.z >= .9 && CO.asuntos()[0], v = dv(S.P); if (u && Math.abs(v.x - p.x) < Math.max(1.1, R * .8) && p.y < v.y + .8 && p.y > v.y - 4.6) return A.asun(u.id); }
   const m = (l, r, f) => l.forEach(o => { const d = Q.dist(dv(o), p); if (d < r) c.push([d / r, o, f]); }), n = i => S.pueblos[i].n;
   /* el globo de un lugar manda sobre lo que pase por delante */
-  if (cam.z >= .7) { const l = LP.lista().find(l => Math.abs(l.x - p.x) < Math.max(.9, 12 / cam.z / 8) && p.y < l.y + .6 && p.y > l.y + .5 - (DB.sprite("l_" + l.k, "").height + 21) / 8); if (l) return A.lug(l.id); }
+  if (cam.z >= .7) { const l = LP.lista().find(l => Math.abs(l.x - p.x) < Math.max(.9, 12 / cam.z / 8) && p.y < l.y + .6 && p.y > l.y + .5 - (DB.sprite("l_" + window.QPA.cual(l), "").height + 21) / 8); if (l) return A.lug(l.id); }
   if (cam.z >= .7) m(LP.L().map(l => ({ x: l.x, y: l.y - 1, l })), Math.max(2.1, R), v => ({ t: "lug", id: v.l.id })); if (cam.z >= 1) m(LP.adornos(), Math.max(1.1, R * .8), a => ({ tc: a.k, n: a.n, x: a.x0 }));
   if (cam.z >= .9 && S.P.mar) m(S.P.mar, 1.3, o => ({ t: "mar", id: o.id }));
   if (cam.z >= .9) m(S.esc.map(e => ({ x: e.x, y: e.y - .8, e })), Math.max(1.5, R), v => ({ t: "esc", id: v.e.id }));
