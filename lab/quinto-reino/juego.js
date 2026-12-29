@@ -703,6 +703,7 @@ function toca(px, py) {
   /* el globo de un lugar manda sobre lo que pase por delante */
   if (cam.z >= .7) { const l = LP.lista().find(l => Math.abs(l.x - p.x) < Math.max(.9, 12 / cam.z / 8) && p.y < l.y + .6 && p.y > l.y + .5 - (DB.sprite("l_" + window.QPA.cual(l), "").height + 21) / 8); if (l) return A.lug(l.id); }
   if (cam.z >= .7) m(LP.L().map(l => ({ x: l.x, y: l.y - 1, l })), Math.max(2.1, R), v => ({ t: "lug", id: v.l.id })); if (cam.z >= 1) m(LP.adornos(), Math.max(1.1, R * .8), a => ({ tc: a.k, n: a.n, x: a.x0 }));
+  if (cam.z >= .8) m(window.QMR.lista(), Math.max(1.4, R * .9), o => ({ n: o.n, x: o.t }));
   if (cam.z >= .9 && S.P.mar) m(S.P.mar, 1.3, o => ({ t: "mar", id: o.id }));
   if (cam.z >= .9) m(S.esc.map(e => ({ x: e.x, y: e.y - .8, e })), Math.max(1.5, R), v => ({ t: "esc", id: v.e.id }));
   m(S.pueblos, Math.max(3, R), s => ({ t: "pueblo", id: s.id, r: 20 })); m(S.ejercitos, R, e => ({ tc: "ejercito", ej: e.id, n: "Ejército de " + S.reinos[e.k].n, x: `${f0(e.h)} soldados, ${e.eq > .7 ? "bien armados" : e.eq > .3 ? "mal armados" : "casi sin armas"}. ` + (e.junta > 0 ? "Se están juntando para ir a " + n(e.d) + "." : e.vuelve ? "Vuelven a casa." : e.base ? "Marchan hacia tu base." : e.sitio ? "Asedian " + n(e.d) + "." : "Marchan hacia " + n(e.d) + ".") + (e.com < 0 ? " No les queda comida." : "") }));
