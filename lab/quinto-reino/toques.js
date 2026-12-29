@@ -222,6 +222,48 @@ t("tcsabios", "observatorio biblioteca imprenta reloj", "papel", (c, s) => di("G
   o("Invitarles 2 de comida", () => { daC(2); RP(s, 4); return "Resulta que el segundo tenía razón. Con la boca llena te cuentan cómo andan los pueblos vecinos. " + nota(otroP(s)); }, "Suelen saber cosas", F_(2)),
   o("Preguntarles la hora", () => "Tardan mucho. Te dan un número, un margen de error y una bibliografía.")]));
 
+/* ---------- los adornos del paisaje (lugares.js) ---------- */
+t("tcfigurones", "estatuacaida cabezapiedra", "piedra", (c, s) => di("Alguien importante, antes", "La figura tiene musgo en la nariz y una expresión muy segura. En la base se lee “siempre”. Lo demás se borró.", [
+  o("Limpiarle la cara", () => { suerte(12); RP(s, 1); return "Aparece una sonrisa que no esperabas. Con esa cara, piensas, debe haber mandado poco y bien."; }),
+  o("Preguntar en " + s.n + " quién era", () => { RP(s, 2); return "Te dan tres nombres distintos. En lo único que coinciden es en que era de baja estatura."; }),
+  o("Ponerte en la misma pose", () => { animo(4); return "Tus escoltas te miran, miran la figura, y se ríen durante dos días. Te sale bastante bien."; })]));
+t("tcarco", "arco columnas", "viento", (c, s) => di("Una puerta a ninguna parte", "No queda casa ni muro. Queda el lugar por donde se entraba.", [
+  o("Pasar por debajo", () => { suerte(18); return "Del otro lado todo sigue igual, pero te sacas el sombrero sin pensarlo. Algo en la piedra todavía recibe visitas."; }),
+  o("Llevarte unas piedras a " + s.n, () => { const n = g_(16); OR(n); return "Un albañil te paga " + n + ". Dice que las piedras viejas ya saben lo que tienen que hacer."; }, "Ganas " + g_(16)),
+  o("Sentarte a la sombra", () => { animo(3); return "Es una sombra angosta que se va moviendo. Te cambias de lugar con ella tres veces, como un reloj."; })]));
+t("tcrotas", "carretarota tiendarota", "hojas", (c, s) => di("Hasta aquí llegaron", "Las cosas están donde las dejaron: una olla, una manta, un zapato sin par. Nadie volvió por ellas.", [
+  o("Revisar con cuidado", () => { return R() < .5 ? "Debajo de la manta hay algo bien envuelto. " + G("telas", 2) : "Hay una lata con botones. Son lindísimos. Los reparten entre todos. " + G("madera", 2); }, "Algo servirá"),
+  o("Doblar la manta", () => { suerte(14); return "La doblas y la dejas sobre la olla. Ahora parece que alguien fuera a volver. Es mejor así."; }),
+  o("Preguntar por ellos en " + s.n, () => { RP(s, 3); return "“Llegaron”, te dicen. “A pie, muertos de la risa.” Viven en la esquina. Les cuentas lo del zapato."; })]));
+t("tcbarco", "barcoseco", "misterio", (c, s) => di("Lejos del agua", "Un barco entero, acostado en la tierra. El ancla está echada, por si acaso. En la proa vive una familia de pájaros.", [
+  o("Subir al timón", () => { animo(4); suerte(12); return "Lo giras. Cruje. Por un momento, con el viento en el pasto, navegan."; }),
+  o("Sacar tablas del costado", () => "Es buena madera y no la va a necesitar. " + G("madera", 5) + " Los pájaros te miran como a un pirata.", "Son 5 de madera"),
+  o("Escribir tu nombre en la bitácora", () => { suerte(8); return "La última entrada dice: “Tierra a la vista”. Escribes debajo: “Confirmado”."; })]));
+t("tcfarol", "farolviejo", "fuego", (c, s) => di("El farol del cruce", "Un farol en medio de nada. Está apagado, pero alguien le limpia el vidrio.", [
+  o("Encenderlo", () => { suerte(20); return "Lo miras desde lejos hasta que es un punto. Esa noche, en otra parte, alguien lo usa para no perderse."; }),
+  o("Dejarle leña (1 de madera)", () => { X("madera", 1); RP(s, 4); return "La acomodas en la base. Mañana alguien de " + s.n + " va a pensar que el mundo anda mejor de lo que dicen."; }, "", H_("madera", 1)),
+  o("Esperar a quien lo limpia", () => { demora(1); RP(s, 3); return "Es un niño. “Mi papá viene por este camino”, explica. No dice desde cuándo. Le sostienes la escalera."; }, tarda(1))]));
+t("tcaltar", "altar monolito tumulo", "campana", (c, s) => di("Donde la gente deja cosas", "Hay semillas, una cinta, una cuchara y un dibujo. Todo está ordenado, y nada está ahí por casualidad.", [
+  o("Dejar 1 de comida", () => { daC(1); suerte(22); return "La pones junto a la cuchara. Encajan. Alguien, antes que tú, dejó la mitad de algo."; }, "Da suerte en el camino", F_(1)),
+  o("Ordenar lo que botó el viento", () => { RP(s, 3); return "Pones cada cosa derecha. El dibujo es de una carreta. Tiene las ruedas cuadradas, y aun así avanza."; }),
+  o("Quedarte un momento", () => { animo(2); suerte(8); return "No hay que decir nada. Igual dices algo, bajito, y te sorprende qué fue."; })]));
+t("tcesqueleto", "esqueleto nidazo", "misterio", (c, s) => di("Era grande", "Muy grande. Tus escoltas hablan en voz baja sin que nadie se los pida.", [
+  o("Medirlo a pasos", () => { const n = g_(14); OR(n); return "Lo anotas todo. Una estudiosa de " + s.n + " te paga " + n + " por el dato y te pide que no se lo cuentes a los niños."; }, "Ganas " + g_(14)),
+  o("Buscar por el suelo", () => { return R() < .5 ? "Entre el pasto hay una escama del tamaño de un plato. Un joyero la confunde con otra cosa. " + G("joyas", 1) : "Hay plumas, pelo y una bota. La bota no trae a nadie adentro. Revisas dos veces."; }, "Puede haber algo"),
+  o("Irte en puntas de pie", () => { suerte(12); corre(1); return "Avanzan media hora sin hacer ruido. Nunca habían ido tan rápido ni tan callados."; })]));
+t("tcespada", "espadapiedra trono", "espada", (c, s) => di("Se ve que esperan a alguien", "Hay marcas de manos, de botas y de sogas. Mucha gente vino hasta aquí a probar si era para ellos.", [
+  o("Probar tú", () => { animo(4); suerte(10); return R() < .3 ? "Se mueve. Un dedo, quizás dos. La sueltas enseguida. Hay cosas que es mejor no ganar." : "Nada. Ni un milímetro. Al bajar te sientes, por alguna razón, con bastante menos peso encima."; }, "Nadie está mirando"),
+  o("Cobrar por la fila", () => { const n = g_(22); OR(n); RP(s, -1); return "Pones un letrero: “Una moneda, tres intentos”. Ganas " + n + " en una tarde. Una señora casi lo logra."; }, "Ganas " + g_(22)),
+  o("Preguntar qué pasa si resulta", () => "“Mandas en todo esto”, te dicen. Miras todo esto. Es pasto, principalmente.")]));
+t("tcpozo2", "pozoroto jaula", "agua", (c, s) => di("Algo vivió aquí", "El suelo alrededor está gastado de tanto paso. Quien haya sido, ya no está, y no se fue a la carrera.", [
+  o("Asomarte", () => { suerte(9); return "Adentro hay un nido, y en el nido, cuatro picos abiertos que te confunden con su madre. Haces lo que puedes."; }),
+  o("Repararlo un poco (1 de madera)", () => { X("madera", 1); RP(s, 5); return "Con dos tablas ya parece otra cosa. En " + s.n + " alguien va a decir que lo hizo él. No importa."; }, "En " + s.n + " lo notarán", H_("madera", 1)),
+  o("Gritar adentro", () => { animo(2); return "Tu voz vuelve más grave y con mejores ideas. Tus escoltas hacen fila para probar."; })]));
+t("tctronco", "troncocaido hongazos espantapajaros", "hojas", (c, s) => di("Un buen descanso", "Es del alto justo para sentarse. Alguien más lo pensó antes: hay migas y un juego de gato dibujado en la tierra. Le toca a la cruz.", [
+  o("Jugar la cruz", () => { suerte(14); return "Tapas la jugada del otro. Cuando vuelvas a pasar, un día, va a haber un círculo donde más te duele."; }),
+  o("Buscar algo que se coma", () => { if (R() < .65) return "Hay de todo, si sabes mirar. " + G("pan", 3); suerte(6); return "Hay hormigas. Te miran con tu misma idea."; }, "Suele haber"),
+  o("Contar una historia", () => { animo(5); return "La cuentas mal y termina bien. Es la única manera de que tus escoltas la pidan de nuevo."; })]));
+
 /* ---------- qué responde y cuándo ---------- */
 const LISTA = { caravana: () => Q.S.caravanas, rival: () => Q.S.rivales, refugiado: () => Q.S.refugiados, colono: () => Q.S.colonos || [], ejercito: () => Q.S.ejercitos }, TX = { [T.MONTE]: "cumbre", [T.COLINA]: "cumbre", [T.NIEVE]: "cumbre", [T.BOSQUE]: "bosque", [T.RIO]: "rio", [T.TRIGO]: "trigo", [T.DESIERTO]: "seco", [T.SECO]: "seco", [T.PANTANO]: "pantano", [T.QUEMADO]: "quemado", [T.TALADO]: "quemado", [T.PASTO]: "pasto" };
 /* de qué tipo es una casilla. El terreno abierto solo guarda algo en algunos rincones de 6x6, siempre los mismos en cada mundo */

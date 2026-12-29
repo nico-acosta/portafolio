@@ -1,7 +1,7 @@
 /* Quinto Reino: dibujo del mundo en pixelart. Todo se genera por código, sin imágenes. */
 (function (raiz) {
 "use strict";
-const Q = raiz.QR, D = raiz.QD, LU = raiz.QLU, MI = raiz.QMI, TP = 8, W = Q.W, H = Q.H, T = Q.T;
+const PA = raiz.QPA, Q = raiz.QR, D = raiz.QD, LU = raiz.QLU, MI = raiz.QMI, TP = 8, W = Q.W, H = Q.H, T = Q.T;
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const PAL = { k: "#1a1720", w: "#f3ead6", g: "#8b8f96", G: "#5f646e", m: "#7a5230", M: "#54361f", a: "#e2b04a", r: "#b8452f", t: "#cbb48b", T: "#a58c62", n: "#3a3330", v: "#4f8a4a", s: "#e8b98d", b: "#4a6fa5", p: "#9b7650", P: "#6d4f33", o: "#e87a2c", y: "#ffd76a", h: "#c9ccd1", d: "#7c1f2b", D: "#a8323a" };
 const SP = {
@@ -78,7 +78,7 @@ Object.assign(SP, {
   tienda: ["...k...", "...a...", "..rwr..", ".rrwrr.", "rrwnwrr", "rwwnwwr"], potro: ["...mm.", "..mmmm", "PPPPm.", "PPPP..", "P..P.."], cintas: ["r.....", "mrra..", "m..aab", "m....b", "m.....", "m....."]
 });
 const PROPIO = { valle: ["huerto", "heno"], ribera: ["redes", "botetierra"], cumbre: ["mojon", "terraza"], bosque: ["arbolon", "totem"], viento: ["tienda", "cintas", "potro"] }, PISO = { valle: "184,154,104", ribera: "196,178,136", cumbre: "150,148,142", bosque: "124,120,74", viento: "206,172,112" };
-Object.assign(SP, MI.SP);
+Object.assign(SP, MI.SP); Object.assign(PAL, raiz.QPA.PAL); Object.assign(SP, raiz.QPA.SP);
 const cache = {};
 function claro(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))); return "rgb(" + c.join() + ")"; }
 function sprite(n, col, nv) { const k = n + (col || "") + (nv ? "*" : ""); if (cache[k]) return cache[k]; const m = SP[n], w = Math.max(...m.map(r => r.length)), c = mk(w, m.length), g = c.getContext("2d"); m.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const p = r[x]; if (p === ".") continue; g.fillStyle = p === "C" ? (y > 1 && (x + y) % 3 === 0 ? claro(col || "#a55", .82) : col || "#a55") : PAL[p]; g.fillRect(x, y, 1, 1); } }); if (nv) for (let x = 0; x < w; x++) for (let y = 0; y < Math.min(5, m.length); y++) { const p = m[y][x]; if (!p || p === ".") continue; if ("CvtTroba".includes(p)) { g.fillStyle = (x + y) % 5 ? "#f3f7fa" : "#d5e0e8"; g.fillRect(x, y, 1, 1); if (m[y + 1] && "CvtTroba".includes(m[y + 1][x]) && (x * 3 + y) % 4) { g.fillStyle = "#e4ecf1"; g.fillRect(x, y + 1, 1, 1); } } break; } return cache[k] = c; }
@@ -241,6 +241,7 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   ag(S.bandas, (b, x, y) => { pon("bandido", "", x, y); if (b.h > 9) pon("bandido", "", x + 7, y + 3); if (F % 2) { g.fillStyle = "#ffb13d"; g.fillRect(x - 5, y + 2, 2, 2); } });
   if (P && P.et && P.et.caz) ag(P.et.caz.g, (e, x, y) => { for (let k = 0; k < Math.min(5, 1 + e.h / 3); k++) { const X = x + k * 5 - 8, Y = y + (k & 1) * 3; pon("persona", k ? "#4a3040" : "#8a1f2c", X, Y + ((F + k) & 1 ? 0 : -1)); if (k % 2 === 0) { g.fillStyle = "#6b4a2f"; g.fillRect(X + 4, Y - 6, 1, 6); g.fillStyle = (F + k) & 1 ? "#ffb13d" : "#ffe98a"; g.fillRect(X + 3, Y - 9, 3, 3); } } });
   ag(S.caravanas, (c, x, y, i) => pon("carreta", "", x, y + (F & 1 ? 0 : -.5), !i));
+  PA.pinta(g, { sprite, globo, cosas, encima, ve, F, z, nv: est === 3, quieto, menos: LU.menos });
   for (const s of S.sitios || []) { const x = (s.x + .5) * TP, y = (s.y + .5) * TP; if (ve(x, y, 16)) cosas.push([y, () => { if (s.t === "marca") { if (!s.visto) { g.fillStyle = "#14131d"; for (let i = -4; i <= 4; i++) { g.fillRect(x + i - 1, y + i - 1, 3, 3); g.fillRect(x + i - 1, y - i - 1, 3, 3); } g.fillStyle = "#e04a3a"; for (let i = -4; i <= 4; i++) { g.fillRect(x + i, y + i, 1, 1); g.fillRect(x + i, y - i, 1, 1); g.fillRect(x + i + (i < 4 ? 1 : 0), y + i, 1, 1); g.fillRect(x + i + (i < 4 ? 1 : 0), y - i, 1, 1); } } return; } pon(s.t === "torre" ? "torreV" : s.t, "", x, y + 1); if (!s.visto && F % 4) { g.fillStyle = "#ffe98a"; g.fillRect(x + 4, y - 9, 1, 3); g.fillRect(x + 3, y - 8, 3, 1); } }]); }
   ag(S.colonos || [], (c, x, y, i) => { pon("colono", "", x, y, i); for (let k = 0; k < 3; k++) pon("gente", "", x + (i ? 6 : -6) + k * 3 * (i ? 1 : -1), y + (k & 1)); });
   if (z >= 1) ag((S.gente || []).filter(p => !p.comp && p.r), (p, x, y, i) => { pon("persona", D.ROLC[p.rol], x, y + (F & 1 ? 0 : -1), i); });
