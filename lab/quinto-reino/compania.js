@@ -59,7 +59,9 @@ const ANI = {
     o("Espantarlo", () => { huye(a, 6); sube("cuervo", -2); return "Se va a contárselo a todos. Los cuervos no olvidan una cara."; })]); }
 };
 const puedes = a => { const P = Q.S.P; return !P.obs && !Q.S.tuto && !a.muerto && !!ANI[a.t] && dist(a, P) < 7; };
-const toca = a => { if (!a.id) a.id = Q._.nid(); Q.evento("animal", { i: a.id }); };
+/* cada animal da su decisión una sola vez (a.vi); después, o si acabas de estar con otro, al tocarlo se ve su ficha */
+const nuevo = a => puedes(a) && !a.vi && !((Q.S.P.anD || 0) > Q.S.dia);
+const toca = a => { if (!a.id) a.id = Q._.nid(); a.vi = 1; Q.evento("animal", { i: a.id }); };
 
 /* ---------- escenas de animales en el camino: se ven en el mapa y se tocan, como las de los pueblos ---------- */
 const esc = (k, i, d, an, ver) => { PL.ESC[k] = { i, d, n: 0, an, ver, w: 0, cam: k === "cachorro" ? 4 : 3, csi: k === "cachorro" ? () => !C().perro : null }; };
@@ -206,7 +208,7 @@ const ASB = {
 /* ---------- registro ---------- */
 const nada = t => ({ t, ef: () => "" });
 Q.registrar({
-  animal: { ver(S, q, c) { const a = S.fauna.find(a => a.id === c.i && !a.muerto); if (!a || !puedes(a)) return null; if ((S.P.anD || 0) > S.dia) return { t: D.ANIM[a.t].n, x: "Hoy ya tuviste bastante trato con animales. Este se da cuenta y mantiene la distancia.", op: [nada("Seguir con lo tuyo")] }; const v = ANI[a.t](a); return { t: v.t, x: v.x, op: v.op.map(y => ({ t: y.t, n: y.n, no: y.no, ef() { S.P.anD = S.dia + 2; return y.ef(); } })).concat(nada("Dejarlo tranquilo")) }; } },
+  animal: { ver(S, q, c) { const a = S.fauna.find(a => a.id === c.i && !a.muerto); if (!a || !puedes(a)) return null; const v = ANI[a.t](a); return { t: v.t, x: v.x, op: v.op.map(y => ({ t: y.t, n: y.n, no: y.no, ef() { S.P.anD = S.dia + 2; return y.ef(); } })).concat(nada("Dejarlo tranquilo")) }; } },
   asunto: { ver(S, q, c) { const x = CG().find(x => x.id === c.i); if (!x) return null; const f = () => { S.P.cgo = CG().filter(y => y !== x); }, en = ASB[x.k] && !ASU[x.k] || x.c.ba, a = en ? cPor(x.a) : nPor(x.a), b = en ? base() : x.b ? nPor(x.b) : null, v = a && (!x.b || b) ? (en ? ASB : ASU)[x.k].ver(x, a, b) : null; if (!v) { f(); return null; } return { t: v.t, x: v.x, op: v.op.map(y => ({ t: y.t, n: y.n, no: y.no, ef() { f(); for (const n of NO()) n.le = lim(n.le, 0, 100); const t = y.ef(); for (const n of NO()) n.le = lim(n.le, 0, 100); return t; } })).concat(nada("Ahora no")) }; } },
   marca: { ver(S, q, c) { const m = MA().find(m => m.id === c.i); if (!m || !cercaM(m)) return null; const v = verM(m), a = aniosM(m), op = [o("Quedarte un rato", () => { m.v = S.dia; m.nu = 0; suerte(Math.min(30, 8 + a)); for (const n of NO()) n.le = lim(n.le + 1, 0, 100); return a > 14 ? "No dices nada. " + (NO().length ? corto(NO()[0]) + " pregunta quién " : "Un niño que pasa pregunta quién ") + ({ arbol: "lo habrá plantado", piedra: "la habrá dejado", banca: "la habrá hecho" }[m.t]) + ". “Alguien”, contestas." : a > 3 ? "Todo cambió alrededor. Esto no, o cambió de la forma correcta." : "Descansas como se descansa en los lugares propios."; }, "Da suerte en el camino")];
     if (m.t === "arbol" && !m.n && nivA(m) > 0 && m.q !== "toco") op.push(o("Dejarle comida a los pájaros (1)", () => { daC(1); m.v = S.dia; sube("cuervo", 1); anotaM(m, "Dejas comida para los pájaros."); return "Bajan todos juntos. Es un escándalo. Es exactamente lo que faltaba."; }, "", faltaC(1))); if (m.t === "banca" && a > 2 && !m.re) op.push(o("Arreglarla (1 de madera)", () => { quita(S, "madera", 1); m.re = 1; anotaM(m, "Le cambias una tabla."); return "Queda como nueva. O sea, coja del otro lado."; }, "", hay(S, "madera", 1)));
@@ -271,6 +273,6 @@ function alli() { const p = Q.S.P.pto, o = p && meta_(p.k, p.i); C().esc = ""; i
 const sigue = () => { const g = Q.S.P.via, s = g && Q.sitioDe(g.d); return s && !s.ruina && Q.viaje(g.d) ? { d: g.d, n: s.n, dias: Q.viaje(g.d).dias } : null; };
 const apuro = () => { const P = Q.S.P; return (P.r || P.en === -3) && !P.obs ? (Q.S.esc || []).filter(e => PL.ESC[e.k] && PL.ESC[e.k].cam && e.l < 0 && dist(e, P) < 14).sort((a, b) => dist(a, P) - dist(b, P)).map(e => ({ id: e.id, i: PL.ESC[e.k].i, t: (PL.leer(e) || {}).t, cerca: PL.cerca(e), vas: vas("e", e.id) })).filter(x => x.t)[0] : null; };
 
-raiz.QCO = { H: { opi, sien, tn, le: (n, x) => { n.le = lim(n.le + x, 0, 100); }, base, CAR, OFI }, ve, alli, lejos, vas, sigue, ANI, ASU, ASB, MUN, CH, con, sube, puedes, toca, juega, edadP, etapaP, deja, noDeja, nomM, nivA, aniosM, verM, cercaM, MA, NO, llena, nuevoN, pide, asuntos, animo, pareja, apuro, dia, llega, visitaB, toca30, anotaM, CAR };
+raiz.QCO = { H: { opi, sien, tn, le: (n, x) => { n.le = lim(n.le + x, 0, 100); }, base, CAR, OFI }, ve, alli, lejos, vas, sigue, ANI, ASU, ASB, MUN, CH, con, sube, puedes, nuevo, toca, juega, edadP, etapaP, deja, noDeja, nomM, nivA, aniosM, verM, cercaM, MA, NO, llena, nuevoN, pide, asuntos, animo, pareja, apuro, dia, llega, visitaB, toca30, anotaM, CAR };
 if (typeof module !== "undefined") module.exports = raiz.QCO;
 })(typeof window !== "undefined" ? window : globalThis);
