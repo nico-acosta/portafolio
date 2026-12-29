@@ -9,7 +9,7 @@ const tiene = (S, b, n) => (S.P.carga[b] || 0) < n ? "No llevas " + n + " de " +
 const quita = (S, b, n) => { S.P.carga[b] -= n; if (S.P.carga[b] <= 0) delete S.P.carga[b]; };
 const mete = (S, b, n) => { n = Math.min(n, Q.libre()); if (n > 0) S.P.carga[b] = (S.P.carga[b] || 0) + n; return Math.max(0, n); };
 const comida = S => ["pan", "trigo", "pescado"].find(b => (S.P.carga[b] || 0) >= 5);
-const pierde = (S, p) => { let v = 0; for (const b in S.P.carga) { const q = Math.ceil(S.P.carga[b] * p); v += q * B[b].base; quita(S, b, q); } return Math.round(v); };
+const pierde = (S, p) => { p = Q.parte(p); let v = 0; for (const b in S.P.carga) { const q = Math.ceil(S.P.carga[b] * p); v += q * B[b].base; quita(S, b, q); } return Math.round(v); };
 const K = (S, id) => S.reinos[id];
 const M = t => t[0].toUpperCase() + t.slice(1);
 const E = {};

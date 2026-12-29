@@ -9,7 +9,7 @@ const R = Q.rnd, ent = Q.ent, lim = (v, a, b) => v < a ? a : v > b ? b : v, ANIO
 const X = () => Q.S.P.et || (Q.S.P.et = { caz: null, dev: null, est: null, rv: null, res: 0, sig: 0 }), PU = i => Q.S.pueblos[i], vivosP = () => Q.S.pueblos.filter(s => !s.ruina);
 const oro = n => { Q.S.P.oro = Math.max(0, Q.S.P.oro + n); }, falta = n => Q.S.P.oro < n ? "Te faltan " + Math.ceil(n - Q.S.P.oro) : "";
 const op = (t, ef, n, no) => ({ t, ef, n, no }), di = (t, x, o) => ({ t, x, op: o }), anios = () => Math.floor((Q.S.dia - 12) / ANIO);
-const pierde = p => { let v = 0; const P = Q.S.P; for (const b in P.carga) { const n = Math.ceil(P.carga[b] * p); v += n * D.BIENES[b].base; P.carga[b] -= n; if (P.carga[b] <= .001) delete P.carga[b]; } return Math.round(v); };
+const pierde = p => { p = Q.parte(p); let v = 0; const P = Q.S.P; for (const b in P.carga) { const n = Math.ceil(P.carga[b] * p); v += n * D.BIENES[b].base; P.carga[b] -= n; if (P.carga[b] <= .001) delete P.carga[b]; } return Math.round(v); };
 const retrasa = n => { if (Q.S.P.r && raiz.QJ) raiz.QJ.C().q += n; };
 
 /* ---------- lo que cree cada pueblo ---------- */

@@ -51,6 +51,7 @@ if (process.argv[2] === "guerra") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/lealtad_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "lealtad") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/rutas_quinto.js"], { stdio: "inherit" });
+require("child_process").execFileSync(process.execPath, [__dirname + "/carretas_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "rutas") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/bases_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "bases") process.exit(0);

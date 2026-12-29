@@ -11,7 +11,7 @@ const hay = (S, b, n) => (S.P.carga[b] || 0) < n ? "No llevas " + n + " de " + b
 const quita = (S, b, n) => { S.P.carga[b] -= n; if (S.P.carga[b] <= 0) delete S.P.carga[b]; };
 const mete = (S, b, n) => { n = Math.max(0, Math.min(n, Q.libre())); if (n) { const P = S.P, ya = P.med && P.med[b] ? P.carga[b] || 0 : 0; if (ya) P.med[b] = P.med[b] * ya / (ya + n); P.carga[b] = (P.carga[b] || 0) + n; } return n; };
 const gana = (S, b, n) => { const x = mete(S, b, n); return x ? "Subes " + x + " de " + bn(b) + " a la carreta." : "No te cabe nada más, así que lo dejas."; };
-const pierde = (S, p) => { let v = 0; for (const b in S.P.carga) { const q = Math.ceil(S.P.carga[b] * p); v += q * B[b].base; quita(S, b, q); } return Math.round(v); };
+const pierde = (S, p) => { p = Q.parte(p); let v = 0; for (const b in S.P.carga) { const q = Math.ceil(S.P.carga[b] * p); v += q * B[b].base; quita(S, b, q); } return Math.round(v); };
 const comida = (S, n) => ["pan", "pescado", "trigo"].find(b => (S.P.carga[b] || 0) >= n);
 const cara = S => Object.keys(S.P.carga).filter(b => S.P.carga[b] > 0).sort((a, b) => B[b].base - B[a].base)[0];
 const f = S => 1 + Math.min(3, S.P.rango) * .6;                       // las cifras crecen con tu rango

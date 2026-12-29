@@ -7,7 +7,7 @@ const R = Q.rnd, ent = Q.ent, M = t => t[0].toUpperCase() + t.slice(1), bn = b =
 const H = () => Q.S.P.hu || (Q.S.P.hu = []), f = () => 1 + Math.min(3, Q.S.P.rango) * .6;
 const oro = n => { Q.S.P.oro = Math.max(0, Q.S.P.oro + n); }, falta = n => Q.S.P.oro < n ? "Te faltan " + Math.ceil(n - Q.S.P.oro) : "";
 const mete = (b, n) => { n = Math.max(0, Math.min(n, Q.libre())); if (n) { const P = Q.S.P, ya = P.med && P.med[b] ? P.carga[b] || 0 : 0; if (ya) P.med[b] = P.med[b] * ya / (ya + n); P.carga[b] = (P.carga[b] || 0) + n; } return n ? "Subes " + n + " de " + bn(b) + " a la carreta." : "No te cabe, pero lo agradeces igual."; };
-const pierde = p => { let v = 0; const P = Q.S.P; for (const b in P.carga) { const n = Math.ceil(P.carga[b] * p); v += n * B[b].base; P.carga[b] -= n; if (P.carga[b] <= .001) delete P.carga[b]; } return Math.round(v); };
+const pierde = p => { p = Q.parte(p); let v = 0; const P = Q.S.P; for (const b in P.carga) { const n = Math.ceil(P.carga[b] * p); v += n * B[b].base; P.carga[b] -= n; if (P.carga[b] <= .001) delete P.carga[b]; } return Math.round(v); };
 const rep = (s, n) => Q.masRep(s.k, n), anio = c => { const a = Math.max(1, Math.round((Q.S.dia - c.d) / Q.ANIO)); return a === 1 ? "Hace un año" : "Hace " + a + " años"; };
 const cam = () => raiz.QJ ? raiz.QJ.C() : { suerte: 0, q: 0 }, suerte = n => { const c = cam(); c.suerte = Math.max(c.suerte || 0, Q.S.dia + n); }, retrasa = n => { cam().q += n; };
 const fama0 = (S, n) => { const k = Q.reinoEn(Q.pos(S.P)); if (k && !k.yo) Q.masRep(k.id, n); };

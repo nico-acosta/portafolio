@@ -133,6 +133,12 @@ function etiqueta(i) { const S = Q.S, d = S.dia % 30, e = Q.estacion(); if (S.di
 function iniciar() { LU.conecta(rn, null); [tierra, front] = TE.iniciar(); est = -1; }
 function colorReino(k) { if (Q.S && Q.S.reinos[k] && Q.S.reinos[k].yo) return "#e9b94f"; return D.COLORES[k % D.COLORES.length]; }
 function fronteras() { const S = Q.S; TE.fronteras(i => { const s = S.pueblos[S.dom[i]]; return s && !s.ruina ? s.k : -1; }, colorReino); S.sucio = false; }
+/* un punto del camino recorrido, a d píxeles por detrás: por ahí vienen las otras carretas. Al salir de un pueblo van apareciendo de a una */
+function atras(e, x, y, d) {
+  const l = []; for (let j = Math.max(0, e.i - 16); j <= Math.min(e.i, e.r.length - 1); j++) l.push([(e.r[j] % Q.W + .5) * TP, ((e.r[j] / Q.W | 0) + .5) * TP]); if (l.length < 2) return null;
+  let b = null, m = 1e9, s = 0; for (let j = 1; j < l.length; j++) { const [ax, ay] = l[j - 1], dx = l[j][0] - ax, dy = l[j][1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), px = ax + dx * t, py = ay + dy * t, q = Math.hypot(px - x, py - y); if (q < m) { m = q; b = [px, py]; s = j; } }
+  for (let j = s - 1; j >= 0; j--) { const dx = l[j][0] - b[0], dy = l[j][1] - b[1], h = Math.hypot(dx, dy); if (h >= d) return [b[0] + dx / h * d, b[1] + dy / h * d, dx > 0]; d -= h; b = l[j]; } return null;
+}
 function refrescar() {
   const S = Q.S, nu = est < 0; let ve = nu || S.sucio || S.repinta && S.repinta.length; if (nu) { TE.reinicia(); for (let i = 0; i < Q.N; i++) eti[i] = etiqueta(i); ud = S.dia; } else if (ud !== S.dia) { ud = S.dia; ve = true; if (S.dia % 30 < 12) for (let i = 0; i < Q.N; i++) eti[i] = etiqueta(i); }
   est = S.dia < 30 || S.dia % 30 > 4 ? Q.estacion() : (Q.estacion() + 3) % 4; if (ve) TE.revisa(eti); S.repinta = []; if (S.sucio || nu) fronteras();
@@ -246,7 +252,7 @@ function cuadro(g, cam, w, h, alfa, ms, sel, quieto) {
   if (P && raiz.QCO) for (const m of P.mar || []) { const x = (m.x + .5) * TP, y = (m.y + .5) * TP; if (ve(x, y, 30)) cosas.push([y + 2, () => marcaD(g, m, x, y, F)]); }
   /* escenas: gente reunida y una burbuja que dice de qué se trata */
   if (z >= .9 && raiz.QPL) for (const e of S.esc || []) { const x = (e.x + .5) * TP, y = (e.y + .5) * TP; if (ve(x, y, 24)) cosas.push([y + 1, () => escena(g, pon, e, x, y, F, quieto)]); }
-  if (P) { ag(P.cars, (c, x, y, i) => { if (c.r) pon("mia", "#c8493a", x, y, !i); }); for (const b of raiz.QCB.todas()) { if (b.rut) ag(b.rut, (c, x, y, i) => { if (c.r) pon("mia", "#d9a02e", x, y + (F & 1 ? 0 : -.5), !i); }); if (b.car) ag([b.car], (c, x, y, i) => { if (c.r) pon("mia", "#5fa07a", x, y + (F & 1 ? 0 : -.5), !i); }); } if (P.r) ag([P], (p, x, y, i) => { if (z >= 1) MI.escolta(g, x, y, P, F, i, quieto); pon("mia", "#c8493a", x, y + (F & 1 ? 0 : -1), !i); if (P.cam && P.cam.perro) pon("perro", "", x + (i ? 11 : -11), y + 1 + (F & 1 ? 0 : -1), i); }, 1); }
+  if (P) { ag(P.cars, (c, x, y, i) => { if (c.r) pon("mia", "#c8493a", x, y, !i); }); for (const b of raiz.QCB.todas()) { if (b.rut) ag(b.rut, (c, x, y, i) => { if (c.r) pon("mia", "#d9a02e", x, y + (F & 1 ? 0 : -.5), !i); }); if (b.car) ag([b.car], (c, x, y, i) => { if (c.r) pon("mia", "#5fa07a", x, y + (F & 1 ? 0 : -.5), !i); }); } if (P.r && P.fila) for (let k = 1; k <= P.fila; k++) { const a = atras(P, lx(P), ly(P), k * 13); if (a && ve(a[0], a[1], 16)) cosas.push([a[1], () => pon("mia", "#c8493a", a[0], a[1] + (F + k & 1 ? 0 : -1), !a[2])]); } if (P.r) ag([P], (p, x, y, i) => { if (z >= 1) MI.escolta(g, x, y, P, F, i, quieto); pon("mia", "#c8493a", x, y + (F & 1 ? 0 : -1), !i); if (P.cam && P.cam.perro) pon("perro", "", x + (i ? 11 : -11), y + 1 + (F & 1 ? 0 : -1), i); }, 1); }
   cosas.sort((a, b) => a[0] - b[0]).forEach(c => c[1]());
   if (P && P.vivo && !P.obs) { const x = lx(P), y = ly(P) - (P.r ? 12 : 20) + (F & 1); g.fillStyle = "#1a1720"; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 2, y + 2, 5, 3); g.fillStyle = "#ffd76a"; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 1, y + 2, 3, 1); g.fillRect(x, y + 3, 1, 1); }
   if (S.dragon) { const d = S.dragon, x = lx(d), y = ly(d) - (d.est === "duerme" ? 0 : 14); if (d.est !== "duerme") { g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x - 8, y + 16, 16, 4); } pon(d.est === "duerme" ? "dragon1" : "dragon" + (F & 1), "", x, y, d.x < d.px); }

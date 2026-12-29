@@ -31,14 +31,14 @@ function urgente() {
   return l.sort((a, b) => b.g - a.g).slice(0, 6);
 }
 /* lo que te darían allá por n unidades: cada una que vendes baja el precio, igual que al vender de verdad */
-function vende(o, b, p, n) { const B = D.BIENES[b].base, ob = Q.objetivo(o, b), k = Q.pVenta(o, b, p) / p, x = Math.pow(B / Math.max(p, B * .3), 4 / 3); let t = 0; for (let i = 0; i < n; i++) t += B * Math.max(.3, Math.min(D.BIENES[b].nu ? 2.4 : 6, Math.pow(1 / (x + (i + .5) / ob), .75))) * k; return Math.min(t, o.oro); }
+function vende(o, b, p, n) { const B = D.BIENES[b].base, ob = Q.objetivo(o, b), k = Q.pVenta(o, b, p) / p, x = Math.pow(B / Math.max(p, B * .3), 4 / 3), g = Q.campos(); let t = 0; for (let i = 0; i < n; i++) t += B * Math.max(.3, Math.min(D.BIENES[b].nu ? 2.4 : 6, Math.pow(1 / (x + (i + .5) * g / ob), .75))) * k; return Math.min(t, o.oro / g); }
 /* mejores viajes con lo que sabes: vender lo que llevas y comprar algo aquí para vender allá */
 function negocios() {
   const S = Q.S, P = S.P; if (P.r) return []; const s = Q.lugar(), r = [], cab = Q.libre();
   for (const i in P.vis) {
     const o = S.pueblos[i], v = P.vis[i]; if (!o || o.ruina || o.id === P.en || Q.vetado(o.k)) continue; let ga = 0; const lle = [];
     for (const b in P.carga) if (v.p[b]) { const u = vende(o, b, v.p[b], P.carga[b]) - (P.med[b] || 0) * P.carga[b]; if (u > 0) { ga += u; lle.push([u, b]); } }
-    let co = null; if (s && !s.ruina && !Q.vetado(s.k)) for (const b of D.LB) if (v.p[b] && s.st[b] > 3) { if (Q.pVenta(o, b, v.p[b]) <= Q.pCompra(s, b)) continue; const mx = Q.comprable(s, b); for (const f of [.2, .4, .7, 1]) { const n = Math.floor(mx * f); if (n < 1) continue; const u = vende(o, b, v.p[b], n) - Q.cotiza(s, b, n, true).t; if (u > 0 && (!co || u > co.g)) co = { b, n, g: u }; } }
+    let co = null; if (s && !s.ruina && !Q.vetado(s.k)) for (const b of D.LB) if (v.p[b] && s.st[b] > 3) { if (Q.pVenta(o, b, v.p[b]) <= Q.pCompra(s, b)) continue; const mx = Q.comprable(s, b); for (const f of [.2, .4, .7, 1]) { const n = Math.floor(mx * f); if (n < 1) continue; const u = vende(o, b, v.p[b], n) - Q.cotiza(s, b, n, true, Q.campos()).t; if (u > 0 && (!co || u > co.g)) co = { b, n, g: u }; } }
     const t = ga + (co ? co.g : 0); if (t < 4) continue; const w = Q.viaje(o.id); if (!w) continue; lle.sort((a, b) => b[0] - a[0]); r.push({ id: o.id, n: o.n, dias: w.dias, g: t, lleva: lle.slice(0, 2).map(x => x[1]), compra: co, viejo: S.dia - v.d, pd: t / (w.dias + 1) });
   }
   return r.sort((a, b) => b.pd - a.pd).slice(0, 3);
