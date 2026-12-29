@@ -39,9 +39,9 @@ const X = () => Q.S.esc || (Q.S.esc = []);
 const esc = (k, i, d, n, ver, w, si) => { ESC[k] = { i, d, n, ver, w, si }; };
 const PUESTO = [[-1.6, 1.5], [1.8, 1.4], [-2, .2], [2.1, .1], [.2, 2.1], [-.9, -1.5]];
 function abre(k, s, ps, q, pos) {
-  const S = Q.S, e = ESC[k]; if (S.tuto || !e || !s || s.ruina) return null; const l = X(), aq = l.filter(x => x.s === s.id && x.l >= 0); if (pos ? l.filter(x => x.l < 0).length > 2 : aq.length >= MAXS || l.length >= MAXE || aq.some(x => x.k === k)) return null;
+  const S = Q.S, e = ESC[k]; if (S.tuto || !e || !s || s.ruina) return null; const l = X(), aq = l.filter(x => x.s === s.id && x.l >= 0); if (pos ? l.filter(x => x.l < 0).length > 3 : aq.length >= MAXS || l.length >= MAXE || aq.some(x => x.k === k)) return null;
   const uso = aq.map(x => x.l); let i = (s.id * 7 + S.dia) % PUESTO.length; while (uso.includes(i)) i = (i + 1) % PUESTO.length;
-  const x = { id: Q._.nid(), k, s: s.id, l: pos ? -1 : i, x: pos ? pos.x : lim(s.x + PUESTO[i][0], 1, Q.W - 2), y: pos ? pos.y : lim(s.y + PUESTO[i][1], 1, Q.H - 2), p: (ps || []).map(p => p.id), d: S.dia, h: S.dia + e.d, q: q === undefined ? null : q }; l.push(x); return x;
+  const x = { id: Q._.nid(), k, s: s.id, l: pos ? -1 : i, x: pos ? pos.x : lim(s.x + PUESTO[i][0], 1, Q.W - 2), y: pos ? pos.y : lim(s.y + PUESTO[i][1], 1, Q.H - 2), p: (ps || []).map(p => p.id), d: S.dia, h: S.dia + e.d + (pos ? 24 : 0), q: q === undefined ? null : q }; l.push(x); return x;
 }
 const cierra = e => { Q.S.esc = X().filter(x => x !== e); };
 const cerca = e => { const P = Q.S.P; return !P.obs && (e.l >= 0 && !P.r && P.en === e.s || Q.dist(P, e) < 4.5); };

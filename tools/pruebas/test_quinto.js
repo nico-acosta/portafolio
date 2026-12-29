@@ -33,6 +33,7 @@ if (process.argv[2] === "tutorial") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/plaza_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "plaza") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/compania_quinto.js"], { stdio: "inherit" });
+require("child_process").execFileSync(process.execPath, [__dirname + "/toques_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "compania") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/burbujas_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "burbujas") process.exit(0);
