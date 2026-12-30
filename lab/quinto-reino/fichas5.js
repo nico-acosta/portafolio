@@ -288,5 +288,5 @@ Object.assign(E.COSA, {
 });
 const AC = e => SU[e.t] || "gente.brazos:4@92-164,1";
 for (const k of ["pelea", "amor", "duda", "risa", "oro", "alerta", "triste", "hambre"]) E.agrega({ ["e:ac_" + k]: AC });
-E.SUCESOS = SU;
+E.SUCESOS = SU; E.H = { letrero, muro, soga, cerro, ovalo, cara, maceta, lento, COL, PI, PE };
 })(window);
