@@ -275,7 +275,16 @@ D.EDIF = {
   /* rey: solo en la capital de tu reino */
   palacio:  { n: "Palacio",    costo: 1500, m: 90, h: 40, w: 90, max: 5, et: 3, rey: 1, t: "Abre los cargos de tu consejo y permite una ley por nivel. Se maneja en Más, Mi palacio." },
   universidad: { n: "Universidad", costo: 900, m: 60, h: 20, w: 70, max: 6, et: 3, rey: 1, t: "Puestos para 4 estudiosos por nivel. Descubren inventos, los enseñan a tus pueblos y mejoran el trabajo de tu capital." },
-  escuela:  { n: "Escuela",    costo: 200, m: 22, h: 6,  w: 16, max: 8, ch: 2, et: 2, t: "Los maestros hacen que todos rindan más." }
+  escuela:  { n: "Escuela",    costo: 200, m: 22, h: 6,  w: 16, max: 8, ch: 2, et: 2, t: "Los maestros hacen que todos rindan más." },
+  /* cie: se abren al saber una de esas ciencias (nuevos.js) */
+  vidrieria: { n: "Vidriería", costo: 380, m: 36, h: 14, w: 34, max: 5, et: 2, cie: ["vidrio"], t: "Los vidrieros hacen vidrio con madera para los hornos. Desde el nivel 2, si ya saben, también lentes." },
+  fundicion: { n: "Fundición", costo: 480, m: 40, h: 34, w: 40, max: 5, et: 2, cie: ["horno"], t: "Hornos altos para la herrería: los herreros hacen hasta un 50% más y gastan menos hierro." },
+  asedio:   { n: "Taller de asedio", costo: 520, m: 60, h: 24, w: 40, max: 5, et: 2, cie: ["trabuquete", "torreA"], t: "Hasta 2 máquinas de asedio por nivel. Van con tus ejércitos, abren muros y ayudan a defender tu capital." },
+  imprenta: { n: "Imprenta", costo: 620, m: 44, h: 22, w: 42, max: 5, et: 2, cie: ["imprenta"], t: "Los impresores hacen libros con madera. Con telas para el papel hacen el doble." },
+  relojeria: { n: "Relojería", costo: 700, m: 36, h: 34, w: 44, max: 5, et: 2, cie: ["reloj"], t: "Los relojeros hacen relojes con hierro. Con vidrio hacen el doble. Es lo más caro que se puede vender." },
+  salud:    { n: "Casa de salud", costo: 520, m: 44, h: 12, w: 40, max: 5, et: 2, cie: ["cirugia", "hospital"], t: "Los cirujanos sanan antes a los enfermos, también en tus pueblos. Llega y nace más gente." },
+  observatorio: { n: "Observatorio", costo: 760, m: 40, h: 26, w: 48, max: 5, et: 2, cie: ["telescopio"], t: "Los astrónomos saben cuándo sembrar: los granjeros cosechan un 10% más. Tu universidad avanza hasta un 30% más rápido." },
+  vapor:    { n: "Casa de máquinas", costo: 1100, m: 60, h: 70, w: 60, max: 5, et: 2, cie: ["vapor"], t: "Las máquinas mueven minas, sierras, telares, molinos y talleres: hasta un 30% más. Gasta madera todos los días y ensucia." }
 };
 /* Oficios. pago 0 bajo, 1 medio, 2 alto. lib: cuántos caben sin edificio. ed y sl: edificio y puestos que agrega por nivel */
 D.OFICIOS = {
@@ -302,6 +311,14 @@ D.OFICIOS = {
   mozo:        { n: "Mozo de carga", p: "Mozos de carga", g: "servicio", pago: 0, lib: 0, ed: "establo", de: 2, sl: 3, sm: 10, t: "Carga las carretas de las rutas. Con tres por ruta llevan un 25% más." },
   barrendero:  { n: "Barrendero",  p: "Barrenderos",  g: "servicio", pago: 0, lib: 0, ed: "plaza", sl: 6, sm: 10, t: "Barre, saca la basura y trae agua limpia. Pasados los 150 vecinos, sin ellos la gente se enferma." },
   cuidador:    { n: "Cuidador",    p: "Cuidadores",   g: "servicio", pago: 1, lib: 0, ed: "sala", sl: 2, sm: 2, t: "Muestra los objetos del museo. Vienen hasta un 30% más de visitas." },
+  vidriero:    { n: "Vidriero",    p: "Vidrieros",    g: "oficio",   pago: 1, lib: 0, ed: "vidrieria", sl: 5, t: "Hace vidrio para vender, y lentes cuando ya saben cómo." },
+  impresor:    { n: "Impresor",    p: "Impresores",   g: "oficio",   pago: 2, lib: 0, ed: "imprenta", sl: 4, t: "Hace libros para vender." },
+  relojero:    { n: "Relojero",    p: "Relojeros",    g: "oficio",   pago: 2, lib: 0, ed: "relojeria", sl: 3, t: "Hace relojes. Son pocos y valen mucho." },
+  fundidor:    { n: "Fundidor",    p: "Fundidores",   g: "material", pago: 1, lib: 0, ed: "fundicion", sl: 4, t: "Mantiene los hornos altos. Se necesita uno cada tres herreros." },
+  maquinista:  { n: "Maquinista",  p: "Maquinistas",  g: "material", pago: 2, lib: 0, ed: "vapor", sl: 4, t: "Mueve las máquinas de todos los talleres. Gasta madera cada día." },
+  cirujano:    { n: "Cirujano",    p: "Cirujanos",    g: "servicio", pago: 2, lib: 0, ed: "salud", sl: 3, t: "Sana a los enfermos. Se necesita uno cada 70 personas." },
+  astronomo:   { n: "Astrónomo",   p: "Astrónomos",   g: "servicio", pago: 2, lib: 0, ed: "observatorio", sl: 2, t: "Mira el cielo: ayuda a sembrar a tiempo y a los estudiosos." },
+  ingeniero:   { n: "Ingeniero",   p: "Ingenieros",   g: "defensa",  pago: 2, lib: 0, ed: "asedio", sl: 3, t: "Construye máquinas de asedio para tus ejércitos." },
   guardia:     { n: "Guardia",     p: "Guardias",     g: "defensa",  pago: 1, lib: 2, ed: "muralla", sl: 3, sm: 18, t: "Cuida de ladrones y pelea si atacan." },
   vigia:       { n: "Vigía",       p: "Vigías",       g: "defensa",  pago: 1, lib: 0, ed: "torre",   sl: 1, t: "Ve venir a los bandidos." }
 };

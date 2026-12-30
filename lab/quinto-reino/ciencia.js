@@ -41,11 +41,11 @@ const PROD = { arado: 0, bomba: { hierro: 1.2 }, telar: { telas: 1.35 }, sierra:
 function efectos(s) { const m = {}; let hay = 0; for (const i of s.inv || []) { const e = PROD[i]; if (e) for (const b in e) for (const x of b === "*" ? Object.keys(s.pr) : [b]) { m[x] = (m[x] || 1) * e[b]; hay = 1; } } if (hay) s.cP = m; else delete s.cP; }
 /* mercancías nuevas: aparecen en el mundo cuando alguien aprende a hacerlas */
 const NUE = { vidrio: "vidrio", imprenta: "libros", lentes: "lentes", reloj: "relojes" }, HACE = { vidrio: .16, libros: .11, lentes: .055, relojes: .035 };
-function mercancias() { const g = G(); for (const i in NUE) { const b = NUE[i]; if (!g.bie.includes(b) && vivosP().some(s => sabe(s, i))) { g.bie.push(b); Q._.bienes(); for (const s of Q.S.pueblos) if (s.st) s.st[b] = s.st[b] || 0; Q.cron("Hay una mercancía que nunca había existido: " + B[b].n.toLowerCase() + ".", "gente"); Q.aviso("Mercancía nueva: " + B[b].n.toLowerCase() + ". Al principio casi nadie tiene."); } } }
+function mercancias() { const g = G(); for (const i in NUE) { const b = NUE[i]; if (!g.bie.includes(b) && (vivosP().some(s => sabe(s, i)) || raiz.QNV && raiz.QNV.hace(i))) { g.bie.push(b); Q._.bienes(); for (const s of Q.S.pueblos) if (s.st) s.st[b] = s.st[b] || 0; Q.cron("Hay una mercancía que nunca había existido: " + B[b].n.toLowerCase() + ".", "gente"); Q.aviso("Mercancía nueva: " + B[b].n.toLowerCase() + ". Al principio casi nadie tiene."); } } }
 function produce() { const g = G(); if (!g.bie.length) return; for (const s of Q.S.pueblos) { if (s.ruina) continue; for (const i in NUE) { const b = NUE[i]; if (!g.bie.includes(b)) continue; if (s.st[b] === undefined) s.st[b] = 0; if (sabe(s, i)) s.st[b] += HACE[b] * lim(s.pop / 220, .3, 2) * (s.paro > 0 ? 0 : 1); s.st[b] = Math.max(0, s.st[b] - s.pop / 100 * B[b].dem); } } }
 /* asedios: lo que sabe un reino lo saben sus ejércitos */
-const reinoSabe = (k, i) => Q.pueblosDe(k).some(s => sabe(s, i));
-function asedia(k, s) { const f = sabe(s, "foso") ? .45 : 1; return 1 + (reinoSabe(k, "trabuquete") ? .07 * (s.muro || 0) + .1 : 0) * f + (reinoSabe(k, "torreA") ? .18 : 0) * f; }
+const reinoSabe = (k, i) => Q.pueblosDe(k).some(s => sabe(s, i)) || !!(k.yo && Q.S.P.maq) && (i === "trabuquete" || i === "torreA");
+function asedia(k, s) { const f = sabe(s, "foso") ? .45 : 1; return 1 + (reinoSabe(k, "trabuquete") ? .07 * (s.muro || 0) + .1 : 0) * f + (reinoSabe(k, "torreA") ? .18 : 0) * f + (raiz.QNV ? raiz.QNV.asedio(k, f) : 0); }
 const resiste = s => (sabe(s, "ballesta") ? 1.2 : 1) * (sabe(s, "foso") ? 1.15 : 1);
 /* viajes: mejores mapas y puentes en los extremos del camino */
 const ruta = (a, d) => { let v = 1; for (const i of ["mapas", "arco"]) if ([a, d].some(x => x >= 0 && PU(x) && !PU(x).ruina && sabe(PU(x), i))) v *= i === "mapas" ? 1.08 : 1.06; return v; };
