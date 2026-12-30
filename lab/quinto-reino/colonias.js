@@ -20,7 +20,7 @@ function con(o, f) {
   if (act === o) return f(o); const P = Q.S.P, b = P.base, t = P.tropas, en = P.en, a0 = act, p0 = pr, e1 = en === cod(o) ? -2 : en === -2 ? -4 : en; if (!act) pr = b; act = o; P.base = o; P.tropas = o.tr || 0; P.en = e1;
   try { return f(o); } finally { o.tr = P.tropas; P.base = b; P.tropas = t; if (P.en === e1) P.en = en; act = a0; pr = p0; }
 }
-const cap = b => Q.capB(b), cabe = b => Math.max(0, cap(b) - Q.cargaT(b.st)), mete = (b, k, n) => { n = Math.min(n, cabe(b)); if (n > 0) b.st[k] = (b.st[k] || 0) + n; return Math.max(0, n); }, saca = (b, k, n) => { b.st[k] -= n; if (!(b.st[k] > .01)) delete b.st[k]; };
+const cap = b => Q.capB(b), mete = (b, k, n) => { n = Math.min(n, Q.cabeB(b, k)); if (n > 0) b.st[k] = (b.st[k] || 0) + n; return Math.max(0, n); }, saca = (b, k, n) => { b.st[k] -= n; if (!(b.st[k] > .01)) delete b.st[k]; };
 
 /* ---------- fundar ---------- */
 /* por qué todavía no se puede tener otra, o "" */
@@ -69,7 +69,7 @@ function evento(id) {
 }
 function dia() {
   const S = Q.S, P = S.P; if (S.tuto || P.obs || !P.vivo) return; if (!P.base) { if (lista().length) hereda(); return; }
-  for (const o of lista().slice()) { con(o, () => BA.dia()); if (o.adios || !BA.pob(o)) { pierde(o); continue; } carro(o); if ((S.dia + o.ix * 7) % 30 === 0) mes(o); } manda();
+  for (const o of lista().slice()) { con(o, () => BA.dia()); if (o.adios || !BA.pob(o)) { pierde(o); continue; } carro(o); if ((S.dia + o.ix * 7) % 30 === 0) mes(o); } manda(); reparto();
 }
 /* una vez al mes: rutas nuevas, guardias y soldados */
 function mes(o) {
@@ -91,16 +91,45 @@ function carro(o) {
 function sale(c, va, d) { c.esp = 0; c.va = va; if (!Q._.irA(c, d)) { c.va = 0; c.esp = -10; return; } if (!c.r.length) c.r = [Q.pos(d)]; }
 const devuelve = (b, c) => { for (const k in c.carga) mete(b, k, c.carga[k]); c.carga = {}; b.caja += c.oro; c.oro = 0; };
 function cargaO(o, M, c) {
-  if (o.or.env === "no") return; con(o, () => { const so = BA.sobra(o, BA.flujo(o)), ru = RU.L(o).length; let q = Math.min(24 + 12 * o.et, cabe(M) * .5); const l = Object.keys(so).filter(k => k !== "armas" || !o.tr).sort((a, b) => (B[b].base - B[a].base)); for (const k of l) { const n = Math.floor(Math.min(q, so[k] * (ru ? .5 : .9), 24)); if (n < 1) continue; saca(o, k, n); c.carga[k] = (c.carga[k] || 0) + n; q -= n; } const e = BA.excede(o); if (e > 25) { const n = Math.floor(e * .8); o.caja -= n; c.oro += n; BA.apunta(o, "envio", n); } });
+  if (o.or.env === "no") return; con(o, () => { const so = BA.sobra(o, BA.flujo(o), 1), ru = RU.L(o).length; let q = 24 + 12 * o.et; const l = Object.keys(so).filter(k => k !== "armas" || !o.tr).sort((a, b) => (B[b].base - B[a].base)); for (const k of l) { const n = Math.floor(Math.min(q, so[k] * (ru ? .5 : .9), 24, Q.cabeB(M, k) * .5)); if (n < 1) continue; saca(o, k, n); c.carga[k] = (c.carga[k] || 0) + n; q -= n; } const e = BA.excede(o); if (e > 25) { const n = Math.floor(e * .8); o.caja -= n; c.oro += n; BA.apunta(o, "envio", n); } });
 }
 function llegaM(o, M, c) {
   let t = 0; for (const k in c.carga) t += mete(M, k, c.carga[k]); if (c.oro) { M.caja += c.oro; BA.apunta(M, "bases", c.oro); } o.man = { n: Math.round(t), oro: Math.round(c.oro), d: Q.S.dia }; o.dado = (o.dado || 0) + c.oro; c.carga = {}; c.oro = 0; c.esp = 2;
   /* lo que hace falta allá sale de lo que aquí sobra */
-  const pe = con(o, () => BA.pedidos(o)), so = BA.sobra(M, BA.flujo(M)); let q = 26 + 6 * o.et; for (const k of ["madera", "hierro"]) so[k] = Math.max(so[k] || 0, (M.st[k] || 0) - 18);
+  const pe = con(o, () => BA.pedidos(o)), so = BA.sobra(M, BA.flujo(M), 1); let q = 40 + 14 * o.et; for (const k of ["madera", "hierro"]) so[k] = Math.max(so[k] || 0, (M.st[k] || 0) - 18);
   if (o.et < 3 && !pe.some(p => p.b === "oro") && BA.excede(M) > 500) pe.push({ b: "oro", n: 60 + 40 * o.et });
   for (const p of pe) { if (p.b === "oro") { const n = Math.floor(Math.min(p.n * 1.5, 300, M.caja - BA.guardaC(M, BA.flujo(M)) * .5)); if (n > 4) { M.caja -= n; c.oro += n; BA.apunta(M, "apoyo", n); } continue; } let f = p.n; for (const k of p.b === "comida" ? ["pan", "pescado", "trigo"] : [p.b]) { const v = p.b === "comida" ? BA.VALE[k] : 1, n = Math.floor(Math.min(q, so[k] || 0, Math.ceil(f / v))); if (n < 1) continue; saca(M, k, n); so[k] -= n; c.carga[k] = (c.carga[k] || 0) + n; q -= n; f -= n * v; if (f <= 0) break; } }
 }
 function llegaO(o, c) { const g = c.oro; devuelve(o, c); if (g) BA.apunta(o, "ayuda", g); c.esp = 0; }
+
+/* ---------- lo que se mandan entre ellos ---------- */
+/* tu base, tus otras bases y los pueblos de tu reino se reparten lo que a uno le sobra y a otro le falta, sin vender (pedido de Nicolás, 0.55.0).
+   P.tru: { no: 1 si lo apagaste, l: carretas en viaje { o, d, k, n }, log: los últimos envíos }. Entre dos bases lo hace la carreta de siempre (carro) */
+const COM = D.COMIDA, REP = ["madera", "hierro", "herramientas", "medicina", "telas", "sal"], DA = ["madera", "hierro", "herramientas", "medicina"], tru = () => { const P = Q.S.P; return P.tru || (P.tru = { l: [], log: [] }); };
+const lugarT = c => c < 0 ? c === -2 ? principal() : enCod(c) : Q.S.pueblos[c], vivo = c => { const s = lugarT(c); return s && !s.ruina ? s : null; }, asedio = s => !!(raiz.QGU && raiz.QGU.fase(s) === "durante");
+const nodos = () => { const m = Q.miReino(); if (!m) return []; return todas().map(b => ({ c: b.ix ? cod(b) : -2, p: b, b: 1 })).concat(Q.pueblosDe(m).filter(s => !s.ruina && !asedio(s)).map(s => ({ c: s.id, p: s }))); };
+/* lo que falta en un lugar: { k (o "comida"), n, u } */
+function faltaEn(z) {
+  if (z.b) return (z.p.ix ? con(z.p, o => BA.pedidos(o)) : BA.pedidos(z.p)).filter(p => p.b !== "oro" && p.b !== "vino" && p.b !== "armas").map(p => ({ k: p.b, n: p.n, u: p.u }));
+  const s = z.p, l = [], d = Q.comidaPueblo(s); if (d < 40) l.push({ k: "comida", n: (65 - d) * s.pop * .009, u: s.hambre > .1 || d < 12 ? 3 : 1.5 }); for (const k of REP) { const ob = Q.objetivo(s, k), h = s.st[k] || 0; if (h < ob * .3) l.push({ k, n: ob * .75 - h, u: k === "medicina" && s.peste ? 2.5 : .5 }); } return l;
+}
+/* lo que puede dar sin quedarse corto. Las bases ayudan a quien pasa hambre aunque no hayan llenado su reserva, pero siempre se quedan con cuatro meses */
+function daDe(z, k, u) {
+  if (z.b) { if (!COM.includes(k) && !DA.includes(k)) return 0; const f = z.p.ix ? con(z.p, o => BA.flujo(o)) : BA.flujo(z.p), so = z.p.ix ? con(z.p, o => BA.sobra(o, f, 1)) : BA.sobra(z.p, f, 1), res = z.p.res && z.p.res[k]; if (res) return 0; if (COM.includes(k)) return u > 2 ? Math.max(so[k] || 0, Math.min(z.p.st[k] || 0, (f.hay - f.co * 120) / BA.VALE[k])) : so[k] || 0; return (so[k] || 0) * .5; }
+  const s = z.p, h = s.st[k] || 0; if (COM.includes(k)) { const d = Q.comidaPueblo(s); return d < 80 ? 0 : Math.min(h * .5, (d - 65) * s.pop * .009 / B[k].com); } return Math.max(0, h - Q.objetivo(s, k) * 1.15);
+}
+function reparto() {
+  const S = Q.S, T_ = S.P.tru; if (T_ && T_.l.length) T_.l = T_.l.filter(c => {
+    c.px = c.x; c.py = c.y; if (Q._.mover(c, VEL)) { const d = vivo(c.d); if (!d) return false; const b = c.d < 0, n = b ? mete(d, c.k, c.n) : c.n; if (!b) { d.st[c.k] = (d.st[c.k] || 0) + n; if (c.u > 2 && raiz.QZ && COM.includes(c.k)) raiz.QZ.sube(d, 2); } c.r = null; T_.log.unshift({ d: S.dia, t: c.on + " le manda " + Math.round(n) + " de " + bn(c.k) + " a " + d.n + "." }); if (T_.log.length > 8) T_.log.pop(); return false; }
+    for (const z of S.bandas) if (!z.paz && Q.dist(z, c) < 2.4 && Q.rnd() < .05) { Q.efecto(c.x, c.y, "batalla"); T_.log.unshift({ d: S.dia, t: "Bandidos se quedan con " + Math.round(c.n) + " de " + bn(c.k) + " que iban a " + (lugarT(c.d) || {}).n + "." }); if (T_.log.length > 8) T_.log.pop(); return false; } return true; });
+  if (S.dia % 4 !== 1 || T_ && T_.no) return; const zs = nodos(); if (zs.length < 2 || !zs.some(z => !z.b)) return; const P = tru(), max = Math.min(8, 1 + Math.ceil(zs.length / 2)); if (P.l.length >= max) return;
+  const pide = zs.flatMap(z => faltaEn(z).map(p => Object.assign({ z }, p))).filter(p => p.n >= 3 && !P.l.some(c => c.d === p.z.c && (c.k === p.k || p.k === "comida" && COM.includes(c.k)))).sort((a, c) => c.u - a.u || c.n - a.n);
+  let q = 2; for (const p of pide) {
+    let m = null; for (const z of zs) { if (z === p.z || z.b && p.z.b) continue; const ds = Q.dist(z.p, p.z.p); if (ds > 60) continue; for (const k of p.k === "comida" ? COM : [p.k]) { const h = Math.min(daDe(z, k, p.u), p.k === "comida" ? p.n / (p.z.b ? BA.VALE[k] : B[k].com) : p.n, 40), v = h * (1 - ds / 90); if (h >= 3 && (!m || v > m.v)) m = { v, z, k, n: Math.floor(h) }; } }
+    if (!m) continue; const o = m.z.p, c = { id: Q._.nid(), x: o.x, y: o.y, px: o.x, py: o.y, r: null, i: 0, o: m.z.c, d: p.z.c, k: m.k, n: m.n, u: p.u, on: o.n }; if (!Q._.irA(c, p.z.p) || !c.r.length) continue; saca(o, m.k, m.n); if (!m.z.b && o.st[m.k] === undefined) o.st[m.k] = 0; P.l.push(c); if (--q < 1 || P.l.length >= max) break;
+  }
+}
+const reparte = v => { tru().no = v === "no" ? 1 : 0; return { ok: 1, m: v === "no" ? "Cada uno se las arregla con lo suyo." : "Tus bases y tus pueblos se reparten lo que falta." }; }, envios = () => Q.S.P.tru || { l: [], log: [] };
 
 /* ---------- lo que decides tú ---------- */
 function ordena(ix, k, v) { const o = de(ix); if (!o) return { ok: 0, m: "" }; if (k === "esp") { if (!ESP[v]) return { ok: 0, m: "" }; if (v === "puerto" && !con(o, () => BA.hayZona(o, "agua"))) return { ok: 0, m: "Necesita agua cerca." }; if (o.esp !== v) { o.esp = v; o.or.tropas = v === "fuerte" ? "auto" : o.or.tropas; BA.anota(o, "Desde hoy, " + o.n + " se dedica a otra cosa: " + ESP[v].c + "."); con(o, () => BA.reparte(o)); } } else if (k === "env" || k === "rut") o.or[k] = v; return { ok: 1, m: "" }; }
@@ -117,13 +146,13 @@ function pierde(o) {
 function hereda() { const P = Q.S.P, o = lista().slice().sort((a, b) => b.et - a.et || BA.pob(b) - BA.pob(a))[0], c = cod(o); P.otras = lista().filter(x => x !== o); if (o.car) devuelve(o, o.car); P.base = o; P.tropas += o.tr || 0; if (P.en === c) P.en = -2; if (P.dest === c) P.dest = -2; for (const k of ["ix", "esp", "tr", "car"]) delete o[k]; o.or.asuntos = "yo"; o.or.tropas = "auto"; Q.cron(o.n + " es ahora tu base principal.", "tu"); Q.aviso(o.n + " es ahora tu base principal."); }
 
 /* ---------- lo que se nota afuera ---------- */
-const riqueza = () => lista().reduce((a, o) => { let v = 100 + o.caja + Q.valor(o.st) + RU.riqueza(o) + (o.tr || 0) * 20 + (o.car ? o.car.oro + Q.valor(o.car.carga) : 0); for (const e in o.ed) v += D.EDIF[e].costo * o.ed[e] * .7; return a + v; }, 0);
+const riqueza = () => lista().reduce((a, o) => { let v = 100 + o.caja + Q.valorB(o) + RU.riqueza(o) + (o.tr || 0) * 20 + (o.car ? o.car.oro + Q.valor(o.car.carga) : 0); for (const e in o.ed) v += D.EDIF[e].costo * o.ed[e] * .7; return a + v; }, 0);
 /* cuánto pesa en un pueblo tener una de tus bases cerca */
 const cerca = s => { let m = 0, n = ""; for (const o of lista()) { const d = Q.dist(o, s); if (d < 15) { const v = (4 + o.et * 3) * (1 - d / 40); if (v > m) { m = v; n = o.n; } } } return { v: m, n }; };
 function avisos() {
   const l = []; if (Q.S.tuto || !Q.S.P.base) return l; for (const o of lista()) { const f = con(o, () => BA.flujo(o)), le = BA.lealtad(o); if (f.hay < .1) l.push([2, "No queda comida en " + o.n, "Puedes llevarles tú o esperar la carreta.", "veBase:" + o.ix, "Ver"]); else if (le < 32) l.push([2, "En " + o.n + " están enojados", "Lealtad: " + Math.round(le) + " de 100.", "veBase:" + o.ix, "Ver"]); }
   const P = Q.S.P; if (P.col && P.col.d && !cerrado() && !P.col.no) { const n = falta(); l.push([1, "Puedes fundar otra base", n ? "Elige tú el lugar, o lo hará tu capataz en " + (n > 1 ? n + " días" : "un día") + "." : "Elige tú el lugar. Si no, tu capataz lo hará cuando le alcance el oro.", "veBase:n", "Elegir"]); } return l;
 }
-raiz.QCB = { ESP, MAX, ESPERA, get act() { return act; }, lista, todas, principal, de, cod, enCod, aqui, con, cerrado, costo, tipos, malo, lugares, puede, funda, nombre, evento, dia, donde, ordena, espera, falta, trae, riqueza, cerca, avisos, cap };
+raiz.QCB = { ESP, MAX, ESPERA, get act() { return act; }, lista, todas, principal, de, cod, enCod, aqui, con, cerrado, costo, tipos, malo, lugares, puede, funda, nombre, evento, dia, donde, ordena, espera, falta, trae, riqueza, cerca, avisos, cap, reparte, envios, faltaEn, daDe, nodos };
 if (typeof module !== "undefined") module.exports = raiz.QCB;
 })(typeof window !== "undefined" ? window : globalThis);

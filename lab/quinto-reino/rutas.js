@@ -28,7 +28,7 @@ function abre(id) {
   const c = costo(b), x = Math.min(c, b.caja); b.caja -= x; P.oro -= c - x; BA.apunta(b, "obras", x); (b.rut = b.rut || []).push({ id: Q._.nid(), s: o.s.id, d: Q.S.dia, x: b.x, y: b.y, px: b.x, py: b.y, r: null, en: -2, va: 0, carga: {}, oro: 0, via: 0, gan: 0, ult: 0, esp: 0, g: 0 });
   BA.reparte(b); BA.anota(b, "Se abre una ruta comercial con " + o.s.n + "."); Q.cron(b.n + " abre una ruta comercial con " + o.s.n + ".", "tu"); return { ok: 1, m: "Ruta abierta con " + o.s.n + ". Trabaja sola: el oro llega a la caja." };
 }
-function guarda(b, r) { b.caja += r.oro; r.oro = 0; for (const k in r.carga) { const n = Math.min(r.carga[k], Math.max(0, Q.capBase() - Q.cargaT(b.st))); if (n > 0) b.st[k] = (b.st[k] || 0) + n; } r.carga = {}; }
+function guarda(b, r) { b.caja += r.oro; r.oro = 0; for (const k in r.carga) { const n = Math.min(r.carga[k], Q.cabeB(b, k)); if (n > 0) b.st[k] = (b.st[k] || 0) + n; } r.carga = {}; }
 function cierra(id, t) { const b = b0(), r = L(b).find(r => r.id === +id); if (!r) return { ok: 0, m: "" }; guarda(b, r); b.rut = b.rut.filter(x => x !== r); BA.reparte(b); t = t || "Cierras la ruta con " + PU(r.s).n + "."; BA.anota(b, t); return { ok: 1, m: t }; }
 function guardia(id) { const b = b0(), r = L(b).find(r => r.id === +id); if (!r) return { ok: 0, m: "" }; r.g = r.g ? 0 : 1; return { ok: 1, m: r.g ? "Un guardia cuida la carreta." : "La carreta viaja sin guardia." }; }
 
@@ -36,7 +36,7 @@ function guardia(id) { const b = b0(), r = L(b).find(r => r.id === +id); if (!r)
 /* con dos rutas o más, la base también revende: lo que está barato en un pueblo se trae y sale por la ruta donde vale más */
 const mejorOtra = (b, r, k) => { let m = 0; for (const o of L(b)) if (o !== r && !detenida(b, o)) m = Math.max(m, Q.pVenta(PU(o.s), k)); return m; };
 function trueque(b, r, s) {
-  if (L(b).length < 2) return; let li = Math.min(r.oro * .45, 120), q = Math.min(cabe(r) * .7, cabe(r) - Q.cargaT(r.carga), Q.capBase() * .85 - Q.cargaT(b.st));
+  if (L(b).length < 2) return; let li = Math.min(r.oro * .45, 120), q = Math.min(cabe(r) * .7, cabe(r) - Q.cargaT(r.carga), Q.capB(b) * .85 - Q.usoB(b));
   const l = D.LB.filter(k => !BA.VALE[k] && (s.st[k] || 0) > 14 && (b.st[k] || 0) < 30).map(k => [mejorOtra(b, r, k) - Q.pCompra(s, k) * 1.4, k]).filter(x => x[0] > 0).sort((x, y) => y[0] - x[0]).slice(0, 2);
   for (const [, k] of l) { let n = Math.floor(Math.min(q, s.st[k] * .25, 7)); if (n < 1) continue; let c = Q.cotiza(s, k, n, true); while (n > 1 && c.t > li) { n = Math.floor(n * .7); c = Q.cotiza(s, k, n, true); } if (c.n < 1 || c.t > li) continue; li -= c.t; q -= c.n; r.oro -= c.t; s.oro += c.t; s.st[k] -= c.n; r.carga[k] = (r.carga[k] || 0) + c.n; r.com = (r.com || 0) + c.t; }
 }

@@ -18,7 +18,7 @@ function prepara() { mundo(); Q.S.tuto = 1; }
 function siembra() {
   const n = Q.S && Q.S.tuto && P().base ? P().base.n : "Mi base", BA = raiz.QB || require("./base.js"), RU = raiz.QRU || require("./rutas.js"); mundo(); const S = Q.S, p = S.P, va = s => { p.r = null; p.en = s.id; p.x = p.px = s.x; p.y = p.py = s.y; Q.visita(); };
   S.tuto = 2; p.oro = 400; p.carga = { madera: 20, hierro: 10, pan: 20 }; Q.fundar(Q.idx(SITIO.x, SITIO.y), n); const b = p.base; for (const s of S.pueblos) if (!s.ruina && Q.dist(s, b) < 26) va(s);
-  b.et = 2; b.ed = { casa: 6, granja: 4, almacen: 2, granero: 1, mercado: 3, posada: 2, establo: 1, telar: 2, muelle: 3, cocina: 1, molino: 1, taller: 1 }; BA.suma(b, 24); b.caja = 500; Object.assign(b.st, { pan: 80, madera: 60, hierro: 20, trigo: 30 });
+  b.et = 2; b.ed = { casa: 6, granja: 4, almacen: 2, granero: 1, mercado: 3, posada: 2, establo: 1, telar: 2, muelle: 3, cocina: 1, molino: 1, taller: 1, mina: 1 }; BA.suma(b, 24); b.caja = 500; Object.assign(b.st, { pan: 80, madera: 60, hierro: 20, trigo: 30 });
   Object.assign(p, { en: -2, r: null, x: b.x, y: b.y, px: b.x, py: b.y, esc: 0, carga: {} }); b.or.obras = "no";
   let i = 0; const pasa = () => { if (i === 5) RU.abre(pu(RUTA).id); if (i === DIAS - 75) b.caja = BA.guardaC(b, BA.flujo(b)); Q.tick(); S.pend = []; S.avisos = []; i++; };   /* lo que sobra es lo ganado en los últimos meses */
   /* avanza hasta la parte k (0 a 1) del tiempo, para verlo pasar; al llegar a 1 deja todo listo */
