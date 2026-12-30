@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.50.2";
+const W = 112, H = 112, N = W * H, VERSION = "0.51.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -751,7 +751,7 @@ const yaVio = id => { if (S.tuto || S.P.obs) return; if (raiz.QAN) raiz.QAN.vio(
 function azar() {
   const P = S.P; if (P.obs || S.pend.length || S.dia < (S.proxEv || 40) || (S.tuto ? !P.r && rnd() < .6 : rnd() < (P.r ? .86 : .15))) return;    /* viajando casi siempre espera a que llegues: si no, los de pueblo no saldrían nunca */ const op = [];
   for (const id in EV) { const e = EV[id]; if (!e.peso) continue; if ((S.vistos[id] || -999) > S.dia - (e.cada || 140)) continue; const c = e.si ? e.si(S, API) : {}; const w = c && e.peso * nuevoE(id); if (w) op.push([w, id, c === true ? {} : c]); } if (!op.length) return;
-  let r = rnd() * op.reduce((a, o) => a + o[0], 0); const x = op.find(o => (r -= o[0]) <= 0) || op[0]; S.vistos[x[1]] = S.dia; S.proxEv = S.dia + ent(11, 22); S.pend.push({ id: x[1], c: x[2] });
+  let r = rnd() * op.reduce((a, o) => a + o[0], 0); const x = op.find(o => (r -= o[0]) <= 0) || op[0]; S.vistos[x[1]] = S.dia; S.proxEv = S.dia + ent(16, 30); S.pend.push({ id: x[1], c: x[2] });
 }
 function verEvento() { if (BA()) BA().capataz(); const p = S.pend[0]; if (!p) return null; const e = EV[p.id].ver(S, API, p.c); if (!e) { S.pend.shift(); return verEvento(); } if (e.op.some(o => o.no) && hayDesp()) e.op = e.op.map((o, i) => { const x = deDespensa(p, e, i); return x ? Object.assign({}, x, { n: (x.n ? x.n + ". " : "") + "Sale de tu almacén" }) : o; }); e.t = alDel(e.t); e.x = alDel(e.x); if (e.hi) e.hi = e.hi.map(alDel); for (const o of e.op) o.t = alDel(o.t); return e; }
 function resolver(i) { const p = S.pend[0], e = EV[p.id].ver(S, API, p.c), o = e.op[i], des = o.no && deDespensa(p, e, i); if (o.no && !des) return null; S.pend.shift(); if (!(p.c && p.c.q)) yaVio(p.id); const t = alDel((des ? conDespensa(() => EV[p.id].ver(S, API, p.c).op[i].ef(), 1) : o.ef()) || ""); if (raiz.QF) raiz.QF.marca(p.id, i, p.c || {}); return raiz.QH ? raiz.QH.marca(p.id, i, p.c, t) : t; }
