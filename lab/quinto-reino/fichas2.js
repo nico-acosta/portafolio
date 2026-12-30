@@ -6,6 +6,7 @@ const { R, rec, som, llama, humo, brillo, bicho, arbol, casa, osc, rn } = K, F =
 /* letras de 3x5 para letreros y rocas. Cada letra son 5 filas en octal */
 const LE = { A: "25755", B: "65656", C: "34443", D: "65556", E: "74647", F: "74644", G: "34553", H: "55755", I: "72227", J: "11152", L: "44447", M: "57755", N: "65555", O: "25552", P: "65644", Q: "25563", R: "65655", S: "34216", T: "72222", U: "55557", V: "55552", Y: "55222", Z: "71247", "?": "71202", ",": "00024" };
 const letras = (t, x, y, c, z) => { z = z || 1; x -= t.length * 2 * z; for (const k of t) { const f = LE[k]; if (f) for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (+f[j] & (4 >> i)) R(c, x + i * z, y + j * z, z, z); x += 4 * z; } };
+E.letras = letras;
 const agua = (x0, x1, y0, h, c, c2) => { R(c, x0, y0, x1 - x0, h); for (let i = 0; i < (x1 - x0) / 8; i++) R(c2, x0 + (i * 23 + F() * 2) % (x1 - x0 - 8), y0 + 1 + i * 5 % (h - 1), 7, 1); };
 /* agua, hielo o tierra que empieza con un borde irregular a la izquierda */
 const mancha = (x0, y0, h, c) => { for (let i = 0; i < h; i++) { const a = x0 + Math.sin(i * .55) * 4 + Math.abs(i - h * .6) * .7; R(c, a, y0 + i, W - a, 1); } };
