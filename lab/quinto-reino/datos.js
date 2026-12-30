@@ -241,7 +241,7 @@ D.MISIONES = {
   ejercito: { n: "Contar soldados",       t: "Guardia y muros de cada pueblo, y ejércitos en campaña.", dias: 12, riesgo: .08 },
   graneros: { n: "Revisar los graneros",  t: "Cuántos días de comida quedan y qué está por faltar.", dias: 10, riesgo: .03 },
   secretos: { n: "Buscar secretos",       t: "Lo que esconde la gente importante. Puedes cobrar por callar.", dias: 18, riesgo: .06 },
-  objeto:   { n: "Robar un objeto único", t: "Lo más valioso que tenga la corona. Si lo atrapan, dirá tu nombre.", dias: 20, riesgo: .22 },
+  objeto:   { n: "Robar un objeto único", t: "Lo más valioso que tenga la corona, o lo que te pidió recuperar otra. Si lo atrapan, dirá tu nombre.", dias: 20, riesgo: .22 },
   silencio: { n: "Borrar tus huellas",    t: "Hace desaparecer pruebas y testigos en tu contra.", dias: 14, riesgo: .12 },
   rival:    { n: "Seguir a un rival",     t: "Su oro, su ruta y si trama algo contra ti.", dias: 10, riesgo: .02 }
 };
@@ -249,13 +249,13 @@ D.ALIAS = ["Gorrión", "La Tuerta", "Señor Nadie", "Media Suela", "La Prima", "
 
 /* Edificios de la base. costo oro, m madera, h hierro, w días de trabajo de una persona, et etapa mínima, zona: qué necesita cerca */
 D.EDIF = {
-  casa:     { n: "Casas",      costo: 25,  m: 8,  h: 0,  w: 4,  max: 12, et: 0, t: "Lugar para más gente." },
+  casa:     { n: "Casas",      costo: 25,  m: 8,  h: 0,  w: 4,  max: 20, et: 0, t: "Lugar para más gente. Caben más por nivel mientras más crece la base." },
   granja:   { n: "Granja",     costo: 40,  m: 6,  h: 1,  w: 6,  max: 5,  et: 0, t: "Trabajan 4 granjeros más por nivel." },
   caza:     { n: "Cabaña de caza", costo: 30, m: 6, h: 1, w: 5, max: 3,  et: 0, t: "Trabajan 3 cazadores más por nivel." },
   muelle:   { n: "Muelle",     costo: 45,  m: 12, h: 2,  w: 7,  max: 3,  et: 0, zona: "agua", t: "Trabajan 4 pescadores más por nivel." },
-  almacen:  { n: "Almacén",    costo: 60,  m: 14, h: 2,  w: 7,  max: 5,  et: 0, t: "Caben 300 cosas más por nivel." },
+  almacen:  { n: "Almacén",    costo: 60,  m: 14, h: 2,  w: 7,  max: 8,  et: 0, t: "Caben 500 cosas más por nivel." },
   cocina:   { n: "Cocina",     costo: 45,  m: 6,  h: 3,  w: 5,  max: 2,  et: 0, t: "Con un cocinero, la comida rinde un 14% más por nivel." },
-  granero:  { n: "Granero",    costo: 70,  m: 14, h: 2,  w: 8,  max: 3,  et: 1, t: "Guarda 100 más y la comida casi no se echa a perder." },
+  granero:  { n: "Granero",    costo: 70,  m: 14, h: 2,  w: 8,  max: 3,  et: 1, t: "Guarda 200 más y la comida casi no se echa a perder." },
   molino:   { n: "Molino",     costo: 90,  m: 14, h: 5,  w: 9,  max: 3,  et: 1, t: "Los panaderos convierten trigo en pan." },
   taller:   { n: "Aserradero y mina", costo: 80, m: 12, h: 6, w: 9, max: 4, et: 1, t: "Trabajan 3 leñadores y 3 mineros más por nivel." },
   posada:   { n: "Taberna",    costo: 80,  m: 12, h: 2,  w: 8,  max: 4,  et: 1, t: "Los viajeros pagan por comer y dormir, más si tienes rutas. Un músico sube el ánimo y llegan rumores." },

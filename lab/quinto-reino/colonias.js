@@ -20,7 +20,7 @@ function con(o, f) {
   if (act === o) return f(o); const P = Q.S.P, b = P.base, t = P.tropas, en = P.en, a0 = act, p0 = pr, e1 = en === cod(o) ? -2 : en === -2 ? -4 : en; if (!act) pr = b; act = o; P.base = o; P.tropas = o.tr || 0; P.en = e1;
   try { return f(o); } finally { o.tr = P.tropas; P.base = b; P.tropas = t; if (P.en === e1) P.en = en; act = a0; pr = p0; }
 }
-const cap = b => 100 + (b.ed.almacen || 0) * 300 + (b.ed.granero || 0) * 100, cabe = b => Math.max(0, cap(b) - Q.cargaT(b.st)), mete = (b, k, n) => { n = Math.min(n, cabe(b)); if (n > 0) b.st[k] = (b.st[k] || 0) + n; return Math.max(0, n); }, saca = (b, k, n) => { b.st[k] -= n; if (!(b.st[k] > .01)) delete b.st[k]; };
+const cap = b => Q.capB(b), cabe = b => Math.max(0, cap(b) - Q.cargaT(b.st)), mete = (b, k, n) => { n = Math.min(n, cabe(b)); if (n > 0) b.st[k] = (b.st[k] || 0) + n; return Math.max(0, n); }, saca = (b, k, n) => { b.st[k] -= n; if (!(b.st[k] > .01)) delete b.st[k]; };
 
 /* ---------- fundar ---------- */
 /* por qué todavía no se puede tener otra, o "" */

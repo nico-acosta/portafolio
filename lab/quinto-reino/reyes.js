@@ -36,13 +36,26 @@ const T = {
 };
 const paga_ = o => Math.round((T[o.t].oro(o) * (["armas", "remedio", "hambre", "lujo", "construir", "recaudar"].includes(o.t) ? 1 : f())) * (K(o).rey.rasgo === "avaro" ? .85 : K(o).rey.rasgo === "justo" ? 1.15 : 1) * (o.mas || 1));
 const esLleva = o => ["armas", "remedio", "hambre", "lujo"].includes(o.t) || !!T[o.t].lleva;
+/* "Lo que falta en palacio" en tres pasos (pedido de Nicolás, 0.52.0): averiguar quién lo tiene, ir a buscarlo y entregarlo. sabe: si ya se conoce; va: pueblos que muestra "Ver en el mapa".
+   Mientras no se sabe, el palacio sospecha de dos lugares y uno es el verdadero. Se confirma al pasar por ahí o con un espía que escuche a esa corte */
+function rastro(o) {
+  const S = Q.S, QT = raiz.QT, x = QT.U().o[o.u], nm = QT.nom(o.u), gt = (S.gente || []).find(p => x.w === "gente" && p.id === x.g && !p.muerto), rv = x.w === "riv" && S.rivales.find(r => r.id === x.r), viva = i => i !== undefined && i !== null && i >= 0 && PU(i) && !PU(i).ruina;
+  if (x.w === "tierra") { const i = S.sitios.findIndex(z => z.u === o.u && !z.visto); return x.p === 2 && i >= 0 ? { sabe: 1, va: [-10 - i], t: "Busca " + nm + ". Está enterrado donde marca la X de tu mapa. Ve a sacarlo" } : { sabe: 0, va: [], t: "Te falta información: " + (x.p ? nm + " está escondido " + QT.region(o.u) + ", pero no sabes el lugar exacto" : "nadie sabe dónde escondieron " + nm) + ". Pide pistas de tesoros en las tabernas" }; }
+  const si = x.su || x.w === "pueblo" ? x.s : x.w === "rey" ? (x.si !== undefined ? x.si : K({ k: x.k }).cap) : gt ? gt.en : rv ? rv.en !== null && rv.en !== undefined && rv.en >= 0 ? rv.en : rv.d : undefined;
+  if (!viva(si)) return { sabe: 0, va: [], t: "Te falta información: a " + nm + " se le perdió la pista. Puede aparecer en venta o en otro palacio" };
+  const s = PU(si); if (x.v) { const re = x.w === "rey" && Math.round(S.P.rep[x.k] || 0); return { sabe: 1, va: [si], t: "Busca " + nm + ". " + QT.donde(o.u) + ". Ve a " + s.n + (x.w === "rey" ? (re >= 25 ? " y cómpralo en Pueblo, Más aquí, Rarezas" : ". Solo se lo vende a alguien de confianza: reputación 25, tienes " + re) + ". También puedes mandar un espía a robarlo" : x.su ? " y gánalo en la subasta" : " y cómpralo en Pueblo, Más aquí, Rarezas") }; }
+  const ot = Q.vivosR().map(k => k.cap).concat(S.pueblos.map(p => p.id)).filter(i => i !== si && i !== o.s && viva(i) && (x.w !== "rey" || S.reinos.some(k => k.vivo && k.cap === i && k.id !== o.k))).sort((a, b) => Q.dist(PU(a), PU(o.s)) - Q.dist(PU(b), PU(o.s)))[0], va = ot === undefined ? [si] : (o.id + si) % 2 ? [si, ot] : [ot, si];
+  return { sabe: 0, va, t: "Te falta información: todavía no sabes quién tiene " + nm + ". En palacio sospechan de " + va.map(i => PU(i).n).join(" y de ") + ". Pasa por ahí para averiguarlo" + (x.w === "rey" ? ", o manda un espía a escuchar a esas cortes" : "") };
+}
+/* a dónde lleva "Ver en el mapa": mientras falte el objeto, donde está o donde podría estar; después, donde se entrega */
+const va = o => o.t === "robado" && raiz.QT.U().o[o.u].w !== "yo" ? rastro(o).va : o.s >= 0 ? [o.s] : [];
 /* qué falta para cumplirlo; "" si ya se puede */
 function falta(o) {
   const S = Q.S, P = S.P, s = o.s >= 0 && PU(o.s), en = s && P.en === o.s && !P.r; if (o.t === "embargo") return "No vendas en " + S.reinos[o.x].n; if (o.t === "construir") return OB.L().some(x => x.s === o.s && x.t === o.ob && x.e === "lista" && x.de === undefined) ? "" : "Constrúyelo en la sección Obras de " + s.n;
   if (o.t === "calmar") return Math.round(s.le) >= (o.m || 45) ? "" : "Sube la lealtad de " + s.n + " a " + (o.m || 45) + ". Va en " + Math.round(s.le) + ". Se hace allá: Pueblo, Más aquí, La corte";
-  if (o.t === "robado" && raiz.QT.U().o[o.u].w !== "yo") { const v = raiz.QT.U().o[o.u].v; return "Busca " + raiz.QT.nom(o.u) + ". " + raiz.QT.donde(o.u) + (v ? "" : ": se lo llevó otro reino. Visita la corte de los reinos vecinos y pregunta") + ". Consíguelo"; }
+  if (o.t === "robado" && raiz.QT.U().o[o.u].w !== "yo") return rastro(o).t;
   if (o.t === "bandidos") { const b = S.bandas.find(b => b.id === o.ba); return !b || b.paz > S.dia ? "" : Q.dist(b, P) < 9 ? "" : "Acércate a " + s.n + " para encontrarlos"; }
-  if (esLleva(o)) { const tiene = o.b === "comida" ? hayC(o.n) : (P.carga[o.b] || 0) >= o.n; if (!tiene) return "Consigue " + o.n + " de " + (o.b === "comida" ? "comida" : bn(o.b)) + " y llévalo a " + s.n; } return en ? "" : "Ve a " + s.n;
+  if (esLleva(o)) { const tiene = o.b === "comida" ? hayC(o.n) : (P.carga[o.b] || 0) >= o.n; if (!tiene) return "Consigue " + o.n + " de " + (o.b === "comida" ? "comida" : bn(o.b)) + " y llévalo a " + s.n; } return en ? "" : o.t === "robado" ? "Ya tienes " + raiz.QT.nom(o.u) + ". Llévalo a " + s.n : "Ve a " + s.n;
 }
 const meta = o => { const q = o.t === "heredero" ? "Busca en " + PU(o.s).n : falta(o); return q || "Ya puedes cumplirlo"; };
 
@@ -140,6 +153,6 @@ E.rFavor = { ver(S, q, c) { const k = S.reinos[c.k]; if (!k || !k.vivo) return n
 const favorNo = k => OB.nivel(k.id) < 3 ? "Necesitas un título de nobleza" : ((G().fav || {})[k.id] || 0) > Q.S.dia ? "Vuelve en " + (G().fav[k.id] - Q.S.dia) + " días" : "";
 function pideFavor() { const s = Q.lugar(), k = s && Q.S.reinos[s.k]; if (!k) return { ok: 0, m: "" }; const n = favorNo(k); if (n) return { ok: 0, m: n + "." }; Q.evento("rFavor", { k: k.id }); return { ok: 1, m: "", ev: 1 }; }
 Q.registrar(E);
-raiz.QK = { H: { SO, K, PU, rey, al, del, f, favor, o3, cumple, enoja, suyos, otro, fuera, M, G }, T, E, EV, G, inventa, puede, audiencia, falta, meta, paga: paga_, hazlo, deja, dia, llega, favorNo, pideFavor, CASOS };
+raiz.QK = { H: { SO, K, PU, rey, al, del, f, favor, o3, cumple, enoja, suyos, otro, fuera, M, G }, T, E, EV, G, inventa, puede, audiencia, falta, rastro, va, meta, paga: paga_, hazlo, deja, dia, llega, favorNo, pideFavor, CASOS };
 if (typeof module !== "undefined") module.exports = raiz.QK;
 })(typeof window !== "undefined" ? window : globalThis);

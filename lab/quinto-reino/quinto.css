@@ -117,7 +117,7 @@ button { cursor: pointer; }
 .s6 .sub { grid-template-columns: repeat(6, auto); gap: .25rem; } .s6 .sub button { font-size: .8rem; }
 .voz { border-left: 3px solid var(--f3); padding-left: .7rem; font-size: .93rem; } .sb button { min-height: 56px; }
 .hoja .s5 .sub:has(button:nth-child(6)) { grid-template-columns: repeat(6, auto); gap: .25rem; } .hoja .s5 .sub:has(button:nth-child(6)) button { font-size: .8rem; }
-.sup .mn { flex: none; } .sup .dt { overflow: hidden; text-overflow: ellipsis; } @media (max-width: 400px) { .sup { gap: .3rem .7rem; padding-inline: .6rem; } .sup .dt { font-size: .8rem; } .sup .oro { font-size: 1.15rem; } }
+.sup .mn { flex: none; } .sup .dt { overflow: hidden; text-overflow: ellipsis; } @media (max-width: 400px) { .sup { gap: .3rem .7rem; padding-inline: .6rem; } .sup .dt { font-size: .8rem; } .sup .oro { font-size: 1.15rem; } } @media (max-width: 380px) { .sup { gap: .3rem .5rem; padding-inline: .5rem; } .sup .dt { font-size: .72rem; flex: none; } .sup .oro { font-size: 1.02rem; gap: .25rem; } .sup .mn { padding-inline: .55rem; } }
 
 /* tutorial: la guía va sobre el mapa, pegada al panel, y lo que hay que tocar late */
 .guia { grid-area: mapa; align-self: end; justify-self: center; z-index: 3; width: min(calc(100% - 1rem), 30rem); margin-bottom: .5rem; padding: .5rem .8rem .7rem; background: var(--f0); border: 2px solid var(--oro); border-radius: 6px; } .guia p { margin: .15rem 0 0; line-height: 1.4; text-wrap: pretty; } .guia b { color: var(--oro); font-weight: 600; } .guia .bt { width: 100%; margin-top: .6rem; }

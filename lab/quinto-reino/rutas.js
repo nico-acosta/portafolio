@@ -43,6 +43,8 @@ function trueque(b, r, s) {
 function carga(b, f, r, s) {
   const so = BA.sobra(b, f), tot = cabe(r); let q = tot, v = 0; const l = Object.keys(so).filter(k => so[k] >= 1).map(k => [Q.pVenta(s, k), k]).filter(([p, k]) => p >= mejorOtra(b, r, k) * .72).sort((x, y) => y[0] - x[0]);
   for (const tope of [12, 99]) for (const [p, k] of l) { const n = Math.min(Math.floor(so[k]), q, tope); if (n < 1) continue; r.carga[k] = (r.carga[k] || 0) + n; so[k] -= n; q -= n; v += n * p; }
+  /* con el almacén lleno, la carreta sale con la mitad más: el resto es comida, aunque pague menos */
+  if (BA.lleno(b) > .55) { let e = Math.floor(tot * .5); for (const [p, k] of Object.keys(BA.VALE).filter(k => so[k] >= 1 && !(b.res && b.res[k])).map(k => [Q.pVenta(s, k), k]).sort((x, y) => y[0] - x[0])) { const n = Math.min(Math.floor(so[k]), e); if (n < 1 || p < 1) continue; r.carga[k] = (r.carga[k] || 0) + n; so[k] -= n; e -= n; v += n * p; } }
   if (q > tot * .4 && v < 90 && ++r.esp < 10 || v < 12) { r.carga = {}; return false; }   /* no sale casi vacía */
   r.esp = 0; for (const k in r.carga) { b.st[k] -= r.carga[k]; if (!(b.st[k] > .01)) delete b.st[k]; } return true;
 }
