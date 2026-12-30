@@ -272,6 +272,9 @@ D.EDIF = {
   herreria: { n: "Herrería",   costo: 150, m: 14, h: 14, w: 12, max: 10, ch: 5, et: 2, t: "Los herreros convierten hierro y madera en armas o herramientas. Cada nivel suma puestos y mejores hornos." },
   sala:     { n: "Sala de objetos", costo: 150, m: 18, h: 4,  w: 12, max: 6, ch: 4, et: 1, t: "Exhibe 4 objetos únicos más por nivel. Las visitas dejan oro, y más si hay cuidadores." },
   plaza:    { n: "Plaza",      costo: 90,  m: 10, h: 4,  w: 8,  max: 6, ch: 1, et: 2, t: "Un lugar donde encontrarse. Sube la lealtad, y de aquí salen los barrenderos que limpian la ciudad." },
+  /* rey: solo en la capital de tu reino */
+  palacio:  { n: "Palacio",    costo: 1500, m: 90, h: 40, w: 90, max: 5, et: 3, rey: 1, t: "Abre los cargos de tu consejo y permite una ley por nivel. Se maneja en Más, Mi palacio." },
+  universidad: { n: "Universidad", costo: 900, m: 60, h: 20, w: 70, max: 6, et: 3, rey: 1, t: "Puestos para 4 estudiosos por nivel. Descubren inventos, los enseñan a tus pueblos y mejoran el trabajo de tu capital." },
   escuela:  { n: "Escuela",    costo: 200, m: 22, h: 6,  w: 16, max: 8, ch: 2, et: 2, t: "Los maestros hacen que todos rindan más." }
 };
 /* Oficios. pago 0 bajo, 1 medio, 2 alto. lib: cuántos caben sin edificio. ed y sl: edificio y puestos que agrega por nivel */
@@ -291,6 +294,7 @@ D.OFICIOS = {
   herrero:     { n: "Herrero",     p: "Herreros",     g: "oficio",   pago: 2, lib: 0, ed: "herreria", sl: 2, sm: 10, t: "Hace armas o herramientas con hierro y madera." },
   curandero:   { n: "Curandero",   p: "Curanderos",   g: "servicio", pago: 2, lib: 0, ed: "botica",  sl: 2, sm: 6, t: "Hace medicina y cuida a la gente." },
   musico:      { n: "Músico",      p: "Músicos",      g: "servicio", pago: 1, lib: 0, ed: "posada",  sl: 1, sm: 4, t: "Sube el ánimo de todos." },
+  estudioso:   { n: "Estudioso",   p: "Estudiosos",   g: "servicio", pago: 2, lib: 0, ed: "universidad", sl: 4, t: "Investiga en la universidad. Mientras más hay, antes descubren." },
   maestro:     { n: "Maestro",     p: "Maestros",     g: "servicio", pago: 2, lib: 0, ed: "escuela", sl: 2, sm: 6, t: "Con uno cada 40 personas, todos rinden hasta un 28% más." },
   tendero:     { n: "Tendero",     p: "Tenderos",     g: "servicio", pago: 1, lib: 0, ed: "mercado", sl: 1, sm: 14, t: "Vende lo que sobra a buen precio." },
   carretero:   { n: "Carretero",   p: "Carreteros",   g: "servicio", pago: 1, lib: 0, ed: "establo", sl: 1, sm: 0, t: "Lleva una ruta comercial, y compra comida afuera cuando falta." },

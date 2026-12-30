@@ -19,17 +19,21 @@ const ROL = {
 /* cómo es cada uno. f: qué tan bien lo hace; s: cuánto cobra; r: qué parte del oro que pasa por sus manos se pierde */
 const TR = {
   prolija: { n: "Todo lo anota dos veces", f: 1.15, s: 1.4 }, joven: { n: "Le falta experiencia, pero aprende rápido", f: .85, s: .7, ap: 1 }, veterana: { n: "Lleva toda la vida en esto", f: 1.25, s: 1.2, ed: 18 },
-  larga: { n: "Rápida y barata. Dicen que la caja nunca le cuadra", f: 1.15, s: .7, r: .1 }, querida: { n: "Todos le abren la puerta", f: 1, s: 1.1, le: 1 }, terca: { n: "No escucha, pero casi siempre tiene razón", f: 1.1, s: .95 }
+  larga: { n: "Rápida y barata. Dicen que la caja nunca le cuadra", f: 1.15, s: .7, r: .1 }, querida: { n: "Todos le abren la puerta", f: 1, s: 1.1, le: 1 }, terca: { n: "No escucha, pero casi siempre tiene razón", f: 1.1, s: .95 },
+  /* pel: casi siempre se lleva mal con alguien; paz: nunca */
+  soberbia: { n: "Brillante, y se lo recuerda a todos", f: 1.35, s: 1.25, pel: 1 }, tranquila: { n: "Nunca ha levantado la voz", f: .95, s: .85, paz: 1 }
 };
-const E_ = () => Q.S.P.enc || {}, de = k => E_()[k], nivel = e => e.f0 !== undefined ? e.f0 + Math.min(.4, (e.xp || 0) * .015) : 1, edad = e => Math.floor(e.ed + (Q.S.dia - e.d) / Q.ANIO), pago = (k, e) => Math.round(ROL[k].s * TR[e.tr].s * (1 + mios().length * .03));
+const E_ = () => Q.S.P.enc || {}, de = k => E_()[k], /* dos cargos que se llevan mal rinden menos los dos: e.ri es el otro cargo y e.rn su nombre */ rival = e => { const x = e && e.ri && de(e.ri); return x && x.n === e.rn ? x : null; }, enredo = e => !!rival(e) || Object.values(E_()).some(x => x !== e && x.rn === e.n && rival(x) === e), pelea = k => !!rival(de(k)), nivel = e => (e.f0 !== undefined ? e.f0 + Math.min(.4, (e.xp || 0) * .015) : 1) - (enredo(e) ? .12 : 0), edad = e => Math.floor(e.ed + (Q.S.dia - e.d) / Q.ANIO), pago = (k, e) => Math.round(ROL[k].s * TR[e.tr].s * (1 + mios().length * .03) * (raiz.QPC && raiz.QPC.rige("cuentas") ? 1.15 : 1)), mano = e => raiz.QPC && raiz.QPC.rige("cuentas") ? 0 : TR[e.tr].r || 0;
 const TOPES = [100, 300, 800], abierto = k => !ROL[k].no(Q.S.P), anota = (k, t) => { const P = Q.S.P; (P.encL = P.encL || []).unshift({ d: Q.S.dia, k, t }); if (P.encL.length > 24) P.encL.pop(); };
 function nueva(tr) { const f = R() < .5, l = f ? D.REYES_F : D.REYES_M, ed = Q.ent(22, 40) + (TR[tr].ed || 0) - (TR[tr].ap ? 6 : 0); return { n: Q.elige(l) + " " + Q.elige(APE), f, ed, tr }; }
 const APE = ["Rojas", "Salas", "Prado", "del Molino", "Fuentes", "Vega", "Cano", "Montes", "del Puente", "Bravo", "Lozano", "Pardo", "Rivas", "Olmo", "Sotelo", "Arce"];
-function busca(k) { const P = Q.S.P; if (!ROL[k] || !abierto(k)) return { ok: 0, m: ROL[k] ? ROL[k].no(P) + "." : "" }; const t = Object.keys(TR), l = []; while (l.length < 3) { const i = Math.floor(R() * t.length), p = nueva(t.splice(i, 1)[0]); if (!l.some(x => x.n === p.n)) l.push(p); else t.push(p.tr); } (P.encB = P.encB || {})[k] = { d: Q.S.dia, l }; return { ok: 1, m: "" }; }
+function busca(k) { const P = Q.S.P; if (!ROL[k] || !abierto(k)) return { ok: 0, m: ROL[k] ? ROL[k].no(P) + "." : "" }; const t = Object.keys(TR), l = []; while (l.length < 3) { const i = Math.floor(R() * t.length), p = nueva(t.splice(i, 1)[0]); if (!l.some(x => x.n === p.n)) l.push(p); else t.push(p.tr); }
+  { const ot = Object.keys(E_()).filter(x => x !== k); if (P.reino != null && ot.length) for (const p of l) if (!TR[p.tr].paz && R() < (TR[p.tr].pel ? .8 : .22)) { p.ri = Q.elige(ot); p.rn = de(p.ri).n; } }
+  (P.encB = P.encB || {})[k] = { d: Q.S.dia, l }; return { ok: 1, m: "" }; }
 function toma(k, i) { const P = Q.S.P, b = (P.encB || {})[k], p = b && b.l[+i]; if (!p || !abierto(k)) return { ok: 0, m: "" }; if (de(k)) deja(k); (P.enc = P.enc || {})[k] = Object.assign({}, p, { d: Q.S.dia, f0: TR[p.tr].f, xp: 0, to: 100, mal: 0 }); delete P.encB[k]; if (k === "base") { P.base.or.asuntos = "auto"; } anota(k, p.n + " empieza a trabajar contigo."); return { ok: 1, m: p.n + " se encarga desde hoy." }; }
 function deja(k) { const P = Q.S.P, e = de(k); if (!e) return { ok: 0, m: "" }; delete P.enc[k]; if (k === "base" && P.base && P.base.or) P.base.or.asuntos = "yo"; anota(k, e.n + " deja el cargo."); return { ok: 1, m: e.n + " te entrega las llaves y los cuadernos." }; }
 function tope(k, n) { const e = de(k); if (e && TOPES.includes(+n)) e.to = +n; return { ok: 1, m: "" }; }
-const roba = (e, n) => { const r = TR[e.tr].r || 0, x = n * r; e.rob = (e.rob || 0) + x; return n - x; };
+const roba = (e, n) => { const r = mano(e), x = n * r; e.rob = (e.rob || 0) + x; return n - x; };
 
 const HACE = {
   base(e, P) { const b = P.base; if (!b || !b.gente) return ""; b.or.asuntos = "auto"; if (!b.want && b.or.obras === "auto" && b.caja > 350) for (const [x, m] of [["establo", b.et > 2 ? 5 : 2], ["mercado", b.et + 1]]) if ((b.ed[x] || 0) < Math.min(m, D.EDIF[x].max)) { b.want = x; break; } const n = BA.excede(b); if (n < 20) return ""; b.caja -= n; const g = roba(e, n); ORO(g); return "Te manda " + f0(g) + " de oro desde " + b.n + "."; },
@@ -46,7 +50,7 @@ const HACE = {
     const l = [], n = nivel(e); let q = Math.min(e.to, P.oro - 200), g = 0; for (const s of mios().sort((a, b) => (a.le || 50) - (b.le || 50))) {
       if (s.hambre > .06 && q >= 50) { q -= 50; g += 50; s.st.pan += 10 * n; s.hambre *= .75; l.push("manda pan a " + s.n); } if (s.ira > 40 && q >= 30) { q -= 30; g += 30; s.ira = Math.max(0, s.ira - 12 * n); l.push("escucha las quejas de " + s.n); }
       if ((s.le === undefined ? 50 : s.le) < 52 && q >= 40) { q -= 40; g += 40; QZ.mod(s, "Alguien se ocupa de ellos", 8 + (TR[e.tr].le ? 4 : 0), 60); QZ.sube(s, 3 * n); l.push("se ocupa de " + s.n); } }
-    ORO(-g); e.rob = (e.rob || 0) + g * (TR[e.tr].r || 0); return l.length ? M(l.slice(0, 4).join(", ")) + (l.length > 4 ? " y de " + (l.length - 4) + " asuntos más" : "") + ". Gasta " + f0(g) + "." : "";
+    ORO(-g); e.rob = (e.rob || 0) + g * mano(e); return l.length ? M(l.slice(0, 4).join(", ")) + (l.length > 4 ? " y de " + (l.length - 4) + " asuntos más" : "") + ". Gasta " + f0(g) + "." : "";
   },
   cartas(e, P) { const m = Q.miReino(), l = Q.vivosR().filter(k => !(m && m.guerra[k.id]) && (P.rep[k.id] || 0) < 55).sort((a, b) => (P.rep[a.id] || 0) - (b.al || 0) * .4 - (P.rep[b.id] || 0) + (a.al || 0) * .4), h = []; let q = Math.min(e.to, P.oro - 200); for (const k of l) { if (q < 50 || h.length > 2) break; q -= 50; ORO(-50); k.oro += 50; Q.masRep(k.id, 4 * nivel(e) + (TR[e.tr].le ? 1.5 : 0)); DO.alarma(k, -6); h.push(k.n); } return h.length ? "Manda regalos y cartas a " + h.join(", ").replace(/, ([^,]*)$/, " y $1") + "." : ""; },
   tropas(e, P) {
@@ -59,7 +63,7 @@ function responde(k) { const e = de("cartas"), P = Q.S.P; if (!e) return false; 
 function mesE() {
   const P = Q.S.P; for (const k of Object.keys(E_())) {
     const e = de(k); if (!abierto(k)) { deja(k); continue; } const c = pago(k, e); if (P.oro < c) { e.mal++; if (e.mal > 1) { deja(k); Q.aviso(e.n + " se va: hace dos meses que no cobra."); continue; } } else { ORO(-c); e.mal = 0; } if (TR[e.tr].ap) e.xp = (e.xp || 0) + 1.5; else e.xp = (e.xp || 0) + .3;
-    const t = HACE[k](e, P); if (t) { anota(k, t); e.ult = t; e.ud = Q.S.dia; } if (edad(e) >= 66 && R() < .06 * (edad(e) - 65)) { const n = e.n, a = edad(e); deja(k); Q.aviso(n + " se retira a los " + a + " años. Falta alguien a cargo de " + ROL[k].n.toLowerCase() + "."); Q.cron(n + " se retira después de trabajar contigo por años.", "tu"); }
+    const t = HACE[k](e, P); if (t) { if (t[0] !== "~") anota(k, t); e.ult = t.replace(/^~/, ""); e.ud = Q.S.dia; } if (edad(e) >= 66 && R() < .06 * (edad(e) - 65)) { const n = e.n, a = edad(e); deja(k); Q.aviso(n + " se retira a los " + a + " años. Falta alguien a cargo de " + ROL[k].n.toLowerCase() + "."); Q.cron(n + " se retira después de trabajar contigo por años.", "tu"); }
   }
 }
 
@@ -88,7 +92,7 @@ const CORONA = {
 /* quién reconoce tu reino. Quien no, se preocupa más y vende más caro */
 function reconocen() { const P = Q.S.P, l = []; for (const k of Q.vivosR()) { k.rec = (P.rep[k.id] || 0) >= 10 ? 1 : 0; if (!k.rec) DO.alarma(k, 12); l.push(k); } return l; }
 function funda(x) { const P = Q.S.P; P.idr = IDEAL[x.id] ? x.id : "caminos"; const t = (CORONA[x.c] || CORONA.oro).f(); reconocen(); if (P.base) Q.efecto(P.base.x, P.base.y, "bandera"); return t; }
-const pw = k => { const P = Q.S.P; if (!P || Q.S.tuto) return 0; if (k === "rutas") return (P.idr === "caminos" ? .08 : 0) + (P.rum && P.rum.k === "caminos" && P.reino != null ? .08 : 0) + (de("rutas") ? .05 * nivel(de("rutas")) : 0); if (k === "leal") return P.idr === "pan" ? 7 : 0; if (k === "tropas") return P.idr === "muros" ? 20 : 0; return 0; };
+const pw = k => pw0(k) + (raiz.QPC ? raiz.QPC.pw(k) : 0), pw0 = k => { const P = Q.S.P; if (!P || Q.S.tuto) return 0; if (k === "rutas") return (P.idr === "caminos" ? .08 : 0) + (P.rum && P.rum.k === "caminos" && P.reino != null ? .08 : 0) + (de("rutas") ? .05 * nivel(de("rutas")) : 0); if (k === "leal") return P.idr === "pan" ? 7 : 0; if (k === "tropas") return P.idr === "muros" ? 20 : 0; return 0; };
 
 /* ---------- decisiones ---------- */
 const E = {}, C = [], g = n => Math.round(n * (1 + mios().length * .22) / 10) * 10, T = f => { for (const s of mios()) f(s); }, le = n => T(s => QZ.sube(s, n)), ira = n => T(s => { s.ira = lim(s.ira + n, 0, 100); }), RP = n => { for (const k of Q.vivosR()) Q.masRep(k.id, n); }, uno = z => { const l = mios(); return l[z % l.length]; };
@@ -176,6 +180,6 @@ function dia() {
   if (S.dia % 10 || S.pend.length || P.r) return; const x = P.encX || 0; if (P.base && P.reino == null && !Q.puedeProclamar() && S.dia >= (P.pzR || 0)) { P.pzR = S.dia + 300; return Q.evento("mPlaza", {}); }
   if (S.dia > x) { const e = E_(), l = Object.keys(e).filter(k => e[k].rob > 60); if (l.length && R() < .3) { P.encX = S.dia + 240; return Q.evento("mCaja", { k: l[0] }); } const o = Object.keys(e).filter(k => S.dia - e[k].d > 300); if (o.length && Q.vivosR().length && R() < .03) { P.encX = S.dia + 360; return Q.evento("mOferta", { k: Q.elige(o), r: Q.elige(Q.vivosR()).id }); } }
 }
-raiz.QMA = { E, C, ROL, TR, TOPES, RUM, IDEAL, CORONA, de, nivel, edad, pago, abierto, busca, toma, deja, tope, responde, rumbo, costoRum, faltaRum, funda, reconocen, pw, toca, dia, mesE, HACE };
+raiz.QMA = { E, C, ROL, TR, TOPES, RUM, IDEAL, CORONA, de, nivel, edad, pago, abierto, busca, toma, deja, tope, responde, rumbo, costoRum, faltaRum, funda, reconocen, pw, toca, dia, mesE, HACE, rival, enredo, pelea, _: { j, o, di, g, ORO, T, le, ira, RP, falta, mios } };
 if (typeof module !== "undefined") module.exports = raiz.QMA;
 })(typeof window !== "undefined" ? window : globalThis);

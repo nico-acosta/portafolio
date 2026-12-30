@@ -55,7 +55,7 @@ function viaja(c) { const a = PU(c.o), b = PU(c.d); if (a.ruina || b.ruina || !a
 /* cuando toman un pueblo, a veces arde el lugar donde se guardaba lo que sabían */
 function saqueo(s) { const l = (s.inv || []).filter(i => nv(i) > 0); if (!l.length || R() > .4) return; const i = Q.elige(l); olvida(s, i); Q.cron("En la toma de " + s.n + " se queman los planos. Ya nadie ahí sabe hacer esto: " + min(i) + ".", "gente"); }
 function mensual() {
-  const S = Q.S, g = G(), v = vivosP(), todo = new Set(); for (const s of v) for (const i of s.inv || []) todo.add(i);
+  const S = Q.S, g = G(), v = vivosP(), todo = new Set(); for (const s of v) for (const i of s.inv || []) todo.add(i); if (S.P && S.P.uni) for (const i of S.P.uni.sab) todo.add(i);
   for (const i of todo) if (!g.prim[i]) g.prim[i] = { d: S.dia, a: Q.anio(), s: -1, sn: "", p: "" };
   for (const i in g.prim) if (!todo.has(i) && !g.per[i]) { g.per[i] = S.dia; if (nv(i)) Q.cron("Se pierde un saber: " + min(i) + ". No queda nadie vivo que lo recuerde" + (recuerda(i) ? ", salvo tú." : "."), "gente"); }
   for (const s of v) {
