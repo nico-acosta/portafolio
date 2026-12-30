@@ -146,7 +146,7 @@ function lee(t, o, e) {
 }
 /* le pone la ficha a una escena ya analizada (o.lugar, o.noche, o.k y o.s vienen de ahí) */
 function ficha(o, e, p) {
-  const x0 = p && p.id === "busca" && (Q.S.P.bus || []).find(x => x.id === (p.c || {}).i), id = x0 ? "p:" + x0.k : p && p.id || "", f = FI[id]; if (!f) return; TX.t = (e.t + " " + e.x).toLowerCase(); TX.k = o.k; const S = Q.S, kr = S.reinos.find(k => (e.t + " " + e.x).includes(k.n)); if (kr && o.k === undefined) TX.k = o.k = kr.id; let t = typeof f === "function" ? f(e, p, o) : f; if (!t) return;
+  const ce = p && p.id === "busca" ? "p:" : p && p.id === "escena" ? "e:" : "", x0 = ce && ((ce === "p:" ? Q.S.P.bus : Q.S.esc) || []).find(x => x.id === (p.c || {}).i), id = x0 ? ce + x0.k : p && p.id || "", f = FI[id]; if (!f) return; TX.t = (e.t + " " + e.x).toLowerCase(); TX.k = o.k; const S = Q.S, kr = S.reinos.find(k => (e.t + " " + e.x).includes(k.n)); if (kr && o.k === undefined) TX.k = o.k = kr.id; let t = typeof f === "function" ? f(e, p, o) : f; if (!t) return;
   o.id = id; o.noche = false; const en = S.P.en >= 0 && !S.P.r; o.lugar = Q.enBase && Q.enBase() && !S.P.r ? "base" : en ? "pueblo" : "camino"; o.li = lee(t, o, e); o.tx = TX.t; o.fi = 1;
 }
 function pinta(o) {
