@@ -16,5 +16,6 @@ with sp() as p:
         l.forEach((e,i)=>{S.dia=(S.dia/120|0)*120+[10,40,70,100][(i+n)%4];S.clima='despejado';const s=vv[(i*3+n)%vv.length],cam=QES.FI[e.id]&&/#camino/.test(QES.FI[e.id]);if(cam){const o=vv[(i+1)%vv.length];P.r=[[1,1]];P.en=null;P.x=(s.x+o.x)/2|0;P.y=(s.y+o.y)/2|0}else{P.r=null;P.en=s.id;P.x=s.x;P.y=s.y}
          const c=document.createElement('canvas');c.width=184;c.height=78;QES.TX.mal=0;try{const o=QLM.analiza(e,{id:e.id,c:{}},e.s);QLM.prueba(c,o);if(!o.fi)mal.push(e.id+' sin ficha')}catch(x){mal.push(e.id+': '+x.stack.slice(0,200))}if(QES.TX.mal)mal.push(e.id+' '+QES.TX.mal);const d=document.createElement('div');c.style='width:100%;image-rendering:pixelated;display:block';d.append(c);const q=document.createElement('div');q.style='height:44px;overflow:hidden';q.innerHTML='<b>'+e.id+'</b> '+e.t+': '+e.x.slice(0,170);d.append(q);D.append(d)});P.r=null;return mal}""",[L[n:n+20],n])
         if r: print(r)
+        g.wait_for_timeout(200)
         g.screenshot(path=f'{out}{n//20}.png')
     print('errores',er[:3],'hojas',-(-len(L)//20))

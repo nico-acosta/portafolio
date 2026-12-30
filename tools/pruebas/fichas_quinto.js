@@ -1,10 +1,11 @@
 /* fichas de las ilustraciones: cada palabra existe, cada id es una decisión de verdad y cuántas faltan. Corre sola: node fichas_quinto.js [faltan] */
-const assert = require("assert"), fs = require("fs"), d = __dirname + "/../../lab/quinto-reino/", IDS = new Set();
+const assert = require("assert"), fs = require("fs"), d = __dirname + "/../../lab/quinto-reino/", IDS = new Set(), DE = {};
 const L = fs.readFileSync(__dirname + "/toques_quinto.js", "utf8").match(/of "([^"]+)"/)[1].split(" ");
-for (const m of L) { require(d + m + ".js"); if (m === "motor") { const Q = globalThis.QR, r = Q.registrar; Q.registrar = o => { for (const k in o) IDS.add(k); return r(o); }; } }
+for (const m of L) { require(d + m + ".js"); if (m === "motor") { const Q = globalThis.QR, r = Q.registrar; Q.registrar = o => { for (const k in o) { assert(!DE[k] || DE[k] === o[k], "dos decisiones con el mismo nombre: " + k); DE[k] = o[k]; IDS.add(k); } return r(o); }; } }
 const window = { QR: globalThis.QR, QMI: {} }, dibujos = fs.readFileSync(d + "laminas.js", "utf8"), viejas = new Set([...dibujos.matchAll(/(?:^  |, |; |\} )([a-zA-Z]+): \(x, y\) =>/gm)].map(m => m[1])), lug = new Set("camino pueblo base taberna salon cueva".split(" "));
+for (const k in globalThis.QPL.PET) IDS.add("p:" + k);
 window.QLM = { W: 184, H: 78, K: {} }; const carga = f => new Function("window", "globalThis", fs.readFileSync(d + f, "utf8"))(window, window); carga("escenas.js"); const E = window.QES; for (const f of fs.readdirSync(d).filter(f => /^fichas\d+\.js$/.test(f))) carga(f);
-const TI = "h m v w n a p q r gente".split(" "), SUELTOS = new Set("r atado triste ciego asoma sin salta tiembla cicatriz nariz oro espalda ninos duerme tirado sombrero barba pelado huele cuerda capa".split(" ")), MO = new Set("noche dia lluvia vela arena niebla eclipse sueno".split(" "));
+const TI = "h m v w n a p q r gente".split(" "), SUELTOS = new Set("r atado triste ciego asoma sin salta tiembla cicatriz nariz oro espalda ninos duerme tirado sombrero barba pelado huele cuerda capa grande igual corona capucha".split(" ")), MO = new Set("noche dia lluvia vela arena niebla eclipse sueno".split(" "));
 let n = 0; const mal = [];
 for (const k in E.FI) { assert(IDS.has(k), "no existe la decisión " + k); let t = E.FI[k]; const l = typeof t === "function" ? [t({ t: "El rey", x: "Un pozo" }, { c: {} }, {}), t({ t: "La reina", x: "Un puente" }, { c: {} }, {})] : [t];
   for (const f of l) for (const w of f.trim().split(/\s+/)) { n++; if (w[0] === "#") { if (!E.LUG[w.slice(1)] && !lug.has(w.slice(1))) mal.push(k + ": lugar " + w); continue; } if (w[0] === "!") { if (!MO.has(w.slice(1))) mal.push(k + ": modo " + w); continue; }
