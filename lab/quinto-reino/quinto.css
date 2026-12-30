@@ -18,8 +18,8 @@ button { cursor: pointer; }
 .ic { width: 20px; height: 20px; image-rendering: pixelated; flex: none; vertical-align: -4px; }
 .vel { grid-area: mapa; align-self: start; justify-self: end; margin: .6rem; display: flex; background: var(--f0); border: 2px solid var(--f3); border-radius: 6px; overflow: hidden; z-index: 2; }
 .vel button { background: none; border: 0; min-width: 42px; height: 40px; font: 600 1rem var(--pix); color: var(--t2); display: grid; place-items: center; }
-.vel .nv { width: 62px; padding: 0; color: var(--tx); font-size: .95rem; }
 .vel button + button { border-left: 1px solid var(--f2); }
+.vel .nv { width: 64px; padding: 0; color: var(--tx); font: 600 1.05rem "IBM Plex Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .vel button[aria-pressed="true"] { background: var(--oro); color: #241a06; }
 .vel i { display: block; width: 0; height: 0; border: 6px solid transparent; border-left: 9px solid currentColor; border-right: 0; }
 .vel span { display: flex; } .vel .pz { gap: 4px; } .vel .pz u { width: 4px; height: 13px; background: currentColor; }

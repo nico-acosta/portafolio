@@ -605,7 +605,8 @@ function cuadroM() { const h = $("hoja"); if (!$("modal").hidden || !h.querySele
 function pinta(arriba) { pinta0(arriba); if (jugando) cuadroM(); if (tut) resalta(); }
 function pinta0(arriba) { if (!jugando) return; cabeza(); franja(); const h = $("hoja"), y = h.scrollTop, sb = h.querySelector(".sub"), sx = sb ? sb.scrollLeft : 0; h.innerHTML = tab ? V[tab]() : ""; h.scrollTop = arriba ? 0 : y; if (tab === "mas" && sub.mas === "red") cabeza(); const n = h.querySelector(".sub"); if (n) { n.scrollLeft = sx; const p = arriba && n.querySelector('[aria-pressed="true"]'); if (p && p.offsetLeft + p.offsetWidth > n.clientWidth + sx) n.scrollLeft = p.offsetLeft - n.clientWidth / 2 + p.offsetWidth / 2; } }
 function abre(t) { tab = t; if (t !== "ficha") { ficha = null; sel = null; } pinta(true); }
-function velocidad(v) { vel = v; cabeza(); }   /* ac no se toca: así nadie salta de vuelta al punto del día anterior */
+let acaba = false;
+function velocidad(v) { vel = v; if (v) acaba = false; cabeza(); }   /* ac no se toca: así nadie salta de vuelta al punto del día anterior */
 
 /* ---------- modales ---------- */
 function modal(t, x, ops, arriba) { const m = $("modal"); m.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="mt">${arriba ? `<div class="lamc">${arriba}</div>` : ""}<h2 id="mt" tabindex="-1">${esc(t)}</h2>${x}${ops.map((o, i) => bt("m:" + i, o.t, { c: "an " + (o.c || ""), s: o.n, no: o.no })).join("")}</div>`; m.hidden = false; m.ops = ops; m.querySelector("h2").focus({ preventScroll: true }); }
@@ -642,7 +643,7 @@ const val = i => { const e = $(i); return e ? e.value : ""; };
 const A = {
   menu, tab(t) { if (t === "viajar" && tab !== t) sub.viajar = "destinos"; if (t === "mas") { const v = tab === "mas" && sub.mas; sub.mas = ""; if (v) return abre("mas"); } abre(tab === t && innerWidth < 900 ? "" : t); },
   mas(k) { sub.mas = k || ""; nuevos.delete(k); abre("mas"); if (k === "cronica") Q.S.nuevas = 0; },
-  fija(k) { if (fav.includes(k)) fav = fav.filter(x => x !== k); else if (fav.length > 3) return toast("Puedes fijar hasta 4. Quita uno primero."); else fav.push(k); try { localStorage.setItem("quinto-fav", JSON.stringify(fav)); } catch (e) {} pinta(); }, todoM() { verTodo(1); }, sub(k, v) { sub[k] = v; pinta(true); }, vel(v) { velocidad(+v ? velV : 0); }, cambiaV() { ponRitmo(velV % 5 + 1); }, cant(n) { cant = +n; pinta(); }, cierra() { abre(""); },
+  fija(k) { if (fav.includes(k)) fav = fav.filter(x => x !== k); else if (fav.length > 3) return toast("Puedes fijar hasta 4. Quita uno primero."); else fav.push(k); try { localStorage.setItem("quinto-fav", JSON.stringify(fav)); } catch (e) {} pinta(); }, todoM() { verTodo(1); }, sub(k, v) { sub[k] = v; pinta(true); }, vel(v) { acaba = false; velocidad(+v ? velV : 0); }, cambiaV() { ponRitmo(velV % 5 + 1); }, cant(n) { cant = +n; pinta(); }, cierra() { abre(""); },
   compra: b => Q.comprar(b, cant), vende: b => Q.vender(b, cant), deshace: () => Q.deshacer(), bguarda: b => Q.mueveBase(b, cant), bsaca: b => Q.mueveBase(b, -cant),
   mesa() { if (TB.sienta()) muestraEv(); else pinta(); }, rumor: () => Q.rumor(), mej: q => Q.mejorar(q), esc: n => Q.escolta(+n), paga: () => Q.pagarDeuda(), presta: n => Q.prestamo(+n), regala: n => Q.regalar(+n), dona: b => Q.donar(b, 5), intriga: (s, o) => Q.intrigar(Q.lugar().k, +o, +s), entrega: i => Q.entregar(+i),
   puerta() { Q.evento("puerta", { s: Q.lugar().id }); muestraEv(); },
@@ -726,7 +727,7 @@ function toca(px, py) {
   else { if (S.P.base && Q.dist(S.P.base, p) < 3) { vb = 0; return abre("base"); } { const o = OT.lista().find(o => Q.dist(o, p) < 3); if (o) return A.veBase(o.ix); } const a = Math.round(x), b = Math.round(y); if (a < 0 || b < 0 || a >= Q.W || b >= Q.H) return; const q = Q.idx(a, b); if (S.ter[q] < 2) return abre(""); { const k = TC.tierra(q); if (k && toque(k, { q })) return; } ficha = { t: "tierra", q }; sel = { x: a, y: b, r: 6 }; }
   seg = null; tab = "ficha"; pinta(true);
 }
-addEventListener("keydown", e => { if (tut && !/^Arrow|^[+-]$/.test(e.key)) return; if (jugando && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|SELECT/.test(e.target.tagName) && $("modal").hidden && tab === "pueblo" && Q.deshacible()) { e.preventDefault(); toast(Q.deshacer().m); pinta(); guarda(); return; } if (!jugando || /INPUT|SELECT/.test(e.target.tagName) || !$("modal").hidden) return; if (e.key.toLowerCase() === "g" && !e.ctrlKey && !e.metaKey) return ventanaGuardar(); if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); velocidad(vel ? 0 : velV); } if (/^[1-5]$/.test(e.key) && jugando) { ponRitmo(+e.key); velocidad(velV); } const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (m && e.target === mapa) { e.preventDefault(); sigue = false; cam.x += m[0] * 40; cam.y += m[1] * 40; } if (e.key === "+" || e.key === "-") zoom(cam.z * (e.key === "+" ? 1.2 : .83), mapa.clientWidth / 2, mapa.clientHeight / 2); });
+addEventListener("keydown", e => { if (tut && !/^Arrow|^[+-]$/.test(e.key)) return; if (jugando && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|SELECT/.test(e.target.tagName) && $("modal").hidden && tab === "pueblo" && Q.deshacible()) { e.preventDefault(); toast(Q.deshacer().m); pinta(); guarda(); return; } if (!jugando || /INPUT|SELECT/.test(e.target.tagName) || !$("modal").hidden) return; if (e.key.toLowerCase() === "g" && !e.ctrlKey && !e.metaKey) return ventanaGuardar(); if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); A.vel(vel ? 0 : 1); } if (/^[1-5]$/.test(e.key) && jugando) { ponRitmo(+e.key); velocidad(velV); } const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (m && e.target === mapa) { e.preventDefault(); sigue = false; cam.x += m[0] * 40; cam.y += m[1] * 40; } if (e.key === "+" || e.key === "-") zoom(cam.z * (e.key === "+" ? 1.2 : .83), mapa.clientWidth / 2, mapa.clientHeight / 2); });
 
 /* ---------- ciclo ---------- */
 function ajusta() { const d = Math.min(devicePixelRatio || 1, 2), w = mapa.clientWidth, h = mapa.clientHeight; if (mapa.width !== Math.round(w * d) || mapa.height !== Math.round(h * d)) { mapa.width = Math.round(w * d); mapa.height = Math.round(h * d); } g.setTransform(d, 0, 0, d, 0, 0); return [w, h]; }
@@ -738,11 +739,11 @@ function dia() {
 }
 function cuadro(t) {
   requestAnimationFrame(cuadro); const dt = Math.min(200, t - ult); ult = t; if (document.hidden || !Q.S) return; QLU.mide(dt); const v = jugando ? ($("modal").hidden ? vel : 0) : V2;
-  /* ac es la fracción del día ya dibujada. En pausa el último paso termina de dibujarse y todos quedan quietos en su sitio */
+  /* ac es la fracción del día ya dibujada. Si pausa el jugador, todo se congela donde está (pedido de Nicolás). Si el día mismo detuvo el tiempo (llegar, una decisión), ese último paso termina de dibujarse al ritmo elegido, nunca más rápido */
   if (tut && !tut.listo && t - (tut.t || 0) > 160) { tut.t = t; revisaT(); }
   if (tut && tut.cre) creceT(dt); if (tut && tut.vue) vuela(dt); if (tut) flechaT();
-  if (!v) ac = Math.min(1, ac + dt / 450);
-  if (v) { ac += dt / MS[v]; let n = 0; while (ac >= 1 && n++ < 3) { ac -= 1; dia(); if (jugando && !vel) break; } if (jugando && t - verT > 700) { verT = t; const a = document.activeElement; if (!(a && $("hoja").contains(a) && /INPUT|SELECT/.test(a.tagName)) && punt.size === 0 && !pulsa) pinta(); } }
+  if (!v && !vel && acaba) ac = Math.min(1, ac + dt / MS[velV]);
+  if (v) { ac += dt / MS[v]; let n = 0; while (ac >= 1 && n++ < 3) { ac -= 1; dia(); if (jugando && !vel) { acaba = true; break; } } if (jugando && t - verT > 700) { verT = t; const a = document.activeElement; if (!(a && $("hoja").contains(a) && /INPUT|SELECT/.test(a.tagName)) && punt.size === 0 && !pulsa) pinta(); } }
   const al = Math.min(1, ac), P = Q.S.P, [w, h] = ajusta(); if (!w || !h) return;
   if (jugando) { if (seg) { if (seg.muerto || seg.vida <= 0) seg = null; else { const x = (seg.px + (seg.x - seg.px) * al + .5) * 8, y = (seg.py + (seg.y - seg.py) * al + .5) * 8; cam.x += (x - cam.x) * .1; cam.y += (y - cam.y) * .1; } } else if (sigue) { const x = (P.px + (P.x - P.px) * al + .5) * 8, y = (P.py + (P.y - P.py) * al + .5) * 8; cam.x += (x - cam.x) * .12; cam.y += (y - cam.y) * .12; } } else { const a = quieto ? 0 : t / 26000; cam.x = 448 + Math.cos(a) * 170; cam.y = 448 + Math.sin(a * 1.3) * 170; cam.z = 2; }
   let s = sel; if (s && s.ref) { const r = s.ref; s = { x: r.px + (r.x - r.px) * al, y: r.py + (r.y - r.py) * al, r: 9 }; } DB.cuadro(g, cam, w, h, al, t, jugando ? s : null, quieto); AM.paso(t, { jugando, vel, modal: !$("modal").hidden, v: { x: cam.x, y: cam.y, z: cam.z, w, h } });
@@ -815,6 +816,6 @@ function pintaPortada() {
 }
 function inicio() { pagina = ""; clearTimeout(gP); gP = null; jugando = false; obs = false; seg = null; DB.capa = ""; app.classList.add("titulo"); $("via").hidden = true; nuevoMundo(); $("portada").scrollTop = 0; cuentaG(); }
 function entrar(carga) { jugando = true; QCT.entra(tut ? "tuto" : obs ? "mira" : carga ? "carga" : "nueva"); app.classList.remove("titulo"); vel = 0; ac = 1; sigue = true; const P = Q.S.P; cam = { x: (P.x + .5) * 8, y: (P.y + .5) * 8, z: innerWidth < 900 ? 2 : 2.6 }; tab = "pueblo"; ficha = sel = null; pinta(true); guarda(); }
-if (/[?&]test/.test(location.search)) window.QTest = { A, aparecen, camara: () => cam, cam, abre, muestraEv, set cam(c) { Object.assign(cam, c); sigue = false; }, vel: velocidad };
+if (/[?&]test/.test(location.search)) window.QTest = { A, ac: () => ac, aparecen, camara: () => cam, cam, abre, muestraEv, set cam(c) { Object.assign(cam, c); sigue = false; }, vel: velocidad };
 DB.iniciar(); inicio(); toast(QCT.aviso); GU.migra(ficha0).catch(() => {}).then(cuentaG); requestAnimationFrame(cuadro);
 })();
