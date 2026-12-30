@@ -152,3 +152,5 @@ button { cursor: pointer; }
 .rep section { border-top: 1px solid var(--f2); padding: .6rem 0 .7rem; } .rep section:first-child { border-top: 0; padding-top: 0; } .caja .rep h3 { color: var(--oro); } .caja .rep p { margin: 0 0 .3rem; }
 
 .bases { margin: 0 0 .8rem; flex-wrap: wrap; } .bases button { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.gru { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 48px; margin: .5rem 0 0; padding: .5rem .8rem; border: 0; border-radius: 6px; background: var(--f2); color: inherit; font: inherit; text-align: left; } .gru b { flex: 1; font-weight: 600; } .gru span { color: var(--t2); font-size: .9rem; } .gru i { font-style: normal; font-size: 1.2rem; width: 1rem; text-align: center; color: var(--oro); }

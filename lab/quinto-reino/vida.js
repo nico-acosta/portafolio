@@ -267,7 +267,7 @@ function buscaSitio(s) {
   const S = Q.S, r = S.pueblos.find(o => o.ruina && dist(o, s) < 30 && !S.colonos.some(c => c.ru === o.id)); if (r && rnd() < .6) return { x: r.x, y: r.y, ru: r.id }; let m = null;
   for (let i = 0; i < 140; i++) {
     const p = { x: lim(s.x + ent(-26, 26), 7, W - 8), y: lim(s.y + ent(-26, 26), 7, H - 8) }, q = idx(p.x, p.y); if (![T.PASTO, T.TALADO, T.BOSQUE, T.COLINA].includes(S.ter[q]) || S.sobre[q]) continue;
-    if (S.pueblos.some(o => dist(o, p) < 8.2) || S.colonos.some(o => dist(o.o2, p) < 9) || S.sitios.some(o => dist(o, p) < 3) || S.P && S.P.base && dist(S.P.base, p) < 7 || S.volcan && dist(S.volcan, p) < 6) continue;
+    if (S.pueblos.some(o => dist(o, p) < 8.2) || S.colonos.some(o => dist(o.o2, p) < 9) || S.sitios.some(o => dist(o, p) < 3) || S.P && S.P.base && dist(S.P.base, p) < (S.P.reino != null ? 14 : 9) || S.volcan && dist(S.volcan, p) < 6) continue;
     let v = -dist(s, p) * 5; ronda(p, 3, u => { const t = S.ter[u]; v += t === T.PASTO || t === T.TALADO ? S.fert[u] : t === T.BOSQUE ? 7 : t === T.COLINA ? 6 : S.orig[u] === T.RIO ? 9 : 0; }); if (!m || v > m.v) m = { x: p.x, y: p.y, v };
   }
   return m && I.rutaP(Q.pos(s), Q.pos(m)) ? m : null;

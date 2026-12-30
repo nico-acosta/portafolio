@@ -56,8 +56,8 @@ function guardias(g, p, s, x, y, F, z, quieto) {
   if (s.muro > 2) for (const q of [0, 1]) p(r * .84 + 4, () => pendon(g, s.k, x + (q ? 9 : -9), y + r * .84 + 3, F + q, 13));
 }
 /* tu tropa: entrena junto a la base en filas, con un blanco para practicar */
-function tropa(g, x, y, P, F, z, quieto) {
-  if (z < 1 || !(P.tropas > 0)) return; const c = "#e9b94f", n = Math.min(12, Math.ceil(P.tropas / 3)), X = x - 34, Y = y + 24, ok = seco(X, Y) ? 1 : -1, bx = ok > 0 ? X : x + 24, by = ok > 0 ? Y : y - 20;
+function tropa(g, x, y, P, F, z, quieto, e = 0) {
+  if (z < 1 || !(P.tropas > 0)) return; const c = "#e9b94f", n = Math.min(12, Math.ceil(P.tropas / 3)), X = x - 34 - e, Y = y + 24 + e * .62, ok = seco(X, Y) ? 1 : -1, bx = ok > 0 ? X : x + 24 + e, by = ok > 0 ? Y : y - 20 - e * .6;
   if (P.tropas > 7) { pt("mdiana", "", bx - 12, by + 4); if (!quieto && F % 10 < 4 && seco(bx - 5, by)) { g.fillStyle = "#1a1720"; g.fillRect(Math.round(bx - 3 - F % 10 * 2), Math.round(by), 3, 1); } } for (let k = 0; k < n; k++) { const f = k / 4 | 0; pt((k % 4 === 3 ? "marco" : k % 2 ? "mescudo" : "mlanza") + (quieto ? 0 : (F >> 1) + f & 1), c, bx + k % 4 * 6 - 2, by - 3 + f * 6, true); } if (seco(bx + 24, by)) pendon(g, P.reino != null ? P.reino : -1, bx + 24, by + 4, F); 
 }
 /* tu escolta camina contigo */

@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.56.1";
+const W = 112, H = 112, N = W * H, VERSION = "0.57.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -641,8 +641,8 @@ function venderCar(id) { const P = S.P, c = P.cars.find(c => c.id === id); P.car
 
 /* ---------- base ---------- */
 /* el almacén (capB) es para todo. Los graneros guardan solo comida (granB), aparte: lo que no cabe ahí ocupa lugar en el almacén. usoB: cuánto del almacén está ocupado; cabeB: cuánto cabe todavía de un bien */
-const esCom = k => D.COMIDA.includes(k), comB = b => { let n = 0; for (const k of D.COMIDA) n += b.st[k] || 0; return n; }, granB = b => (b.ed.granero || 0) * 5000, usoB = b => cargaT(b.st) - Math.min(comB(b), granB(b)), cabeB = (b, k) => Math.max(0, capB(b) - usoB(b)) + (esCom(k) ? Math.max(0, granB(b) - comB(b)) : 0);
-const capB = b => 100 + (b.ed.almacen || 0) * 500 + (b.ed.granero || 0) * 200, capBase = () => capB(S.P.base), maxTropas = () => S.P.base && S.P.base.ix ? (S.P.base.ed.cuartel || 0) * 15 + 5 : S.P.base ? (S.P.base.ed.cuartel || 0) * 15 + 5 + (S.P.reino != null ? 20 + pueblosDe(S.reinos[S.P.reino]).length * 15 : 0) + (raiz.QMA ? raiz.QMA.pw("tropas") : 0) : 0;
+const esCom = k => D.COMIDA.includes(k), comB = b => { let n = 0; for (const k of D.COMIDA) n += b.st[k] || 0; return n; }, granB = b => (b.ed.granero || 0) * 5000 + Math.max(0, (b.ed.granero || 0) - 6) * 3000, usoB = b => cargaT(b.st) - Math.min(comB(b), granB(b)), cabeB = (b, k) => Math.max(0, capB(b) - usoB(b)) + (esCom(k) ? Math.max(0, granB(b) - comB(b)) : 0);
+const capB = b => 100 + (b.ed.almacen || 0) * 500 + Math.max(0, (b.ed.almacen || 0) - 8) * 500 + (b.ed.granero || 0) * 200, capBase = () => capB(S.P.base), maxTropas = () => S.P.base && S.P.base.ix ? (S.P.base.ed.cuartel || 0) * 15 + 5 : S.P.base ? (S.P.base.ed.cuartel || 0) * 15 + 5 + (S.P.reino != null ? 20 + pueblosDe(S.reinos[S.P.reino]).length * 15 : 0) + (raiz.QMA ? raiz.QMA.pw("tropas") : 0) : 0;
 const comidaCarga = () => D.COMIDA.reduce((a, b) => a + (S.P.carga[b] || 0), 0);
 /* fundar no pide rango ni permiso: solo materiales. El dueño de la tierra ya vendrá a hablar (evento bTierras) */
 function faltaFundar() { const P = S.P, F = D.FUNDAR, r = (t, a, z) => ({ t, a: Math.max(0, Math.min(a, z)), z, ok: a >= z, d: "" }); return [r(F.oro + " de oro", Math.floor(P.oro), F.oro), r(F.madera + " de madera", P.carga.madera || 0, F.madera), r(F.hierro + " de hierro", P.carga.hierro || 0, F.hierro), r(F.comida + " de comida (pan, pescado o trigo)", comidaCarga(), F.comida)]; }

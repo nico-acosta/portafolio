@@ -41,7 +41,7 @@ function trueque(b, r, s) {
   for (const [, k] of l) { let n = Math.floor(Math.min(q, s.st[k] * .25, 7)); if (n < 1) continue; let c = Q.cotiza(s, k, n, true); while (n > 1 && c.t > li) { n = Math.floor(n * .7); c = Q.cotiza(s, k, n, true); } if (c.n < 1 || c.t > li) continue; li -= c.t; q -= c.n; r.oro -= c.t; s.oro += c.t; s.st[k] -= c.n; r.carga[k] = (r.carga[k] || 0) + c.n; r.com = (r.com || 0) + c.t; }
 }
 function carga(b, f, r, s) {
-  const so = BA.sobra(b, f), tot = cabe(r); let q = tot, v = 0; const l = Object.keys(so).filter(k => so[k] >= 1).map(k => [Q.pVenta(s, k), k]).filter(([p, k]) => p >= mejorOtra(b, r, k) * .72).sort((x, y) => y[0] - x[0]);
+  const so = BA.sobra(b, f), tot = Math.round(cabe(r) * (1 + BA.mozos(b) + .15 * Math.max(0, (b.ed.establo || 0) - 6)) * (BA.puestos(b, "bodeguero") ? .9 + .2 * BA.bodega(b) : 1)); let q = tot, v = 0; const l = Object.keys(so).filter(k => so[k] >= 1).map(k => [Q.pVenta(s, k), k]).filter(([p, k]) => p >= mejorOtra(b, r, k) * .72).sort((x, y) => y[0] - x[0]);
   for (const tope of [12, 99]) for (const [p, k] of l) { const n = Math.min(Math.floor(so[k]), q, tope); if (n < 1) continue; r.carga[k] = (r.carga[k] || 0) + n; so[k] -= n; q -= n; v += n * p; }
   /* con el almacén lleno, la carreta sale con la mitad más: el resto es comida, aunque pague menos */
   if (BA.lleno(b) > .55) { let e = Math.floor(tot * .5); for (const [p, k] of Object.keys(BA.VALE).filter(k => so[k] >= 1 && !(b.res && b.res[k])).map(k => [Q.pVenta(s, k), k]).sort((x, y) => y[0] - x[0])) { const n = Math.min(Math.floor(so[k]), e); if (n < 1 || p < 1) continue; r.carga[k] = (r.carga[k] || 0) + n; so[k] -= n; e -= n; v += n * p; } }
