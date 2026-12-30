@@ -40,7 +40,7 @@ const esLleva = o => ["armas", "remedio", "hambre", "lujo"].includes(o.t) || !!T
 function falta(o) {
   const S = Q.S, P = S.P, s = o.s >= 0 && PU(o.s), en = s && P.en === o.s && !P.r; if (o.t === "embargo") return "No vendas en " + S.reinos[o.x].n; if (o.t === "construir") return OB.L().some(x => x.s === o.s && x.t === o.ob && x.e === "lista" && x.de === undefined) ? "" : "Constrúyelo en la sección Obras de " + s.n;
   if (o.t === "calmar") return Math.round(s.le) >= (o.m || 45) ? "" : "Sube la lealtad de " + s.n + " a " + (o.m || 45) + ". Va en " + Math.round(s.le) + ". Se hace allá: Pueblo, Más aquí, La corte";
-  if (o.t === "robado" && raiz.QT.U().o[o.u].w !== "yo") return raiz.QT.donde(o.u) + ". Consíguelo";
+  if (o.t === "robado" && raiz.QT.U().o[o.u].w !== "yo") { const v = raiz.QT.U().o[o.u].v; return "Busca " + raiz.QT.nom(o.u) + ". " + raiz.QT.donde(o.u) + (v ? "" : ": se lo llevó otro reino. Visita la corte de los reinos vecinos y pregunta") + ". Consíguelo"; }
   if (o.t === "bandidos") { const b = S.bandas.find(b => b.id === o.ba); return !b || b.paz > S.dia ? "" : Q.dist(b, P) < 9 ? "" : "Acércate a " + s.n + " para encontrarlos"; }
   if (esLleva(o)) { const tiene = o.b === "comida" ? hayC(o.n) : (P.carga[o.b] || 0) >= o.n; if (!tiene) return "Consigue " + o.n + " de " + (o.b === "comida" ? "comida" : bn(o.b)) + " y llévalo a " + s.n; } return en ? "" : "Ve a " + s.n;
 }
