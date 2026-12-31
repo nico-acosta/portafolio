@@ -30,15 +30,25 @@ function crece(s) {
 function dana(s, n, e) { const l = (s.ca || []).filter(c => c[0] <= 2); for (let i = 0; i < n && l.length; i++) { const c = l.splice(Math.floor(R() * l.length), 1)[0]; c[0] = e || 3; c[1] = Q.S.dia; } }
 
 /* ---------- lo que aparece alrededor ---------- */
+const PN = (s, e) => !!(s.mio && raiz.QPM && raiz.QPM.niv(s, e));
 const HIT = {
   pozo:     { n: "un pozo en la plaza", si: s => s.et > 0 },
   molino:   { n: "un molino", si: s => s.et > 0 && ((s.inv || []).includes("viento") || (s.pr.trigo || 0) > 2.1) },
-  herreria: { n: "una herrería", si: s => s.et > 0 && s.her > .5 },
+  herreria: { n: "una herrería", si: s => s.et > 0 && s.her > .5 || PN(s, "herreria"), pm: "herreria" },
   muelle:   { n: "un muelle", si: s => s.et > 0 && (s.pr.pescado || 0) > .3 && !!agua(s), agua: 1 },
   corral:   { n: "un corral", si: s => (s.pr.telas || 0) > .25 },
-  vina:     { n: "una viña", si: s => (s.pr.vino || 0) > .16 },
-  puestos:  { n: "puestos de mercado", si: s => s.et > 1 && s.oro > 700 },
-  posada:   { n: "una posada", si: s => s.et > 1 },
+  vina:     { n: "una viña", si: s => (s.pr.vino || 0) > .16 || PN(s, "vina"), pm: "vina" },
+  puestos:  { n: "puestos de mercado", si: s => s.et > 1 && s.oro > 700 || PN(s, "mercado"), pm: "mercado" },
+  posada:   { n: "una posada", si: s => s.et > 1 || PN(s, "posada"), pm: "posada" },
+  /* lo que construyes tú en tus pueblos (propios.js). pm es el edificio de QPM.ED: con nivel, se dibuja como en tus bases */
+  pserra: { n: "un aserradero", si: s => PN(s, "taller"), pm: "taller" },
+  pmina: { n: "una mina", si: s => PN(s, "mina"), pm: "mina" },
+  ptelar: { n: "un telar", si: s => PN(s, "telar"), pm: "telar" },
+  psalina: { n: "una salina", si: s => PN(s, "salina"), pm: "salina" },
+  pgranero: { n: "un granero", si: s => PN(s, "granero"), pm: "granero" },
+  pbotica: { n: "una botica", si: s => PN(s, "botica"), pm: "botica" },
+  pcuartel: { n: "un cuartel", si: s => PN(s, "cuartel"), pm: "cuartel" },
+ 
   templo:   { n: "", si: s => !!s.templo },
   /* lo que se levanta cuando el pueblo aprende algo (ciencia.js) */
   rueda:      { n: "una rueda de agua", si: s => (s.inv || []).includes("rueda") },
@@ -57,6 +67,8 @@ const HIT = {
 function agua(s) { let m = null; V.ronda(s, 4, (q, d) => { const t = Q.S.orig[q]; if ((t === T.COSTA || t === T.RIO) && (!m || d < m[0])) m = [d, q]; }); return m && m[1]; }
 function sitioH(s, k) { if (HIT[k] && HIT[k].agua) { const q = agua(s); return { x: (q % Q.W - s.x) * 8, y: (((q / Q.W) | 0) - s.y) * 8 }; } const r = radio(s) + 7, h = Object.values(s.hit).concat((Q.S.obras || []).filter(o => o.s === s.id && o.px !== undefined).map(o => ({ x: o.px, y: o.py }))); for (let i = 0; i < 40; i++) { const a = hz(s.sem % 9999, i, 7) * 6.283, d = r + (i / 14 | 0) * 6, x = Math.round(Math.cos(a) * d * 1.15), y = Math.round(Math.sin(a) * d * .82), t = Q.S.orig[Q.idx(lim(s.x + Math.round(x / 8), 0, Q.W - 1), lim(s.y + Math.round(y / 8), 0, Q.H - 1))]; if (t <= T.COSTA || t === T.RIO || t === T.MONTE || h.some(p => Math.abs(p.x - x) < 13 && Math.abs(p.y - y) < 10)) continue; return { x, y }; } return { x: Math.round(r * 1.1), y: 4 }; }
 function alrededor(s) { let nue = 0; for (const k in HIT) { const si = HIT[k].si(s), h = s.hit[k]; if (si && !h) { if (k !== "templo" && k !== "pozo" && (nue || R() > .4)) continue; nue = 1; s.hit[k] = k === "pozo" ? { x: s.cap0 ? 13 : 9, y: 5 } : sitioH(s, k); s.hit[k].d = Q.S.dia; } else if (!si && h) { h.m = (h.m || 0) + 1; if (h.m > 6) delete s.hit[k]; } else if (h) h.m = 0; } }
+/* al terminar una obra tuya, el edificio aparece ese mismo día */
+function asoma(s, e) { s.hit = s.hit || {}; for (const k in HIT) if (HIT[k].pm === e && !s.hit[k]) { s.hit[k] = sitioH(s, k); s.hit[k].d = Q.S.dia; } }
 function cambia(s) {
   const e = etapa(s), a = s.et === undefined ? e : s.et; if (e === a) { s.etC = 0; return; } s.etC = (s.etC || 0) + 1; if (s.etC < 3) return; s.et = e; s.etC = 0;
   const S = Q.S, no = Object.keys(s.hit).filter(k => HIT[k] && HIT[k].n && k !== "pozo").map(k => HIT[k].n); if (e > a) Q.cron(s.n + " ya es " + ["", "un pueblo", "una villa", "una ciudad"][e] + (no.length ? ", con " + no.slice(0, 2).join(" y ") : "") + ".", "pueblo"); else Q.cron(s.n + " se achica: vuelve a ser " + ["una aldea", "un pueblo", "una villa"][e] + ". " + (cuenta(s, 2, 4) > 1 ? "Hay " + cuenta(s, 2, 4) + " casas vacías." : "Se nota en el silencio."), "pueblo");
@@ -72,7 +84,7 @@ const mod = (s, t, v, d) => { s.lm = (s.lm || []).filter(m => m.t !== t); s.lm.p
 const TRATO = { justo: ["El trono es justo", 13], pacifico: ["No los mandan a pelear", 7], piadoso: ["El trono reza con ellos", 5], borracho: ["El trono olvida cobrar, y también gobernar", 1], belicoso: ["Se llevan a sus hijos a la guerra", -6], paranoico: ["Los vigilan", -8], avaro: ["Impuestos altos", -12], cruel: ["Miedo al trono", -18] };
 /* por qué quieren o no a su corona. La simulación y la pantalla usan esta lista */
 function motivos(s) {
-  const S = Q.S, k = K(s.k), l = [], x = (t, v) => { v = Math.round(v); if (v) l.push({ t, v }); }, c = PU(k.cap); if (k.yo) { x(["Impuestos bajos", "", "Impuestos altos"][k.imp], [9, 0, -15][k.imp]); const a = afecto(s); x("Te conocen por lo que has hecho", (a - 25) * .3); if (raiz.QMA) x("El reino nació para que nadie pase hambre", raiz.QMA.pw("leal")); } else { const t = TRATO[k.rey.rasgo]; x(t[0], t[1]); }
+  const S = Q.S, k = K(s.k), l = [], x = (t, v) => { v = Math.round(v); if (v) l.push({ t, v }); }, c = PU(k.cap); if (k.yo) { { const pm = S.tuto ? null : raiz.QPM, im = pm && s.mio ? pm.imp(s) : k.imp; x(["Impuestos bajos", "", "Impuestos altos"][im], [9, 0, -15][im]); if (pm && s.mio) { x("Una buena posada", pm.niv(s, "posada") * 3); x("El pueblo ha mejorado", Math.min(8, pm.niveles(s) * .5)); } } const a = afecto(s); x("Te conocen por lo que has hecho", (a - 25) * .3); if (raiz.QMA) x("El reino nació para que nadie pase hambre", raiz.QMA.pw("leal")); } else { const t = TRATO[k.rey.rasgo]; x(t[0], t[1]); }
   if (s.hambre > .05) x("Pasan hambre", -6 - s.hambre * 55); else x("Hay pan", 7); if (s.peste) x("Hay peste", -8);
   if (s.fe && c && c !== s) { const f = CU.fe(s); if (f && k.fe) x(f.id === k.fe ? "Comparten la fe de la corona" : "La corona cree en otra cosa", f.id === k.fe ? 6 : -8); if (k.cu) x(CU.cul(s) === k.cu ? "Tienen las mismas costumbres" : "Sus costumbres son otras", CU.cul(s) === k.cu ? 5 : -7); }
   if (c === s) x("Es la capital", 15); else if (c) x("La capital queda lejos", -lim((dist(c, s) - 15) * .55, 0, 13)); const gu = Object.values(k.guerra); if (gu.length) x("La guerra se alarga", -lim((S.dia - Math.min(...gu)) / 28, 1, 14));
@@ -159,6 +171,6 @@ function dia() {
   for (const o of S.obras || []) if (o.px === undefined && o.s >= 0 && PU(o.s) && PU(o.s).hit) { const p = sitioH(PU(o.s), "obra"); o.px = p.x; o.py = p.y; } else if (o.t === "camino" && o.e === "lista" && !o.emp) { o.emp = 1; empiedra(PU(o.s)); }
   if (d % 5 === 3) lealtades(); if (d % 20 === 19) piedra(); if (d % 30 === 25) { mudanzas(); coronas(); gobiernan(); }
 }
-raiz.QZ = { sube, dona, MAXC, ETAPA, HIT, E, lotes, quiere, casasDe, cuenta, etapa, radio, levanta, inicia, iniciar, crece, dana, dia, mod, motivos, meta, nivel, afecto, prefieren, pasaA, seVa, lealtades, haz, NO, costoF, costoD, candidatos, nombra, destituye, suelta, gobiernan, piedra, hz };
+raiz.QZ = { asoma, sube, dona, MAXC, ETAPA, HIT, E, lotes, quiere, casasDe, cuenta, etapa, radio, levanta, inicia, iniciar, crece, dana, dia, mod, motivos, meta, nivel, afecto, prefieren, pasaA, seVa, lealtades, haz, NO, costoF, costoD, candidatos, nombra, destituye, suelta, gobiernan, piedra, hz };
 if (typeof module !== "undefined") module.exports = raiz.QZ;
 })(typeof window !== "undefined" ? window : globalThis);

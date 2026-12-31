@@ -57,6 +57,7 @@ require("child_process").execFileSync(process.execPath, [__dirname + "/reserva_q
 require("child_process").execFileSync(process.execPath, [__dirname + "/ciudad_quinto.js"], { stdio: "inherit" });
 require("child_process").execFileSync(process.execPath, [__dirname + "/palacio_quinto.js"], { stdio: "inherit" });
 require("child_process").execFileSync(process.execPath, [__dirname + "/nuevos_quinto.js"], { stdio: "inherit" });
+require("child_process").execFileSync(process.execPath, [__dirname + "/propios_quinto.js"], { stdio: "inherit" });
 require("child_process").execFileSync(process.execPath, [__dirname + "/carretas_quinto.js"], { stdio: "inherit" });
 if (process.argv[2] === "rutas") process.exit(0);
 require("child_process").execFileSync(process.execPath, [__dirname + "/bases_quinto.js"], { stdio: "inherit" });
