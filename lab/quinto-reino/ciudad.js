@@ -48,6 +48,13 @@ const HIT = {
   pgranero: { n: "un granero", si: s => PN(s, "granero"), pm: "granero" },
   pbotica: { n: "una botica", si: s => PN(s, "botica"), pm: "botica" },
   pcuartel: { n: "un cuartel", si: s => PN(s, "cuartel"), pm: "cuartel" },
+  palmacen: { n: "un almacén", si: s => PN(s, "almacen"), pm: "almacen" },
+  pcocina: { n: "una cocina", si: s => PN(s, "cocina"), pm: "cocina" },
+  pcaza: { n: "una cabaña de caza", si: s => PN(s, "caza"), pm: "caza" },
+  pmolino: { n: "un molino", si: s => PN(s, "molino"), pm: "molino" },
+  pestablo: { n: "un establo", si: s => PN(s, "establo"), pm: "establo" },
+  ptorre: { n: "una torre de vigía", si: s => PN(s, "torre"), pm: "torre" },
+  pescuela: { n: "una escuela", si: s => PN(s, "escuela"), pm: "escuela" },
  
   templo:   { n: "", si: s => !!s.templo },
   /* lo que se levanta cuando el pueblo aprende algo (ciencia.js) */
@@ -84,7 +91,7 @@ const mod = (s, t, v, d) => { s.lm = (s.lm || []).filter(m => m.t !== t); s.lm.p
 const TRATO = { justo: ["El trono es justo", 13], pacifico: ["No los mandan a pelear", 7], piadoso: ["El trono reza con ellos", 5], borracho: ["El trono olvida cobrar, y también gobernar", 1], belicoso: ["Se llevan a sus hijos a la guerra", -6], paranoico: ["Los vigilan", -8], avaro: ["Impuestos altos", -12], cruel: ["Miedo al trono", -18] };
 /* por qué quieren o no a su corona. La simulación y la pantalla usan esta lista */
 function motivos(s) {
-  const S = Q.S, k = K(s.k), l = [], x = (t, v) => { v = Math.round(v); if (v) l.push({ t, v }); }, c = PU(k.cap); if (k.yo) { { const pm = S.tuto ? null : raiz.QPM, im = pm && s.mio ? pm.imp(s) : k.imp; x(["Impuestos bajos", "", "Impuestos altos"][im], [9, 0, -15][im]); if (pm && s.mio) { x("Una buena posada", pm.niv(s, "posada") * 3); x("El pueblo ha mejorado", Math.min(8, pm.niveles(s) * .5)); } } const a = afecto(s); x("Te conocen por lo que has hecho", (a - 25) * .3); if (raiz.QMA) x("El reino nació para que nadie pase hambre", raiz.QMA.pw("leal")); } else { const t = TRATO[k.rey.rasgo]; x(t[0], t[1]); }
+  const S = Q.S, k = K(s.k), l = [], x = (t, v) => { v = Math.round(v); if (v) l.push({ t, v }); }, c = PU(k.cap); if (k.yo) { { const pm = S.tuto ? null : raiz.QPM, im = pm && s.mio ? pm.imp(s) : k.imp; x(["Impuestos bajos", "", "Impuestos altos"][im], [9, 0, -15][im]); if (pm && s.mio) { x("Una buena taberna", pm.niv(s, "posada") * 3); x("Una plaza donde encontrarse", pm.niv(s, "plaza") * 5); x("El pueblo ha mejorado", Math.min(8, pm.niveles(s) * .5)); } } const a = afecto(s); x("Te conocen por lo que has hecho", (a - 25) * .3); if (raiz.QMA) x("El reino nació para que nadie pase hambre", raiz.QMA.pw("leal")); } else { const t = TRATO[k.rey.rasgo]; x(t[0], t[1]); }
   if (s.hambre > .05) x("Pasan hambre", -6 - s.hambre * 55); else x("Hay pan", 7); if (s.peste) x("Hay peste", -8);
   if (s.fe && c && c !== s) { const f = CU.fe(s); if (f && k.fe) x(f.id === k.fe ? "Comparten la fe de la corona" : "La corona cree en otra cosa", f.id === k.fe ? 6 : -8); if (k.cu) x(CU.cul(s) === k.cu ? "Tienen las mismas costumbres" : "Sus costumbres son otras", CU.cul(s) === k.cu ? 5 : -7); }
   if (c === s) x("Es la capital", 15); else if (c) x("La capital queda lejos", -lim((dist(c, s) - 15) * .55, 0, 13)); const gu = Object.values(k.guerra); if (gu.length) x("La guerra se alarga", -lim((S.dia - Math.min(...gu)) / 28, 1, 14));

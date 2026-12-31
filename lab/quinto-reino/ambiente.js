@@ -39,7 +39,7 @@ const BOTON = {
   pt: "papel", ptT: "papel", mudar: "parte", cieC: "papel", cieE: "papel", nombra: "gloria", destituye: "puerta", espia: "sombra", manda: "sombra", ponInf: "sombra", intriga: "sombra", culpa: "sombra", pista: "misterio", leal: "vitores", audiencia: "puerta", favorK: "puerta", subasta: "tranca", sala: "misterio", oye: "", mesa: "", mira: "", asun: "", marca: "", puerta: "", explora: ""
 };
 const DEJA = { arbol: "tierra", piedra: "piedra", banca: "martillo" };
-function deBoton(p, r) { if (r && r.m && !r.ok && p[0] !== "juega" && p[0] !== "ataca" && p[0] !== "tro") return "no"; if (p[0] === "pm") return { construye: "martillo", quiere: "martillo", caja: "bolsa", orden: "papel", reserva: "tranca" }[p[1]] || "toca"; if (p[0] === "op") return r && r.exito ? "sombra" : "no"; if (p[0] === "deja") return DEJA[p[1]] || "tierra"; return p[0] in BOTON ? BOTON[p[0]] : "toca"; }
+function deBoton(p, r) { if (r && r.m && !r.ok && p[0] !== "juega" && p[0] !== "ataca" && p[0] !== "tro") return "no"; if (p[0] === "pm") return { construye: "martillo", quiere: "martillo", caja: "bolsa", orden: "papel", reserva: "tranca", deja: "tranca", saca: "tranca", dejaTodo: "tranca", dejaPedido: "tranca", retira: "bolsa" }[p[1]] || "toca"; if (p[0] === "op") return r && r.exito ? "sombra" : "no"; if (p[0] === "deja") return DEJA[p[1]] || "tierra"; return p[0] in BOTON ? BOTON[p[0]] : "toca"; }
 
 /* --- lo que se oye de fondo --- */
 let v = null, sig = 0, prox = 6000, part = null, vistas = new Set();

@@ -125,7 +125,7 @@ function reparto() {
   if (S.dia % 4 !== 1 || T_ && T_.no) return; const zs = nodos(); if (zs.length < 2 || !zs.some(z => !z.b)) return; const P = tru(), max = Math.min(8, 1 + Math.ceil(zs.length / 2)); if (P.l.length >= max) return;
   const pide = zs.flatMap(z => faltaEn(z).map(p => Object.assign({ z }, p))).filter(p => p.n >= 3 && !P.l.some(c => c.d === p.z.c && (c.k === p.k || p.k === "comida" && COM.includes(c.k)))).sort((a, c) => c.u - a.u || c.n - a.n);
   let q = 2; for (const p of pide) {
-    let m = null; for (const z of zs) { if (z === p.z || z.b && p.z.b) continue; const ds = Q.dist(z.p, p.z.p); if (ds > 60) continue; for (const k of p.k === "comida" ? COM : [p.k]) { const h = Math.min(daDe(z, k, p.u), p.k === "comida" ? p.n / (p.z.b ? BA.VALE[k] : B[k].com) : p.n, z.b ? 40 + BA.pob(z.p) / 8 : 40), v = h * (1 - ds / 90); if (h >= 3 && (!m || v > m.v)) m = { v, z, k, n: Math.floor(h) }; } }
+    let m = null; for (const z of zs) { if (z === p.z || z.b && p.z.b) continue; const ds = Q.dist(z.p, p.z.p); if (ds > 60) continue; for (const k of p.k === "comida" ? COM : [p.k]) { const h = Math.min(daDe(z, k, p.u), p.k === "comida" ? p.n / (p.z.b ? BA.VALE[k] : B[k].com) : p.n, z.b ? 40 + BA.pob(z.p) / 8 : raiz.QPM ? raiz.QPM.carga(z.p) : 40), v = h * (1 - ds / 90); if (h >= 3 && (!m || v > m.v)) m = { v, z, k, n: Math.floor(h) }; } }
     if (!m) continue; const o = m.z.p, c = { id: Q._.nid(), x: o.x, y: o.y, px: o.x, py: o.y, r: null, i: 0, o: m.z.c, d: p.z.c, k: m.k, n: m.n, u: p.u, on: o.n }; if (!Q._.irA(c, p.z.p) || !c.r.length) continue; saca(o, m.k, m.n); if (!m.z.b && o.st[m.k] === undefined) o.st[m.k] = 0; P.l.push(c); if (--q < 1 || P.l.length >= max) break;
   }
 }

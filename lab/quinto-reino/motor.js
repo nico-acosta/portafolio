@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.68.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.69.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -237,15 +237,15 @@ function economia() {
     const k = S.reinos[s.k], fz = lim(s.pop / s.pop0, .15, techoP(s)) * (1 - s.peste * .6) * (1 - (s.mal || 0) * .35) * (s.st.herramientas > 1 ? 1.05 : .85), paro = s.paro > 0; if (paro) s.paro--; const pm = s.mio && PM(), pmx = pm && pm.mult(s), gn = pm ? pm.guarda(s) : 0;
     for (const b in s.pr) { let q = s.pr[b] * fz * (s.pC ? s.pC[b] || 1 : 1) * (s.cP ? s.cP[b] || 1 : 1) * (pmx ? pmx[b] || 1 : 1); if (b === "trigo") q *= cos * vivos(s) * (s.fF || 1); else if (b === "madera") q *= paro ? 0 : (s.fB === undefined ? 1 : s.fB); else if (b === "hierro") q *= paro ? 0 : 1; else if (b === "pescado") q *= s.peces === undefined ? 1 : s.peces; else if (b === "telas") q *= s.fO === undefined ? 1 : s.fO; s.st[b] += q; if (pm) s.mio.p[b] = q; }
     /* molino y herrería */
-    const mo = Math.min(s.st.trigo * .12, s.pop * .0062 * (precio(s, "pan") > precio(s, "trigo") * 1.05 ? 1 : .15)); s.st.trigo -= mo; s.st.pan += mo * ((s.inv && s.inv.includes("viento") ? 1.22 : 1.08) + (s.inv && s.inv.includes("rueda") ? .08 : 0));
+    const mo = Math.min(s.st.trigo * .12, s.pop * .0062 * (pm ? 1 + pm.muele(s) * .35 : 1) * (precio(s, "pan") > precio(s, "trigo") * 1.05 ? 1 : .15)); s.st.trigo -= mo; s.st.pan += mo * ((s.inv && s.inv.includes("viento") ? 1.22 : 1.08) + (s.inv && s.inv.includes("rueda") ? .08 : 0) + (pm ? pm.muele(s) * .04 : 0));
     if (!paro && s.her) { const q = Math.min(s.her * fz * (pm ? pm.her(s) : 1) * (s.inv && s.inv.includes("horno") ? 1.3 : 1), s.st.hierro / .55 * .3, s.st.madera / .5 * .3), a = precio(s, "armas") / B.armas.base > precio(s, "herramientas") / B.herramientas.base ? "armas" : "herramientas"; if (precio(s, a) > B[a].base * .45) { s.st.hierro -= q * .55; s.st.madera -= q * .5; s.st[a] += q; } }
     /* comer */
-    const nec = s.pop * .009; let falta = nec;
+    const nec = s.pop * .009 * (pm ? pm.come(s) : 1); let falta = nec;
     const tot = D.COMIDA.reduce((a, b) => a + s.st[b] * B[b].com, 0);
     if (tot > .01) for (const b of D.COMIDA) { const q = Math.min(s.st[b], nec * (s.st[b] * B[b].com / tot) / B[b].com); s.st[b] -= q; falta -= q * B[b].com; }
     const f = lim(falta / nec, 0, 1); s.hambre += (f - s.hambre) * .1; if (s.hambre < .01) s.hambre = 0;
     for (const b of ["madera", "herramientas", "armas", "telas", "medicina", "vino", "sal", "joyas"]) s.st[b] = Math.max(0, s.st[b] - s.pop / 100 * B[b].dem * (s.dC ? s.dC[b] || 1 : 1) * (b === "medicina" ? 1 + s.peste * 9 : 1));
-    for (const b of LB) { const cb = D.COMIDA.includes(b), m = objetivo(s, b) * 5 * (cb ? 1 + gn * .5 : 1); if (s.st[b] > m) s.st[b] -= (s.st[b] - m) * .05; if (cb) s.st[b] *= 1 - (s.st.sal > 2 ? .0015 : .004) * (1 - gn * .18); }
+    for (const b of LB) { const cb = D.COMIDA.includes(b), m = pm ? pm.tope(s, b) : objetivo(s, b) * 5; if (s.st[b] > m) s.st[b] -= (s.st[b] - m) * .05; if (cb) s.st[b] *= 1 - (s.st.sal > 2 ? .0015 : .004) * (1 - gn * .18); }
     /* gente */
     if (s.peste > 0) { const med = Math.min(s.st.medicina, .4); s.peste += .012 * (pm ? pm.sana(s) : 1) - med * .05 - (pm ? pm.niv(s, "botica") * .006 : 0) - (s.st.medicina > 2 ? .016 : 0) + (rnd() - .55) * .015; const m = s.pop * s.peste * .0035 * (mundo("peste") ? 1.5 : 1); s.pop -= m; caen(s.x, s.y, m, "la peste", s); if (s.peste <= .01) { s.peste = 0; TRAS("peste", s, { s: s.n }); s.inm = S.dia + 240; cron("La peste abandona " + s.n + ".", "peste"); } s.peste = Math.min(s.peste, 1); }
     const muere = s.pop * s.hambre * .005; s.pop -= muere; caen(s.x, s.y, muere, "el hambre", s);
@@ -351,7 +351,7 @@ function levantar(k, base, dest) {   /* dest: a qué pueblo va, si no lo elige e
 }
 function volver(e) { const k = S.reinos[e.k]; e.vuelve = 1; e.sitio = 0; if (k.yo) { const c = S.P.base || S.pueblos[k.cap]; if (!c || !irA(e, c)) { S.P.tropas += Math.floor(e.h); e.h = 0; } else if (!e.r.length) e.r = [pos(c)]; return; } if (!k.vivo || !irA(e, S.pueblos[k.cap])) e.h = 0; }
 const fuerza = e => e.h * (.6 + .8 * Math.min(1, e.eq)) * (e.com > 0 ? 1 : .7) * (S.reinos[e.k].yo ? 1.25 * (tal("general") ? 1.3 : 1) : 1);
-function defensa(s) { return (s.le === undefined ? 1 : .8 + s.le / 260) * (S.reinos[s.k].yo ? 1.45 : 1) * (s.gar + s.pop * .045) * (1 + .32 * s.muro) * (.65 + .6 * Math.min(1, s.st.armas * 4 / (s.gar + 1))); }
+function defensa(s) { return (s.le === undefined ? 1 : .8 + s.le / 260) * (S.reinos[s.k].yo ? 1.45 : 1) * (s.gar + s.pop * .045) * (1 + .32 * s.muro) * (s.mio && PM() ? PM().vigia(s) : 1) * (.65 + .6 * Math.min(1, s.st.armas * 4 / (s.gar + 1))); }
 function ejercitos() {
   for (const e of S.ejercitos) {
     if (e.h < 1) continue; if (e.junta > 0) { e.junta--; const s = S.pueblos[e.d], q = S.reinos[e.k]; if (!q.vivo || s.ruina || !q.guerra[s.k]) { e.junta = 0; volver(e); } continue; } e.t++; e.com -= e.h * .0045 * (e.sitio && !S.tuto ? .3 : 1); if (e.com < 0) { caen(e.x, e.y, e.h * .006, "el hambre de un ejército"); e.h -= e.h * .006; }
@@ -693,7 +693,7 @@ function guarnecer(n) { const s = lugar(), P = S.P; n = Math.min(n, P.tropas); i
 function amurallar() { const s = lugar(), P = S.P, c = 250 * (s.muro + 1); if (s.muro >= 5) return { ok: 0, m: "No pueden ser más altos." }; if (P.oro < c) return { ok: 0, m: "Cuesta " + c + "." }; P.oro -= c; s.muro++; return { ok: 1, m: "Suben los muros de " + s.n + "." }; }
 function reclutar() { const s = lugar(), P = S.P, n = Math.floor(Math.min(10, s.pop * .06, maxTropas() - P.tropas)); if (n < 1) return { ok: 0, m: "No hay lugar para más tropas." }; if (P.oro < n * 12) return { ok: 0, m: "Cuesta " + n * 12 + "." }; P.oro -= n * 12; s.pop -= n; s.ira += 9; P.tropas += n; return { ok: 1, m: n + " vecinos de " + s.n + " se suman a tus tropas." }; }
 /* en tus pueblos los guardias y encargados cobran cada mes, y la gente come de su propio granero */
-const costoPueblo = s => s.gar * .3 + s.pop * .035, comidaPueblo = s => D.COMIDA.reduce((a, b) => a + s.st[b] * B[b].com, 0) / Math.max(.01, s.pop * .009);
+const costoPueblo = s => s.gar * .3 + s.pop * .035, comidaPueblo = s => D.COMIDA.reduce((a, b) => a + s.st[b] * B[b].com, 0) / Math.max(.01, s.pop * .009 * (s.mio && PM() ? PM().come(s) : 1));
 const fijaImp = n => { miReino().imp = n; return { ok: 1, m: ["Impuestos bajos: la gente respira.", "Impuestos normales.", "Impuestos altos: más oro y más rabia."][n] }; };
 function mensualMio() {
   const m = miReino(), P = S.P, ps = pueblosDe(m), pm = PM(), r = pm ? pm.mes(ps, P.oro) : null; let t = r ? r.t : 0; if (!r) for (const s of ps) t += s.pop * [.12, .26, .5][m.imp] * (1 - s.ira / 200) * (s.le === undefined ? 1 : .6 + s.le / 140) * (s.aut ? .6 : 1); const g = r ? r.g : ps.reduce((a, s) => a + costoPueblo(s), 0), al = P.oro + t >= g; P.oro = Math.max(0, P.oro + t - g - (r ? r.c : 0)); m.obr = r ? Math.round(r.c) : 0; m.ult = Math.round(t); m.gas = Math.round(g);
