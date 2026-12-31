@@ -188,4 +188,5 @@ E.agrega({
   tcaltar: T({ monolito: "#campo0 Jmonol@122,3", tumulo: "#campo0 Jtumulo@122,3" }, "#campo0 Jofrendas@122,3"), tcesqueleto: T({ nidazo: "#campo0 Jnidazo@126,3 h.escolta.susurra@80,3" }, "#campo0 Jcostillas@126,3 h.escolta.susurra@164,6 tu@38"),
   tcespada: T({ trono: "#campo0 Jtronop@122,3" }, "#campo0 Jespadap@122,3"), tcpozo2: T({ jaula: "#campo0 Jjaulav@116,2" }, "#campo0 Jpozorr@120,2"), tctronco: T({ hongazos: "#bosque Jhongazo@142,-5 Jgato3@104,1", espantapajaros: "#campo0 Jespant@140,0 tocon@168,1 Jgato3@106,1" }, "#bosque Jtroncoc@138,-10 Jgato3@104,1")
 });
+E.H2 = { letras, claro, gl, V, T, espejo, linea, top, mesita, hoja, cielo, agua, desierto };
 })(window);
