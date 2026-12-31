@@ -5,7 +5,7 @@ const E = raiz.QES, K = raiz.QLM.K, W = 184, H = 78, { letrero, muro, soga, cerr
 const { R, rec, som, llama, humo, brillo, bicho, arbol, casa, osc, mez, rn } = K, F = () => K.F, L = (k, x, y) => (E.COSA[k] || K.COSAS[k])(x, y), letras = (t, x, y, c, z) => E.letras(t, x, y, c, z);
 const claro = f => { K.g.globalAlpha = .4; f(); K.g.globalAlpha = 1; }, gl = (w, h, f) => (x, y) => { ovalo(x, y - h, w, h, "#f3ead6"); R("#f3ead6", x - w / 4, y - 1, 5, 4); R("#f3ead6", x - w / 4 - 3, y + 4, 3, 3); f(x, y - h / 2 | 0); };
 /* la primera versión cuyo texto calza: V([/algo/, "ficha"], …, "la de siempre") */
-const V = (...l) => e => { for (const v of l) if (typeof v === "string") return v; else if (v[0].test(e.t + " " + e.x)) return v[1]; return ""; };
+const V = (...l) => Object.assign(e => { for (const v of l) if (typeof v === "string") return v; else if (v[0].test(e.t + " " + e.x)) return v[1]; return ""; }, { todas: l.map(v => typeof v === "string" ? v : v[1]) });
 /* los personajes de las historias largas se ven igual en todos los capítulos (s: piel y pelo) */
 Object.assign(E.ROPA, {
   alba: { barba: 0, c: "#6a7a9a", s: 3, manchas: 1 }, albarica: { barba: 0, c: "#7a3f6a", s: 3, oro: 1 }, madrea: { barba: 0, c: "#8a7350", s: 3, delantal: 1 }, tome: { barba: 0, c: "#3a4a6a", s: 0 }, juezt: { barba: 0, c: "#2a2630", s: 0, largo: 1 }, baltasar: { barba: 0, c: "#b8703a", s: 4 },

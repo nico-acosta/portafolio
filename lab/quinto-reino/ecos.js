@@ -203,7 +203,7 @@ eco("filo", "camino", (S, q, c) => { const k = S.reinos[c.k]; return { t: "Recon
 eco("moras", "", (S, q, c) => ({ t: "Mermelada de moras", x: "En el mercado, un muchacho vende mermelada. " + anio(c) + " llevaba un uniforme al revés. Ahora lleva un delantal, también al revés.", op: [
   { t: "Comprarle un frasco", ef() { oro(-1); suerte(45); return "No te deja pagar, y al final sí, porque necesita vender uno para poder decir que vendió uno. Está buenísima."; } },
   { t: "Preguntarle por los otros cuatro", ef() { return "Uno es padre. Otro pesca. Otro volvió con su mamá. El quinto le puso nombre a la mermelada. " + mete("pan", 3); } }] }));
-eco("moraseca", "camino", (S, q, c) => ({ t: "Cinco cruces", x: "Junto al camino hay cinco cruces con ramas de mora. No tienen nombres. La más nueva es la más chica. " + anio(c) + " tú avisaste.", op: [
+eco("moraseca", "camino", (S, q, c) => ({ t: "Cinco tumbas", x: "Junto al camino hay cinco tumbas con ramas de mora. No tienen nombres. La más nueva es la más chica. " + anio(c) + " tú avisaste.", op: [
   { t: "Quedarte y ponerles nombre", ef() { retrasa(1); suerte(20); return "Preguntas en tres aldeas hasta juntar cinco nombres. Los tallas despacio. El último tenía diecisiete."; } },
   { t: "Mandarle oro a sus familias (" + Math.round(90 * f()) + ")", no: falta(Math.round(90 * f())), ef() { oro(-Math.round(90 * f())); Q.masRep(c.k, 4); return "Cuatro lo reciben. La quinta lo devuelve sin una palabra."; } },
   { t: "Seguir", ef() { return "Las moras están maduras. No te detienes a comer."; } }] }));
