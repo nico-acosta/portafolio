@@ -31,11 +31,11 @@ const GR = {
   mina: { n: "Mina", t: "Sacan hierro y piedras finas", b: ["hierro", "joyas"] }, taller: { n: "Telares y remedios", t: "Tejen, hilan y preparan medicina", b: ["telas", "medicina"] }
 };
 const DE = {}; for (const g in GR) for (const b of GR[g].b) DE[b] = g;
-const ORD = { imp: ["reino", "0", "1", "2"], gana: ["auto", "obras", "yo"], obras: ["auto", "no"], guar: ["auto", "poca", "mucha"], cuida: ["auto", "no"] };
+const ORD = { imp: ["reino", "0", "1", "2"], gana: ["auto", "obras", "yo"], obras: ["auto", "no"], guar: ["auto", "poca", "mucha"], cuida: ["auto", "no"], da: ["auto", "comida", "no"], def: ["auto", "poca", "mucha", "no"], gente: ["auto", "no"] };
 const PASO = .25, MANT = 2.2;
 
 const esMio = s => !!(s && !s.ruina && !Q.S.tuto && !Q.S.P.obs && K(s.k) && K(s.k).yo), lista = () => { const m = Q.S.tuto || Q.S.P.obs ? null : Q.miReino(); return m ? Q.pueblosDe(m) : []; }, de = id => { const s = Q.S.pueblos[+id]; return esMio(s) ? s : null; };
-const nace = () => ({ d: Q.S.dia, ed: {}, obra: null, want: "", caja: 0, tr: {}, fijo: {}, or: { imp: "reino", gana: "auto", obras: "auto", guar: "auto", cuida: "auto" }, p: {}, c: null, h: [], log: [] });
+const nace = () => ({ d: Q.S.dia, ed: {}, obra: null, want: "", caja: 0, tr: {}, fijo: {}, or: { imp: "reino", gana: "auto", obras: "auto", guar: "auto", cuida: "auto", da: "auto", def: "auto", gente: "auto" }, p: {}, c: null, h: [], log: [] });
 const lee = s => s.mio || nace(), M = s => s.mio || (s.mio = nace());
 const anota = (s, t) => { const l = M(s).log; l.unshift({ d: Q.S.dia, t }); if (l.length > 14) l.pop(); };
 const niv = (s, e) => e === "muro" ? s.muro || 0 : s.mio ? s.mio.ed[e] || 0 : 0, puede = (s, e) => !!ED[e] && (!ED[e].si || ED[e].si(s)), lleno = (s, e) => niv(s, e) >= ED[e].mx, niveles = s => Object.values(lee(s).ed).reduce((a, n) => a + n, 0);
@@ -98,8 +98,12 @@ function reparte(s) {
 
 /* ---------- órdenes ---------- */
 function orden(id, k, v) { const s = de(id), no = s ? manda(s) : "Ya no es tuyo"; if (no) return { ok: 0, m: no + "." }; if (!Object.keys(ORD).includes(k) || !ORD[k].includes(v)) return { ok: 0, m: "" }; M(s).or[k] = v; return { ok: 1, m: k === "imp" ? s.n + ": " + ["impuestos bajos.", "impuestos normales.", "impuestos altos.", "los mismos impuestos que tu reino."][v === "reino" ? 3 : +v] : "Orden enviada a " + s.n + "." }; }
-function auto(s) { const m = M(s); m.or = nace().or; m.fijo = {}; m.want = ""; reparte(s); } function todoAuto(id) { const l = id === undefined ? lista() : [de(id)].filter(Boolean); l.forEach(auto); return { ok: l.length ? 1 : 0, m: l.length > 1 ? "Tus " + l.length + " pueblos quedan en automático." : l.length ? l[0].n + " queda en automático." : "" }; }
+function auto(s) { const m = M(s); m.or = nace().or; m.fijo = {}; m.want = ""; delete m.res; reparte(s); } function todoAuto(id) { const l = id === undefined ? lista() : [de(id)].filter(Boolean); l.forEach(auto); return { ok: l.length ? 1 : 0, m: l.length > 1 ? "Tus " + l.length + " pueblos quedan en automático." : l.length ? l[0].n + " queda en automático." : "" }; }
 function caja(id, n) { const s = de(id), P = Q.S.P, no = s ? n < 0 && manda(s) : "Ya no es tuyo"; if (no) return { ok: 0, m: no + "." }; const m = M(s), q = Math.floor(n > 0 ? Math.min(n, P.oro) : Math.min(-n, m.caja)); if (q < 1) return { ok: 0, m: n > 0 ? "No tienes oro." : "La caja está vacía." }; P.oro += n > 0 ? -q : q; m.caja += n > 0 ? q : -q; return { ok: 1, m: n > 0 ? f0(q) + " de oro a la caja de " + s.n + "." : "Retiras " + f0(q) + " de oro." }; }
+
+/* qué comparte con tus bases y tus otros pueblos (reparto() de colonias.js). res: lo que no sale de aquí */
+const comparte = (s, k) => { const m = lee(s), v = m.or.da || "auto"; return v !== "no" && !(m.res && m.res[k]) && (v !== "comida" || D.COMIDA.includes(k)); };
+function reserva(id, k) { const s = de(id), no = s ? manda(s) : "Ya no es tuyo"; if (no || !B[k]) return { ok: 0, m: no ? no + "." : "" }; const m = M(s), r = m.res || (m.res = {}); if (r[k]) { delete r[k]; if (!Object.keys(r).length) delete m.res; } else r[k] = 1; return { ok: 1, m: r[k] ? s.n + " se guarda " + (/s$/.test(bn(k)) ? "las " : "") + bn(k) + "." : "Lo que sobre se vuelve a compartir." }; }
 
 /* ---------- cada día ---------- */
 function termina(s) { const m = s.mio, e = m.obra.e; m.obra = null; if (e === "muro") s.muro++; else m.ed[e] = (m.ed[e] || 0) + 1; anota(s, "Terminan la obra: " + ED[e].n.toLowerCase() + (niv(s, e) > 1 ? ", nivel " + niv(s, e) : "") + "."); if (raiz.QZ.asoma) raiz.QZ.asoma(s, e); Q.S.sucio = true; }
@@ -115,7 +119,7 @@ function dia() {
     if (t % 6 === 2 && !m.obra && !si && !(m.pau > S.dia)) { const e = pide(s); if (e && !noObra(s, e)) empieza(s, e); }
   }
 }
-const sueltos = s => { const m = lee(s), b = nace().or; return Object.keys(b).filter(k => m.or[k] !== b[k]).length + Object.keys(m.fijo).length + (m.want ? 1 : 0); };
-raiz.QPM = { ED, GR, ORD, esMio, lista, de, lee, niv, puede, lleno, niveles, trabajo, grupos, mult, techo, her, guardia, guarda, sana, imp, cuentas, parteO, mes, costo, total, dias, manda, noObra, construye, quiere, cancela, utiles, pide, pon, suelta, reparte, orden, todoAuto, caja, dia, sueltos };
+const sueltos = s => { const m = lee(s), b = nace().or; return Object.keys(b).filter(k => m.or[k] !== undefined && m.or[k] !== b[k]).length + Object.keys(m.res || {}).length + Object.keys(m.fijo).length + (m.want ? 1 : 0); };
+raiz.QPM = { ED, GR, ORD, esMio, lista, de, lee, niv, puede, lleno, niveles, trabajo, grupos, mult, techo, her, guardia, guarda, sana, imp, cuentas, parteO, mes, costo, total, dias, manda, noObra, construye, quiere, cancela, utiles, pide, pon, suelta, reparte, orden, todoAuto, caja, dia, sueltos, comparte, reserva };
 if (typeof module !== "undefined") module.exports = raiz.QPM;
 })(typeof window !== "undefined" ? window : globalThis);

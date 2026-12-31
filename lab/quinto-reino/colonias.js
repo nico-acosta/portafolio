@@ -116,7 +116,7 @@ function faltaEn(z) {
 /* lo que puede dar sin quedarse corto. Las bases ayudan a quien pasa hambre aunque no hayan llenado su reserva, pero siempre se quedan con cuatro meses */
 function daDe(z, k, u) {
   if (z.b) { if (!COM.includes(k) && !DA.includes(k)) return 0; const f = z.p.ix ? con(z.p, o => BA.flujo(o)) : BA.flujo(z.p), so = z.p.ix ? con(z.p, o => BA.sobra(o, f, 1)) : BA.sobra(z.p, f, 1), res = z.p.res && z.p.res[k]; if (res) return 0; if (COM.includes(k)) return u > 2 ? Math.max(so[k] || 0, Math.min(z.p.st[k] || 0, (f.hay - f.co * 120) / BA.VALE[k])) : so[k] || 0; return (so[k] || 0) * .5; }
-  const s = z.p, h = s.st[k] || 0; if (COM.includes(k)) { const d = Q.comidaPueblo(s); return d < 80 ? 0 : Math.min(h * .5, (d - 65) * s.pop * .009 / B[k].com); } return Math.max(0, h - Q.objetivo(s, k) * 1.15);
+  const s = z.p, h = s.st[k] || 0; if (raiz.QPM && !raiz.QPM.comparte(s, k)) return 0; if (COM.includes(k)) { const d = Q.comidaPueblo(s); return d < 80 ? 0 : Math.min(h * .5, (d - 65) * s.pop * .009 / B[k].com); } return Math.max(0, h - Q.objetivo(s, k) * 1.15);
 }
 function reparto() {
   const S = Q.S, T_ = S.P.tru; if (T_ && T_.l.length) T_.l = T_.l.filter(c => {

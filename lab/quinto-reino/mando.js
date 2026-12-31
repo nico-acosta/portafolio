@@ -14,7 +14,7 @@ const ROL = {
   tesoro: { n: "Tu influencia", s: 35, to: 1, t: "Presta oro a los pueblos que conoces y pone administradores donde los aceptan. No compra pueblos: eso lo decides tú.", no: P => P.rango < 2 && P.reino == null ? "Cuando seas Señor" : "" },
   pueblos: { n: "Tus pueblos", s: 40, to: 1, t: "Manda pan donde falta, calma a la gente y cuida la lealtad antes de que sea tarde.", no: P => P.reino == null ? "Cuando tengas un reino" : "" },
   cartas: { n: "Los otros reyes", s: 35, to: 1, t: "Escribe a las cortes, manda regalos y responde las cartas de los reyes que se preocupan por ti.", no: P => P.reino == null ? "Cuando tengas un reino" : "" },
-  tropas: { n: "Los soldados", s: 45, to: 1, t: "Compra armas, entrena gente y reparte guardias en los pueblos que tienen pocas.", no: P => P.reino == null ? "Cuando tengas un reino" : !P.base ? "Necesitas una base" : "" }
+  tropas: { n: "Los soldados", s: 45, to: 1, t: "Compra armas y entrena gente. En guerra, además, refuerza los pueblos que tienen pocos guardias.", no: P => P.reino == null ? "Cuando tengas un reino" : !P.base ? "Necesitas una base" : "" }
 };
 /* cómo es cada uno. f: qué tan bien lo hace; s: cuánto cobra; r: qué parte del oro que pasa por sus manos se pierde */
 const TR = {
@@ -55,7 +55,7 @@ const HACE = {
   cartas(e, P) { const m = Q.miReino(), l = Q.vivosR().filter(k => !(m && m.guerra[k.id]) && (P.rep[k.id] || 0) < 55).sort((a, b) => (P.rep[a.id] || 0) - (b.al || 0) * .4 - (P.rep[b.id] || 0) + (a.al || 0) * .4), h = []; let q = Math.min(e.to, P.oro - 200); for (const k of l) { if (q < 50 || h.length > 2) break; q -= 50; ORO(-50); k.oro += 50; Q.masRep(k.id, 4 * nivel(e) + (TR[e.tr].le ? 1.5 : 0)); DO.alarma(k, -6); h.push(k.n); } return h.length ? "Manda regalos y cartas a " + h.join(", ").replace(/, ([^,]*)$/, " y $1") + "." : ""; },
   tropas(e, P) {
     const b = P.base, l = []; if (!b || !b.st) return ""; let q = Math.min(e.to, P.oro - 300); const mx = Q.maxTropas(), pr = D.BIENES.armas.base * 1.15; if (P.tropas < mx * .75 && q > 60) { const n = Math.min(10, Math.floor(q / (pr + 20)), mx - P.tropas), f = Math.max(0, n - Math.floor(b.st.armas || 0)); if (n > 0) { ORO(-f * pr); b.st.armas = (b.st.armas || 0) + f; const t0 = P.tropas; Q.entrenar(n); if (P.tropas > t0) l.push("Entrena " + (P.tropas - t0) + " soldados"); } }
-    const s = mios().filter(s => s.gar < 9 + s.pop * .03).sort((a, c) => a.gar - c.gar)[0]; if (s && P.tropas > 18) { const n = Math.min(5, P.tropas - 15); P.tropas -= n; s.gar += n; l.push("Deja " + n + " guardias en " + s.n); } return l.length ? l.join(". ") + "." : "";
+    const s = Q.enGuerra(Q.miReino()) && mios().filter(s => s.gar < 9 + s.pop * .03).sort((a, c) => a.gar - c.gar)[0]; if (s && P.tropas > 18) { const n = Math.min(5, P.tropas - 15); P.tropas -= n; s.gar += n; l.push("Deja " + n + " guardias en " + s.n); } return l.length ? l.join(". ") + "." : "";
   }
 };
 /* una carta de un rey preocupado: quien lleva las cartas la responde si alcanza el oro. Devuelve si la atendió */

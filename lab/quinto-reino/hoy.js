@@ -10,7 +10,7 @@ function urgente() {
   const s = Q.lugar();
   if (P.base && P.base.gente && BA) {
     const f = BA.flujo(P.base), n = P.base.n; if (f.hay < .1) pon(3, "No queda comida en " + n, "La gente se irá si no llega pronto.", "irbase", "Ver"); else if (f.dias < 8) pon(3, "Comida para " + dias(Math.floor(f.dias)) + " en " + n, "Lleva pan, pescado o trigo.", "irbase", "Ver"); if (f.oro < 8) pon(2, "Se acaba el oro de " + n, "Alcanza para " + dias(Math.floor(f.oro)) + " de sueldos.", "irbase", "Ver");
-    if (S.ejercitos.some(e => e.base && !e.vuelve)) pon(3, "Un ejército marcha hacia " + n, "Entrena tropas o busca la paz.", "irbase", "Ver");
+    if (S.ejercitos.some(e => e.base && !e.vuelve)) pon(3, "Un ejército marcha hacia " + n, (raiz.QPT && raiz.QPT.ayuda(-2)) || "Entrena tropas o busca la paz.", "irbase", "Ver");
   }
   if (P.deuda > 0) { const q = P.deudaH - S.dia; if (q < 45) pon(q < 15 ? 3 : 2, "Tienes que pagar " + f0(P.deuda), q > 0 ? "Quedan " + dias(q) + "." : "El plazo ya venció.", s ? "vePueblo:servicios" : "tab:pueblo", "Ver"); }
   const ca = P.casos.filter(c => !c.cerrado && (c.inv || c.pista > 40)).sort((a, b) => b.pista - a.pista)[0]; if (ca) pon(ca.inv ? 3 : 2, "Te investigan en " + S.pueblos[ca.s].n, "Sospecha de " + Math.round(ca.pista) + " sobre 100.", "vePueblo:sombras", "Ver");
