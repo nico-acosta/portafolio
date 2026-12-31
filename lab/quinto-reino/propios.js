@@ -1,5 +1,5 @@
 /* Quinto Reino: administrar los pueblos de tu reino como tus bases (0.67.0, pedido de Nicolás). Todo parte en automático: lo decide el administrador.
-   s.mio: { d desde cuándo, ed: { edificio: nivel }, obra: { e, f, w }, want, caja, tr: { grupo: cuánta gente } (1 es lo normal), fijo: { grupo: 1 }, or: { imp, gana, obras, guar, cuida }, p: { bien: lo que dio ayer }, c: cuentas del último mes, h: lo que dejó cada mes, log }.
+   s.mio: { d desde cuándo, ed: { edificio: nivel }, obra: { e, f, w }, want, caja, tr: { oficio: cuánta gente quiere ahí el administrador } (1 es lo normal), fijo: { oficio: cuántos, si lo decides tú }, or: { imp, gana, obras, guar, cuida }, p: { bien: lo que dio ayer }, c: cuentas del último mes, h: lo que dejó cada mes, log }.
    Un pueblo sigue teniendo su mercado, su gente y su lealtad: si se va, se lleva su caja. Los edificios se quedan donde están. Sin azar, y no corre en el tutorial.
    Lo que cambia se aplica en motor.js (economia, techoP, mensualMio) y en ciudad.js (motivos y lo que se ve en el mapa). */
 (function (raiz) {
@@ -34,39 +34,65 @@ const ED = {
   escuela:  { k: "escuela", t: "Los maestros hacen que todos rindan más: un 6% por nivel.", o: 160, m: 22, h: 6, mx: 2, z: 1 }
 };
 for (const e in ED) { const X = ED[e], E = D.EDIF[X.k]; X.n = E.n; X.et = E.et; if (X.z) X.z = X.k; if (X.g) X.si = hay(X.g); }
-/* en qué trabaja la gente. Cada grupo junta lo que se hace con la misma gente */
-const GR = {
-  campo: { n: "Campo", t: "Siembran, cosechan y cuidan las viñas", b: ["trigo", "vino"] }, mar: { n: "Pesca y sal", t: "Salen en bote y juntan sal", b: ["pescado", "sal"] }, monte: { n: "Madera", t: "Cortan y asierran", b: ["madera"] },
-  mina: { n: "Mina", t: "Sacan hierro y piedras finas", b: ["hierro", "joyas"] }, taller: { n: "Telares y remedios", t: "Tejen, hilan y preparan medicina", b: ["telas", "medicina"] }
+/* en qué trabaja la gente: los mismos oficios que en una base (pedido de Nicolás en la 0.70.0). El nombre y el grupo salen de D.OFICIOS.
+   b: lo que producen con lo que da la tierra. ed: su edificio en ED. sl: puestos por nivel, de: desde qué nivel, li: puestos sin edificio. t: qué hacen aquí, si es distinto de una base */
+const OF = {
+  granjero: { b: ["trigo"], ed: "campo" }, cazador: { ed: "caza", sl: 3, t: "Trae carne: se gasta menos comida guardada." }, pescador: { b: ["pescado"], ed: "redes" }, recolector: { li: 4, t: "Junta frutos y raíces en el bosque. Poco, pero ayuda." },
+  cocinero: { ed: "cocina", sl: 1, t: "Hace que la misma comida alcance para más." }, panadero: { ed: "molino", sl: 2 }, lenador: { b: ["madera"], ed: "taller" }, minero: { b: ["hierro", "joyas"], ed: "mina" }, albanil: { li: 4, t: "Levanta los edificios. Con menos, las obras demoran más." },
+  salinero: { b: ["sal"], ed: "salina" }, tejedor: { b: ["telas"], ed: "telar" }, vinatero: { b: ["vino"], ed: "vina" }, herrero: { b: [], ed: "herreria" },
+  curandero: { ed: "botica", sl: 2 }, musico: { ed: "posada", sl: 1, t: "Toca en la taberna: sube la lealtad." }, maestro: { ed: "escuela", sl: 2, t: "Enseña en la escuela: todos rinden más." }, tendero: { ed: "mercado", sl: 1, t: "Atiende los puestos. Sin tenderos, el mercado deja la mitad." },
+  carretero: { ed: "establo", sl: 1, t: "Lleva lo que comparten con tus otros lugares. Con más, las carretas llevan más." }, bodeguero: { ed: "almacen", ed2: "granero", de: 2, sl: 2, t: "Ordena los graneros. Se echa a perder menos comida." }, mozo: { ed: "establo", de: 2, sl: 3, t: "Carga las carretas: puedes sacar más del almacén cada mes." }, barrendero: { ed: "plaza", sl: 6, t: "Barre, saca la basura y trae agua limpia. Hay menos enfermos." },
+  guardia: { ed: "cuartel", t: "Defiende el pueblo. Cobran todos los meses." }, vigia: { ed: "torre", sl: 1, t: "Ve venir a los ejércitos y da la alarma." }
 };
-const DE = {}; for (const g in GR) for (const b of GR[g].b) DE[b] = g;
+/* antes los oficios iban por grupos: así se reparte lo que ya estaba fijado */
+const VIEJO = { campo: ["granjero", "vinatero"], mar: ["pescador", "salinero"], monte: ["lenador"], mina: ["minero"], taller: ["tejedor"] };
 const ORD = { imp: ["reino", "0", "1", "2"], gana: ["auto", "obras", "yo"], obras: ["auto", "no"], guar: ["auto", "poca", "mucha"], cuida: ["auto", "no"], da: ["auto", "comida", "no"], def: ["auto", "poca", "mucha", "no"], gente: ["auto", "no"] };
 const PASO = .25, MANT = 1.6;
 
 const esMio = s => !!(s && !s.ruina && !Q.S.tuto && !Q.S.P.obs && K(s.k) && K(s.k).yo), lista = () => { const m = Q.S.tuto || Q.S.P.obs ? null : Q.miReino(); return m ? Q.pueblosDe(m) : []; }, de = id => { const s = Q.S.pueblos[+id]; return esMio(s) ? s : null; };
 const nace = () => ({ d: Q.S.dia, ed: {}, obra: null, want: "", caja: 0, tr: {}, fijo: {}, or: { imp: "reino", gana: "auto", obras: "auto", guar: "auto", cuida: "auto", da: "auto", def: "auto", gente: "auto" }, p: {}, c: null, h: [], log: [] });
-const lee = s => s.mio || nace(), M = s => s.mio || (s.mio = nace());
+const lee = s => s.mio || nace(), M = s => s.mio ? pasaV(s) : (s.mio = nace());
+function pasaV(s) { const m = s.mio; for (const g in VIEJO) if (m.tr[g] !== undefined || m.fijo[g]) { const w = m.tr[g] || 1, f = m.fijo[g]; delete m.tr[g]; delete m.fijo[g]; for (const o of VIEJO[g]) if (produce(s, o)) { m.tr[o] = lim(w, .75, 1.75); if (f) { m.fijo[o] = Math.round(trabajo(s)[o].n0 * w); } } otra++; } return m; }
 const anota = (s, t) => { const l = M(s).log; l.unshift({ d: Q.S.dia, t }); if (l.length > 14) l.pop(); };
 const niv = (s, e) => e === "muro" ? s.muro || 0 : s.mio ? s.mio.ed[e] || 0 : 0, /* por qué no se puede todavía, o nunca, en este lugar */ falta = (s, e) => !ED[e] ? "no existe" : niv(s, e) ? "" : ED[e].si && !ED[e].si(s) ? ED[e].no : ED[e].et > 1 && !(s.et > 0) ? "todavía no" : "", puede = (s, e) => !falta(s, e), lleno = (s, e) => niv(s, e) >= ED[e].mx, niveles = s => Object.values(lee(s).ed).reduce((a, n) => a + n, 0);
 
 /* ---------- lo que cambia en el pueblo ---------- */
-/* el trabajo: qué parte de la gente hay en cada grupo si todo está normal, y cómo queda con lo elegido */
-const grupos = s => Object.keys(GR).filter(g => GR[g].b.some(b => (s.pr[b] || 0) > .02));
-const peso = (s, g) => GR[g].b.reduce((a, b) => a + (s.pr[b] || 0) * B[b].base, 0), w = (s, g) => lee(s).tr[g] || 1;
-function trabajo(s) { const gs = grupos(s), t = gs.reduce((a, g) => a + peso(s, g) * w(s, g), 0) || 1, t0 = gs.reduce((a, g) => a + peso(s, g), 0) || 1, N = s.pop * .55, o = {}; for (const g of gs) { const q = peso(s, g) / t0, r = peso(s, g) * w(s, g) / t; o[g] = { n: Math.max(1, Math.round(N * r)), x: Math.pow(r / Math.max(.001, q), .85), w: w(s, g), f: !!lee(s).fijo[g] }; } return o; }
-function mult(s) { if (!s.mio) return null; const o = {}, t = trabajo(s); for (const b in s.pr) { const g = DE[b]; o[b] = g && t[g] ? t[g].x : 1; } for (const e in s.mio.ed) { const g = ED[e] && ED[e].g; if (g && o[g] !== undefined) o[g] *= 1 + .12 * s.mio.ed[e]; } const x = 1 + .06 * niv(s, "escuela"); if (x > 1) for (const b in o) o[b] *= x; return o; }
+const produce = (s, o) => o === "herrero" ? (s.her || 0) > .05 : !!OF[o].b && OF[o].b.some(b => (s.pr[b] || 0) > .02), peso = (s, o) => o === "herrero" ? (s.her || 0) * 8 : OF[o].b.reduce((a, b) => a + (s.pr[b] || 0) * B[b].base, 0);
+/* puestos de los que no producen: salen de los edificios */
+const servicio = (s, o) => { const X = OF[o], n = Math.max(0, X.ed ? niv(s, X.ed) - (X.de ? X.de - 1 : 0) : 0) + (X.ed2 ? Math.max(0, niv(s, X.ed2) - (X.de ? X.de - 1 : 0)) : 0); return (X.li || 0) + n * (X.sl || 0) + (o === "curandero" && (s.pr.medicina || 0) > .02 ? Math.max(1, Math.round(s.pr.medicina * 6)) : 0); };
+/* reparte a la gente que trabaja. n: cuántos hay, m: puestos, n0: los normales, x: cuánto rinde frente a lo normal, c: qué parte de los puestos está llena, f: lo fijaste tú.
+   Con todo en automático los servicios están completos y cada uno produce lo de siempre. Si fijas más en algo, salen de lo que está en automático */
+let otra = 0; const memo = new WeakMap();
+function trabajo(s) {
+  const pop = Math.round(s.pop), N = Math.floor(pop * .55), k = Q.S.dia + "|" + pop + "|" + niveles(s) + "|" + otra, v = memo.get(s); if (v && v.k === k) return v.o;
+  const m = lee(s), o = {}, pr = [], se = []; let t0 = 0; for (const q in OF) { if (q === "guardia") continue; if (OF[q].b) { if (produce(s, q)) { pr.push(q); t0 += peso(s, q); } } else if (servicio(s, q)) se.push(q); }
+  const ps = se.map(q => servicio(s, q)), Sm = ps.reduce((a, n) => a + n, 0), fa = Math.min(1, N * .4 / Math.max(1, Sm)), R0 = Math.max(1, N - Sm * fa); let li = N;
+  for (const q of pr) { const n0 = R0 * peso(s, q) / (t0 || 1); o[q] = { n0, m: Math.max(2, Math.round(n0 * (1.75 + .15 * niv(s, OF[q].ed)))), n: 0 }; } se.forEach((q, i) => { o[q] = { n0: ps[i], m: ps[i], n: 0 }; });
+  for (const q in o) if (m.fijo[q] !== undefined) { const z = o[q]; z.f = true; z.n = Math.min(z.m, li, Math.max(0, m.fijo[q])); li -= z.n; }
+  const as = se.filter(q => !o[q].f), am = as.reduce((a, q) => a + o[q].m, 0), fs = am ? Math.min(1, Math.max(0, li) * .45 / am, pr.some(q => !o[q].f) ? fa : 1) : 0; for (const q of as) { o[q].n = o[q].m * fs; li -= o[q].n; }
+  let au = pr.filter(q => !o[q].f); for (let i = 0; i < 4 && li > .01 && au.length; i++) { const t = au.reduce((a, q) => a + o[q].n0 * (m.tr[q] || 1), 0) || 1, l0 = li; for (const q of au) { const d = Math.min(o[q].m - o[q].n, l0 * o[q].n0 * (m.tr[q] || 1) / t); o[q].n += d; li -= d; } au = au.filter(q => o[q].m - o[q].n > .01); }
+  for (const q in o) { const z = o[q]; z.x = OF[q].b ? Math.pow(z.n / Math.max(.001, z.n0), .85) : 1; z.c = z.f || !fs ? z.m ? z.n / z.m : 0 : Math.min(1, z.n / z.m / Math.max(.001, fa)); z.r = z.n; z.n = Math.floor(z.n + 1e-6); }
+  /* los números que se ven son enteros y suman bien */
+  const vis = Object.keys(o).reduce((a, q) => a + o[q].n, 0); let so = Math.round(N - Math.max(0, li)) - vis; for (const q of Object.keys(o).filter(q => !o[q].f).sort((a, b) => (o[b].r - o[b].n) - (o[a].r - o[a].n))) if (so > 0 && o[q].n < o[q].m) { o[q].n++; so--; }
+  memo.set(s, { k, o }); return o;
+}
+const cubre = (s, o) => { if (!s.mio) return 1; const z = trabajo(s)[o]; return z ? z.c : 0; }, sinOficio = s => Math.max(0, Math.floor(Math.round(s.pop) * .55) - Object.values(trabajo(s)).reduce((a, z) => a + z.n, 0));
+const DE = {}; for (const o in OF) for (const b of OF[o].b || []) DE[b] = o;
+function mult(s) { if (!s.mio) return null; const o = {}, t = trabajo(s); for (const b in s.pr) { const g = DE[b]; o[b] = g && t[g] ? t[g].x : b === "medicina" && t.curandero ? Math.pow(t.curandero.c, .85) : 1; } for (const e in s.mio.ed) { const g = ED[e] && ED[e].g; if (g && o[g] !== undefined) o[g] *= 1 + .12 * s.mio.ed[e]; } const x = 1 + .06 * niv(s, "escuela") * cubre(s, "maestro"); if (x > 1) for (const b in o) o[b] *= x; return o; }
 /* lo que ahorran la cocina y los cazadores, el molino, y cuánto cabe de cada cosa: lo que pase de ahí se pierde de a poco */
-const come = s => (1 - .03 * niv(s, "caza")) * (1 - .09 * niv(s, "cocina")), muele = s => niv(s, "molino"), tope = (s, k) => Q.objetivo(s, k) * 5 * (1 + .5 * niv(s, D.COMIDA.includes(k) ? "granero" : "almacen")), vigia = s => 1 + .1 * niv(s, "torre"), carga = s => 40 + 15 * niv(s, "establo");
+const come = s => (1 - .03 * niv(s, "caza") * cubre(s, "cazador")) * (1 - .09 * niv(s, "cocina") * cubre(s, "cocinero")) * (1.02 - .02 * cubre(s, "recolector")), muele = s => niv(s, "molino") * cubre(s, "panadero"), tope = (s, k) => Q.objetivo(s, k) * 5 * (1 + .5 * niv(s, D.COMIDA.includes(k) ? "granero" : "almacen")), vigia = s => 1 + .1 * niv(s, "torre") * cubre(s, "vigia"), carga = s => 40 + 15 * niv(s, "establo") * cubre(s, "carretero");
 const cabida = s => { const r = { cosas: 0, cabeC: 0, comida: 0, cabeG: 0 }; for (const k of D.LB) { const c = D.COMIDA.includes(k); r[c ? "comida" : "cosas"] += s.st[k] || 0; r[c ? "cabeG" : "cabeC"] += tope(s, k); } return r; };
-const techo = s => .14 * niv(s, "casa"), her = s => 1 + .15 * niv(s, "herreria"), guardia = s => (1 + .2 * niv(s, "cuartel")) * (esMio(s) ? { poca: .6, mucha: 1.5 }[lee(s).or.guar] || 1 : 1);
-const guarda = s => niv(s, "granero"), sana = s => 1 - .22 * niv(s, "botica"), imp = s => { const v = lee(s).or.imp; return v === "reino" ? K(s.k).imp : +v; };
+const techo = s => .14 * niv(s, "casa"), her = s => { const z = s.mio && trabajo(s).herrero; return (1 + .15 * niv(s, "herreria")) * (z ? z.x : 1); };
+/* guardias: cuántos debería haber. Si los fijas tú en Oficios, es ese número */
+const guardia = s => (1 + .2 * niv(s, "cuartel")) * (esMio(s) ? { poca: .6, mucha: 1.5 }[lee(s).or.guar] || 1 : 1), topeG = s => Math.max(4, Math.round(s.pop * .15 * (1 + .2 * niv(s, "cuartel")))), guardias = s => { const f = esMio(s) ? lee(s).fijo.guardia : undefined; return f === undefined ? s.pop * (K(s.k).yo ? .1 : .065) * guardia(s) : Math.min(f, topeG(s)); };
+const guarda = s => niv(s, "granero") * cubre(s, "bodeguero"), sana = s => Math.max(.1, 1 - .22 * niv(s, "botica") * cubre(s, "curandero") - .1 * niv(s, "plaza") * cubre(s, "barrendero")), imp = s => { const v = lee(s).or.imp; return v === "reino" ? K(s.k).imp : +v; };
 /* ---------- oro ---------- */
 const animo = s => (1 - s.ira / 200) * (s.le === undefined ? 1 : .6 + s.le / 140) * (1 - Math.min(.6, s.hambre)) * (raiz.QGU && raiz.QGU.fase(s) === "durante" ? .3 : 1);
 /* de 0 a 1: qué tan mejorado está todo lo que se produce aquí. Tener más oficios no da más oro por sí solo */
 const oficios = s => { const l = Object.keys(ED).filter(e => (ED[e].g || e === "herreria") && puede(s, e)); return l.length ? l.reduce((a, e) => a + niv(s, e) / ED[e].mx, 0) / l.length : 0; };
 function cuentas(s) {
   const p = s.pop, a = animo(s), au = s.aut ? .6 : 1, e = [], x = [], y = (l, n, v) => { if (v >= .5) l.push({ n, v }); };
-  y(e, "Impuestos", p * [.12, .26, .5][imp(s)] * (1 - s.ira / 200) * (s.le === undefined ? 1 : .6 + s.le / 140) * au); y(e, "Arriendo del mercado", p * .075 * niv(s, "mercado") * a * au); y(e, "Viajeros en la taberna", p * .045 * niv(s, "posada") * a * au); y(e, "Lo que venden los talleres", p * .3 * oficios(s) * a * au);
+  y(e, "Impuestos", p * [.12, .26, .5][imp(s)] * (1 - s.ira / 200) * (s.le === undefined ? 1 : .6 + s.le / 140) * au); y(e, "Arriendo del mercado", p * .075 * niv(s, "mercado") * (.5 + .5 * cubre(s, "tendero")) * a * au); y(e, "Viajeros en la taberna", p * .045 * niv(s, "posada") * a * au); y(e, "Lo que venden los talleres", p * .3 * oficios(s) * a * au);
   y(x, "Guardias", s.gar * .3); y(x, "Encargados", p * .035); y(x, "Cuidar los edificios", MANT * lim(p / 350, .4, 1.25) * Object.values(lee(s).ed).reduce((q, n) => q + n * (.7 + n * .15), 0)); const en = e.reduce((q, z) => q + z.v, 0), sa = x.reduce((q, z) => q + z.v, 0); return { e, s: x, en, sa, q: en - sa };
 }
 /* qué parte de lo que gana se queda para obras. Cuando ya no queda nada que hacer, todo es tuyo */
@@ -100,16 +126,20 @@ function utiles(s) {
 const pide = s => { const m = lee(s); if (m.want && puede(s, m.want) && !lleno(s, m.want)) return m.want; return m.or.obras === "auto" && utiles(s)[0] ? utiles(s)[0].e : ""; };
 
 /* ---------- gente ---------- */
-function pon(id, g, d) { const s = de(id), no = s ? manda(s) : "Ya no es tuyo"; if (no) return { ok: 0, m: no + "." }; const m = M(s), v = lim(w(s, g) + d * PASO, PASO, 2.5); if (!GR[g] || v === w(s, g)) return { ok: 0, m: d > 0 ? "No cabe más gente en eso." : "Alguien tiene que seguir haciéndolo." }; m.tr[g] = v; m.fijo[g] = 1; return { ok: 1, m: "" }; }
-function suelta(id, g) { const s = de(id); if (!s) return { ok: 0, m: "" }; const m = M(s); if (g) delete m.fijo[g]; else m.fijo = {}; reparte(s); return { ok: 1, m: g ? GR[g].n + " queda en automático." : "El administrador vuelve a repartir a la gente." }; }
+function pon(id, o, d) {
+  const s = de(id), no = s ? manda(s) : "Ya no es tuyo"; if (no) return { ok: 0, m: no + "." }; if (!Object.keys(OF).includes(o) || !d) return { ok: 0, m: "" }; const m = M(s);
+  if (o === "guardia") { const n = m.fijo.guardia === undefined ? Math.round(guardias(s)) : m.fijo.guardia, v = lim(n + d, 0, topeG(s)); if (v === n) return { ok: 0, m: d > 0 ? "No quedan puestos." : "Ya no quieres guardias aquí." }; m.fijo.guardia = v; return { ok: 1, m: "" }; }
+  const t = trabajo(s), z = t[o]; if (!z) return { ok: 0, m: "Aquí no hay puestos de eso." }; const otros = Object.keys(t).reduce((a, q) => a + (q !== o && t[q].f ? t[q].n : 0), 0), v = lim(z.n + d, 0, Math.min(z.m, Math.floor(s.pop * .55) - otros)); if (v === z.n && z.f) return { ok: 0, m: d > 0 ? v === z.m ? "No quedan puestos." : "No tienes más gente." : "No hay nadie en ese oficio." }; m.fijo[o] = v; otra++; return { ok: 1, m: "" };
+}
+function suelta(id, o) { const s = de(id); if (!s) return { ok: 0, m: "" }; const m = M(s); if (o) delete m.fijo[o]; else m.fijo = {}; otra++; reparte(s); return { ok: 1, m: o ? D.OFICIOS[o].p + " quedan en automático." : "El administrador vuelve a repartir a la gente." }; }
 /* en automático va más gente a lo que falta. Cambia de a poco, para que el pueblo no salte de un oficio a otro */
 function reparte(s) {
-  const m = M(s), c = Q.comidaPueblo(s), gs = grupos(s), v = {}; let a = 0, t = 0; for (const g of gs) { const bs = GR[g].b.filter(b => s.pr[b] > .02), q = bs.reduce((a, b) => a + s.pr[b] * B[b].base, 0) || 1; v[g] = bs.reduce((a, b) => a + Math.sqrt(Q.precio(s, b) / B[b].base) * s.pr[b] * B[b].base, 0) / q; a += v[g] * q; t += q; }
-  for (const g of gs) { if (m.fijo[g]) continue; const x = lim(v[g] / (a / (t || 1) || 1) * (g === "campo" || g === "mar" ? c < 25 ? 1.7 : c < 60 ? 1.25 : 1 : 1), .75, 1.75); m.tr[g] = Math.round((w(s, g) + lim(x - w(s, g), -PASO, PASO)) * 100) / 100; }
+  const m = M(s), c = Q.comidaPueblo(s), l = Object.keys(OF).filter(o => OF[o].b && produce(s, o)), v = {}; let a = 0, t = 0; for (const o of l) { const bs = o === "herrero" ? ["herramientas", "armas"] : OF[o].b.filter(b => s.pr[b] > .02), p = b => o === "herrero" ? 1 : s.pr[b] * B[b].base, q = bs.reduce((a, b) => a + p(b), 0) || 1, w = peso(s, o); v[o] = bs.reduce((a, b) => a + Math.sqrt(Q.precio(s, b) / B[b].base) * p(b), 0) / q; a += v[o] * w; t += w; }
+  for (const o of l) { const x = lim(v[o] / (a / (t || 1) || 1) * (o === "granjero" || o === "pescador" ? c < 25 ? 1.7 : c < 60 ? 1.25 : 1 : 1), .75, 1.75), w = m.tr[o] || 1; m.tr[o] = Math.round((w + lim(x - w, -PASO, PASO)) * 100) / 100; } otra++;
 }
 
 /* ---------- órdenes ---------- */
-function orden(id, k, v) { const s = de(id), no = s ? manda(s) : "Ya no es tuyo"; if (no) return { ok: 0, m: no + "." }; if (!Object.keys(ORD).includes(k) || !ORD[k].includes(v)) return { ok: 0, m: "" }; M(s).or[k] = v; return { ok: 1, m: k === "imp" ? s.n + ": " + ["impuestos bajos.", "impuestos normales.", "impuestos altos.", "los mismos impuestos que tu reino."][v === "reino" ? 3 : +v] : "Orden enviada a " + s.n + "." }; }
+function orden(id, k, v) { const s = de(id), no = s ? manda(s) : "Ya no es tuyo"; if (no) return { ok: 0, m: no + "." }; if (!Object.keys(ORD).includes(k) || !ORD[k].includes(v)) return { ok: 0, m: "" }; M(s).or[k] = v; if (k === "guar") delete M(s).fijo.guardia; return { ok: 1, m: k === "imp" ? s.n + ": " + ["impuestos bajos.", "impuestos normales.", "impuestos altos.", "los mismos impuestos que tu reino."][v === "reino" ? 3 : +v] : "Orden enviada a " + s.n + "." }; }
 function auto(s) { const m = M(s); m.or = nace().or; m.fijo = {}; m.want = ""; delete m.res; reparte(s); } function todoAuto(id) { const l = id === undefined ? lista() : [de(id)].filter(Boolean); l.forEach(auto); return { ok: l.length ? 1 : 0, m: l.length > 1 ? "Tus " + l.length + " pueblos quedan en automático." : l.length ? l[0].n + " queda en automático." : "" }; }
 function caja(id, n) { const s = de(id), P = Q.S.P, no = s ? n < 0 && manda(s) : "Ya no es tuyo"; if (no) return { ok: 0, m: no + "." }; const m = M(s), q = Math.floor(n > 0 ? Math.min(n, P.oro) : Math.min(-n, m.caja)); if (q < 1) return { ok: 0, m: n > 0 ? "No tienes oro." : "La caja está vacía." }; P.oro += n > 0 ? -q : q; m.caja += n > 0 ? q : -q; return { ok: 1, m: n > 0 ? f0(q) + " de oro a la caja de " + s.n + "." : "Retiras " + f0(q) + " de oro." }; }
 
@@ -120,7 +150,7 @@ function reserva(id, k) { const s = de(id), no = s ? manda(s) : "Ya no es tuyo";
 /* ---------- almacén: igual que en una base ---------- */
 /* lo que le falta, con la misma lista que usan las carretas que reparten */
 function pedidos(s) { const z = { c: s.id, p: s }, l = raiz.QCB.faltaEn(z).map(p => ({ b: p.k, n: Math.ceil(p.n), u: p.u, por: p.k === "comida" ? "queda poca para la gente" : p.k === "medicina" ? "para los enfermos" : "se está acabando" })), m = lee(s), e = pide(s); if (e && !m.obra && !s.aut) { const t = total(s, e), n = Math.ceil(t.oro - m.caja); if (n > 0) l.push({ b: "oro", n, u: 0, por: "para construir: " + ED[e].n.toLowerCase() }); } return l; }
-const aqui = s => Q.lugar() === s && !Q.S.P.r, cupo = s => Math.round(s.pop * .15 * (1 + .25 * niv(s, "establo"))), queda = s => Math.max(0, Math.floor(cupo(s) - (lee(s).sac || 0)));
+const aqui = s => Q.lugar() === s && !Q.S.P.r, cupo = s => Math.round(s.pop * .15 * (1 + .25 * niv(s, "establo") * (niv(s, "establo") > 1 ? .5 + .5 * cubre(s, "mozo") : 1))), queda = s => Math.max(0, Math.floor(cupo(s) - (lee(s).sac || 0)));
 /* lo que puedes sacar: solo lo que sobra, y una parte por mes. Es de la gente, y en su mercado se podría volver a vender */
 const sobra = (s, k) => Math.max(0, Math.floor(D.COMIDA.includes(k) ? Math.min(s.st[k] || 0, (Q.comidaPueblo(s) - 60) * s.pop * .009 / B[k].com) : (s.st[k] || 0) - Q.objetivo(s, k)));
 const noSaca = (s, k) => manda(s) ? manda(s) : sobra(s, k) < 1 ? "No le sobra" : queda(s) < 1 ? "Ya sacaste lo de este mes" : Q.libre() < 1 ? "No cabe en la carreta" : "", noDeja = (s, k) => !(Q.S.P.carga[k] >= 1) ? "No llevas en la carreta" : tope(s, k) - (s.st[k] || 0) < 1 ? "No cabe más" : "";
@@ -140,12 +170,12 @@ function cuida(s) {
 function dia() {
   const S = Q.S, P = S.P; if (S.tuto || P.obs) return; const l = lista(); if (!l.length) return; if (!P.pmA) { P.pmA = 1; Q.aviso((l.length > 1 ? "Tus pueblos se administran solos" : l[0].n + " se administra solo") + ". En Base puedes decidir obras, trabajo e impuestos."); }
   for (const s of l) {
-    if (!s.mio) { s.mio = nace(); anota(s, "El pueblo parte con un administrador."); } const m = s.mio, si = raiz.QGU && raiz.QGU.fase(s) === "durante"; if (s.mal && niv(s, "botica")) s.mal *= 1 - .01 * niv(s, "botica");
-    if (m.sac > 0) m.sac = Math.max(0, m.sac - cupo(s) / 30); if (m.obra && !si && --m.obra.f <= 0) termina(s); const t = (S.dia + s.id * 7) % 30; if (t === 11) reparte(s); if (t === 21) cuida(s);
+    if (!s.mio) { s.mio = nace(); anota(s, "El pueblo parte con un administrador."); } const m = s.mio, si = raiz.QGU && raiz.QGU.fase(s) === "durante"; pasaV(s); if (s.mal) s.mal *= 1 - .01 * niv(s, "botica") * cubre(s, "curandero") - .01 * niv(s, "plaza") * cubre(s, "barrendero");
+    if (m.sac > 0) m.sac = Math.max(0, m.sac - cupo(s) / 30); if (m.obra && !si && (m.obra.f -= .5 + .5 * cubre(s, "albanil")) <= 0) termina(s); const t = (S.dia + s.id * 7) % 30; if (t === 11) reparte(s); if (t === 21) cuida(s);
     if (t % 6 === 2 && !m.obra && !si && !(m.pau > S.dia)) { const e = pide(s); if (e && !noObra(s, e)) empieza(s, e); }
   }
 }
 const sueltos = s => { const m = lee(s), b = nace().or; return Object.keys(b).filter(k => m.or[k] !== undefined && m.or[k] !== b[k]).length + Object.keys(m.res || {}).length + Object.keys(m.fijo).length + (m.want ? 1 : 0); };
-raiz.QPM = { ED, GR, ORD, esMio, lista, de, lee, niv, puede, lleno, niveles, trabajo, grupos, mult, techo, her, guardia, guarda, sana, imp, cuentas, parteO, mes, costo, total, dias, manda, noObra, construye, quiere, cancela, utiles, pide, pon, suelta, reparte, orden, todoAuto, caja, dia, sueltos, comparte, reserva, falta, come, muele, tope, vigia, carga, cabida, pedidos, aqui, cupo, queda, sobra, noSaca, noDeja, saca, deja, dejaTodo, dejaPedido, excede, retira };
+raiz.QPM = { ED, OF, ORD, cubre, sinOficio, produce, servicio, guardias, topeG, esMio, lista, de, lee, niv, puede, lleno, niveles, trabajo, mult, techo, her, guardia, guarda, sana, imp, cuentas, parteO, mes, costo, total, dias, manda, noObra, construye, quiere, cancela, utiles, pide, pon, suelta, reparte, orden, todoAuto, caja, dia, sueltos, comparte, reserva, falta, come, muele, tope, vigia, carga, cabida, pedidos, aqui, cupo, queda, sobra, noSaca, noDeja, saca, deja, dejaTodo, dejaPedido, excede, retira };
 if (typeof module !== "undefined") module.exports = raiz.QPM;
 })(typeof window !== "undefined" ? window : globalThis);

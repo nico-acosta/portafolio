@@ -2,7 +2,7 @@
 (function (raiz) {
 "use strict";
 const D = raiz.QD || require("./datos.js");
-const W = 112, H = 112, N = W * H, VERSION = "0.69.0";
+const W = 112, H = 112, N = W * H, VERSION = "0.70.0";
 const T = { MAR: 0, COSTA: 1, ARENA: 2, PASTO: 3, BOSQUE: 4, COLINA: 5, MONTE: 6, NIEVE: 7, DESIERTO: 8, PANTANO: 9, RIO: 10, TRIGO: 11, QUEMADO: 12, TALADO: 13, LAVA: 14, BASALTO: 15, INUNDADO: 16, SECO: 17 };
 const COSTO = [Infinity, Infinity, 1.7, 1.3, 2.1, 2.3, 8, 2.7, 2, 3.2, 15, 1.4, 1.4, 1.5, 40, 3, 7, 1.5];
 const LB = D.LB, B = D.BIENES, ANIO = 120;
@@ -254,7 +254,7 @@ function economia() {
     if (s.hambre > .4 && rnd() < .02) refugiar(s, .08);
     const ob = 8 + (s.iC || 0) + (k.yo ? [-8, 0, 20][pm ? pm.imp(s) : k.imp] - (tal("corona") ? 10 : 0) + Math.max(0, nr[s.k] - 8) * 4 : Math.max(0, nr[s.k] - 6) * 9) + s.hambre * 90 + s.peste * 25 + (enGuerra(k) ? 9 : 0) + (k.rey.rasgo === "cruel" ? 18 : 0) + (precio(s, "pan") > 20 ? 8 : 0) - (s.st.vino > 3 ? 5 : 0) + (s.le === undefined ? 0 : (52 - s.le) * .2);
     s.ira = lim(s.ira + (ob - s.ira) * .025, 0, 100);
-    s.oro += (s.pop * (mundo("dorado") ? 9 : 4.5) - s.oro) * .025; const gm = s.pop * (k.yo ? .1 : .065) * (pm ? pm.guardia(s) : 1) - (pm && raiz.QPT ? raiz.QPT.fuera(s) : 0); s.gar += (gm - s.gar) * (k.yo && s.gar > gm ? .002 : .012) * (raiz.QGU && !S.tuto && raiz.QGU.fase(s) === "durante" ? .3 : 1); s.vig = Math.max(0, s.vig - .006);
+    s.oro += (s.pop * (mundo("dorado") ? 9 : 4.5) - s.oro) * .025; const gm = (pm ? pm.guardias(s) : s.pop * (k.yo ? .1 : .065)) - (pm && raiz.QPT ? raiz.QPT.fuera(s) : 0); s.gar += (gm - s.gar) * (k.yo && s.gar > gm ? .002 : .012) * (raiz.QGU && !S.tuto && raiz.QGU.fase(s) === "durante" ? .3 : 1); s.vig = Math.max(0, s.vig - .006);
     if (s.ira > 72 && rnd() < .012) rebelion(s); if (k.yo && s.ira > 62 && S.dia % 30 === 0) aviso(s.n + " está al borde de la rebelión.");
     if (s.pop < 18 && !s.ruina) arruinar(s);
   }
