@@ -1,4 +1,4 @@
-/* Quinto Reino: cómo se ve lo militar. Escudos de cada reino, ejércitos en formación, asedios, guardias, tu tropa y lo que queda después.
+/* Quinto Reino: cómo se ve lo militar. Escudos de cada reino, ejércitos en formación, guardias, tu tropa y lo que queda después.
    Solo dibuja: ninguna regla de guerra vive aquí. */
 (function (raiz) {
 "use strict";
@@ -33,15 +33,9 @@ const pt = (n, c, x, y, inv) => { if (seco(x, y)) pon(n, c, x, y, inv); };
 /* estandarte con los dos colores del reino, ondeando */
 function pendon(g, k, x, y, F, al) { x = Math.round(x); y = Math.round(y); const a = colorDe(k), b = segundo(k); al = al || 13; g.fillStyle = "#1a1720"; g.fillRect(x, y - al, 1, al); g.fillStyle = "#ffd76a"; g.fillRect(x, y - al - 1, 1, 1); for (let i = 0; i < 7; i++) { const o = i && (F + i >> 1) & 1 ? 1 : 0, h = i === 6 ? 3 : 5; g.fillStyle = a; g.fillRect(x + 1 + i, y - al + o, 1, h); g.fillStyle = b; g.fillRect(x + 1 + i, y - al + 2 + o, 1, 1); } }
 const sombra = (g, x, y, w) => { g.fillStyle = "rgba(16,14,34,.22)"; g.fillRect(Math.round(x - w / 2), Math.round(y + 2), w, 2); };
-/* un ejército. Marcha en filas hacia donde va; si junta gente, acampa; en un sitio rodea el pueblo con campamentos y arqueros */
+/* un ejército. Marcha en filas hacia donde va; si junta gente, acampa. El ataque a un pueblo está en batalla.js */
 function ejercito(g, e, x, y, F, quieto) {
   const S = Q.S, c = colorDe(e.k), n = Math.min(26, Math.max(5, Math.round(e.h / 4))), mal = e.eq < .3, paso = k => quieto ? 0 : (F + k) & 1, d = e.base ? S.P.base : S.pueblos[e.vuelve ? S.reinos[e.k].cap : e.d] || e;
-  if (e.sitio) {
-    const s = S.pueblos[e.d], R = Math.round(Math.max(s.mr || 0, raiz.QZ.radio(s)) * 1.18 + 9), t = Math.min(6, 2 + (e.h / 18 | 0));
-    for (let k = 0; k < t; k++) { const a = k / t * 6.283 + .5, X = x + Math.cos(a) * (R + 13), Y = y + Math.sin(a) * (R * .75 + 9); if (!seco(X, Y)) continue; sombra(g, X, Y, 10); pon("mtienda", c, X, Y); if (k % 2 === 0) pendon(g, e.k, X + 6, Y + 2, F + k, 11); }
-    for (let k = 0; k < n; k++) { const a = k / n * 6.283, X = x + Math.cos(a) * R, Y = y + Math.sin(a) * R * .75, arq = k % 3 === 1; if (k % 3 === 0) pt("mfortin", "", X, Y + 2); pt((mal && k % 2 ? "mleva" : arq ? "marco" : k % 3 ? "mlanza" : "mescudo") + paso(k), c, X + (k % 3 ? 0 : (Math.cos(a) > 0 ? 4 : -4)), Y, Math.cos(a) > 0); }
-    pt("mjinete" + paso(1), c, x + R + 5, y + 6, true); return;
-  }
   if (e.junta > 0) { for (let k = 0; k < n; k++) { const f = Math.floor(k / 6), X = x - 13 + k % 6 * 5, Y = y - 4 + f * 5; pt((k % 3 === 0 ? "mescudo" : k % 3 === 1 ? "mlanza" : mal ? "mleva" : "marco") + (quieto ? 0 : (F + f * 2 >> 2) & 1), c, X, Y); } pendon(g, e.k, x + 18, y + 2, F); return; }
   let dx = d.x - e.x, dy = d.y - e.y; if (e.x !== e.px || e.y !== e.py) { dx = e.x - e.px; dy = e.y - e.py; } const h = Math.abs(dx) >= Math.abs(dy), sg = (h ? dx : dy) < 0 ? -1 : 1, inv = dx < 0, fi = 3, L = []; sombra(g, x, y + 1, h ? Math.min(44, n / fi * 6) : 18);
   /* adelante lanzas, después escudos, atrás arcos; la leva mal armada marcha con lo que tiene */
@@ -51,7 +45,7 @@ function ejercito(g, e, x, y, F, quieto) {
 }
 /* guardias a la vista: en la puerta, y sobre las torres si hay muros. Son más mientras más guarnición tenga el pueblo */
 function guardias(g, p, s, x, y, F, z, quieto) {
-  if (z < 1 || !(s.gar >= 4) || s.ruina) return; const c = colorDe(s.k), n = Math.min(7, 1 + (s.gar / 9 | 0)), r = Math.max(s.mr || 0, 17);
+  if (z < 1 || !(s.gar >= 4) || s.ruina || raiz.QBA.viva(s)) return; const c = colorDe(s.k), n = Math.min(7, 1 + (s.gar / 9 | 0)), r = Math.max(s.mr || 0, 17);
   for (let k = 0; k < n; k++) { if (s.muro > 0) { const a = k / n * 6.283 + .35 + (quieto ? 0 : Math.sin(F * .03 + k) * .22), X = x + Math.cos(a) * r * 1.18, Y = y + Math.sin(a) * r * .84; p(Y - y + (Math.sin(a) > 0 ? 3 : 0), () => pt("mlanza" + (quieto ? 0 : (F >> 2) + k & 1), c, X, Y - (s.muro > 1 ? 2 : 0), Math.cos(a) < 0)); } else { const a = quieto ? k : F * .02 + k * 6.283 / n; p(Math.sin(a) * 13 + 3, () => pt("mlanza" + (quieto ? 0 : (F >> 1) + k & 1), c, x + Math.cos(a) * 18, y + Math.sin(a) * 13, Math.sin(a) > 0)); } }
   if (s.muro > 2) for (const q of [0, 1]) p(r * .84 + 4, () => pendon(g, s.k, x + (q ? 9 : -9), y + r * .84 + 3, F + q, 13));
 }
